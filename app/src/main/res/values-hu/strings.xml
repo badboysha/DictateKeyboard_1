@@ -497,6 +497,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Hosszú gombnyomás késleltetése</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Szóköz visszavált betűkre</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">A szimbólum- vagy számelrendezésben a szóköz visszavált a betűs billentyűzetre.</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">Enter billentyűleütésként</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">Terminálokhoz: az Enter lefuttatja a sort. Hosszan nyomva sortörést szúr be.</string>
+    <string name="settings__search__keywords__enter_key_press">terminál Termius Termux SSH parancssor konzol Enter billentyű Return futtatás küldés</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Inkognitó jelző</string>
     <!-- Smartbar strings -->
     <string name="settings__smartbar__title" comment="Title of Smartbar screen">Okossáv</string>
@@ -771,6 +774,7 @@
     <string name="clip__paste_item">Beillesztés</string>
     <string name="clip__back_to_text_input">Vissza a szöveges bevitelre</string>
     <string name="clip__cant_paste">Ez az alkalmazás nem engedélyezi beilleszteni ezt a tartalmat.</string>
+    <string name="clip__media_copied_to_clipboard">Vágólapra másolva — hosszan nyomd meg a beillesztéshez. Ez az alkalmazás nem fogad képet a billentyűzetről.</string>
     <string name="clipboard__cleared_primary_clip">Elsődleges vágólap törölve</string>
     <string name="clipboard__cleared_history">Előzmények törölve</string>
     <string name="clipboard__cleared_full_history">Az összes előzmény törölve</string>
@@ -1261,6 +1265,7 @@
     <string name="dictate__floating_button_service_title">Kisegítő szolgáltatás</string>
     <string name="dictate__floating_button_service_enabled">Bekapcsolva · koppints a rendszerbeállítások megnyitásához</string>
     <string name="dictate__floating_button_service_disabled">Még nincs bekapcsolva · koppints a beállításhoz</string>
+    <string name="dictate__floating_button_service_not_running">Bekapcsolva, de nem fut · koppints, majd kapcsold ki és újra be</string>
     <string name="dictate__floating_button_disclosure_title">A lebegő gomb bekapcsolása</string>
     <string name="dictate__floating_button_disclosure_message">A lebegő gomb megjelenítéséhez a Dictate-nek szüksége van a kisegítő szolgáltatásra. Érzékeli, amikor egy szövegmező fókuszba kerül bármely alkalmazásban — hogy a gomb megjelenhessen —, és beszúrja a leírt beszédet abba a mezőbe. A Dictate csak a fókuszban lévő mezőt olvassa, hogy elhelyezze a szöveget; nem gyűjt, nem tárol és nem oszt meg más képernyőtartalmat.\n\nA következő képernyőn keresd meg a „Dictate lebegő gomb” elemet, és kapcsold be.</string>
     <string name="dictate__floating_button_disclosure_continue">Beállítások megnyitása</string>
@@ -1318,6 +1323,8 @@
     <string name="dictate__interrupted_recording">Megszakítva ({time})</string>
     <string name="dictate__transcription_stopped">Leállítva, felvétel megőrizve</string>
     <string name="dictate__transcription_stopped_in_history">Leállítva, felvétel az Előzményekben</string>
+    <string name="dictate__longform_incomplete">Egy része nem lett átírva</string>
+    <string name="dictate__longform_incomplete_in_history">Hiányos szöveg, felvétel az Előzményekben</string>
     <string name="dictate__providers_summary_both">Átírás: {transcription} · Átfogalmazás: {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">Megőrzi az utolsó diktálást, hogy a lebegő gomb visszavonhassa, a klasszikus elrendezés pedig újra beszúrhassa.</string>
     <string name="dictate__remember_last_dictation_title">Utolsó diktálás megjegyzése</string>
@@ -2586,8 +2593,8 @@
     <string name="sticker__source_hint">Ezek kiindulópontok, nem garanciák — ha a mappa nincs meg, a választó a szokott helyen nyílik. Azok az alkalmazások, amelyek megtartják maguknak a matricáikat, például a Samsung billentyűzete, csak megosztani tudják őket a Dictate-tel.</string>
     <string name="sticker__import_progress">Másolás: {done} / {total}</string>
     <string name="sticker__import_cancel">Koppints a leállításhoz. Ami átmásolódott, megmarad.</string>
-    <string name="sticker__refused_declares_nothing">Ez az alkalmazás nem fogad képet a billentyűzetről — a vágólapra másolva, hosszan nyomd meg a beillesztéshez</string>
-    <string name="sticker__refused_accepts_only">Ez az alkalmazás csak ezt fogadja: {accepted}, ez a matrica pedig {own} — a vágólapra másolva, hosszan nyomd meg a beillesztéshez</string>
+    <string name="sticker__refused_declares_nothing">Vágólapra másolva — hosszan nyomd meg a beillesztéshez. Ez az alkalmazás nem fogad képet a billentyűzetről.</string>
+    <string name="sticker__refused_accepts_only">Vágólapra másolva — hosszan nyomd meg a beillesztéshez. Ez az alkalmazás csak ezt fogadja: {accepted}, ez a matrica pedig {own}.</string>
     <string name="sticker__move_to_pack">Áthelyezés csomagba</string>
     <string name="sticker__pack_none">Nincs csomag</string>
     <string name="sticker__move_failed">A matricát nem sikerült áthelyezni</string>

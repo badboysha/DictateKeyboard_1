@@ -487,6 +487,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Atraso para a pressão longa de teclas</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Barra de espaço volta às letras</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">No esquema de símbolos/números, a barra de espaço volta ao teclado de letras.</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">Enter como premir de tecla</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">Para terminais: Enter executa a linha. Prima sem soltar para uma quebra de linha.</string>
+    <string name="settings__search__keywords__enter_key_press">terminal Termius Termux SSH linha de comandos consola tecla Enter Return executar enviar</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Indicador de modo anónimo</string>
     <!-- Smartbar strings -->
     <string name="settings__smartbar__title" comment="Title of Smartbar screen">Barra inteligente</string>
@@ -760,6 +763,7 @@
     <string name="clip__paste_item">Colar</string>
     <string name="clip__back_to_text_input">Voltar para a introdução de texto</string>
     <string name="clip__cant_paste">A aplicação não permite a colagem deste conteúdo.</string>
+    <string name="clip__media_copied_to_clipboard">Copiado — prima sem soltar para colar. Esta aplicação não aceita imagens do teclado.</string>
     <string name="clipboard__cleared_primary_clip">Item principal limpo</string>
     <string name="clipboard__cleared_history">Histórico limpo</string>
     <string name="clipboard__cleared_full_history">Todo o histórico foi limpo</string>
@@ -1243,6 +1247,7 @@
     <string name="dictate__floating_button_service_title">Serviço de acessibilidade</string>
     <string name="dictate__floating_button_service_enabled">Ativado · toque para abrir as definições do sistema</string>
     <string name="dictate__floating_button_service_disabled">Ainda não ativado · toque para configurar</string>
+    <string name="dictate__floating_button_service_not_running">Ativado, mas não está em execução · toque, desative e volte a ativar</string>
     <string name="dictate__floating_button_disclosure_title">Ativar o botão flutuante</string>
     <string name="dictate__floating_button_disclosure_message">Para mostrar o botão flutuante, o Dictate precisa do serviço de acessibilidade. Deteta quando um campo de texto tem o foco em qualquer app — para que o botão possa aparecer — e insere a sua fala transcrita nesse campo. O Dictate só lê o campo focado para colocar o seu texto; não recolhe, armazena nem partilha qualquer outro conteúdo do ecrã.\n\nNo ecrã seguinte, encontre “Botão flutuante do Dictate” e ative-o.</string>
     <string name="dictate__floating_button_disclosure_continue">Abrir definições</string>
@@ -1300,6 +1305,8 @@
     <string name="dictate__interrupted_recording">Interrompido ({time})</string>
     <string name="dictate__transcription_stopped">Parado, gravação guardada</string>
     <string name="dictate__transcription_stopped_in_history">Parado, gravação no Histórico</string>
+    <string name="dictate__longform_incomplete">Uma parte não foi transcrita</string>
+    <string name="dictate__longform_incomplete_in_history">Texto incompleto, gravação no Histórico</string>
     <string name="dictate__providers_summary_both">Transcrição: {transcription} · Reformulação: {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">Mantém o seu último ditado para que o botão flutuante o possa anular e o esquema clássico o possa reinserir.</string>
     <string name="dictate__remember_last_dictation_title">Memorizar último ditado</string>
@@ -2568,8 +2575,8 @@
     <string name="sticker__source_hint">São pontos de partida, não garantias — se a pasta não existir, o seletor abre como de costume. Aplicações que guardam os autocolantes para si, como o teclado da Samsung, só os podem partilhar com o Dictate.</string>
     <string name="sticker__import_progress">A copiar {done} de {total}</string>
     <string name="sticker__import_cancel">Toque para parar. O que foi copiado fica.</string>
-    <string name="sticker__refused_declares_nothing">Esta aplicação não aceita imagens do teclado — copiado para a área de transferência, prima sem soltar para colar</string>
-    <string name="sticker__refused_accepts_only">Esta aplicação só aceita {accepted}, este autocolante é {own} — copiado para a área de transferência, prima sem soltar para colar</string>
+    <string name="sticker__refused_declares_nothing">Copiado — prima sem soltar para colar. Esta aplicação não aceita imagens do teclado.</string>
+    <string name="sticker__refused_accepts_only">Copiado — prima sem soltar para colar. Esta aplicação só aceita {accepted}, este autocolante é {own}.</string>
     <string name="sticker__move_to_pack">Mover para um pacote</string>
     <string name="sticker__pack_none">Sem pacote</string>
     <string name="sticker__move_failed">Não foi possível mover o autocolante</string>

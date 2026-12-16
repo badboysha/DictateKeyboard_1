@@ -498,6 +498,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Закъснение при задържане на клавиш</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Интервалът връща към буквите</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">В подредбата със символи/цифри интервалът връща към буквената клавиатура.</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">Enter като натискане на клавиш</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">За терминали: Enter изпълнява реда. Задръжте за нов ред.</string>
+    <string name="settings__search__keywords__enter_key_press">терминал Termius Termux SSH команден ред конзола клавиш Enter Return изпълнение изпращане</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Индикатор за инкогнито</string>
     <!-- Smartbar strings -->
     <string name="settings__smartbar__title" comment="Title of Smartbar screen">Интелигентна лента</string>
@@ -771,6 +774,7 @@
     <string name="clip__paste_item">Поставяне</string>
     <string name="clip__back_to_text_input">Към въвеждане на текст</string>
     <string name="clip__cant_paste">Приложението не поддържа поставяне на такова съдържание.</string>
+    <string name="clip__media_copied_to_clipboard">Копирано — задръжте за поставяне. Това приложение не приема изображения от клавиатурата.</string>
     <string name="clipboard__cleared_primary_clip">Текущото съдържание на междинната памет е изчистено</string>
     <string name="clipboard__cleared_history">Историята е изчистена</string>
     <string name="clipboard__cleared_full_history">Цялата история е изчистена</string>
@@ -1265,6 +1269,7 @@
     <string name="dictate__floating_button_service_title">Услуга за достъпност</string>
     <string name="dictate__floating_button_service_enabled">Включена · докоснете, за да отворите системните настройки</string>
     <string name="dictate__floating_button_service_disabled">Все още не е включена · докоснете, за да настроите</string>
+    <string name="dictate__floating_button_service_not_running">Включена, но не работи · докоснете, после я изключете и включете отново</string>
     <string name="dictate__floating_button_disclosure_title">Включване на плаващия бутон</string>
     <string name="dictate__floating_button_disclosure_message">За да се покаже плаващият бутон, Dictate се нуждае от услугата за достъпност. Тя разпознава кога текстово поле е на фокус в което и да е приложение — за да може бутонът да се появи — и вмъква разпознатата реч в това поле. Dictate чете само фокусираното поле, за да постави текста ви; не събира, не съхранява и не споделя друго съдържание от екрана.\n\nНа следващия екран намерете „Плаващ бутон на Dictate” и го включете.</string>
     <string name="dictate__floating_button_disclosure_continue">Отваряне на настройките</string>
@@ -1322,6 +1327,8 @@
     <string name="dictate__interrupted_recording">Прекъснато ({time})</string>
     <string name="dictate__transcription_stopped">Спряно, записът е запазен</string>
     <string name="dictate__transcription_stopped_in_history">Спряно, записът е в История</string>
+    <string name="dictate__longform_incomplete">Част не беше транскрибирана</string>
+    <string name="dictate__longform_incomplete_in_history">Текстът е непълен, записът е в История</string>
     <string name="dictate__providers_summary_both">Транскрипция: {transcription} · Преформулиране: {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">Запазва последната диктовка, за да може плаващият бутон да я отмени, а класическата подредба да я вмъкне отново.</string>
     <string name="dictate__remember_last_dictation_title">Запомни последното диктуване</string>
@@ -2590,8 +2597,8 @@
     <string name="sticker__source_hint">Това са отправни точки, не гаранции — ако папката я няма, изборът се отваря както обикновено. Приложения, които пазят стикерите си за себе си, като клавиатурата на Samsung, могат само да ги споделят към Dictate.</string>
     <string name="sticker__import_progress">Копира се {done} от {total}</string>
     <string name="sticker__import_cancel">Докоснете за спиране. Копираното остава.</string>
-    <string name="sticker__refused_declares_nothing">Това приложение не приема изображения от клавиатурата — копирано в клипборда, задръжте за поставяне</string>
-    <string name="sticker__refused_accepts_only">Това приложение приема само {accepted}, а този стикер е {own} — копирано в клипборда, задръжте за поставяне</string>
+    <string name="sticker__refused_declares_nothing">Копирано — задръжте за поставяне. Това приложение не приема изображения от клавиатурата.</string>
+    <string name="sticker__refused_accepts_only">Копирано — задръжте за поставяне. Това приложение приема само {accepted}, а този стикер е {own}.</string>
     <string name="sticker__move_to_pack">Премести в пакет</string>
     <string name="sticker__pack_none">Без пакет</string>
     <string name="sticker__move_failed">Стикерът не можа да бъде преместен</string>

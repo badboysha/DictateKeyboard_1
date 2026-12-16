@@ -379,6 +379,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Затримка при натисканні</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Пробіл повертає до літер</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">У розкладці символів або цифр пробіл повертає до клавіатури з літерами.</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">Enter як натискання клавіші</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">Для терміналів: Enter виконує рядок. Утримуйте для перенесення рядка.</string>
+    <string name="settings__search__keywords__enter_key_press">термінал Termius Termux SSH командний рядок консоль клавіша Enter Return виконати надіслати</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Індикатор інкогніто</string>
     <string name="physical_keyboard__system_settings__title">Налаштування фізичної клавіатури</string>
     <!-- Smartbar strings -->
@@ -648,6 +651,7 @@
     <string name="clip__paste_item">Вставити</string>
     <string name="clip__back_to_text_input">Повернутися до вводу тексту</string>
     <string name="clip__cant_paste">Цей додаток не дозволяє вставляти такі дані.</string>
+    <string name="clip__media_copied_to_clipboard">Скопійовано — утримуйте, щоб вставити. Цей застосунок не приймає зображення з клавіатури.</string>
     <string name="clipboard__cleared_primary_clip">Основний запис очищено</string>
     <string name="clipboard__cleared_history">Очищена історія</string>
     <string name="clipboard__cleared_full_history">Очищена повна історія</string>
@@ -1108,6 +1112,7 @@
     <string name="dictate__floating_button_service_title">Служба доступності</string>
     <string name="dictate__floating_button_service_enabled">Увімкнено · торкніться, щоб відкрити системні налаштування</string>
     <string name="dictate__floating_button_service_disabled">Ще не ввімкнено · торкніться, щоб налаштувати</string>
+    <string name="dictate__floating_button_service_not_running">Увімкнено, але не працює · торкніться, потім вимкніть і знову ввімкніть</string>
     <string name="dictate__floating_button_disclosure_title">Увімкнути плаваючу кнопку</string>
     <string name="dictate__floating_button_disclosure_message">Щоб показати плаваючу кнопку, Dictate потрібна служба доступності. Вона визначає, що текстове поле отримало фокус у будь-якому застосунку — щоб кнопка могла з’явитися — і вставляє ваше розпізнане мовлення в це поле. Dictate читає лише поле у фокусі, щоб розмістити ваш текст; вона не збирає, не зберігає та не передає інший вміст екрана.\n\nНа наступному екрані знайдіть «Плаваюча кнопка Dictate» та ввімкніть її.</string>
     <string name="dictate__floating_button_disclosure_continue">Відкрити налаштування</string>
@@ -1165,6 +1170,8 @@
     <string name="dictate__interrupted_recording">Перервано ({time})</string>
     <string name="dictate__transcription_stopped">Зупинено, запис збережено</string>
     <string name="dictate__transcription_stopped_in_history">Зупинено, запис в Історії</string>
+    <string name="dictate__longform_incomplete">Частину не розпізнано</string>
+    <string name="dictate__longform_incomplete_in_history">Текст неповний, запис в Історії</string>
     <string name="dictate__providers_summary_both">Транскрипція: {transcription} · Переформулювання: {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">Зберігає останнє диктування, щоб плаваюча кнопка могла його скасувати, а класична розкладка — вставити знову.</string>
     <string name="dictate__remember_last_dictation_title">Запам’ятовувати останнє диктування</string>
@@ -2441,8 +2448,8 @@
     <string name="sticker__source_hint">Це відправні точки, а не гарантії: якщо теки немає, вибір відкриється як завжди. Застосунки, які тримають стікери при собі — наприклад, клавіатура Samsung, — можуть лише надіслати їх до Dictate через «Поділитися».</string>
     <string name="sticker__import_progress">Копіювання {done} з {total}</string>
     <string name="sticker__import_cancel">Торкніться, щоб зупинити. Скопійоване залишиться.</string>
-    <string name="sticker__refused_declares_nothing">Цей застосунок не приймає зображення з клавіатури — скопійовано в буфер обміну, утримуйте, щоб вставити</string>
-    <string name="sticker__refused_accepts_only">Цей застосунок приймає лише {accepted}, а цей стікер — {own}. Скопійовано в буфер обміну, утримуйте, щоб вставити</string>
+    <string name="sticker__refused_declares_nothing">Скопійовано — утримуйте, щоб вставити. Цей застосунок не приймає зображення з клавіатури.</string>
+    <string name="sticker__refused_accepts_only">Скопійовано — утримуйте, щоб вставити. Цей застосунок приймає лише {accepted}, а цей стікер — {own}.</string>
     <string name="sticker__move_to_pack">Перемістити до набору</string>
     <string name="sticker__pack_none">Без набору</string>
     <string name="sticker__move_failed">Не вдалося перемістити стікер</string>

@@ -484,6 +484,9 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Tundaan tekan lama tombol</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Bilah spasi kembali ke huruf</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">Pada tata letak simbol/angka, bilah spasi kembali ke papan ketik huruf.</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">Enter sebagai tekanan tombol</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">Untuk terminal: Enter menjalankan baris. Tekan lama untuk baris baru.</string>
+    <string name="settings__search__keywords__enter_key_press">terminal Termius Termux SSH baris perintah konsol tombol Enter Return jalankan kirim</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Indikator samaran</string>
     <!-- Smartbar strings -->
     <string name="settings__smartbar__title" comment="Title of Smartbar screen">Smartbar</string>
@@ -756,6 +759,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="clip__paste_item">Tempel</string>
     <string name="clip__back_to_text_input">Kembali ke teks input</string>
     <string name="clip__cant_paste">Aplikasi ini tidak mengizinkan untuk menempel konten ini.</string>
+    <string name="clip__media_copied_to_clipboard">Disalin — tekan lama untuk menempel. Aplikasi ini tidak menerima gambar dari papan ketik.</string>
     <string name="clipboard__cleared_primary_clip">Klip utama dibersihkan</string>
     <string name="clipboard__cleared_history">Riwayat dibersihkan</string>
     <string name="clipboard__cleared_full_history">Seluruh riwayat dibersihkan</string>
@@ -1218,6 +1222,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__floating_button_service_title">Layanan aksesibilitas</string>
     <string name="dictate__floating_button_service_enabled">Aktif · ketuk untuk membuka pengaturan sistem</string>
     <string name="dictate__floating_button_service_disabled">Belum aktif · ketuk untuk menyiapkan</string>
+    <string name="dictate__floating_button_service_not_running">Aktif, tetapi tidak berjalan · ketuk, lalu nonaktifkan dan aktifkan lagi</string>
     <string name="dictate__floating_button_disclosure_title">Aktifkan tombol mengambang</string>
     <string name="dictate__floating_button_disclosure_message">Untuk menampilkan tombol mengambang, Dictate memerlukan layanan aksesibilitas. Layanan ini mendeteksi ketika kolom teks mendapat fokus di aplikasi mana pun — agar tombol dapat muncul — dan menyisipkan ucapan Anda yang ditranskripsikan ke kolom tersebut. Dictate hanya membaca kolom yang difokuskan untuk menempatkan teks Anda; layanan ini tidak mengumpulkan, menyimpan, atau membagikan konten layar lainnya.\n\nDi layar berikutnya, temukan “Tombol mengambang Dictate” dan aktifkan.</string>
     <string name="dictate__floating_button_disclosure_continue">Buka pengaturan</string>
@@ -1275,6 +1280,8 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__interrupted_recording">Terputus ({time})</string>
     <string name="dictate__transcription_stopped">Dihentikan, rekaman disimpan</string>
     <string name="dictate__transcription_stopped_in_history">Dihentikan, rekaman ada di Riwayat</string>
+    <string name="dictate__longform_incomplete">Sebagian tidak ditranskripsi</string>
+    <string name="dictate__longform_incomplete_in_history">Teks tidak lengkap, rekaman ada di Riwayat</string>
     <string name="dictate__providers_summary_both">Transkripsi: {transcription} · Penyusunan ulang: {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">Menyimpan dikte terakhir Anda agar tombol mengambang dapat membatalkannya dan tata letak klasik dapat menyisipkannya kembali.</string>
     <string name="dictate__remember_last_dictation_title">Ingat dikte terakhir</string>
@@ -2539,8 +2546,8 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="sticker__source_hint">Ini titik awal, bukan jaminan — kalau foldernya tidak ada, pemilih terbuka seperti biasa. Aplikasi yang menyimpan stikernya sendiri, seperti papan ketik Samsung, hanya bisa dibagikan ke Dictate.</string>
     <string name="sticker__import_progress">Menyalin {done} dari {total}</string>
     <string name="sticker__import_cancel">Ketuk untuk berhenti. Yang sudah tersalin tetap ada.</string>
-    <string name="sticker__refused_declares_nothing">Aplikasi ini tidak menerima gambar dari papan ketik — disalin ke papan klip, tekan lama untuk menempel</string>
-    <string name="sticker__refused_accepts_only">Aplikasi ini hanya menerima {accepted}, stiker ini {own} — disalin ke papan klip, tekan lama untuk menempel</string>
+    <string name="sticker__refused_declares_nothing">Disalin — tekan lama untuk menempel. Aplikasi ini tidak menerima gambar dari papan ketik.</string>
+    <string name="sticker__refused_accepts_only">Disalin — tekan lama untuk menempel. Aplikasi ini hanya menerima {accepted}, stiker ini {own}.</string>
     <string name="sticker__move_to_pack">Pindahkan ke paket</string>
     <string name="sticker__pack_none">Tanpa paket</string>
     <string name="sticker__move_failed">Stiker tidak dapat dipindahkan</string>

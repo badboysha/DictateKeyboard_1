@@ -498,6 +498,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Opóznienie długiego przytrzymania</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Spacja wraca do liter</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">W układzie symboli/cyfr spacja wraca do klawiatury z literami.</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">Enter jako naciśnięcie klawisza</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">Dla terminali: Enter wykonuje wiersz. Przytrzymaj, aby przejść do nowej linii.</string>
+    <string name="settings__search__keywords__enter_key_press">terminal Termius Termux SSH wiersz poleceń konsola klawisz Enter Return wykonaj wyślij</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Wskaźnik incognito</string>
     <!-- Smartbar strings -->
     <string name="settings__smartbar__title" comment="Title of Smartbar screen">Inteligentny pasek</string>
@@ -772,6 +775,7 @@
     <string name="clip__paste_item">Wklej</string>
     <string name="clip__back_to_text_input">Wróć do wprowadzania tekstu</string>
     <string name="clip__cant_paste">Ta aplikacja nie pozwala na wklejanie tej zawartości.</string>
+    <string name="clip__media_copied_to_clipboard">Skopiowano — przytrzymaj, aby wkleić. Ta aplikacja nie przyjmuje obrazów z klawiatury.</string>
     <string name="clipboard__cleared_primary_clip">Wyczyść główny schowek</string>
     <string name="clipboard__cleared_history">Historia została usunięta</string>
     <string name="clipboard__cleared_full_history">Cała historia została usunięta</string>
@@ -1280,6 +1284,7 @@
     <string name="dictate__floating_button_service_title">Usługa ułatwień dostępu</string>
     <string name="dictate__floating_button_service_enabled">Włączona · dotknij, aby otworzyć ustawienia systemowe</string>
     <string name="dictate__floating_button_service_disabled">Jeszcze nie włączona · dotknij, aby skonfigurować</string>
+    <string name="dictate__floating_button_service_not_running">Włączona, ale nie działa · dotknij, a potem wyłącz i włącz ponownie</string>
     <string name="dictate__floating_button_disclosure_title">Włącz pływający przycisk</string>
     <string name="dictate__floating_button_disclosure_message">Aby pokazać pływający przycisk, Dictate potrzebuje usługi ułatwień dostępu. Wykrywa, kiedy pole tekstowe ma fokus w dowolnej aplikacji — aby przycisk mógł się pojawić — i wstawia rozpoznaną mowę do tego pola. Dictate odczytuje tylko pole z fokusem, aby umieścić tekst; nie zbiera, nie przechowuje ani nie udostępnia innej zawartości ekranu.\n\nNa następnym ekranie znajdź „Pływający przycisk Dictate” i włącz go.</string>
     <string name="dictate__floating_button_disclosure_continue">Otwórz ustawienia</string>
@@ -1337,6 +1342,8 @@
     <string name="dictate__interrupted_recording">Przerwano ({time})</string>
     <string name="dictate__transcription_stopped">Zatrzymano, nagranie zachowane</string>
     <string name="dictate__transcription_stopped_in_history">Zatrzymano, nagranie jest w Historii</string>
+    <string name="dictate__longform_incomplete">Część nie została przepisana</string>
+    <string name="dictate__longform_incomplete_in_history">Tekst niepełny, nagranie jest w Historii</string>
     <string name="dictate__providers_summary_both">Transkrypcja: {transcription} · Przeredagowanie: {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">Zachowuje ostatnie dyktowanie, aby pływający przycisk mógł je cofnąć, a klasyczny układ wstawić ponownie.</string>
     <string name="dictate__remember_last_dictation_title">Zapamiętaj ostatnie dyktowanie</string>
@@ -2613,8 +2620,8 @@
     <string name="sticker__source_hint">To punkty wyjścia, nie gwarancje — jeśli folderu nie ma, wybór otworzy się jak zwykle. Aplikacje, które trzymają naklejki dla siebie, jak klawiatura Samsunga, można tylko udostępnić do Dictate.</string>
     <string name="sticker__import_progress">Kopiowanie {done} z {total}</string>
     <string name="sticker__import_cancel">Dotknij, aby zatrzymać. To, co skopiowane, zostaje.</string>
-    <string name="sticker__refused_declares_nothing">Ta aplikacja nie przyjmuje obrazów z klawiatury — skopiowano do schowka, przytrzymaj, aby wkleić</string>
-    <string name="sticker__refused_accepts_only">Ta aplikacja przyjmuje tylko {accepted}, a ta naklejka to {own} — skopiowano do schowka, przytrzymaj, aby wkleić</string>
+    <string name="sticker__refused_declares_nothing">Skopiowano — przytrzymaj, aby wkleić. Ta aplikacja nie przyjmuje obrazów z klawiatury.</string>
+    <string name="sticker__refused_accepts_only">Skopiowano — przytrzymaj, aby wkleić. Ta aplikacja przyjmuje tylko {accepted}, a ta naklejka to {own}.</string>
     <string name="sticker__move_to_pack">Przenieś do pakietu</string>
     <string name="sticker__pack_none">Bez pakietu</string>
     <string name="sticker__move_failed">Nie udało się przenieść naklejki</string>

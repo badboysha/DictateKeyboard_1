@@ -498,6 +498,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">长按延迟</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">空格键返回字母</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">在符号或数字布局中，空格键返回字母键盘。</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">回车键作为按键发送</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">适用于终端：回车键执行当前行。长按可换行。</string>
+    <string name="settings__search__keywords__enter_key_press">终端 Termius Termux SSH 命令行 控制台 回车键 Enter Return 执行 发送</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">无痕模式指示器</string>
     <!-- Smartbar strings -->
     <string name="settings__smartbar__title" comment="Title of Smartbar screen">智能栏</string>
@@ -771,6 +774,7 @@
     <string name="clip__paste_item">粘贴</string>
     <string name="clip__back_to_text_input">返回文本输入</string>
     <string name="clip__cant_paste">此应用不允许粘贴此内容。</string>
+    <string name="clip__media_copied_to_clipboard">已复制 — 长按即可粘贴。此应用不接受来自键盘的图片。</string>
     <string name="clipboard__cleared_primary_clip">已清除主要剪贴板条目</string>
     <string name="clipboard__cleared_history">已清除历史记录</string>
     <string name="clipboard__cleared_full_history">已清除全部历史记录</string>
@@ -1258,6 +1262,7 @@
     <string name="dictate__floating_button_service_title">无障碍服务</string>
     <string name="dictate__floating_button_service_enabled">已启用 · 点按以打开系统设置</string>
     <string name="dictate__floating_button_service_disabled">尚未启用 · 点按以设置</string>
+    <string name="dictate__floating_button_service_not_running">已启用但未运行 · 点按后将其关闭再重新开启</string>
     <string name="dictate__floating_button_disclosure_title">启用悬浮按钮</string>
     <string name="dictate__floating_button_disclosure_message">若要显示悬浮按钮，Dictate 需要无障碍服务。它会检测任意应用中文本框何时获得焦点（以便按钮可以出现），并将转写的语音插入该文本框。Dictate 仅读取获得焦点的文本框，以便放置您的文本；它不会收集、存储或分享任何其他屏幕内容。\n\n在下一个屏幕中，找到“Dictate 悬浮按钮”并将其开启。</string>
     <string name="dictate__floating_button_disclosure_continue">打开设置</string>
@@ -1315,6 +1320,8 @@
     <string name="dictate__interrupted_recording">已中断（{time}）</string>
     <string name="dictate__transcription_stopped">已停止，录音已保留</string>
     <string name="dictate__transcription_stopped_in_history">已停止，录音在历史中</string>
+    <string name="dictate__longform_incomplete">部分内容未能转写</string>
+    <string name="dictate__longform_incomplete_in_history">文本不完整，录音在历史中</string>
     <string name="dictate__providers_summary_both">转写：{transcription} · 改写：{rewording}</string>
     <string name="dictate__remember_last_dictation_summary">保留你最近一次的听写，以便悬浮按钮可以撤销它、经典布局可以重新插入它。</string>
     <string name="dictate__remember_last_dictation_title">记住上次听写</string>
@@ -2578,8 +2585,8 @@
     <string name="sticker__source_hint">这些只是起点，不是保证 — 文件夹不存在时，选择器会照常打开。像三星键盘这类把贴纸留给自己的应用，只能分享到 Dictate。</string>
     <string name="sticker__import_progress">正在复制 {done} / {total}</string>
     <string name="sticker__import_cancel">点按即可停止。已复制的会保留。</string>
-    <string name="sticker__refused_declares_nothing">此应用不接受来自键盘的图片 — 已复制到剪贴板，长按即可粘贴</string>
-    <string name="sticker__refused_accepts_only">此应用只接受 {accepted}，而这个贴纸是 {own} — 已复制到剪贴板，长按即可粘贴</string>
+    <string name="sticker__refused_declares_nothing">已复制 — 长按即可粘贴。此应用不接受来自键盘的图片。</string>
+    <string name="sticker__refused_accepts_only">已复制 — 长按即可粘贴。此应用只接受 {accepted}，而这个贴纸是 {own}。</string>
     <string name="sticker__move_to_pack">移动到贴纸包</string>
     <string name="sticker__pack_none">不属于任何包</string>
     <string name="sticker__move_failed">无法移动该贴纸</string>

@@ -470,6 +470,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">キー長押しの遅延時間</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">スペースバーで文字に戻る</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">記号／数字レイアウトで、スペースバーを押すと文字キーボードに戻ります。</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">Enter をキー入力として送信</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">ターミナル向け：Enter で行を実行します。長押しで改行します。</string>
+    <string name="settings__search__keywords__enter_key_press">ターミナル Termius Termux SSH コマンドライン コンソール Enter キー Return 実行 送信</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">シークレットインジケーター</string>
     <!-- Smartbar strings -->
     <string name="settings__smartbar__title" comment="Title of Smartbar screen">スマートバー</string>
@@ -738,6 +741,7 @@
     <string name="clip__paste_item">貼り付け</string>
     <string name="clip__back_to_text_input">テキスト入力に戻る</string>
     <string name="clip__cant_paste">このアプリはこのコンテンツの貼り付けを許可していません。</string>
+    <string name="clip__media_copied_to_clipboard">コピーしました — 長押しで貼り付けられます。このアプリはキーボードからの画像を受け付けません。</string>
     <string name="clipboard__cleared_primary_clip">メインクリップを消去しました</string>
     <string name="clipboard__cleared_history">履歴を消去しました</string>
     <string name="clipboard__cleared_full_history">全履歴を消去しました</string>
@@ -1198,6 +1202,7 @@
     <string name="dictate__floating_button_service_title">ユーザー補助サービス</string>
     <string name="dictate__floating_button_service_enabled">有効 · タップしてシステム設定を開く</string>
     <string name="dictate__floating_button_service_disabled">まだ有効ではありません · タップして設定</string>
+    <string name="dictate__floating_button_service_not_running">有効ですが停止中 · タップしてオフにし、もう一度オンにしてください</string>
     <string name="dictate__floating_button_disclosure_title">フローティングボタンを有効にする</string>
     <string name="dictate__floating_button_disclosure_message">フローティングボタンを表示するには、Dictate にユーザー補助サービスが必要です。任意のアプリでテキスト欄がフォーカスされたことを検出し（ボタンを表示できるように）、文字起こしした音声をその欄に挿入します。Dictate はテキストを配置するためにフォーカス中の欄のみを読み取り、その他の画面の内容を収集・保存・共有することはありません。\n\n次の画面で「Dictate のフローティングボタン」を見つけてオンにしてください。</string>
     <string name="dictate__floating_button_disclosure_continue">設定を開く</string>
@@ -1255,6 +1260,8 @@
     <string name="dictate__interrupted_recording">中断されました ({time})</string>
     <string name="dictate__transcription_stopped">停止しました。録音は保持済み</string>
     <string name="dictate__transcription_stopped_in_history">停止しました。録音は履歴にあります</string>
+    <string name="dictate__longform_incomplete">一部が文字起こしされませんでした</string>
+    <string name="dictate__longform_incomplete_in_history">テキストが不完全です。録音は履歴にあります</string>
     <string name="dictate__providers_summary_both">文字起こし: {transcription} · 言い換え: {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">直前の音声入力を保持し、フローティングボタンで取り消したり、クラシックレイアウトで再挿入したりできるようにします。</string>
     <string name="dictate__remember_last_dictation_title">最後の音声入力を記憶</string>
@@ -2519,8 +2526,8 @@
     <string name="sticker__source_hint">これは出発点であって保証ではありません — フォルダがなければ、選択画面はいつもの場所で開きます。Samsung のキーボードのようにステッカーを外に出さないアプリは、Dictate に共有するしかありません。</string>
     <string name="sticker__import_progress">コピー中 {done} / {total}</string>
     <string name="sticker__import_cancel">タップで停止します。コピー済みのものは残ります。</string>
-    <string name="sticker__refused_declares_nothing">このアプリはキーボードからの画像を受け付けません — クリップボードにコピーしました。長押しで貼り付けられます</string>
-    <string name="sticker__refused_accepts_only">このアプリは {accepted} のみ受け付けます。このステッカーは {own} です — クリップボードにコピーしました。長押しで貼り付けられます</string>
+    <string name="sticker__refused_declares_nothing">コピーしました — 長押しで貼り付けられます。このアプリはキーボードからの画像を受け付けません。</string>
+    <string name="sticker__refused_accepts_only">コピーしました — 長押しで貼り付けられます。このアプリは {accepted} のみ受け付けます。このステッカーは {own} です。</string>
     <string name="sticker__move_to_pack">パックに移動</string>
     <string name="sticker__pack_none">パックなし</string>
     <string name="sticker__move_failed">ステッカーを移動できませんでした</string>

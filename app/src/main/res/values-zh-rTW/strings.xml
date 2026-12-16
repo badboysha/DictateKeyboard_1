@@ -129,8 +129,8 @@
     <string name="sticker__source_hint" comment="Note under the list; explains why some apps are missing from it">這些只是起點，並不保證存在 —— 若找不到對應的資料夾，檔案選擇器仍會照常開啟。像三星鍵盤這類把貼圖藏在自己專用空間的應用程式，只能用分享的方式傳到 Dictate。</string>
     <string name="sticker__import_progress" comment="Preference title while copying; {done} of {total} files handled">正在複製 {done} / {total}</string>
     <string name="sticker__import_cancel" comment="Preference summary while copying; tapping stops it">點一下即可停止。已複製的內容會保留。</string>
-    <string name="sticker__refused_declares_nothing" comment="Toast when the target app accepts no rich content at all">這個應用程式不接受鍵盤傳送的圖片 —— 已複製到剪貼簿，長按即可貼上</string>
-    <string name="sticker__refused_accepts_only" comment="Toast naming the formats the app accepts; {accepted} is a list of types, {own} the sticker\'s own">這個應用程式只接受 {accepted}，而這個貼圖是 {own} —— 已複製到剪貼簿，長按即可貼上</string>
+    <string name="sticker__refused_declares_nothing" comment="Toast when the target app accepts no rich content at all. What to do comes first: a toast shows two lines, so whatever does not fit is cut off at the end">已複製 —— 長按即可貼上。這個應用程式不接受鍵盤傳送的圖片。</string>
+    <string name="sticker__refused_accepts_only" comment="Toast naming the formats the app accepts; {accepted} is a list of types, {own} the sticker\'s own. What to do comes first: a toast shows two lines, so whatever does not fit is cut off at the end">已複製 —— 長按即可貼上。這個應用程式只接受 {accepted}，而這個貼圖是 {own}。</string>
     <string name="sticker__move_to_pack" comment="Long-press action, moves a sticker into another pack">移到貼圖包</string>
     <string name="sticker__pack_none" comment="Entry that moves a sticker out of every pack, back into the main folder">不放入任何貼圖包</string>
     <string name="sticker__move_failed" comment="Toast when a sticker could not be moved">無法移動貼圖</string>
@@ -696,6 +696,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">長按延遲時間</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">空白鍵回到字母</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">在符號或數字模式下，空白鍵會回到字母鍵盤。</string>
+    <string name="pref__keyboard__enter_sends_key_press__label" comment="Preference title. Enter is pressed like a hardware keyboard's Enter key instead of typing a line break; terminal apps need that to run a command.">Enter 以按鍵送出</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary" comment="Preference summary. Runs the line = a terminal executes what was typed. While this is on, long-pressing Enter offers the line break instead. The settings list shows two lines of a summary at most.">適用於終端機：Enter 會執行這一行。長按可換行。</string>
+    <string name="settings__search__keywords__enter_key_press" comment="NOT SHOWN ANYWHERE — extra search terms that lead to the setting which makes Enter act like a hardware keyboard's Enter key, for terminal apps. Translate as the words people in your language would actually type when looking for it, separated by spaces. Do not translate word for word.">終端機 Termius Termux SSH 命令列 主控台 Enter 鍵 Return 執行 送出</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">無痕指示</string>
 
     <!-- Smartbar strings -->
@@ -1454,6 +1457,7 @@
     <string name="clip__paste_item">貼上</string>
     <string name="clip__back_to_text_input">回到文字輸入</string>
     <string name="clip__cant_paste">這個應用程式不允許貼上這段內容。</string>
+    <string name="clip__media_copied_to_clipboard" comment="Toast when the app refuses an image or video from the clipboard history and it is copied to the system clipboard instead. What to do comes first: a toast shows two lines, so whatever does not fit is cut off at the end">已複製 —— 長按即可貼上。這個應用程式不接受鍵盤傳送的圖片。</string>
     <string name="clipboard__cleared_primary_clip">已清除主要剪貼項目</string>
     <string name="clipboard__cleared_history">已清除紀錄</string>
     <string name="clipboard__cleared_full_history">已清除完整紀錄</string>
@@ -1942,6 +1946,7 @@
     <string name="dictate__floating_button_service_title" comment="Row that leads to the system accessibility settings">無障礙服務</string>
     <string name="dictate__floating_button_service_enabled" comment="Status when the accessibility service is on">已啟用 · 點一下開啟系統設定</string>
     <string name="dictate__floating_button_service_disabled" comment="Status when the accessibility service is off">尚未啟用 · 點一下進行設定</string>
+    <string name="dictate__floating_button_service_not_running" comment="Status when the accessibility service is switched on in the system settings but Android does not run it (after a force-stop or a crash); switching it off and on starts it again">已啟用但未執行 · 點一下後將其關閉再重新開啟</string>
     <string name="dictate__floating_button_disclosure_title" comment="Title of the prominent-disclosure dialog before enabling the accessibility service">啟用浮動按鈕</string>
     <string name="dictate__floating_button_disclosure_message" comment="Prominent disclosure shown before sending the user to the accessibility settings">為了顯示浮動按鈕，Dictate 需要無障礙服務。它會偵測任何應用程式中文字欄位是否取得焦點 —— 讓按鈕得以出現 —— 並把你轉錄出來的語音插入該欄位。Dictate 只會讀取取得焦點的欄位，以便把文字放在游標位置；它不會收集、儲存或分享其他畫面內容。\n\n在下一個畫面中，找到「Dictate 浮動按鈕」並開啟它。</string>
     <string name="dictate__floating_button_disclosure_continue" comment="Confirm button that opens the system accessibility settings">開啟設定</string>
@@ -2113,6 +2118,8 @@
     <string name="dictate__interrupted_recording" comment="Smartbar chip shown when the keyboard was closed mid-recording; {time} is the captured length like 0:42. Kept short: the Smartbar has room for two short lines at most.">已中斷（{time}）</string>
     <string name="dictate__transcription_stopped" comment="Smartbar chip after the user stopped a transcription that was still waiting for the server (#437). The recording is kept and the chip has buttons to send it again or drop it. Also read out in a toast from the floating button, followed by ' — tap to retry'. Kept short: the Smartbar has room for two short lines at most.">已停止，已保留錄音</string>
     <string name="dictate__transcription_stopped_in_history" comment="Short notice after the user stopped a transcription while the resend button is switched off, when the recording is in the dictation history (#437). 'History' is the name of the history screen. Kept short: the Smartbar has room for two short lines at most.">已停止，錄音在紀錄中</string>
+    <string name="dictate__longform_incomplete" comment="Smartbar notice after a long-form dictation of which some parts were not transcribed (a connection failure, or the user stopped while parts were still being transcribed). What did come through was inserted; the recording could not be kept (history off, or a password field). Kept short: the Smartbar has room for two short lines at most.">部分內容未能轉寫</string>
+    <string name="dictate__longform_incomplete_in_history" comment="Smartbar notice after a long-form dictation of which some parts were not transcribed. What did come through was inserted, and the whole recording is in the dictation history, where it can be transcribed again. 'History' is the name of the history screen. Kept short: the Smartbar has room for two short lines at most.">文字不完整，錄音在紀錄中</string>
     <string name="dictate__action_continue_recording" comment="Content description for the button that resumes recording on top of an interrupted recording">繼續錄音</string>
     <string name="dictate__a11y_mic_hold_local" comment="Spoken by a screen reader as the long-press action of the Smartbar mic while a recording or a cloud transcription is running: it transcribes this recording with the on-device model instead">在這台裝置上轉錄</string>
     <string name="smartbar__a11y_show_actions" comment="Spoken by a screen reader for the arrow at the edge of the Smartbar while it shows word suggestions: tapping it shows the action buttons instead">顯示動作</string>

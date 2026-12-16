@@ -398,6 +398,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Ritardo lunga pressione tasti</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">La barra spaziatrice torna alle lettere</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">Nel layout dei simboli o numeri, la barra spaziatrice torna alla tastiera delle lettere.</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">Invio come pressione del tasto</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">Per i terminali: Invio esegue la riga. Tieni premuto per andare a capo.</string>
+    <string name="settings__search__keywords__enter_key_press">terminale Termius Termux SSH riga di comando console tasto Invio Enter Return eseguire inviare</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Indicatore in incognito</string>
     <!-- Smartbar strings -->
     <string name="settings__smartbar__title" comment="Title of Smartbar screen">Smartbar</string>
@@ -655,6 +658,7 @@
     <string name="clip__paste_item">Incolla</string>
     <string name="clip__back_to_text_input">Torna all\'immissione di testo</string>
     <string name="clip__cant_paste">Questa app non permette di incollare questo contenuto.</string>
+    <string name="clip__media_copied_to_clipboard">Copiato: tieni premuto per incollare. Questa app non accetta immagini dalla tastiera.</string>
     <string name="clipboard__cleared_primary_clip">Clip principale cancellata</string>
     <string name="clipboard__cleared_history">Cronologia cancellata</string>
     <string name="clipboard__cleared_full_history">Tutta la cronologia cancellata</string>
@@ -1049,6 +1053,7 @@
     <string name="dictate__floating_button_service_title">Servizio di accessibilità</string>
     <string name="dictate__floating_button_service_enabled">Attivo · tocca per aprire le impostazioni di sistema</string>
     <string name="dictate__floating_button_service_disabled">Non ancora attivo · tocca per configurare</string>
+    <string name="dictate__floating_button_service_not_running">Attivo, ma non in esecuzione · tocca, poi disattivalo e riattivalo</string>
     <string name="dictate__floating_button_disclosure_title">Attiva il pulsante flottante</string>
     <string name="dictate__floating_button_disclosure_message">Per mostrare il pulsante flottante, Dictate ha bisogno del servizio di accessibilità. Rileva quando un campo di testo è a fuoco in qualsiasi app — così il pulsante può comparire — e inserisce il tuo parlato trascritto in quel campo. Dictate legge solo il campo a fuoco per inserire il testo; non raccoglie, memorizza né condivide altri contenuti dello schermo.\n\nNella schermata successiva, trova «Pulsante flottante di Dictate» e attivalo.</string>
     <string name="dictate__floating_button_disclosure_continue">Apri impostazioni</string>
@@ -1106,6 +1111,8 @@
     <string name="dictate__interrupted_recording">Interrotto ({time})</string>
     <string name="dictate__transcription_stopped">Fermato, registrazione conservata</string>
     <string name="dictate__transcription_stopped_in_history">Fermato, registrazione in Cronologia</string>
+    <string name="dictate__longform_incomplete">Una parte non è stata trascritta</string>
+    <string name="dictate__longform_incomplete_in_history">Testo incompleto, registrazione in Cronologia</string>
     <string name="dictate__providers_summary_both">Trascrizione: {transcription} · Riformulazione: {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">Conserva l’ultima dettatura così il pulsante flottante può annullarla e il layout classico può reinserirla.</string>
     <string name="dictate__remember_last_dictation_title">Ricorda ultima dettatura</string>
@@ -2376,8 +2383,8 @@
     <string name="sticker__source_hint">Sono punti di partenza, non garanzie: se la cartella non c\'è, il selettore si apre come sempre. Le app che tengono per sé i propri adesivi, come la tastiera Samsung, possono solo condividerli con Dictate.</string>
     <string name="sticker__import_progress">Copia {done} di {total}</string>
     <string name="sticker__import_cancel">Tocca per fermare. Ciò che è stato copiato resta.</string>
-    <string name="sticker__refused_declares_nothing">Questa app non accetta immagini dalla tastiera: copiato negli appunti, tieni premuto per incollare</string>
-    <string name="sticker__refused_accepts_only">Questa app accetta solo {accepted}, questo adesivo è {own}: copiato negli appunti, tieni premuto per incollare</string>
+    <string name="sticker__refused_declares_nothing">Copiato: tieni premuto per incollare. Questa app non accetta immagini dalla tastiera.</string>
+    <string name="sticker__refused_accepts_only">Copiato: tieni premuto per incollare. Questa app accetta solo {accepted}, questo adesivo è {own}.</string>
     <string name="sticker__move_to_pack">Sposta in un pacchetto</string>
     <string name="sticker__pack_none">Nessun pacchetto</string>
     <string name="sticker__move_failed">Non è stato possibile spostare l\'adesivo</string>

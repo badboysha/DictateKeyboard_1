@@ -129,8 +129,8 @@
     <string name="sticker__source_hint" comment="Note under the list; explains why some apps are missing from it">These are starting points, not guarantees — if a folder is not there, the picker opens as usual. Apps that keep their stickers to themselves, such as the Samsung keyboard, can only be shared to Dictate.</string>
     <string name="sticker__import_progress" comment="Preference title while copying; {done} of {total} files handled">Copying {done} of {total}</string>
     <string name="sticker__import_cancel" comment="Preference summary while copying; tapping stops it">Tap to stop. What has been copied stays.</string>
-    <string name="sticker__refused_declares_nothing" comment="Toast when the target app accepts no rich content at all">This app takes no images from the keyboard — copied to clipboard, long-press to paste</string>
-    <string name="sticker__refused_accepts_only" comment="Toast naming the formats the app accepts; {accepted} is a list of types, {own} the sticker\'s own">This app only takes {accepted}, this sticker is {own} — copied to clipboard, long-press to paste</string>
+    <string name="sticker__refused_declares_nothing" comment="Toast when the target app accepts no rich content at all. What to do comes first: a toast shows two lines, so whatever does not fit is cut off at the end">Copied — long-press to paste. This app takes no images from the keyboard.</string>
+    <string name="sticker__refused_accepts_only" comment="Toast naming the formats the app accepts; {accepted} is a list of types, {own} the sticker\'s own. What to do comes first: a toast shows two lines, so whatever does not fit is cut off at the end">Copied — long-press to paste. This app only takes {accepted}, this sticker is {own}.</string>
     <string name="sticker__move_to_pack" comment="Long-press action, moves a sticker into another pack">Move to pack</string>
     <string name="sticker__pack_none" comment="Entry that moves a sticker out of every pack, back into the main folder">No pack</string>
     <string name="sticker__move_failed" comment="Toast when a sticker could not be moved">Could not move the sticker</string>
@@ -696,6 +696,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Long key press delay</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Space bar returns to letters</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">In symbols/numbers, the space bar returns to the letters keyboard.</string>
+    <string name="pref__keyboard__enter_sends_key_press__label" comment="Preference title. Enter is pressed like a hardware keyboard's Enter key instead of typing a line break; terminal apps need that to run a command.">Enter as a key press</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary" comment="Preference summary. Runs the line = a terminal executes what was typed. While this is on, long-pressing Enter offers the line break instead. The settings list shows two lines of a summary at most.">For terminals: Enter runs the line. Long-press it for a line break.</string>
+    <string name="settings__search__keywords__enter_key_press" comment="NOT SHOWN ANYWHERE — extra search terms that lead to the setting which makes Enter act like a hardware keyboard's Enter key, for terminal apps. Translate as the words people in your language would actually type when looking for it, separated by spaces. Do not translate word for word.">terminal termius termux ssh command line shell return key carriage return submit run</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Incognito indicator</string>
 
     <!-- Smartbar strings -->
@@ -1456,6 +1459,7 @@
     <string name="clip__paste_item">Paste</string>
     <string name="clip__back_to_text_input">Back to text input</string>
     <string name="clip__cant_paste">This app doesn\'t allow pasting this content.</string>
+    <string name="clip__media_copied_to_clipboard" comment="Toast when the app refuses an image or video from the clipboard history and it is copied to the system clipboard instead. What to do comes first: a toast shows two lines, so whatever does not fit is cut off at the end">Copied — long-press to paste. This app takes no images from the keyboard.</string>
     <string name="clipboard__cleared_primary_clip">Cleared primary clip</string>
     <string name="clipboard__cleared_history">Cleared history</string>
     <string name="clipboard__cleared_full_history">Cleared full history</string>
@@ -1944,6 +1948,7 @@
     <string name="dictate__floating_button_service_title" comment="Row that leads to the system accessibility settings">Accessibility service</string>
     <string name="dictate__floating_button_service_enabled" comment="Status when the accessibility service is on">Enabled · tap to open system settings</string>
     <string name="dictate__floating_button_service_disabled" comment="Status when the accessibility service is off">Not enabled yet · tap to set up</string>
+    <string name="dictate__floating_button_service_not_running" comment="Status when the accessibility service is switched on in the system settings but Android does not run it (after a force-stop or a crash); switching it off and on starts it again">On, but not running · tap, then turn it off and on again</string>
     <string name="dictate__floating_button_disclosure_title" comment="Title of the prominent-disclosure dialog before enabling the accessibility service">Enable the floating button</string>
     <string name="dictate__floating_button_disclosure_message" comment="Prominent disclosure shown before sending the user to the accessibility settings">To show the floating button, Dictate needs the accessibility service. It detects when a text field is focused in any app — so the button can appear — and inserts your transcribed speech into that field. Dictate only reads the focused field to place your text; it does not collect, store or share other screen content.\n\nOn the next screen, find “Dictate floating button” and turn it on.</string>
     <string name="dictate__floating_button_disclosure_continue" comment="Confirm button that opens the system accessibility settings">Open settings</string>
@@ -2115,6 +2120,8 @@
     <string name="dictate__interrupted_recording" comment="Smartbar chip shown when the keyboard was closed mid-recording; {time} is the captured length like 0:42. Kept short: the Smartbar has room for two short lines at most.">Interrupted ({time})</string>
     <string name="dictate__transcription_stopped" comment="Smartbar chip after the user stopped a transcription that was still waiting for the server (#437). The recording is kept and the chip has buttons to send it again or drop it. Also read out in a toast from the floating button, followed by ' — tap to retry'. Kept short: the Smartbar has room for two short lines at most.">Stopped, recording kept</string>
     <string name="dictate__transcription_stopped_in_history" comment="Short notice after the user stopped a transcription while the resend button is switched off, when the recording is in the dictation history (#437). 'History' is the name of the history screen. Kept short: the Smartbar has room for two short lines at most.">Stopped, recording in History</string>
+    <string name="dictate__longform_incomplete" comment="Smartbar notice after a long-form dictation of which some parts were not transcribed (a connection failure, or the user stopped while parts were still being transcribed). What did come through was inserted; the recording could not be kept (history off, or a password field). Kept short: the Smartbar has room for two short lines at most.">Some of it was not transcribed</string>
+    <string name="dictate__longform_incomplete_in_history" comment="Smartbar notice after a long-form dictation of which some parts were not transcribed. What did come through was inserted, and the whole recording is in the dictation history, where it can be transcribed again. 'History' is the name of the history screen. Kept short: the Smartbar has room for two short lines at most.">Text incomplete, recording in History</string>
     <string name="dictate__action_continue_recording" comment="Content description for the button that resumes recording on top of an interrupted recording">Continue recording</string>
     <string name="dictate__a11y_mic_hold_local" comment="Spoken by a screen reader as the long-press action of the Smartbar mic while a recording or a cloud transcription is running: it transcribes this recording with the on-device model instead">Transcribe on this device</string>
     <string name="smartbar__a11y_show_actions" comment="Spoken by a screen reader for the arrow at the edge of the Smartbar while it shows word suggestions: tapping it shows the action buttons instead">Show actions</string>

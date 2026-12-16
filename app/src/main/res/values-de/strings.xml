@@ -411,6 +411,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Verzögerung bei langem Tastendruck</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Leertaste kehrt zu Buchstaben zurück</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">Im Symbol- oder Zahlenlayout kehrt die Leertaste zur Buchstabentastatur zurück.</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">Enter als Tastendruck</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">Für Terminals: Enter führt die Zeile aus. Lange drücken für einen Zeilenumbruch.</string>
+    <string name="settings__search__keywords__enter_key_press">Terminal Termius Termux SSH Kommandozeile Konsole Eingabetaste Return Zeile ausführen absenden</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Inkognito-Indikator</string>
     <!-- Smartbar strings -->
     <string name="settings__smartbar__title" comment="Title of Smartbar screen">Schnellzugriffsleiste</string>
@@ -718,6 +721,7 @@
     <string name="clip__paste_item">Einfügen</string>
     <string name="clip__back_to_text_input">Zurück zur Texteingabe</string>
     <string name="clip__cant_paste">Diese App erlaubt kein Einfügen aus der Zwischenablage.</string>
+    <string name="clip__media_copied_to_clipboard">Kopiert — zum Einfügen lange drücken. Diese App nimmt keine Bilder von der Tastatur an.</string>
     <string name="clipboard__cleared_primary_clip">Aktives Element gelöscht</string>
     <string name="clipboard__cleared_history">Verlauf gelöscht</string>
     <string name="clipboard__cleared_full_history">Kompletten Verlauf gelöscht</string>
@@ -1201,6 +1205,7 @@
     <string name="dictate__floating_button_service_title">Bedienungshilfe-Dienst</string>
     <string name="dictate__floating_button_service_enabled">Aktiviert · tippen, um die Systemeinstellungen zu öffnen</string>
     <string name="dictate__floating_button_service_disabled">Noch nicht aktiviert · tippen, um einzurichten</string>
+    <string name="dictate__floating_button_service_not_running">Aktiviert, läuft aber nicht · tippen, dann aus- und wieder einschalten</string>
     <string name="dictate__floating_button_disclosure_title">Floating-Button aktivieren</string>
     <string name="dictate__floating_button_disclosure_message">Um den schwebenden Button anzuzeigen, benötigt Dictate den Bedienungshilfe-Dienst. Er erkennt, wann in einer beliebigen App ein Textfeld fokussiert wird – damit der Button erscheinen kann – und fügt deine transkribierte Sprache in dieses Feld ein. Dictate liest nur das fokussierte Feld, um deinen Text einzufügen; es sammelt, speichert oder teilt keine anderen Bildschirminhalte.\n\nSuche auf dem nächsten Bildschirm „Dictate Floating-Button\" und schalte ihn ein.</string>
     <string name="dictate__floating_button_disclosure_continue">Einstellungen öffnen</string>
@@ -1308,6 +1313,8 @@
     <string name="dictate__interrupted_recording">Unterbrochen ({time})</string>
     <string name="dictate__transcription_stopped">Gestoppt, Aufnahme behalten</string>
     <string name="dictate__transcription_stopped_in_history">Gestoppt, Aufnahme im Verlauf</string>
+    <string name="dictate__longform_incomplete">Ein Teil wurde nicht transkribiert</string>
+    <string name="dictate__longform_incomplete_in_history">Text unvollständig, Aufnahme im Verlauf</string>
     <string name="dictate__action_continue_recording">Weiter aufnehmen</string>
     <string name="dictate__a11y_mic_hold_local">Auf dem Gerät transkribieren</string>
     <string name="smartbar__a11y_show_actions">Aktionen anzeigen</string>
@@ -2501,8 +2508,8 @@
     <string name="sticker__source_hint">Das sind Startpunkte, keine Zusagen — gibt es den Ordner nicht, öffnet die Auswahl wie gewohnt. Apps, die ihre Sticker für sich behalten, etwa die Samsung-Tastatur, kann man nur zu Dictate teilen.</string>
     <string name="sticker__import_progress">Kopiere {done} von {total}</string>
     <string name="sticker__import_cancel">Zum Anhalten tippen. Was kopiert ist, bleibt.</string>
-    <string name="sticker__refused_declares_nothing">Diese App nimmt keine Bilder von der Tastatur an — in die Zwischenablage kopiert, zum Einfügen lange drücken</string>
-    <string name="sticker__refused_accepts_only">Diese App nimmt nur {accepted}, dieser Sticker ist {own} — in die Zwischenablage kopiert, zum Einfügen lange drücken</string>
+    <string name="sticker__refused_declares_nothing">Kopiert — zum Einfügen lange drücken. Diese App nimmt keine Bilder von der Tastatur an.</string>
+    <string name="sticker__refused_accepts_only">Kopiert — zum Einfügen lange drücken. Diese App nimmt nur {accepted}, dieser Sticker ist {own}.</string>
     <string name="sticker__move_to_pack">In ein Pack verschieben</string>
     <string name="sticker__pack_none">Kein Pack</string>
     <string name="sticker__move_failed">Sticker konnte nicht verschoben werden</string>

@@ -395,6 +395,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Retard de la premuda de tecla llarga</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">L\'espai torna a les lletres</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">En la disposició de símbols/números, l\'espai torna al teclat de lletres.</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">Retorn com a pulsació de tecla</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">Per a terminals: Retorn executa la línia. Manteniu premut per a un salt de línia.</string>
+    <string name="settings__search__keywords__enter_key_press">terminal Termius Termux SSH línia d’ordres consola tecla de retorn Enter Return executar enviar</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Indicador d\'incògnit</string>
     <!-- Smartbar strings -->
     <string name="settings__smartbar__title" comment="Title of Smartbar screen">Barra intel·ligent</string>
@@ -664,6 +667,7 @@
     <string name="clip__paste_item">Enganxa</string>
     <string name="clip__back_to_text_input">Torna a l\'entrada de text</string>
     <string name="clip__cant_paste">Aquesta aplicació no permet enganxar aquest contingut.</string>
+    <string name="clip__media_copied_to_clipboard">S\'ha copiat: manteniu premut per enganxar. Aquesta aplicació no accepta imatges del teclat.</string>
     <string name="clipboard__cleared_primary_clip">S\'ha suprimit el clip principal</string>
     <string name="clipboard__cleared_history">S\'ha suprimit l\'historial</string>
     <string name="clipboard__cleared_full_history">S\'ha suprimit tot l\'historial</string>
@@ -1133,6 +1137,7 @@
     <string name="dictate__floating_button_service_title">Servei d’accessibilitat</string>
     <string name="dictate__floating_button_service_enabled">Activat · toca per obrir la configuració del sistema</string>
     <string name="dictate__floating_button_service_disabled">Encara no activat · toca per configurar</string>
+    <string name="dictate__floating_button_service_not_running">Activat, però no funciona · toca, desactiva-ho i torna-ho a activar</string>
     <string name="dictate__floating_button_disclosure_title">Activa el botó flotant</string>
     <string name="dictate__floating_button_disclosure_message">Per mostrar el botó flotant, Dictate necessita el servei d’accessibilitat. Detecta quan un camp de text té el focus en qualsevol aplicació — perquè el botó pugui aparèixer — i insereix la teva parla transcrita en aquest camp. Dictate només llegeix el camp enfocat per col·locar el teu text; no recopila, emmagatzema ni comparteix cap altre contingut de la pantalla.\n\nA la pantalla següent, busca «Botó flotant de Dictate» i activa’l.</string>
     <string name="dictate__floating_button_disclosure_continue">Obre la configuració</string>
@@ -1190,6 +1195,8 @@
     <string name="dictate__interrupted_recording">Interromput ({time})</string>
     <string name="dictate__transcription_stopped">Aturat, enregistrament conservat</string>
     <string name="dictate__transcription_stopped_in_history">Aturat, enregistrament a l’Historial</string>
+    <string name="dictate__longform_incomplete">Una part no s’ha transcrit</string>
+    <string name="dictate__longform_incomplete_in_history">Text incomplet, enregistrament a l’Historial</string>
     <string name="dictate__providers_summary_both">Transcripció: {transcription} · Reformulació: {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">Conserva l\'últim dictat perquè el botó flotant el pugui desfer i la disposició clàssica el pugui tornar a inserir.</string>
     <string name="dictate__remember_last_dictation_title">Recorda l’últim dictat</string>
@@ -2458,8 +2465,8 @@
     <string name="sticker__source_hint">Són punts de partida, no garanties: si la carpeta no hi és, el selector s\'obre com sempre. Les aplicacions que es guarden els adhesius per a elles, com el teclat de Samsung, només els poden compartir amb Dictate.</string>
     <string name="sticker__import_progress">Copiant {done} de {total}</string>
     <string name="sticker__import_cancel">Toqueu per aturar. El que s\'ha copiat es queda.</string>
-    <string name="sticker__refused_declares_nothing">Aquesta aplicació no accepta imatges del teclat: s\'ha copiat al porta-retalls, manteniu premut per enganxar</string>
-    <string name="sticker__refused_accepts_only">Aquesta aplicació només accepta {accepted} i aquest adhesiu és {own}: s\'ha copiat al porta-retalls, manteniu premut per enganxar</string>
+    <string name="sticker__refused_declares_nothing">S\'ha copiat: manteniu premut per enganxar. Aquesta aplicació no accepta imatges del teclat.</string>
+    <string name="sticker__refused_accepts_only">S\'ha copiat: manteniu premut per enganxar. Aquesta aplicació només accepta {accepted} i aquest adhesiu és {own}.</string>
     <string name="sticker__move_to_pack">Mou a un paquet</string>
     <string name="sticker__pack_none">Sense paquet</string>
     <string name="sticker__move_failed">No s\'ha pogut moure l\'adhesiu</string>

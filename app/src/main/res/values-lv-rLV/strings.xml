@@ -450,6 +450,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Ilgas taustiņa piespiešanas aizture</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Atstarpes taustiņš atgriežas pie burtiem</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">Zīmju vai ciparu izkārtojumā atstarpes taustiņš atgriežas pie burtu tastatūras.</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">Enter kā taustiņa nospiešana</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">Termināļiem: Enter izpilda rindu. Turiet nospiestu, lai pārietu jaunā rindā.</string>
+    <string name="settings__search__keywords__enter_key_press">terminālis Termius Termux SSH komandrinda konsole Enter taustiņš Return izpildīt sūtīt</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Slepenības rādītājs</string>
     <!-- Smartbar strings -->
     <string name="settings__smartbar__title" comment="Title of Smartbar screen">Viedjosla</string>
@@ -724,6 +727,7 @@
     <string name="clip__paste_item">Ielīmēt</string>
     <string name="clip__back_to_text_input">Atgriezties pie teksta ievades</string>
     <string name="clip__cant_paste">Pašreizējā lietotne neļauj ielīmēt šo saturu.</string>
+    <string name="clip__media_copied_to_clipboard">Nokopēts — turiet nospiestu, lai ielīmētu. Šī lietotne nepieņem attēlus no tastatūras.</string>
     <string name="clipboard__cleared_primary_clip">Galvenais vienums notīrīts</string>
     <string name="clipboard__cleared_history">Vēsture notīrīta</string>
     <string name="clipboard__cleared_full_history">Visa vēsture notīrīta</string>
@@ -1208,6 +1212,7 @@
     <string name="dictate__floating_button_service_title">Pieejamības pakalpojums</string>
     <string name="dictate__floating_button_service_enabled">Iespējots · pieskarieties, lai atvērtu sistēmas iestatījumus</string>
     <string name="dictate__floating_button_service_disabled">Vēl nav iespējots · pieskarieties, lai iestatītu</string>
+    <string name="dictate__floating_button_service_not_running">Iespējots, bet nedarbojas · pieskarieties, tad izslēdziet un atkal ieslēdziet</string>
     <string name="dictate__floating_button_disclosure_title">Iespējot peldošo pogu</string>
     <string name="dictate__floating_button_disclosure_message">Lai parādītu peldošo pogu, Dictate ir nepieciešams pieejamības pakalpojums. Tas nosaka, kad teksta lauks ir fokusēts jebkurā lietotnē — lai poga varētu parādīties — un ievieto jūsu transkribēto runu šajā laukā. Dictate nolasa tikai fokusēto lauku, lai novietotu jūsu tekstu; tas nevāc, neuzglabā un nekopīgo citu ekrāna saturu.\n\nNākamajā ekrānā atrodiet «Dictate peldošā poga» un ieslēdziet to.</string>
     <string name="dictate__floating_button_disclosure_continue">Atvērt iestatījumus</string>
@@ -1265,6 +1270,8 @@
     <string name="dictate__interrupted_recording">Pārtraukts ({time})</string>
     <string name="dictate__transcription_stopped">Apturēts, ieraksts saglabāts</string>
     <string name="dictate__transcription_stopped_in_history">Apturēts, ieraksts ir Vēsturē</string>
+    <string name="dictate__longform_incomplete">Daļa netika transkribēta</string>
+    <string name="dictate__longform_incomplete_in_history">Teksts nav pilnīgs, ieraksts ir Vēsturē</string>
     <string name="dictate__providers_summary_both">Transkripcija: {transcription} · Pārformulēšana: {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">Saglabā jūsu pēdējo diktātu, lai peldošā poga to varētu atsaukt un klasiskais izkārtojums — ievietot atkārtoti.</string>
     <string name="dictate__remember_last_dictation_title">Atcerēties pēdējo diktātu</string>
@@ -2537,8 +2544,8 @@
     <string name="sticker__source_hint">Tie ir sākumpunkti, nevis garantijas — ja mapes nav, izvēle atveras kā parasti. Lietotnes, kas savas uzlīmes patur sev, piemēram, Samsung tastatūra, tās var tikai kopīgot ar Dictate.</string>
     <string name="sticker__import_progress">Kopē {done} no {total}</string>
     <string name="sticker__import_cancel">Pieskarieties, lai apturētu. Nokopētais paliek.</string>
-    <string name="sticker__refused_declares_nothing">Šī lietotne nepieņem attēlus no tastatūras — nokopēts starpliktuvē, turiet nospiestu, lai ielīmētu</string>
-    <string name="sticker__refused_accepts_only">Šī lietotne pieņem tikai {accepted}, bet šī uzlīme ir {own} — nokopēts starpliktuvē, turiet nospiestu, lai ielīmētu</string>
+    <string name="sticker__refused_declares_nothing">Nokopēts — turiet nospiestu, lai ielīmētu. Šī lietotne nepieņem attēlus no tastatūras.</string>
+    <string name="sticker__refused_accepts_only">Nokopēts — turiet nospiestu, lai ielīmētu. Šī lietotne pieņem tikai {accepted}, bet šī uzlīme ir {own}.</string>
     <string name="sticker__move_to_pack">Pārvietot uz paku</string>
     <string name="sticker__pack_none">Bez pakas</string>
     <string name="sticker__move_failed">Uzlīmi neizdevās pārvietot</string>

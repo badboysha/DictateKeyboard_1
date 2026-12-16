@@ -420,6 +420,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Lange toetsaanslagvertraging</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Spatiebalk keert terug naar letters</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">In de symbolen-/cijferindeling keert de spatiebalk terug naar het lettertoetsenbord.</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">Enter als toetsaanslag</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">Voor terminals: Enter voert de regel uit. Lang indrukken voor een regeleinde.</string>
+    <string name="settings__search__keywords__enter_key_press">terminal Termius Termux SSH opdrachtregel console Enter-toets Return uitvoeren verzenden</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Incognito-indicator</string>
     <!-- Smartbar strings -->
     <string name="settings__smartbar__title" comment="Title of Smartbar screen">Slimme Balk</string>
@@ -693,6 +696,7 @@
     <string name="clip__paste_item">Plaatsen</string>
     <string name="clip__back_to_text_input">Terug naar tekstinvoer</string>
     <string name="clip__cant_paste">Deze app laat niet toe om deze inhoud te plakken.</string>
+    <string name="clip__media_copied_to_clipboard">Gekopieerd — lang indrukken om te plakken. Deze app accepteert geen afbeeldingen van het toetsenbord.</string>
     <string name="clipboard__cleared_primary_clip">Primaire clip gewist</string>
     <string name="clipboard__cleared_history">Geschiedenis gewist</string>
     <string name="clipboard__cleared_full_history">Volledige geschiedenis gewist</string>
@@ -1165,6 +1169,7 @@
     <string name="dictate__floating_button_service_title">Toegankelijkheidsservice</string>
     <string name="dictate__floating_button_service_enabled">Ingeschakeld · tik om systeeminstellingen te openen</string>
     <string name="dictate__floating_button_service_disabled">Nog niet ingeschakeld · tik om in te stellen</string>
+    <string name="dictate__floating_button_service_not_running">Ingeschakeld, maar niet actief · tik en zet het uit en weer aan</string>
     <string name="dictate__floating_button_disclosure_title">De zwevende knop inschakelen</string>
     <string name="dictate__floating_button_disclosure_message">Om de zwevende knop te tonen heeft Dictate de toegankelijkheidsservice nodig. Deze detecteert wanneer een tekstveld de focus heeft in een willekeurige app — zodat de knop kan verschijnen — en voegt je getranscribeerde spraak in dat veld in. Dictate leest alleen het gefocuste veld om je tekst te plaatsen; het verzamelt, bewaart of deelt geen andere scherminhoud.\n\nZoek op het volgende scherm “Zwevende knop van Dictate” en schakel deze in.</string>
     <string name="dictate__floating_button_disclosure_continue">Instellingen openen</string>
@@ -1222,6 +1227,8 @@
     <string name="dictate__interrupted_recording">Onderbroken ({time})</string>
     <string name="dictate__transcription_stopped">Gestopt, opname bewaard</string>
     <string name="dictate__transcription_stopped_in_history">Gestopt, opname staat in Geschiedenis</string>
+    <string name="dictate__longform_incomplete">Een deel is niet getranscribeerd</string>
+    <string name="dictate__longform_incomplete_in_history">Tekst onvolledig, opname staat in Geschiedenis</string>
     <string name="dictate__providers_summary_both">Transcriptie: {transcription} · Herformulering: {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">Bewaart je laatste dictaat zodat de zwevende knop het ongedaan kan maken en de klassieke lay-out het opnieuw kan invoegen.</string>
     <string name="dictate__remember_last_dictation_title">Laatste dictaat onthouden</string>
@@ -2490,8 +2497,8 @@
     <string name="sticker__source_hint">Dit zijn startpunten, geen garanties — is de map er niet, dan opent de kiezer zoals altijd. Apps die hun stickers voor zichzelf houden, zoals het Samsung-toetsenbord, kun je alleen naar Dictate delen.</string>
     <string name="sticker__import_progress">Kopiëren {done} van {total}</string>
     <string name="sticker__import_cancel">Tik om te stoppen. Wat gekopieerd is, blijft.</string>
-    <string name="sticker__refused_declares_nothing">Deze app accepteert geen afbeeldingen van het toetsenbord — gekopieerd naar het klembord, lang indrukken om te plakken</string>
-    <string name="sticker__refused_accepts_only">Deze app accepteert alleen {accepted}, deze sticker is {own} — gekopieerd naar het klembord, lang indrukken om te plakken</string>
+    <string name="sticker__refused_declares_nothing">Gekopieerd — lang indrukken om te plakken. Deze app accepteert geen afbeeldingen van het toetsenbord.</string>
+    <string name="sticker__refused_accepts_only">Gekopieerd — lang indrukken om te plakken. Deze app accepteert alleen {accepted}, deze sticker is {own}.</string>
     <string name="sticker__move_to_pack">Naar pakket verplaatsen</string>
     <string name="sticker__pack_none">Geen pakket</string>
     <string name="sticker__move_failed">Sticker kon niet worden verplaatst</string>

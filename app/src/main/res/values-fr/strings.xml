@@ -424,6 +424,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Délai d\'appui prolongé</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Espace revient aux lettres</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">Dans la disposition symboles/chiffres, la barre d\'espace revient au clavier des lettres.</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">Entrée comme appui de touche</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">Pour les terminaux : Entrée exécute la ligne. Appui long pour un saut de ligne.</string>
+    <string name="settings__search__keywords__enter_key_press">terminal Termius Termux SSH ligne de commande console touche Entrée Return exécuter envoyer</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Indicateur du mode \"Incognito\"</string>
     <!-- Smartbar strings -->
     <string name="settings__smartbar__title" comment="Title of Smartbar screen">Barre intelligente</string>
@@ -695,6 +698,7 @@
     <string name="clip__paste_item">Coller</string>
     <string name="clip__back_to_text_input">Retour à la saisie de texte</string>
     <string name="clip__cant_paste">Cette app ne permet pas de coller ce contenu.</string>
+    <string name="clip__media_copied_to_clipboard">Copié — appuyez longuement pour coller. Cette application n\'accepte pas d\'images du clavier.</string>
     <string name="clipboard__cleared_primary_clip">Attache principale effacée</string>
     <string name="clipboard__cleared_history">Historique effacé</string>
     <string name="clipboard__cleared_full_history">Historique complet effacé</string>
@@ -1141,6 +1145,7 @@
     <string name="dictate__floating_button_service_title">Service d’accessibilité</string>
     <string name="dictate__floating_button_service_enabled">Activé · touchez pour ouvrir les paramètres système</string>
     <string name="dictate__floating_button_service_disabled">Pas encore activé · touchez pour configurer</string>
+    <string name="dictate__floating_button_service_not_running">Activé, mais ne fonctionne pas · touchez, puis désactivez-le et réactivez-le</string>
     <string name="dictate__floating_button_disclosure_title">Activer le bouton flottant</string>
     <string name="dictate__floating_button_disclosure_message">Pour afficher le bouton flottant, Dictate a besoin du service d’accessibilité. Il détecte quand un champ de texte a le focus dans n’importe quelle application — afin que le bouton puisse apparaître — et insère votre parole transcrite dans ce champ. Dictate lit uniquement le champ ciblé pour placer votre texte ; il ne collecte, ne stocke ni ne partage aucun autre contenu de l’écran.\n\nSur l’écran suivant, trouvez « Bouton flottant de Dictate » et activez-le.</string>
     <string name="dictate__floating_button_disclosure_continue">Ouvrir les paramètres</string>
@@ -1198,6 +1203,8 @@
     <string name="dictate__interrupted_recording">Interrompu ({time})</string>
     <string name="dictate__transcription_stopped">Arrêté, enregistrement conservé</string>
     <string name="dictate__transcription_stopped_in_history">Arrêté, enregistrement dans l’Historique</string>
+    <string name="dictate__longform_incomplete">Une partie n’a pas été transcrite</string>
+    <string name="dictate__longform_incomplete_in_history">Texte incomplet, enregistrement dans l’Historique</string>
     <string name="dictate__providers_summary_both">Transcription : {transcription} · Reformulation : {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">Conserve votre dernière dictée pour que le bouton flottant puisse l’annuler et que la disposition classique puisse la réinsérer.</string>
     <string name="dictate__remember_last_dictation_title">Mémoriser la dernière dictée</string>
@@ -2464,8 +2471,8 @@
     <string name="sticker__source_hint">Ce sont des points de départ, pas des garanties — si le dossier n\'existe pas, le sélecteur s\'ouvre comme d\'habitude. Les applications qui gardent leurs autocollants pour elles, comme le clavier Samsung, ne peuvent que les partager vers Dictate.</string>
     <string name="sticker__import_progress">Copie {done} sur {total}</string>
     <string name="sticker__import_cancel">Appuyez pour arrêter. Ce qui est copié reste.</string>
-    <string name="sticker__refused_declares_nothing">Cette application n\'accepte pas d\'images du clavier — copié dans le presse-papiers, appuyez longuement pour coller</string>
-    <string name="sticker__refused_accepts_only">Cette application n\'accepte que {accepted}, cet autocollant est {own} — copié dans le presse-papiers, appuyez longuement pour coller</string>
+    <string name="sticker__refused_declares_nothing">Copié — appuyez longuement pour coller. Cette application n\'accepte pas d\'images du clavier.</string>
+    <string name="sticker__refused_accepts_only">Copié — appuyez longuement pour coller. Cette application n\'accepte que {accepted}, cet autocollant est {own}.</string>
     <string name="sticker__move_to_pack">Déplacer vers un pack</string>
     <string name="sticker__pack_none">Aucun pack</string>
     <string name="sticker__move_failed">Impossible de déplacer l\'autocollant</string>

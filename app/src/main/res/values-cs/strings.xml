@@ -497,6 +497,9 @@
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Délka dlouhého stisku</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Mezerník se vrátí k písmenům</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__summary" comment="Preference summary">V rozložení symbolů/čísel se mezerník vrátí ke klávesnici s písmeny.</string>
+    <string name="pref__keyboard__enter_sends_key_press__label">Enter jako stisk klávesy</string>
+    <string name="pref__keyboard__enter_sends_key_press__summary">Pro terminály: Enter spustí řádek. Dlouhým stiskem vložíte zalomení řádku.</string>
+    <string name="settings__search__keywords__enter_key_press">terminál Termius Termux SSH příkazový řádek konzole klávesa Enter Return spustit odeslat</string>
     <string name="pref__keyboard__incognito_indicator__label" comment="Preference title">Indikátor anonymního režimu</string>
     <!-- Smartbar strings -->
     <string name="settings__smartbar__title" comment="Title of Smartbar screen">Chytrá lišta</string>
@@ -771,6 +774,7 @@
     <string name="clip__paste_item">Vložit</string>
     <string name="clip__back_to_text_input">Zpět na zadávání textu</string>
     <string name="clip__cant_paste">Tato aplikace neumožňuje vkládání daného obsahu.</string>
+    <string name="clip__media_copied_to_clipboard">Zkopírováno — dlouhým stiskem vložíte. Tato aplikace nepřijímá obrázky z klávesnice.</string>
     <string name="clipboard__cleared_primary_clip">Primární zkopírovaná položka vymazána</string>
     <string name="clipboard__cleared_history">Historie vymazána</string>
     <string name="clipboard__cleared_full_history">Celá historie vymazána</string>
@@ -1279,6 +1283,7 @@
     <string name="dictate__floating_button_service_title">Služba přístupnosti</string>
     <string name="dictate__floating_button_service_enabled">Zapnuto · klepnutím otevřete nastavení systému</string>
     <string name="dictate__floating_button_service_disabled">Zatím nezapnuto · klepnutím nastavíte</string>
+    <string name="dictate__floating_button_service_not_running">Zapnuto, ale neběží · klepněte, pak vypněte a znovu zapněte</string>
     <string name="dictate__floating_button_disclosure_title">Zapnout plovoucí tlačítko</string>
     <string name="dictate__floating_button_disclosure_message">Aby se plovoucí tlačítko zobrazilo, Dictate potřebuje službu přístupnosti. Rozpozná, že je textové pole zaměřené v jakékoli aplikaci — aby se tlačítko mohlo zobrazit — a vloží přepsanou řeč do tohoto pole. Dictate čte pouze zaměřené pole, aby umístil váš text; nesbírá, neukládá ani nesdílí žádný jiný obsah obrazovky.\n\nNa další obrazovce najděte „Plovoucí tlačítko Dictate” a zapněte ho.</string>
     <string name="dictate__floating_button_disclosure_continue">Otevřít nastavení</string>
@@ -1336,6 +1341,8 @@
     <string name="dictate__interrupted_recording">Přerušeno ({time})</string>
     <string name="dictate__transcription_stopped">Zastaveno, nahrávka zachována</string>
     <string name="dictate__transcription_stopped_in_history">Zastaveno, nahrávka je v Historii</string>
+    <string name="dictate__longform_incomplete">Část nebyla přepsána</string>
+    <string name="dictate__longform_incomplete_in_history">Text je neúplný, nahrávka je v Historii</string>
     <string name="dictate__providers_summary_both">Přepis: {transcription} · Přeformulování: {rewording}</string>
     <string name="dictate__remember_last_dictation_summary">Uchová poslední diktát, aby jej plovoucí tlačítko mohlo vrátit zpět a klasické rozvržení znovu vložit.</string>
     <string name="dictate__remember_last_dictation_title">Zapamatovat poslední diktování</string>
@@ -2612,8 +2619,8 @@
     <string name="sticker__source_hint">Jsou to výchozí body, ne záruky — pokud složka neexistuje, výběr se otevře jako obvykle. Aplikace, které si samolepky nechávají pro sebe, třeba klávesnice Samsungu, je umí jen sdílet do Dictate.</string>
     <string name="sticker__import_progress">Kopíruje se {done} z {total}</string>
     <string name="sticker__import_cancel">Klepnutím zastavíte. Co je zkopírované, zůstává.</string>
-    <string name="sticker__refused_declares_nothing">Tato aplikace nepřijímá obrázky z klávesnice — zkopírováno do schránky, dlouhým stiskem vložíte</string>
-    <string name="sticker__refused_accepts_only">Tato aplikace přijímá jen {accepted}, tato samolepka je {own} — zkopírováno do schránky, dlouhým stiskem vložíte</string>
+    <string name="sticker__refused_declares_nothing">Zkopírováno — dlouhým stiskem vložíte. Tato aplikace nepřijímá obrázky z klávesnice.</string>
+    <string name="sticker__refused_accepts_only">Zkopírováno — dlouhým stiskem vložíte. Tato aplikace přijímá jen {accepted}, tato samolepka je {own}.</string>
     <string name="sticker__move_to_pack">Přesunout do balíčku</string>
     <string name="sticker__pack_none">Bez balíčku</string>
     <string name="sticker__move_failed">Samolepku se nepodařilo přesunout</string>
