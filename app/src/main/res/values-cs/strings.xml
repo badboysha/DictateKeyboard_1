@@ -151,7 +151,7 @@
     <string name="settings__search__keywords__momentary_layer">podržet přeject symbol vrstva interpunkce dočasně okamžitě 123 iphone</string>
     <string name="settings__search__keywords__emoji_row">emodži emoji řádek lišta nedávné použité nad klávesnicí rychlý</string>
     <string name="settings__search__keywords__request_timeout">časový limit timeout pomalé čekání spojení sekundy</string>
-    <string name="settings__search__keywords__floating_side_buttons">zpět zrušit pauza pozastavit pokračovat zahodit</string>
+    <string name="settings__search__keywords__floating_side_buttons">zpět zrušit pauza pozastavit pokračovat zahodit mikrofon sluchátka bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Jazyky a rozložení</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">Zobrazovat názvy jazyků v</string>
     <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Zobrazit popisky kláves v jazyce podtypu</string>
@@ -1231,7 +1231,7 @@
     <string name="setup__provider__choice_cloud_body">Dictate Cloud: nikde žádný účet, žádný klíč API. Minuty diktování kupujete přes Google Play a nikdy nevyprší. Pohodlná cesta — a o něco dražší než jít k poskytovateli přímo.</string>
     <string name="setup__provider__choice_cloud_btn">Zobrazit balíčky kreditu</string>
     <string name="setup__provider__choice_own_title">Použít vlastního poskytovatele AI</string>
-    <string name="setup__provider__choice_own_body">Vytvořte si klíč u poskytovatele podle svého výběru — Groq je pro běžné diktování zdarma. Zůstává vám vlastní účet a platíte přímo poskytovateli za jeho ceny. Zabere to asi dvě minuty.</string>
+    <string name="setup__provider__choice_own_body">Vytvořte si klíč u poskytovatele podle svého výběru — Groq je pro omezený počet diktátů denně zdarma. Zůstává vám vlastní účet a platíte přímo poskytovateli za jeho ceny. Zabere to asi dvě minuty.</string>
     <string name="setup__provider__choice_own_btn">Nastavit vlastní klíč</string>
     <string name="setup__provider__back_to_choice">Zpět ke všem možnostem</string>
     <string name="setup__provider__more_ways">Raději úplně bez cloudové služby?</string>
@@ -1247,7 +1247,7 @@
     <string name="setup__provider__local_all_models">Zobrazit všechny modely</string>
     <string name="setup__provider__intro">Dictate převádí váš hlas na text pomocí online služby AI. K jejímu používání potřebujete vlastní osobní klíč pro takovou službu.</string>
     <string name="setup__provider__what_is_key">Klíč API je jako osobní heslo, které aplikaci Dictate umožňuje používat službu za vás. Jeho vytvoření je zdarma a trvá asi dvě minuty.</string>
-    <string name="setup__provider__recommended">Doporučujeme <b>Groq</b> – je rychlý a zdarma pro každodenní diktování.</string>
+    <string name="setup__provider__recommended">Doporučujeme <b>Groq</b> – je rychlý a pro omezený počet diktátů denně zdarma.</string>
     <string name="setup__provider__steps_groq">1. Klepnutím na tlačítko níže otevřete Groq.\n2. Přihlaste se pomocí Googlu nebo e-mailu.\n3. Klepněte na „Create API Key\", zadejte libovolný název a potvrďte.\n4. Zkopírujte klíč (začíná na „gsk_\").\n5. Vraťte se sem a klepněte na „Vložit klíč API\" níže.</string>
     <string name="setup__provider__steps_generic">1. Klepnutím na tlačítko níže otevřete {provider}.\n2. Vytvořte si účet, pokud ještě žádný nemáte.\n3. Vytvořte nový klíč API a zkopírujte jej.\n4. Vraťte se sem a klepněte na „Vložit klíč API\" níže.</string>
     <string name="setup__provider__open_btn">Otevřít {provider} a vytvořit klíč</string>
@@ -1381,6 +1381,9 @@
     <string name="dictate__error_unknown">Neznámá chyba při přepisu.</string>
     <string name="dictate__error_rewording_failed">Přeformulování selhalo.</string>
     <string name="dictate__error_prompt_field_unreadable">Celý text nelze přečíst – nejdřív ho označte</string>
+    <string name="dictate__error_prompt_without_text">S promptem nebyl odeslán žádný text</string>
+    <string name="dictate__error_prompt_without_text_detail">Odeslal se jen samotný prompt a model neodpověděl nic. Pokud má prompt pracovat s vaším textem, zapněte v jeho nastavení „%1$s“.</string>
+    <string name="dictate__error_live_prompt_without_text_detail">U pokynu naživo je to, co řeknete, pokyn, ne text. Nejdřív označte text, se kterým má pracovat, nebo diktujte tlačítkem mikrofonu.</string>
     <string name="dictate__error_rewording_default_model">%1$s je vestavěný výchozí model poskytovatele %2$s, ne ten, který jste vybrali. Vyberte model pro přeformulování v části Poskytovatelé AI.</string>
     <string name="dictate__notice_rewording_failed">Přeformulování selhalo – vložen původní text</string>
     <string name="dictate__error_overlay_insert_clipboard">Tato aplikace text nepřijala. Je ve schránce — podržte pole a vložte ho.</string>
@@ -1538,6 +1541,10 @@
     <string name="dictate__audio_focus_summary">Pozastavit hudbu a další aplikace během nahrávání</string>
     <string name="dictate__bluetooth_mic_title">Mikrofon Bluetooth</string>
     <string name="dictate__bluetooth_mic_summary">Nahrávat přes připojená sluchátka Bluetooth, jsou-li dostupná</string>
+    <string name="dictate__action_mic_switch">Přepínač mikrofonu</string>
+    <string name="dictate__mic_switch_phone">Mikrofon telefonu</string>
+    <string name="dictate__mic_switch_bluetooth">Mikrofon Bluetooth</string>
+    <string name="dictate__mic_switch_bluetooth_unavailable">Mikrofon Bluetooth není dostupný</string>
     <string name="dictate__keep_screen_awake_title">Ponechat obrazovku zapnutou</string>
     <string name="dictate__keep_screen_awake_summary">Zabránit vypnutí obrazovky během nahrávání</string>
     <string name="dictate__push_to_talk_title">Podržením nahrávat</string>
@@ -1626,6 +1633,8 @@
     <string name="dictate__languages_follow_keyboard_summary">Přepne i diktování, pokud je jazyk vybraný</string>
     <string name="quick_action__dictate_switch_provider">Poskytovatel přepisu</string>
     <string name="quick_action__dictate_switch_provider__tooltip">Přepnout poskytovatele přepisu</string>
+    <string name="quick_action__dictate_classic_layout">Klasické rozvržení</string>
+    <string name="quick_action__dictate_classic_layout__tooltip">Zpět na klasické rozvržení diktování</string>
     <string name="enum__space_bar_mode__transcription_provider">Poskytovatel přepisu</string>
     <string name="dictate__prompt_selection_none">Žádný</string>
     <string name="dictate__prompt_selection_predefined">Výchozí</string>
@@ -1835,7 +1844,8 @@
     </plurals>
     <string name="dictate__fallback_title">Záloha</string>
     <string name="dictate__fallback_off">Vypnuto</string>
-    <string name="dictate__fallback_hint">Převezme diktát, když poskytovatel přepisu není dostupný.</string>
+    <string name="dictate__fallback_hint">Převezme diktát, když poskytovatel přepisu není dostupný nebo ho odmítne.</string>
+    <string name="dictate__fallback_notice">{provider}: {problem}</string>
     <string name="dictate__providers_transcription_with_fallback">{provider} · Záloha: {fallback}</string>
     <string name="backup_and_restore__back_up__files_dictate_prompts">Uložené prompty pro přeformulování</string>
     <string name="dictate__floating_button_undo_failed">Nelze vrátit zpět — text se možná změnil.</string>

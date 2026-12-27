@@ -147,7 +147,7 @@
     <string name="settings__search__keywords__momentary_layer">manter deslizar simbolo nivel pontuacao temporario momentaneo 123 iphone</string>
     <string name="settings__search__keywords__emoji_row">emoji linha barra recentes usados acima teclado rápido</string>
     <string name="settings__search__keywords__request_timeout">tempo limite timeout lento espera ligação segundos</string>
-    <string name="settings__search__keywords__floating_side_buttons">anular cancelar pausa retomar descartar</string>
+    <string name="settings__search__keywords__floating_side_buttons">anular cancelar pausa retomar descartar microfone auscultadores headset bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Idiomas e esquemas</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">Mostrar nome dos idiomas em</string>
     <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Mostrar as etiquetas do teclado no mesmo idioma</string>
@@ -1195,7 +1195,7 @@
     <string name="setup__provider__choice_cloud_body">Dictate Cloud: nenhuma conta em lado nenhum, nenhuma chave API. Compras minutos de ditado através do Google Play e nunca expiram. O caminho cómodo — e um pouco mais caro do que ir diretamente a um fornecedor.</string>
     <string name="setup__provider__choice_cloud_btn">Ver pacotes de saldo</string>
     <string name="setup__provider__choice_own_title">Usar o teu próprio fornecedor de IA</string>
-    <string name="setup__provider__choice_own_body">Cria uma chave no fornecedor à tua escolha — o Groq é gratuito para o ditado do dia a dia. Manténs a tua conta e pagas diretamente ao fornecedor, aos preços dele. Demora cerca de dois minutos.</string>
+    <string name="setup__provider__choice_own_body">Cria uma chave no fornecedor à tua escolha — o Groq é gratuito para um número limitado de ditados por dia. Manténs a tua conta e pagas diretamente ao fornecedor, aos preços dele. Demora cerca de dois minutos.</string>
     <string name="setup__provider__choice_own_btn">Configurar a minha chave</string>
     <string name="setup__provider__back_to_choice">Voltar a todas as opções</string>
     <string name="setup__provider__more_ways">Preferes ficar sem serviços na nuvem?</string>
@@ -1211,7 +1211,7 @@
     <string name="setup__provider__local_all_models">Mostrar todos os modelos</string>
     <string name="setup__provider__intro">O Dictate converte a sua voz em texto com a ajuda de um serviço de IA online. Para o usar, precisa da sua própria chave pessoal para esse serviço.</string>
     <string name="setup__provider__what_is_key">Uma chave de API é como uma palavra-passe pessoal que permite ao Dictate usar o serviço por si. Criar uma é gratuito e demora cerca de dois minutos.</string>
-    <string name="setup__provider__recommended">Recomendamos o <b>Groq</b>: é rápido e gratuito para o ditado do dia a dia.</string>
+    <string name="setup__provider__recommended">Recomendamos o <b>Groq</b>: é rápido, e gratuito para um número limitado de ditados por dia.</string>
     <string name="setup__provider__steps_groq">1. Toque no botão abaixo para abrir o Groq.\n2. Inicie sessão com a Google ou o seu e-mail.\n3. Toque em «Create API Key», dê-lhe qualquer nome e confirme.\n4. Copie a chave (começa por «gsk_»).\n5. Volte aqui e toque em «Colar chave de API» abaixo.</string>
     <string name="setup__provider__steps_generic">1. Toque no botão abaixo para abrir {provider}.\n2. Crie uma conta se ainda não tiver uma.\n3. Crie uma nova chave de API e copie-a.\n4. Volte aqui e toque em «Colar chave de API» abaixo.</string>
     <string name="setup__provider__open_btn">Abrir {provider} e criar uma chave</string>
@@ -1345,6 +1345,9 @@
     <string name="dictate__error_unknown">Erro desconhecido durante a transcrição.</string>
     <string name="dictate__error_rewording_failed">Falha na reformulação.</string>
     <string name="dictate__error_prompt_field_unreadable">Não foi possível ler todo o texto – selecione-o primeiro</string>
+    <string name="dictate__error_prompt_without_text">Nenhum texto foi enviado com o prompt</string>
+    <string name="dictate__error_prompt_without_text_detail">Só o prompt foi enviado, e o modelo não respondeu nada. Se o prompt deve atuar sobre o seu texto, ative «%1$s» nas definições dele.</string>
+    <string name="dictate__error_live_prompt_without_text_detail">Na instrução em direto, o que diz é a instrução, não o texto. Selecione primeiro o texto sobre o qual ela deve atuar ou use o botão do microfone para ditar.</string>
     <string name="dictate__error_rewording_default_model">%1$s é o modelo predefinido incorporado de %2$s, não um que tenhas escolhido. Escolhe um modelo de reformulação em Fornecedores de IA.</string>
     <string name="dictate__notice_rewording_failed">Falha na reformulação – texto bruto inserido</string>
     <string name="dictate__error_overlay_insert_clipboard">Esta aplicação não aceitou o texto. Está na área de transferência — mantenha o campo premido e cole.</string>
@@ -1496,6 +1499,10 @@
     <string name="dictate__audio_focus_summary">Pausar a música e outras apps durante a gravação</string>
     <string name="dictate__bluetooth_mic_title">Microfone Bluetooth</string>
     <string name="dictate__bluetooth_mic_summary">Gravar através de auscultadores Bluetooth ligados, quando disponíveis</string>
+    <string name="dictate__action_mic_switch">Trocar de microfone</string>
+    <string name="dictate__mic_switch_phone">Microfone do telemóvel</string>
+    <string name="dictate__mic_switch_bluetooth">Microfone Bluetooth</string>
+    <string name="dictate__mic_switch_bluetooth_unavailable">Microfone Bluetooth indisponível</string>
     <string name="dictate__keep_screen_awake_title">Manter o ecrã ligado</string>
     <string name="dictate__keep_screen_awake_summary">Impedir que o ecrã se desligue durante a gravação</string>
     <string name="dictate__push_to_talk_title">Manter premido para gravar</string>
@@ -1584,6 +1591,8 @@
     <string name="dictate__languages_follow_keyboard_summary">Muda também o ditado, se o idioma estiver selecionado</string>
     <string name="quick_action__dictate_switch_provider">Fornecedor de transcrição</string>
     <string name="quick_action__dictate_switch_provider__tooltip">Mudar de fornecedor de transcrição</string>
+    <string name="quick_action__dictate_classic_layout">Esquema clássico</string>
+    <string name="quick_action__dictate_classic_layout__tooltip">Voltar ao esquema de ditado clássico</string>
     <string name="enum__space_bar_mode__transcription_provider">Fornecedor de transcrição</string>
     <string name="dictate__prompt_selection_none">Nenhum</string>
     <string name="dictate__prompt_selection_predefined">Predefinido</string>
@@ -1791,7 +1800,8 @@
     </plurals>
     <string name="dictate__fallback_title">Alternativa</string>
     <string name="dictate__fallback_off">Desativado</string>
-    <string name="dictate__fallback_hint">Assume o ditado quando o fornecedor de transcrição não está acessível.</string>
+    <string name="dictate__fallback_hint">Assume o ditado quando o fornecedor de transcrição não está acessível ou o recusa.</string>
+    <string name="dictate__fallback_notice">{provider}: {problem}</string>
     <string name="dictate__providers_transcription_with_fallback">{provider} · Alternativa: {fallback}</string>
     <string name="backup_and_restore__back_up__files_dictate_prompts">Prompts de reformulação guardados</string>
     <string name="dictate__floating_button_undo_failed">Não foi possível anular — o texto pode ter mudado.</string>

@@ -61,6 +61,7 @@ import dev.patrickgold.florisboard.ime.nlp.PunctuationRule
 import dev.patrickgold.florisboard.ime.nlp.SuggestionCandidate
 import dev.patrickgold.florisboard.ime.nlp.WordOrigin
 import dev.patrickgold.florisboard.ime.nlp.WordSuggestionCandidate
+import dev.patrickgold.florisboard.ime.nlp.casedByShift
 import dev.patrickgold.florisboard.ime.nlp.latin.DictFold
 import dev.patrickgold.florisboard.ime.nlp.latin.TouchTrace
 import dev.patrickgold.florisboard.ime.nlp.latin.WordLearningGate
@@ -76,12 +77,12 @@ import dev.patrickgold.florisboard.ime.text.keyboard.DevanagariBase
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
 import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyboardCache
 import dev.patrickgold.florisboard.ime.window.ImeWindowMode
+import dev.patrickgold.florisboard.ime.window.KeyboardOpenRequest
 import dev.patrickgold.florisboard.lib.FlorisLocale
 import dev.patrickgold.florisboard.lib.devtools.LogTopic
 import dev.patrickgold.florisboard.lib.devtools.flogError
 import dev.patrickgold.florisboard.lib.ext.ExtensionComponentName
 import dev.patrickgold.florisboard.lib.lowercase
-import dev.patrickgold.florisboard.lib.titlecase
 import dev.patrickgold.florisboard.lib.uppercase
 import dev.patrickgold.florisboard.lib.util.InputMethodUtils
 import dev.patrickgold.florisboard.nlpManager
@@ -145,6 +146,25 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     val activeState = ObservableKeyboardState.new()
     var smartbarVisibleDynamicActionsCount by mutableIntStateOf(0)
     private var lastToastReference = WeakReference<Toast>(null)
+    private val actionsEditorRequest = KeyboardOpenRequest()
+
+    /**
+     * Opens the actions editor from the settings (Dictate). It lives over the keyboard and its only door was
+     * a button below the last tile of the overflow grid, which is not where anyone goes looking for a
+     * setting. See [KeyboardOpenRequest] for a keyboard that is not up yet.
+     */
+    fun requestActionsEditor() {
+        if (FlorisImeService.windowControllerOrNull()?.isWindowShown?.value == true) {
+            activeState.isActionsEditorVisible = true
+        } else {
+            actionsEditorRequest.make()
+        }
+    }
+
+    /** The other half of [requestActionsEditor]. After the new input view, which closes every sheet. */
+    fun onWindowShown() {
+        if (actionsEditorRequest.take()) activeState.isActionsEditorVisible = true
+    }
 
     /**
      * Holds the live query of the in-keyboard emoji search (issue #110), or `null` when no search is
@@ -806,8 +826,10 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
         // would also contradict the rule one screen up, where a word that *was* auto-corrected is
         // deliberately not offered for learning — the same event must not walk in through the other door.
         if (byUser && candidate is WordSuggestionCandidate) {
+            // In the provider's spelling, not the one Shift gave it for this once: capitals that belong to
+            // the sentence would otherwise become the spelling of the word.
             if (candidate.isLearned) {
-                nlpManager.learnPickedWord(candidate.text.toString())
+                nlpManager.learnPickedWord(candidate.spelling.toString())
             }
             // …and the *pair* it forms with the word in front of it (issue #334, his §3.3), for any word
             // taken from the strip rather than only for the user's own vocabulary: a pair is a statement
@@ -816,7 +838,7 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             // Read here, before the commit, because afterwards the composing region is gone and the text
             // before the cursor ends in the word we just wrote. Same rule the provider uses for its own
             // context, kept deliberately narrow: letters and an apostrophe, nothing else.
-            val picked = candidate.text.toString()
+            val picked = candidate.spelling.toString()
             val content = editorInstance.activeContent
             val before = content.textBeforeSelection.removeSuffix(content.composingText).trimEnd()
             val previous = before.takeLastWhile { DictFold.isWordChar(it) || it == '\'' }
@@ -887,17 +909,8 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
      *    if [caps]     is true, abc -> Abc
      *    otherwise            , abc -> abc
      */
-    fun fixCase(word: String): String {
-        return when(activeState.inputShiftState) {
-            InputShiftState.CAPS_LOCK -> {
-                word.uppercase(subtypeManager.activeSubtype.primaryLocale)
-            }
-            InputShiftState.SHIFTED_MANUAL, InputShiftState.SHIFTED_AUTOMATIC -> {
-                word.titlecase(subtypeManager.activeSubtype.primaryLocale)
-            }
-            else -> word
-        }
-    }
+    fun fixCase(word: String): String =
+        casedByShift(word, activeState.inputShiftState, subtypeManager.activeSubtype.primaryLocale)
 
     /**
      * Handles [KeyCode] arrow and move events, behaves differently depending on text selection.
@@ -2148,6 +2161,13 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
             KeyCode.DICTATE_SWITCH_PROVIDER -> {
                 activeState.isTranscriptionProviderSelectionVisible = true
             }
+            // The way back a swipe is otherwise the only one for. The overflow grid closes with it: it stands
+            // in for the keys, so it would still be there the next time they are asked for.
+            KeyCode.DICTATE_CLASSIC_LAYOUT -> {
+                closeInternalFields()
+                activeState.isActionsOverflowVisible = false
+                dev.patrickgold.florisboard.dictate.ui.LegacyLayoutState.showsKeyboard.value = false
+            }
             // Keys that are there to be looked at, not pressed: the अ key wearing the pending consonant
             // (issue #315). The consonant is already in the text, so writing anything would double it —
             // and without this branch the fallthrough below would try to encode a negative code point.
@@ -2485,6 +2505,11 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
                     // Opens the transcription history panel (issue #140); greyed out only when the history
                     // feature itself is turned off, since the panel is otherwise always available.
                     dev.patrickgold.florisboard.dictate.DictateController.isHistoryEnabled()
+                }
+                // Hidden from the bar and the grid in the other modes; this is for the one place a filter does
+                // not reach, a button that carries it as its second action.
+                KeyCode.DICTATE_CLASSIC_LAYOUT -> {
+                    prefs.dictate.legacyLayout.get() == dev.patrickgold.florisboard.dictate.DictateLegacyLayout.SWIPE
                 }
                 KeyCode.VIEW_NUMERIC_ADVANCED -> {
                     // The number-pad action (issue #388) is for digits in an ordinary text field. In a

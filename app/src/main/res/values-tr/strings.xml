@@ -149,7 +149,7 @@
     <string name="settings__search__keywords__momentary_layer">basılı tut kaydır sembol katman noktalama geçici anlık 123 iphone</string>
     <string name="settings__search__keywords__emoji_row">emoji satır şerit son kullanılan klavye üstünde hızlı</string>
     <string name="settings__search__keywords__request_timeout">zaman aşımı yavaş bekleme bağlantı saniye</string>
-    <string name="settings__search__keywords__floating_side_buttons">geri al iptal duraklat devam vazgeç</string>
+    <string name="settings__search__keywords__floating_side_buttons">geri al iptal duraklat devam vazgeç mikrofon kulaklık bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Diller &amp; Düzenler</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">Dil adlarını şu dilde göster</string>
     <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Klavye etiketlerini alt tür dilinde göster</string>
@@ -1197,7 +1197,7 @@
     <string name="setup__provider__choice_cloud_body">Dictate Cloud: hiçbir yerde hesap yok, API anahtarı yok. Dikte dakikalarını Google Play üzerinden satın alırsınız ve süreleri hiç dolmaz. Rahat yol — ve doğrudan bir sağlayıcıya gitmekten biraz daha pahalı.</string>
     <string name="setup__provider__choice_cloud_btn">Kontör paketlerini göster</string>
     <string name="setup__provider__choice_own_title">Kendi yapay zekâ sağlayıcınızı kullanın</string>
-    <string name="setup__provider__choice_own_body">Seçtiğiniz sağlayıcıda bir anahtar oluşturun — Groq günlük dikte için ücretsiz. Kendi hesabınızı korur ve sağlayıcıya doğrudan kendi fiyatlarından ödersiniz. Yaklaşık iki dakika sürer.</string>
+    <string name="setup__provider__choice_own_body">Seçtiğiniz sağlayıcıda bir anahtar oluşturun — Groq günde sınırlı sayıda dikte için ücretsiz. Kendi hesabınızı korur ve sağlayıcıya doğrudan kendi fiyatlarından ödersiniz. Yaklaşık iki dakika sürer.</string>
     <string name="setup__provider__choice_own_btn">Kendi anahtarımı kur</string>
     <string name="setup__provider__back_to_choice">Tüm seçeneklere geri dön</string>
     <string name="setup__provider__more_ways">Hiç bulut hizmeti istemiyor musunuz?</string>
@@ -1213,7 +1213,7 @@
     <string name="setup__provider__local_all_models">Tüm modelleri göster</string>
     <string name="setup__provider__intro">Dictate, çevrimiçi bir yapay zekâ hizmetinin yardımıyla konuşmanızı metne dönüştürür. Bunu kullanmak için böyle bir hizmete ait kendi kişisel anahtarınıza ihtiyacınız vardır.</string>
     <string name="setup__provider__what_is_key">API anahtarı, Dictate\'in hizmeti sizin adınıza kullanmasını sağlayan kişisel bir parola gibidir. Oluşturmak ücretsizdir ve yaklaşık iki dakika sürer.</string>
-    <string name="setup__provider__recommended"><b>Groq</b>\'u öneriyoruz — günlük dikte için hızlı ve ücretsizdir.</string>
+    <string name="setup__provider__recommended"><b>Groq</b>\'u öneriyoruz — hızlıdır ve günde sınırlı sayıda dikte için ücretsizdir.</string>
     <string name="setup__provider__steps_groq">1. Groq\'u açmak için aşağıdaki düğmeye dokunun.\n2. Google ile veya e-posta adresinizle oturum açın.\n3. “Create API Key”e dokunun, herhangi bir ad verin ve onaylayın.\n4. Anahtarı kopyalayın (“gsk_” ile başlar).\n5. Buraya geri dönün ve aşağıdaki “API anahtarını yapıştır”a dokunun.</string>
     <string name="setup__provider__steps_generic">1. {provider} hizmetini açmak için aşağıdaki düğmeye dokunun.\n2. Henüz bir hesabınız yoksa oluşturun.\n3. Yeni bir API anahtarı oluşturun ve kopyalayın.\n4. Buraya geri dönün ve aşağıdaki “API anahtarını yapıştır”a dokunun.</string>
     <string name="setup__provider__open_btn">{provider} hizmetini aç ve anahtar oluştur</string>
@@ -1347,6 +1347,9 @@
     <string name="dictate__error_unknown">Yazıya dökme sırasında bilinmeyen hata.</string>
     <string name="dictate__error_rewording_failed">Yeniden ifade etme başarısız oldu.</string>
     <string name="dictate__error_prompt_field_unreadable">Metnin tamamı okunamadı – önce metni seçin</string>
+    <string name="dictate__error_prompt_without_text">Komutla birlikte metin gönderilmedi</string>
+    <string name="dictate__error_prompt_without_text_detail">Yalnızca komutun kendisi gönderildi ve model hiçbir yanıt vermedi. Komutun metniniz üzerinde çalışması gerekiyorsa ayarlarında “%1$s” seçeneğini açın.</string>
+    <string name="dictate__error_live_prompt_without_text_detail">Canlı komutta söylediğiniz şey metin değil, talimattır. Önce üzerinde çalışacağı metni seçin veya dikte etmek için mikrofon düğmesini kullanın.</string>
     <string name="dictate__error_rewording_default_model">%1$s, %2$s sağlayıcısının yerleşik varsayılan modelidir, senin seçtiğin değil. Yapay zekâ sağlayıcıları bölümünden bir yeniden ifade modeli seç.</string>
     <string name="dictate__notice_rewording_failed">Yeniden ifade etme başarısız – ham metin eklendi</string>
     <string name="dictate__error_overlay_insert_clipboard">Bu uygulama metni kabul etmedi. Metin panoda — alana uzun basıp yapıştırın.</string>
@@ -1498,6 +1501,10 @@
     <string name="dictate__audio_focus_summary">Kayıt sırasında müziği ve diğer uygulamaları duraklat</string>
     <string name="dictate__bluetooth_mic_title">Bluetooth mikrofon</string>
     <string name="dictate__bluetooth_mic_summary">Mevcut olduğunda bağlı bir Bluetooth kulaklık üzerinden kaydet</string>
+    <string name="dictate__action_mic_switch">Mikrofon değiştirici</string>
+    <string name="dictate__mic_switch_phone">Telefon mikrofonu</string>
+    <string name="dictate__mic_switch_bluetooth">Bluetooth mikrofon</string>
+    <string name="dictate__mic_switch_bluetooth_unavailable">Bluetooth mikrofon kullanılamıyor</string>
     <string name="dictate__keep_screen_awake_title">Ekranı açık tut</string>
     <string name="dictate__keep_screen_awake_summary">Kayıt sırasında ekranın kapanmasını engelle</string>
     <string name="dictate__push_to_talk_title">Kaydetmek için basılı tut</string>
@@ -1586,6 +1593,8 @@
     <string name="dictate__languages_follow_keyboard_summary">Dil seçiliyse dikte dili de değişir</string>
     <string name="quick_action__dictate_switch_provider">Yazıya dökme sağlayıcısı</string>
     <string name="quick_action__dictate_switch_provider__tooltip">Yazıya dökme sağlayıcısını değiştir</string>
+    <string name="quick_action__dictate_classic_layout">Klasik düzen</string>
+    <string name="quick_action__dictate_classic_layout__tooltip">Klasik dikte düzenine dön</string>
     <string name="enum__space_bar_mode__transcription_provider">Yazıya dökme sağlayıcısı</string>
     <string name="dictate__prompt_selection_none">Yok</string>
     <string name="dictate__prompt_selection_predefined">Varsayılan</string>
@@ -1793,7 +1802,8 @@
     </plurals>
     <string name="dictate__fallback_title">Yedek</string>
     <string name="dictate__fallback_off">Kapalı</string>
-    <string name="dictate__fallback_hint">Yazıya dökme sağlayıcısına ulaşılamadığında dikteyi devralır.</string>
+    <string name="dictate__fallback_hint">Yazıya dökme sağlayıcısına ulaşılamadığında veya sağlayıcı reddettiğinde dikteyi devralır.</string>
+    <string name="dictate__fallback_notice">{provider}: {problem}</string>
     <string name="dictate__providers_transcription_with_fallback">{provider} · Yedek: {fallback}</string>
     <string name="backup_and_restore__back_up__files_dictate_prompts">Kaydedilen yeniden ifade istemleri</string>
     <string name="dictate__floating_button_undo_failed">Geri alınamadı — metin değişmiş olabilir.</string>

@@ -145,7 +145,7 @@
     <string name="settings__search__keywords__momentary_layer">ضغط مطول سحب رمز طبقة ترقيم مؤقت 123 iphone</string>
     <string name="settings__search__keywords__emoji_row">رموز تعبيرية صف شريط مؤخرا مستخدمة فوق لوحة المفاتيح سريع</string>
     <string name="settings__search__keywords__request_timeout">مهلة انتهت المهلة بطيء انتظار اتصال ثواني</string>
-    <string name="settings__search__keywords__floating_side_buttons">تراجع إلغاء إيقاف مؤقت استئناف</string>
+    <string name="settings__search__keywords__floating_side_buttons">تراجع إلغاء إيقاف مؤقت استئناف ميكروفون سماعة bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">اللغات و التخطيطات</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">عرض أسم اللغة المفعلة</string>
     <string name="settings__localization__group_subtypes__label" comment="Label of subtypes group">أنواع الإدخال الفرعية</string>
@@ -1074,7 +1074,7 @@
     <string name="setup__provider__choice_cloud_body">Dictate Cloud: لا حساب في أي مكان، ولا مفتاح API. تشتري دقائق الإملاء عبر Google Play ولا تنتهي صلاحيتها أبدًا. الطريق المريح — وأغلى قليلًا من التوجّه إلى مزوّد مباشرة.</string>
     <string name="setup__provider__choice_cloud_btn">عرض باقات الرصيد</string>
     <string name="setup__provider__choice_own_title">استخدام مزوّد ذكاء اصطناعي خاص بك</string>
-    <string name="setup__provider__choice_own_body">أنشئ مفتاحًا لدى مزوّد تختاره — Groq مجاني للإملاء اليومي. تحتفظ بحسابك وتدفع للمزوّد مباشرة بأسعاره. يستغرق نحو دقيقتين.</string>
+    <string name="setup__provider__choice_own_body">أنشئ مفتاحًا لدى مزوّد تختاره — Groq مجاني لعدد محدود من الإملاءات يوميًا. تحتفظ بحسابك وتدفع للمزوّد مباشرة بأسعاره. يستغرق نحو دقيقتين.</string>
     <string name="setup__provider__choice_own_btn">إعداد مفتاحي الخاص</string>
     <string name="setup__provider__back_to_choice">العودة إلى كل الخيارات</string>
     <string name="setup__provider__more_ways">تفضّل الاستغناء عن الخدمات السحابية؟</string>
@@ -1090,7 +1090,7 @@
     <string name="setup__provider__local_all_models">عرض كل النماذج</string>
     <string name="setup__provider__intro">يحوّل Dictate كلامك إلى نص بمساعدة خدمة ذكاء اصطناعي عبر الإنترنت. لاستخدامه، تحتاج إلى مفتاحك الشخصي الخاص بهذه الخدمة.</string>
     <string name="setup__provider__what_is_key">مفتاح API يشبه كلمة مرور شخصية تتيح لـ Dictate استخدام الخدمة نيابةً عنك. إنشاؤه مجاني ويستغرق نحو دقيقتين.</string>
-    <string name="setup__provider__recommended">نوصي بـ <b>Groq</b> — فهو سريع ومجاني للإملاء اليومي.</string>
+    <string name="setup__provider__recommended">نوصي بـ <b>Groq</b> — فهو سريع، ومجاني لعدد محدود من الإملاءات يوميًا.</string>
     <string name="setup__provider__steps_groq">1. انقر الزر أدناه لفتح Groq.\n2. سجّل الدخول بحساب Google أو بعنوان بريدك الإلكتروني.\n3. انقر على ”Create API Key“، وأعطه أي اسم، ثم أكّد.\n4. انسخ المفتاح (يبدأ بـ ”gsk_“).\n5. عُد إلى هنا وانقر على ”لصق مفتاح API“ أدناه.</string>
     <string name="setup__provider__steps_generic">1. انقر الزر أدناه لفتح {provider}.\n2. أنشئ حسابًا إن لم يكن لديك واحد بعد.\n3. أنشئ مفتاح API جديدًا وانسخه.\n4. عُد إلى هنا وانقر على ”لصق مفتاح API“ أدناه.</string>
     <string name="setup__provider__open_btn">افتح {provider} وأنشئ مفتاحًا</string>
@@ -1224,6 +1224,9 @@
     <string name="dictate__error_unknown">خطأ غير معروف أثناء التفريغ النصي.</string>
     <string name="dictate__error_rewording_failed">فشلت إعادة الصياغة.</string>
     <string name="dictate__error_prompt_field_unreadable">تعذّرت قراءة النص كاملًا – حدّده أولًا</string>
+    <string name="dictate__error_prompt_without_text">لم يُرسَل أي نص مع المطالبة</string>
+    <string name="dictate__error_prompt_without_text_detail">أُرسلت المطالبة وحدها، ولم يُجب النموذج بشيء. إذا كان يُفترض أن تعمل المطالبة على نصّك، ففعّل «%1$s» في إعداداتها.</string>
+    <string name="dictate__error_live_prompt_without_text_detail">في الأمر الصوتي، ما تقوله هو التعليمة وليس النص. حدّد أولًا النص الذي يجب أن يعمل عليه، أو استخدم زر الميكروفون للإملاء.</string>
     <string name="dictate__error_rewording_default_model">‏%1$s هو النموذج الافتراضي المدمج لدى %2$s، وليس نموذجًا اخترته. اختر نموذج إعادة الصياغة من مزوّدي الذكاء الاصطناعي.</string>
     <string name="dictate__notice_rewording_failed">فشلت إعادة الصياغة – تم إدراج النص الخام</string>
     <string name="dictate__error_overlay_insert_clipboard">لم يقبل هذا التطبيق النص. تم نسخه إلى الحافظة — اضغط مطولاً على الحقل والصقه.</string>
@@ -1387,6 +1390,10 @@
     <string name="dictate__audio_focus_summary">إيقاف الموسيقى والتطبيقات الأخرى مؤقتًا أثناء التسجيل</string>
     <string name="dictate__bluetooth_mic_title">ميكروفون البلوتوث</string>
     <string name="dictate__bluetooth_mic_summary">التسجيل عبر سماعة بلوتوث متصلة عند توفّرها</string>
+    <string name="dictate__action_mic_switch">تبديل الميكروفون</string>
+    <string name="dictate__mic_switch_phone">ميكروفون الهاتف</string>
+    <string name="dictate__mic_switch_bluetooth">ميكروفون البلوتوث</string>
+    <string name="dictate__mic_switch_bluetooth_unavailable">ميكروفون البلوتوث غير متاح</string>
     <string name="dictate__keep_screen_awake_title">إبقاء الشاشة قيد التشغيل</string>
     <string name="dictate__keep_screen_awake_summary">منع إيقاف تشغيل الشاشة أثناء التسجيل</string>
     <string name="dictate__push_to_talk_title">اضغط مطولاً للتسجيل</string>
@@ -1475,6 +1482,8 @@
     <string name="dictate__languages_follow_keyboard_summary">يبدّل لغة الإملاء أيضًا إذا كانت اللغة محدّدة</string>
     <string name="quick_action__dictate_switch_provider">مزوّد التفريغ النصي</string>
     <string name="quick_action__dictate_switch_provider__tooltip">تبديل مزوّد التفريغ النصي</string>
+    <string name="quick_action__dictate_classic_layout">التخطيط الكلاسيكي</string>
+    <string name="quick_action__dictate_classic_layout__tooltip">العودة إلى تخطيط الإملاء الكلاسيكي</string>
     <string name="enum__space_bar_mode__transcription_provider">مزوّد التفريغ النصي</string>
     <string name="dictate__prompt_selection_none">بدون</string>
     <string name="dictate__prompt_selection_predefined">افتراضي</string>
@@ -1686,7 +1695,8 @@
     </plurals>
     <string name="dictate__fallback_title">الاحتياطي</string>
     <string name="dictate__fallback_off">إيقاف</string>
-    <string name="dictate__fallback_hint">يتولى الإملاء عندما يتعذّر الوصول إلى مزوّد التفريغ النصي.</string>
+    <string name="dictate__fallback_hint">يتولى الإملاء عندما يتعذّر الوصول إلى مزوّد التفريغ النصي أو عندما يرفضه.</string>
+    <string name="dictate__fallback_notice">{provider}: {problem}</string>
     <string name="dictate__providers_transcription_with_fallback">{provider} · الاحتياطي: {fallback}</string>
     <string name="backup_and_restore__back_up__files_dictate_prompts">مطالبات إعادة الصياغة المحفوظة</string>
     <string name="dictate__floating_button_undo_failed">تعذّر التراجع — ربما تغيّر النص.</string>

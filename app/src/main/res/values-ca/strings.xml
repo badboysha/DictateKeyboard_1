@@ -145,7 +145,7 @@
     <string name="settings__search__keywords__momentary_layer">mantenir lliscar simbol capa puntuacio temporal momentani 123 iphone</string>
     <string name="settings__search__keywords__emoji_row">emoji fila barra recents utilitzats sobre teclat ràpid</string>
     <string name="settings__search__keywords__request_timeout">temps d\'espera timeout lent esperar connexió segons</string>
-    <string name="settings__search__keywords__floating_side_buttons">desfer cancel·lar pausa reprendre descartar</string>
+    <string name="settings__search__keywords__floating_side_buttons">desfer cancel·lar pausa reprendre descartar micròfon auriculars bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Llengües &amp; Disposicions</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">Mostra els noms de les llengües en</string>
     <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Mostra les etiquetes del teclat en l\'idioma del subtipus</string>
@@ -1085,7 +1085,7 @@
     <string name="setup__provider__choice_cloud_body">Dictate Cloud: cap compte enlloc, cap clau API. Compres minuts de dictat a través de Google Play i no caduquen mai. La via còmoda, i una mica més cara que anar directament a un proveïdor.</string>
     <string name="setup__provider__choice_cloud_btn">Mostra els paquets de saldo</string>
     <string name="setup__provider__choice_own_title">Utilitzar el teu propi proveïdor d\'IA</string>
-    <string name="setup__provider__choice_own_body">Crea una clau al proveïdor que vulguis: Groq és gratuït per al dictat del dia a dia. Conserves el teu compte i pagues directament al proveïdor als seus preus. Es triga uns dos minuts.</string>
+    <string name="setup__provider__choice_own_body">Crea una clau al proveïdor que vulguis: Groq és gratuït per a un nombre limitat de dictats al dia. Conserves el teu compte i pagues directament al proveïdor als seus preus. Es triga uns dos minuts.</string>
     <string name="setup__provider__choice_own_btn">Configura la meva clau</string>
     <string name="setup__provider__back_to_choice">Torna a totes les opcions</string>
     <string name="setup__provider__more_ways">Prefereixes no fer servir cap servei al núvol?</string>
@@ -1101,7 +1101,7 @@
     <string name="setup__provider__local_all_models">Mostra tots els models</string>
     <string name="setup__provider__intro">El Dictate converteix la teva veu en text amb l\'ajuda d\'un servei d\'IA en línia. Per usar-lo, necessites la teva pròpia clau personal per a aquest servei.</string>
     <string name="setup__provider__what_is_key">Una clau d\'API és com una contrasenya personal que permet al Dictate usar el servei per tu. Crear-ne una és gratuït i triga uns dos minuts.</string>
-    <string name="setup__provider__recommended">Recomanem <b>Groq</b>: és ràpid i gratuït per al dictat diari.</string>
+    <string name="setup__provider__recommended">Recomanem <b>Groq</b>: és ràpid, i gratuït per a un nombre limitat de dictats al dia.</string>
     <string name="setup__provider__steps_groq">1. Toca el botó de sota per obrir Groq.\n2. Inicia la sessió amb Google o el teu correu electrònic.\n3. Toca «Create API Key», posa-li qualsevol nom i confirma.\n4. Copia la clau (comença per «gsk_»).\n5. Torna aquí i toca «Enganxa la clau d\'API» a sota.</string>
     <string name="setup__provider__steps_generic">1. Toca el botó de sota per obrir {provider}.\n2. Crea un compte si encara no en tens cap.\n3. Crea una nova clau d\'API i copia-la.\n4. Torna aquí i toca «Enganxa la clau d\'API» a sota.</string>
     <string name="setup__provider__open_btn">Obre {provider} i crea una clau</string>
@@ -1235,6 +1235,9 @@
     <string name="dictate__error_unknown">Error desconegut durant la transcripció.</string>
     <string name="dictate__error_rewording_failed">Ha fallat la reformulació.</string>
     <string name="dictate__error_prompt_field_unreadable">No s’ha pogut llegir tot el text – selecciona’l primer</string>
+    <string name="dictate__error_prompt_without_text">No s’ha enviat cap text amb el prompt</string>
+    <string name="dictate__error_prompt_without_text_detail">Només s’ha enviat el prompt, i el model no ha respost res. Si el prompt ha d’actuar sobre el teu text, activa «%1$s» a la seva configuració.</string>
+    <string name="dictate__error_live_prompt_without_text_detail">Amb la instrucció en directe, el que dius és la instrucció, no el text. Selecciona primer el text sobre el qual ha d’actuar, o fes servir el botó del micròfon per dictar.</string>
     <string name="dictate__error_rewording_default_model">%1$s és el model predeterminat integrat de %2$s, no pas un que hàgiu triat. Trieu un model de reformulació a Proveïdors d\'IA.</string>
     <string name="dictate__notice_rewording_failed">Ha fallat la reformulació – text brut inserit</string>
     <string name="dictate__error_overlay_insert_clipboard">Aquesta aplicació no ha acceptat el text. És al porta-retalls: manteniu premut el camp i enganxeu-lo.</string>
@@ -1386,6 +1389,10 @@
     <string name="dictate__audio_focus_summary">Posa en pausa la música i altres aplicacions durant la gravació</string>
     <string name="dictate__bluetooth_mic_title">Micròfon Bluetooth</string>
     <string name="dictate__bluetooth_mic_summary">Grava a través d\'uns auriculars Bluetooth connectats quan estiguin disponibles</string>
+    <string name="dictate__action_mic_switch">Canvi de micròfon</string>
+    <string name="dictate__mic_switch_phone">Micròfon del telèfon</string>
+    <string name="dictate__mic_switch_bluetooth">Micròfon Bluetooth</string>
+    <string name="dictate__mic_switch_bluetooth_unavailable">Micròfon Bluetooth no disponible</string>
     <string name="dictate__keep_screen_awake_title">Mantén la pantalla encesa</string>
     <string name="dictate__keep_screen_awake_summary">Evita que la pantalla s\'apagui durant la gravació</string>
     <string name="dictate__push_to_talk_title">Mantén premut per gravar</string>
@@ -1474,6 +1481,8 @@
     <string name="dictate__languages_follow_keyboard_summary">També canvia el dictat, si l\'idioma està seleccionat</string>
     <string name="quick_action__dictate_switch_provider">Proveïdor de transcripció</string>
     <string name="quick_action__dictate_switch_provider__tooltip">Canvia el proveïdor de transcripció</string>
+    <string name="quick_action__dictate_classic_layout">Disposició clàssica</string>
+    <string name="quick_action__dictate_classic_layout__tooltip">Torna a la disposició de dictat clàssica</string>
     <string name="enum__space_bar_mode__transcription_provider">Proveïdor de transcripció</string>
     <string name="dictate__prompt_selection_none">Cap</string>
     <string name="dictate__prompt_selection_predefined">Per defecte</string>
@@ -1681,7 +1690,8 @@
     </plurals>
     <string name="dictate__fallback_title">Alternativa</string>
     <string name="dictate__fallback_off">Desactivat</string>
-    <string name="dictate__fallback_hint">Se n’encarrega del dictat quan no es pot contactar amb el proveïdor de transcripció.</string>
+    <string name="dictate__fallback_hint">Se n’encarrega del dictat quan no es pot contactar amb el proveïdor de transcripció o quan el rebutja.</string>
+    <string name="dictate__fallback_notice">{provider}: {problem}</string>
     <string name="dictate__providers_transcription_with_fallback">{provider} · Alternativa: {fallback}</string>
     <string name="backup_and_restore__back_up__files_dictate_prompts">Indicacions de reformulació desades</string>
     <string name="dictate__floating_button_undo_failed">No s\'ha pogut desfer — pot ser que el text hagi canviat.</string>

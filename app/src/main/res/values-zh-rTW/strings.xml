@@ -240,6 +240,8 @@
     <string name="quick_action__dictate_reinsert__tooltip">開啟你的語音輸入紀錄</string>
     <string name="quick_action__dictate_switch_provider" comment="Please mind the limited available space for the quick action strings. Opens a list of the set-up transcription providers to switch between; also the title of that list">轉錄服務</string>
     <string name="quick_action__dictate_switch_provider__tooltip">切換轉錄服務</string>
+    <string name="quick_action__dictate_classic_layout" comment="Quick action: from the typing keyboard back to the classic dictation layout. Mind the limited space.">經典版面</string>
+    <string name="quick_action__dictate_classic_layout__tooltip">返回經典語音輸入版面</string>
     <string name="quick_action__language_switch" comment="Please mind the limited available space for the quick action strings">切換語言</string>
     <string name="quick_action__language_switch__tooltip">切換語言</string>
     <string name="quick_action__system_prev_input_method" comment="Quick action: switch back to the previously used keyboard/IME. Mind the limited space.">切換鍵盤</string>
@@ -316,7 +318,7 @@
     <string name="settings__search__keywords__clear_cache" comment="NOT SHOWN ANYWHERE — extra search terms that lead to the setting which empties the app\'s temporary files. Translate as the words people in your language would actually type when looking for it, separated by spaces. Do not translate word for word.">快取 儲存空間 暫存檔案 釋放 刪除 清理</string>
     <string name="settings__search__keywords__keyboard_size" comment="NOT SHOWN ANYWHERE — extra search terms that lead to the Keyboard size setting (the keyboard\'s height). Translate as the words people in your language would actually type when looking for it, separated by spaces. Do not translate word for word.">高度 高 矮 大 小 調整大小</string>
     <string name="settings__search__keywords__request_timeout" comment="NOT SHOWN ANYWHERE — extra search terms that lead to the setting for how long a request may take. Translate as the words people in your language would actually type when looking for it, separated by spaces. Do not translate word for word.">逾時 逾時錯誤 慢 等待 連線 秒 放棄</string>
-    <string name="settings__search__keywords__floating_side_buttons" comment="NOT SHOWN ANYWHERE — extra search terms that lead to the setting choosing which small buttons appear beside the floating button: cancel, pause and undo. Translate as the words people in your language would actually type when looking for it, separated by spaces. Do not translate word for word.">復原 取消 暫停 繼續 捨棄</string>
+    <string name="settings__search__keywords__floating_side_buttons" comment="NOT SHOWN ANYWHERE — extra search terms that lead to the setting choosing which small buttons appear beside the floating button: cancel, pause, the microphone switch and undo. Translate as the words people in your language would actually type when looking for it, separated by spaces. Do not translate word for word.">復原 取消 暫停 繼續 捨棄 麥克風 耳機 bluetooth</string>
 
     <string name="settings__localization__title" comment="Title of languages and Layout screen">語言與配置</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">語言名稱的顯示語言</string>
@@ -1311,7 +1313,7 @@
     <string name="setup__provider__choice_cloud_body">Dictate Cloud：不需要任何帳號，也不需要 API 金鑰。你透過 Google Play 購買語音輸入分鐘，且永不會過期。這是最方便的做法 —— 價格也比直接向服務商購買稍高。</string>
     <string name="setup__provider__choice_cloud_btn">顯示點數方案</string>
     <string name="setup__provider__choice_own_title">使用你自己的 AI 服務商</string>
-    <string name="setup__provider__choice_own_body">在你選的服務商建立一把金鑰 —— Groq 的一般日常語音輸入是免費的。你保有自己的帳戶，直接依對方的價格付款。大約需要兩分鐘。</string>
+    <string name="setup__provider__choice_own_body">在你選的服務商建立一把金鑰 —— Groq 每天可免費進行有限次數的語音輸入。你保有自己的帳戶，直接依對方的價格付款。大約需要兩分鐘。</string>
     <string name="setup__provider__choice_own_btn">設定我自己的金鑰</string>
     <string name="setup__provider__back_to_choice">回到全部選項</string>
     <!-- The two quieter ways below the cards: on-device and a server of the user's own. Both have
@@ -1329,7 +1331,7 @@
     <string name="setup__provider__local_all_models">顯示所有模型</string>
     <string name="setup__provider__intro">Dictate 透過線上 AI 服務把你的語音轉成文字。要使用它，你需要一把該服務的專屬金鑰。</string>
     <string name="setup__provider__what_is_key">API 金鑰就像一組專屬密碼，讓 Dictate 能代你使用該服務。建立金鑰是免費的，大約兩分鐘。</string>
-    <string name="setup__provider__recommended">我們推薦 <b>Groq</b> —— 速度快，日常語音輸入免費。</string>
+    <string name="setup__provider__recommended">我們推薦 <b>Groq</b> —— 速度快，每天可免費進行有限次數的語音輸入。</string>
     <string name="setup__provider__steps_groq">1. 點擊下方按鈕開啟 Groq。\n2. 以 Google 或電子郵件地址登入。\n3. 點一下「Create API Key」，取任意名稱並確認。\n4. 複製金鑰（開頭是「gsk_」）。\n5. 回到這裡，點擊下方的「貼上 API 金鑰」。</string>
     <string name="setup__provider__steps_generic">1. 點擊下方按鈕開啟 {provider}。\n2. 若你還沒有帳號，請先建立。\n3. 建立一把新的 API 金鑰並複製。\n4. 回到這裡，點擊下方的「貼上 API 金鑰」。</string>
     <string name="setup__provider__open_btn" comment="{provider} is the provider name, e.g. Groq">開啟 {provider} 並建立金鑰</string>
@@ -2078,6 +2080,9 @@
     <string name="dictate__error_unknown" comment="Unknown transcription error">轉錄時發生未知錯誤。</string>
     <string name="dictate__error_rewording_failed" comment="Generic rewording (GPT) failure">改寫失敗。</string>
     <string name="dictate__error_prompt_field_unreadable" comment="Short error: a prompt was tapped with nothing selected, so it works on the whole text field, but the app did not hand over all of its text. Nothing was sent. Selecting the text by hand and tapping the prompt again works. One line on the keyboard, so keep it short.">無法讀取完整文字 – 請先選取文字</string>
+    <string name="dictate__error_prompt_without_text" comment="Short error: a prompt was sent without any text to work on, and the AI answered with nothing. One line on the keyboard, so keep it short. Tapping it shows one of the two explanations below.">提示沒有附上任何文字</string>
+    <string name="dictate__error_prompt_without_text_detail" comment="Explanation in the error details popup for a saved prompt that was sent without a text. %1$s is the name of the prompt’s switch, 'Requires selection' (dictate__prompt_requires_selection_title).">只送出了提示本身，模型沒有回傳任何內容。如果這個提示應該處理你的文字，請在它的設定中開啟「%1$s」。</string>
+    <string name="dictate__error_live_prompt_without_text_detail" comment="Explanation in the error details popup for a live prompt (a spoken instruction) that was sent while no text was selected. Use the same name for the live prompt as in quick_action__dictate_live_prompt.">使用即時提示時，你說的話是指令，而不是文字。請先選取要處理的文字，或使用麥克風按鈕進行語音輸入。</string>
     <string name="dictate__error_rewording_default_model" comment="Rewording error detail: the failing model was the built-in default of the provider preset, because the user never chose one">%1$s 是 %2$s 的內建預設模型，並非你自行挑選的模型。請在「AI 服務商」中選擇改寫模型。</string>
     <string name="dictate__notice_rewording_failed" comment="Neutral notice (not a failure) shown after the raw transcript was inserted because the rewording step failed. The text is safely in the field – this only says why it was not polished. One line on the keyboard, so keep it short.">改寫失敗 – 已插入原始文字</string>
     <string name="dictate__error_overlay_insert_clipboard" comment="Floating-button error: the app's text field didn't accept the dictation, so it was put on the clipboard to paste manually">這個應用程式不接受插入文字，已將內容放到剪貼簿 —— 請長按欄位並貼上。</string>
@@ -2401,7 +2406,8 @@
     <string name="dictate__local_model_family_open" comment="Spoken action label for the row that opens a model family (Whisper, Kroko) and shows the variants inside it">顯示變體</string>
     <string name="dictate__fallback_title" comment="Label of the drop-down under the provider list in the Transcription dialog (AI providers): the provider that takes over a dictation when the transcription provider cannot do it — the on-device engine or another set-up provider. Also the screen-reader name of the detour icon shown next to a fallback provider's name while it transcribes. Keep it short.">備援</string>
     <string name="dictate__fallback_off" comment="The Fallback setting's value when no provider takes over">關閉</string>
-    <string name="dictate__fallback_hint" comment="One line under the Fallback drop-down, saying when the chosen provider takes over. 'Reached' as in: no connection could be made at all; a provider that is merely slow keeps the dictation.">當主要轉錄服務商無法連線時自動接手語音輸入。</string>
+    <string name="dictate__fallback_hint" comment="One line under the Fallback drop-down, saying when the chosen provider takes over. 'Refuses' as in: it answers with an error, for example a used-up limit or a rejected key; a provider that is merely slow keeps the dictation.">當主要轉錄服務商無法連線或拒絕請求時自動接手語音輸入。</string>
+    <string name="dictate__fallback_notice" comment="Notice in the keyboard's status bar after a dictation the fallback did, when the transcription provider needs the user's attention: {provider} is its name, {problem} the same short error it would have shown without a fallback, e.g. 'Groq: Check your API key'.">{provider}：{problem}</string>
     <string name="dictate__providers_transcription_with_fallback" comment="Summary of the Transcription row under AI providers when a fallback is set: {provider} is the transcription provider, {fallback} the one that takes over when it cannot be reached (e.g. 'Home server · Fallback: OpenRouter'). The word must match the Fallback label.">{provider} · 備援：{fallback}</string>
 
     <!-- Dictate recording settings -->
@@ -2410,6 +2416,10 @@
     <string name="dictate__audio_focus_summary" comment="Summary for the audio focus setting">錄音時暫停音樂與其他應用程式的聲音</string>
     <string name="dictate__bluetooth_mic_title" comment="Setting: use a Bluetooth microphone">藍牙麥克風</string>
     <string name="dictate__bluetooth_mic_summary" comment="Summary for the Bluetooth mic setting">若有連線的藍牙耳機，優先透過其麥克風錄音</string>
+    <string name="dictate__action_mic_switch" comment="Label of the floating button's side button that moves the running recording to the other microphone, in the Extra buttons dialog and its summary">切換麥克風</string>
+    <string name="dictate__mic_switch_phone" comment="Short label beside the floating button, after a switch and when the button first appears: now recording from the phone\'s own microphone">手機麥克風</string>
+    <string name="dictate__mic_switch_bluetooth" comment="Short label beside the floating button, after a switch and when the button first appears: now recording from a Bluetooth microphone whose name the system did not give">藍牙麥克風</string>
+    <string name="dictate__mic_switch_bluetooth_unavailable" comment="Short label beside the floating button after a switch: a Bluetooth microphone was asked for but could not be used, so the phone\'s microphone records">藍牙麥克風無法使用</string>
     <string name="dictate__audio_source_title" comment="Title of the audio input source setting">音訊輸入來源</string>
     <string name="dictate__audio_source_default" comment="Audio source option: the default microphone">預設麥克風</string>
     <string name="dictate__audio_source_default_summary" comment="Summary for the default microphone audio source">標準麥克風，使用手機內建的音訊處理</string>

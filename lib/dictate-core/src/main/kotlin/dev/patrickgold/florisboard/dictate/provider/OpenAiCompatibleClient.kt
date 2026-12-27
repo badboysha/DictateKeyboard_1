@@ -141,7 +141,9 @@ class OpenAiCompatibleClient(
                 }
                 // Either way the caller hears about the *first* answer: that is the one that describes
                 // what actually went wrong, while a rejected retry is noise about a field we added.
-                throw DictateApiException(DictateApiException.Kind.UNKNOWN, first.message)
+                throw DictateApiException(
+                    DictateApiException.Kind.UNKNOWN, first.message, isEmptyAnswer = first.endedByItself,
+                )
             }
         }
     }
@@ -163,9 +165,14 @@ class OpenAiCompatibleClient(
         /**
          * [message] is what the user will be told; [thoughtOnly] says the emptiness came from the model
          * thinking its answer away rather than from the provider reporting a failure inside a 200 — the
-         * one distinction that decides whether asking again is worth anything.
+         * one distinction that decides whether asking again is worth anything. [endedByItself] says the model
+         * was finished rather than cut off or refused ([DictateApiException.isEmptyAnswer]).
          */
-        data class Empty(val message: String, val thoughtOnly: Boolean) : Completion
+        data class Empty(
+            val message: String,
+            val thoughtOnly: Boolean,
+            val endedByItself: Boolean = false,
+        ) : Completion
     }
 
     private fun effortKey(model: String, effort: String) =
@@ -237,7 +244,8 @@ class OpenAiCompatibleClient(
                 thoughtOnly -> "The model answered with reasoning only and no text$reason"
                 else -> "Empty response from provider$reason"
             }
-            return Completion.Empty(message, thoughtOnly)
+            val endedByItself = providerMessage == null && choice?.finishReason.equals("stop", ignoreCase = true)
+            return Completion.Empty(message, thoughtOnly, endedByItself)
         }
         val usage = response.usage?.let { TokenUsage(it.promptTokens, it.completionTokens) }
         return Completion.Answer(ChatResult(text, usage))
@@ -567,7 +575,9 @@ class OpenAiCompatibleClient(
         val text = response.choices.firstOrNull()?.message?.content.orEmpty()
         if (text.isBlank() && response.choices.isEmpty()) {
             val message = extractErrorMessage(body)
-            throw DictateApiException(DictateApiException.Kind.UNKNOWN, message ?: "Empty response from provider")
+            throw DictateApiException(
+                DictateApiException.Kind.UNKNOWN, message ?: "Empty response from provider", httpStatus = HTTP_OK,
+            )
         }
         return TranscriptionResult(text.trim())
     }
@@ -638,7 +648,7 @@ class OpenAiCompatibleClient(
                     .build()
                 val status = decode(
                     SonioxTranscriptionDto.serializer(),
-                    executeForBody(statusRequest, maxRetries = 2, onRetry = onRetry),
+                    executeForBody(statusRequest, maxRetries = 2, onRetry = onRetry, jobRunning = true),
                 )
                 when (status.status) {
                     "completed" -> break
@@ -674,7 +684,7 @@ class OpenAiCompatibleClient(
                 .build()
             val transcript = decode(
                 SonioxTranscriptDto.serializer(),
-                executeForBody(transcriptRequest, onRetry = onRetry),
+                executeForBody(transcriptRequest, onRetry = onRetry, jobRunning = true),
             )
             return TranscriptionResult(transcript.text.trim())
         } finally {
@@ -813,7 +823,7 @@ class OpenAiCompatibleClient(
                 .build()
             val dto = decode(
                 AssemblyTranscriptDto.serializer(),
-                executeForBody(pollRequest, maxRetries = 2, onRetry = onRetry),
+                executeForBody(pollRequest, maxRetries = 2, onRetry = onRetry, jobRunning = true),
             )
             when (dto.status) {
                 "completed" -> return TranscriptionResult(dto.text.orEmpty().trim())
@@ -1526,6 +1536,9 @@ class OpenAiCompatibleClient(
         maxRetries: Int = 3,
         onRetry: (attempt: Int) -> Unit = {},
         diagnosticLabel: String? = null,
+        // A job the provider has already accepted: it has the recording and will bill it, so its answer is
+        // worth every retry, whoever else is waiting.
+        jobRunning: Boolean = false,
     ): String {
         var attempt = 0
         // From the first attempt on, so that the pauses between attempts count as the waiting they are.
@@ -1568,7 +1581,11 @@ class OpenAiCompatibleClient(
                 val withinBudget = elapsedMillis(firstStartedNanos) < attemptBudgetMillis
                 // A server nobody could connect to is handed on at once when another provider is waiting for
                 // it (#455): the next attempt would find it just as unreachable, three seconds later.
-                val handedOn = config.handOverUnreachable && mapped.isConnectFailure
+                // One that answers with an error gets a single second chance first.
+                val handedOn = config.fallbackWaiting && !jobRunning && (
+                    mapped.isConnectFailure ||
+                        mapped.isRefusal && attempt >= ProviderConfig.MAX_RETRIES_BEFORE_FALLBACK
+                    )
                 if (mapped.isRetryable && !handedOn && attempt < maxRetries && withinBudget) {
                     attempt++
                     onRetry(attempt + 1) // report the upcoming attempt (2nd, 3rd, …)
@@ -1636,6 +1653,7 @@ class OpenAiCompatibleClient(
                 DictateApiException.Kind.UNKNOWN,
                 "Unreadable response from provider: ${body.take(300)}",
                 cause,
+                httpStatus = HTTP_OK,
             )
         }
 
@@ -1696,7 +1714,7 @@ class OpenAiCompatibleClient(
         get() = TimeUnit.SECONDS.toMillis(config.callTimeoutSeconds ?: config.timeoutSeconds)
 
     private val connectTimeoutSeconds: Long
-        get() = if (config.handOverUnreachable) {
+        get() = if (config.fallbackWaiting) {
             ProviderConfig.UNREACHABLE_CONNECT_TIMEOUT_SECONDS
         } else {
             NETWORK_CONNECT_TIMEOUT_SECONDS
@@ -2187,6 +2205,7 @@ class OpenAiCompatibleClient(
     companion object {
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
         private const val RETRY_DELAY_MS = 3000L
+        private const val HTTP_OK = 200
         internal const val OPENROUTER_TRANSCRIPTION_MAX_RETRIES = 0
         private const val OPENROUTER_TRANSCRIPTION_TEMPERATURE = 0.0
 
@@ -2465,8 +2484,8 @@ class OpenAiCompatibleClient(
             timeoutSeconds: Long = ProviderConfig.DEFAULT_TIMEOUT_SECONDS,
             /** Whole-call budget where the default two minutes is too short — see [ProviderConfig.callTimeoutSeconds]. */
             callTimeoutSeconds: Long? = null,
-            /** Another provider takes over if this one cannot be reached — see [ProviderConfig.handOverUnreachable]. */
-            handOverUnreachable: Boolean = false,
+            /** Another provider takes over if this one cannot be reached — see [ProviderConfig.fallbackWaiting]. */
+            fallbackWaiting: Boolean = false,
         ): OpenAiCompatibleClient = OpenAiCompatibleClient(
             ProviderConfig(
                 baseUrl = baseUrlOverride ?: preset.baseUrl,
@@ -2480,7 +2499,7 @@ class OpenAiCompatibleClient(
                 trustUserCerts = trustUserCerts,
                 clientCertAlias = clientCertAlias,
                 curatedModels = (preset.curatedTranscriptionModels + preset.curatedChatModels).distinct(),
-                handOverUnreachable = handOverUnreachable,
+                fallbackWaiting = fallbackWaiting,
             )
         )
     }

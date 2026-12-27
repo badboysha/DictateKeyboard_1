@@ -113,6 +113,20 @@ internal fun <T> chooseStripCandidates(
     else -> emptyList()
 }
 
+/**
+ * [candidates] together with the [word] they were computed for, or null where they belong to no typed word (a
+ * glide's alternatives, a clear).
+ *
+ * One object, because the strip is assembled some time after its candidates have been computed. Kept apart,
+ * the word was already the new one while the candidates were still those of the word before, and Space wrote
+ * the `Tim` that was offered for "tim" over a finished "time".
+ */
+internal class WordCandidates(val word: String?, val candidates: List<SuggestionCandidate>) {
+    /** What Space may swap in for [composingWord]. */
+    fun autoCommitFor(composingWord: String): SuggestionCandidate? =
+        if (word != null && word != composingWord) null else candidates.firstOrNull { it.isEligibleForAutoCommit }
+}
+
 class NlpManager(context: Context) {
     private val blankStrRegex = Regex(BLANK_STR_PATTERN)
 
@@ -146,7 +160,7 @@ class NlpManager(context: Context) {
     private val providersForceSuggestionOn = mutableMapOf<String, Boolean>()
 
     private val internalSuggestionsGuard = Mutex()
-    private var internalSuggestions by Delegates.observable(SystemClock.uptimeMillis() to listOf<SuggestionCandidate>()) { _, _, _ ->
+    private var internalSuggestions by Delegates.observable(SystemClock.uptimeMillis() to WordCandidates(null, emptyList())) { _, _, _ ->
         scope.launch { assembleCandidates() }
     }
 
@@ -157,6 +171,10 @@ class NlpManager(context: Context) {
         private set(v) {
             _activeCandidatesFlow.value = v
         }
+
+    /** What [activeCandidates] were assembled from, with the word they are for. See [getAutoCommitCandidate]. */
+    @Volatile
+    private var strip = WordCandidates(null, emptyList())
 
     val debugOverlaySuggestionsInfos = LruCache<Long, Pair<String, SpellingResult>>(10)
     var debugOverlayVersion = MutableStateFlow(0)
@@ -345,20 +363,11 @@ class NlpManager(context: Context) {
             val candidates = computeSuggestions(subtype, content)
             internalSuggestionsGuard.withLock {
                 if (internalSuggestions.first < reqTime) {
-                    suggestionsWord = word
-                    internalSuggestions = reqTime to candidates
+                    internalSuggestions = reqTime to WordCandidates(word, candidates)
                 }
             }
         }
     }
-
-    /**
-     * The word being composed when the suggestions now in [internalSuggestions] were computed, or null
-     * where they did not come from [suggest] and belong to no typed word (a glide's alternatives, a clear).
-     * See [getAutoCommitCandidate] for why it is kept.
-     */
-    @Volatile
-    private var suggestionsWord: String? = null
 
     /**
      * The candidates for a keyboard-internal field (issue #424) — the translate bar or one of the searches —
@@ -461,16 +470,14 @@ class NlpManager(context: Context) {
         val reqTime = SystemClock.uptimeMillis()
         holdNextSuggest = holdNext
         runBlocking {
-            suggestionsWord = null
-            internalSuggestions = reqTime to if (wanted) suggestions else emptyList()
+            internalSuggestions = reqTime to WordCandidates(null, if (wanted) suggestions else emptyList())
         }
     }
 
     fun clearSuggestions() {
         val reqTime = SystemClock.uptimeMillis()
         runBlocking {
-            suggestionsWord = null
-            internalSuggestions = reqTime to emptyList()
+            internalSuggestions = reqTime to WordCandidates(null, emptyList())
         }
     }
 
@@ -485,9 +492,7 @@ class NlpManager(context: Context) {
      * now stands as typed.
      */
     fun getAutoCommitCandidate(composingWord: CharSequence): SuggestionCandidate? {
-        val forWord = suggestionsWord
-        if (forWord != null && forWord != composingWord.toString()) return null
-        return activeCandidates.firstOrNull { it.isEligibleForAutoCommit }
+        return strip.autoCommitFor(composingWord.toString())
     }
 
     /** Outcome of [addToUserDictionary], so the caller knows what (if anything) to tell the user. */
@@ -634,7 +639,8 @@ class NlpManager(context: Context) {
      * showed nothing learned, and there would be no obvious way to get rid of it.
      */
     fun forgetLearnedWord(subtype: Subtype, candidate: SuggestionCandidate) {
-        val word = candidate.text.toString().trim()
+        // The stored spelling: the store finds a word by exactly that, never by the case it is shown in.
+        val word = candidate.spelling.toString().trim()
         if (word.isEmpty()) return
         scope.launch {
             val provider = getSuggestionProvider(subtype) as? LearningProvider ?: return@launch
@@ -712,6 +718,7 @@ class NlpManager(context: Context) {
 
     private fun assembleCandidates() {
         runBlocking {
+            val suggested = internalSuggestionsGuard.withLock { internalSuggestions.second }
             fieldCandidates?.let { field ->
                 // No sum here: it reads the app's field, not the one being typed in. The copied text is
                 // offered only where the field asks for it, and only as text — a picture has no place in it.
@@ -732,6 +739,7 @@ class NlpManager(context: Context) {
                         isAtWordBoundary = spot.isAtWordBoundary,
                     )
                 }
+                strip = WordCandidates(suggested.word, shown)
                 activeCandidates = shown
                 autoExpandCollapseSmartbarActions(shown, null)
                 return@runBlocking
@@ -740,11 +748,7 @@ class NlpManager(context: Context) {
                 isSuggestionOn() -> mathCandidates().ifEmpty {
                     val content = editorInstance.activeContent
                     chooseStripCandidates(
-                        words = buildList {
-                            internalSuggestionsGuard.withLock {
-                                addAll(internalSuggestions.second)
-                            }
-                        },
+                        words = suggested.candidates,
                         clip = clipboardSuggestionProvider.suggest(
                             subtype = Subtype.DEFAULT,
                             content = content,
@@ -760,6 +764,7 @@ class NlpManager(context: Context) {
                 }
                 else -> emptyList()
             }
+            strip = WordCandidates(suggested.word, candidates)
             activeCandidates = candidates
             autoExpandCollapseSmartbarActions(candidates, NlpInlineAutofill.suggestions.value)
         }

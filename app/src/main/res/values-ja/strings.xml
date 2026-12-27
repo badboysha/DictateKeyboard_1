@@ -145,7 +145,7 @@
     <string name="settings__search__keywords__momentary_layer">長押し スライド 記号 レイヤー 一時 句読点 123 iphone</string>
     <string name="settings__search__keywords__emoji_row">絵文字 行 バー 最近 使った キーボード 上 クイック</string>
     <string name="settings__search__keywords__request_timeout">タイムアウト 時間切れ 遅い 待機 接続 秒</string>
-    <string name="settings__search__keywords__floating_side_buttons">元に戻す キャンセル 一時停止 再開 取り消し</string>
+    <string name="settings__search__keywords__floating_side_buttons">元に戻す キャンセル 一時停止 再開 取り消し マイク ヘッドセット bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">言語と入力</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">言語名の表示形式</string>
     <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">サブタイプの言語でキーボードラベルを表示</string>
@@ -1150,7 +1150,7 @@
     <string name="setup__provider__choice_cloud_body">Dictate Cloud：どこにもアカウント不要、API キーも不要。Google Play で音声入力の分数を購入でき、有効期限はありません。手軽な方法ですが、プロバイダーに直接申し込むより少し割高です。</string>
     <string name="setup__provider__choice_cloud_btn">クレジットパックを見る</string>
     <string name="setup__provider__choice_own_title">自分の AI プロバイダーを使う</string>
-    <string name="setup__provider__choice_own_body">お好きなプロバイダーでキーを作成します。Groq は日常的な音声入力なら無料です。ご自身のアカウントのまま、プロバイダーの料金で直接支払います。2分ほどで終わります。</string>
+    <string name="setup__provider__choice_own_body">お好きなプロバイダーでキーを作成します。Groq は1日の回数に上限がありますが、無料で使えます。ご自身のアカウントのまま、プロバイダーの料金で直接支払います。2分ほどで終わります。</string>
     <string name="setup__provider__choice_own_btn">自分のキーを設定する</string>
     <string name="setup__provider__back_to_choice">すべての選択肢に戻る</string>
     <string name="setup__provider__more_ways">クラウドサービスは使いたくないですか？</string>
@@ -1166,7 +1166,7 @@
     <string name="setup__provider__local_all_models">すべてのモデルを表示</string>
     <string name="setup__provider__intro">Dictateは、オンラインのAIサービスを利用して音声をテキストに変換します。利用するには、そのサービスのご自身の個人キーが必要です。</string>
     <string name="setup__provider__what_is_key">APIキーは、Dictateがあなたに代わってサービスを利用できるようにする個人用パスワードのようなものです。作成は無料で、約2分で済みます。</string>
-    <string name="setup__provider__recommended"><b>Groq</b>をおすすめします。日常の音声入力に高速で無料です。</string>
+    <string name="setup__provider__recommended"><b>Groq</b>をおすすめします。高速で、1日の回数に上限はありますが無料で使えます。</string>
     <string name="setup__provider__steps_groq">1. 下のボタンをタップしてGroqを開きます。\n2. Googleまたはメールアドレスでサインインします。\n3. 「Create API Key」をタップし、任意の名前を付けて確定します。\n4. キー（「gsk_」で始まります）をコピーします。\n5. ここに戻り、下の「APIキーを貼り付け」をタップします。</string>
     <string name="setup__provider__steps_generic">1. 下のボタンをタップして{provider}を開きます。\n2. アカウントがなければ作成します。\n3. 新しいAPIキーを作成してコピーします。\n4. ここに戻り、下の「APIキーを貼り付け」をタップします。</string>
     <string name="setup__provider__open_btn">{provider}を開いてキーを作成</string>
@@ -1300,6 +1300,9 @@
     <string name="dictate__error_unknown">文字起こし中に不明なエラーが発生しました。</string>
     <string name="dictate__error_rewording_failed">言い換えに失敗しました。</string>
     <string name="dictate__error_prompt_field_unreadable">テキスト全体を読み取れません – 先に選択してください</string>
+    <string name="dictate__error_prompt_without_text">プロンプトと一緒にテキストが送信されませんでした</string>
+    <string name="dictate__error_prompt_without_text_detail">プロンプトだけが送信され、モデルは何も返しませんでした。プロンプトをテキストに対して使う場合は、その設定で「%1$s」をオンにしてください。</string>
+    <string name="dictate__error_live_prompt_without_text_detail">音声指示では、話した内容はテキストではなく指示になります。先に対象のテキストを選択するか、マイクボタンで音声入力してください。</string>
     <string name="dictate__error_rewording_default_model">%1$s は %2$s の組み込みの既定モデルで、あなたが選んだものではありません。「AIプロバイダ」で書き換え用モデルを選んでください。</string>
     <string name="dictate__notice_rewording_failed">言い換えに失敗しました – 元のテキストを挿入しました</string>
     <string name="dictate__error_overlay_insert_clipboard">このアプリはテキストを受け付けませんでした。クリップボードにあります — 入力欄を長押しして貼り付けてください。</string>
@@ -1448,6 +1451,10 @@
     <string name="dictate__audio_focus_summary">録音中に音楽や他のアプリを一時停止します</string>
     <string name="dictate__bluetooth_mic_title">Bluetoothマイク</string>
     <string name="dictate__bluetooth_mic_summary">利用可能な場合、接続済みのBluetoothヘッドセットで録音します</string>
+    <string name="dictate__action_mic_switch">マイクの切り替え</string>
+    <string name="dictate__mic_switch_phone">スマートフォンのマイク</string>
+    <string name="dictate__mic_switch_bluetooth">Bluetoothマイク</string>
+    <string name="dictate__mic_switch_bluetooth_unavailable">Bluetoothマイクを使用できません</string>
     <string name="dictate__keep_screen_awake_title">画面をオンのままにする</string>
     <string name="dictate__keep_screen_awake_summary">録音中に画面が消えないようにします</string>
     <string name="dictate__push_to_talk_title">押している間だけ録音</string>
@@ -1536,6 +1543,8 @@
     <string name="dictate__languages_follow_keyboard_summary">選択した言語なら、音声入力も切り替わります</string>
     <string name="quick_action__dictate_switch_provider">文字起こしプロバイダー</string>
     <string name="quick_action__dictate_switch_provider__tooltip">文字起こしプロバイダーを切り替え</string>
+    <string name="quick_action__dictate_classic_layout">クラシックレイアウト</string>
+    <string name="quick_action__dictate_classic_layout__tooltip">クラシック音声入力レイアウトに戻る</string>
     <string name="enum__space_bar_mode__transcription_provider">文字起こしプロバイダー</string>
     <string name="dictate__prompt_selection_none">なし</string>
     <string name="dictate__prompt_selection_predefined">既定</string>
@@ -1742,7 +1751,8 @@
     </plurals>
     <string name="dictate__fallback_title">フォールバック</string>
     <string name="dictate__fallback_off">オフ</string>
-    <string name="dictate__fallback_hint">文字起こしプロバイダーに接続できないときに、音声入力を引き継ぎます。</string>
+    <string name="dictate__fallback_hint">文字起こしプロバイダーに接続できないときや拒否されたときに、音声入力を引き継ぎます。</string>
+    <string name="dictate__fallback_notice">{provider}：{problem}</string>
     <string name="dictate__providers_transcription_with_fallback">{provider} · フォールバック：{fallback}</string>
     <string name="backup_and_restore__back_up__files_dictate_prompts">保存された言い換えプロンプト</string>
     <string name="dictate__floating_button_undo_failed">元に戻せませんでした。テキストが変更された可能性があります。</string>

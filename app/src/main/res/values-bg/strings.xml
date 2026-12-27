@@ -152,7 +152,7 @@
     <string name="settings__search__keywords__momentary_layer">задръжане плъзгане символ слой пунктуация временно 123 iphone</string>
     <string name="settings__search__keywords__emoji_row">емоджи ред лента наскоро използвани над клавиатурата бърз смайлик</string>
     <string name="settings__search__keywords__request_timeout">изчакване таймаут бавно чакане връзка секунди прекъсване</string>
-    <string name="settings__search__keywords__floating_side_buttons">отмяна отказ пауза спиране продължаване</string>
+    <string name="settings__search__keywords__floating_side_buttons">отмяна отказ пауза спиране продължаване микрофон слушалки bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Езици и подредби</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">Изписване на езиците на</string>
     <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Етикети на клавиатурата на езика на подредбата</string>
@@ -1217,7 +1217,7 @@
     <string name="setup__provider__choice_cloud_body">Dictate Cloud: никъде няма нужда от акаунт, нито от API ключ. Купувате минути за диктовка през Google Play и те никога не изтичат. Удобният път — и малко по-скъп от това да отидете директно при доставчик.</string>
     <string name="setup__provider__choice_cloud_btn">Показване на пакетите</string>
     <string name="setup__provider__choice_own_title">Използване на собствен ИИ доставчик</string>
-    <string name="setup__provider__choice_own_body">Създайте ключ при доставчик по ваш избор — Groq е безплатен за ежедневна диктовка. Запазвате собствения си акаунт и плащате директно на доставчика по неговите цени. Отнема около две минути.</string>
+    <string name="setup__provider__choice_own_body">Създайте ключ при доставчик по ваш избор — Groq е безплатен за ограничен брой диктовки на ден. Запазвате собствения си акаунт и плащате директно на доставчика по неговите цени. Отнема около две минути.</string>
     <string name="setup__provider__choice_own_btn">Настройване на собствен ключ</string>
     <string name="setup__provider__back_to_choice">Назад към всички възможности</string>
     <string name="setup__provider__more_ways">Предпочитате изобщо без облачна услуга?</string>
@@ -1233,7 +1233,7 @@
     <string name="setup__provider__local_all_models">Показване на всички модели</string>
     <string name="setup__provider__intro">Dictate превръща речта ви в текст с помощта на онлайн ИИ услуга. За да я използвате, ви е нужен личен ключ за такава услуга.</string>
     <string name="setup__provider__what_is_key">API ключът е като лична парола, която позволява на Dictate да използва услугата вместо вас. Създаването му е безплатно и отнема около две минути.</string>
-    <string name="setup__provider__recommended">Препоръчваме <b>Groq</b> — бърз и безплатен за ежедневна диктовка.</string>
+    <string name="setup__provider__recommended">Препоръчваме <b>Groq</b> — бърз и безплатен за ограничен брой диктовки на ден.</string>
     <string name="setup__provider__steps_groq">1. Докоснете бутона по-долу, за да отворите Groq.\n2. Влезте с Google или имейл адреса си.\n3. Докоснете „Create API Key“, дайте му име и потвърдете.\n4. Копирайте ключа (започва с „gsk_“).\n5. Върнете се тук и докоснете „Поставяне на API ключ“ по-долу.</string>
     <string name="setup__provider__steps_generic">1. Докоснете бутона по-долу, за да отворите {provider}.\n2. Създайте акаунт, ако още нямате.\n3. Създайте нов API ключ и го копирайте.\n4. Върнете се тук и докоснете „Поставяне на API ключ“ по-долу.</string>
     <string name="setup__provider__open_btn">Отвори {provider} и създай ключ</string>
@@ -1367,6 +1367,9 @@
     <string name="dictate__error_unknown">Неизвестна грешка при транскрибиране.</string>
     <string name="dictate__error_rewording_failed">Преформулирането е неуспешно.</string>
     <string name="dictate__error_prompt_field_unreadable">Целият текст не може да се прочете – първо го маркирайте</string>
+    <string name="dictate__error_prompt_without_text">С подканата не е изпратен текст</string>
+    <string name="dictate__error_prompt_without_text_detail">Изпратена е само самата подкана и моделът не отговори с нищо. Ако подканата трябва да работи върху вашия текст, включете „%1$s“ в настройките ѝ.</string>
+    <string name="dictate__error_live_prompt_without_text_detail">При гласовата инструкция това, което казвате, е инструкцията, а не текстът. Първо маркирайте текста, върху който да работи, или диктувайте с бутона с микрофона.</string>
     <string name="dictate__error_rewording_default_model">%1$s е вградения модел по подразбиране на %2$s, а не избран от вас. Изберете модел за преформулиране в „Доставчици на ИИ“.</string>
     <string name="dictate__notice_rewording_failed">Преформулирането е неуспешно – вмъкнат е необработеният текст</string>
     <string name="dictate__error_overlay_insert_clipboard">Това приложение не прие текста. Той е в клипборда — задръжте полето и поставете.</string>
@@ -1518,6 +1521,10 @@
     <string name="dictate__audio_focus_summary">Поставяй на пауза музика и други приложения по време на запис</string>
     <string name="dictate__bluetooth_mic_title">Bluetooth микрофон</string>
     <string name="dictate__bluetooth_mic_summary">Записвай чрез свързани Bluetooth слушалки, когато са налични</string>
+    <string name="dictate__action_mic_switch">Превключване на микрофона</string>
+    <string name="dictate__mic_switch_phone">Микрофон на телефона</string>
+    <string name="dictate__mic_switch_bluetooth">Bluetooth микрофон</string>
+    <string name="dictate__mic_switch_bluetooth_unavailable">Bluetooth микрофонът не е наличен</string>
     <string name="dictate__keep_screen_awake_title">Поддържай екрана активен</string>
     <string name="dictate__keep_screen_awake_summary">Предотврати изключването на екрана по време на запис</string>
     <string name="dictate__push_to_talk_title">Задържане за запис</string>
@@ -1606,6 +1613,8 @@
     <string name="dictate__languages_follow_keyboard_summary">Сменя и диктовката, ако езикът е избран</string>
     <string name="quick_action__dictate_switch_provider">Доставчик на транскрибиране</string>
     <string name="quick_action__dictate_switch_provider__tooltip">Смяна на доставчика на транскрибиране</string>
+    <string name="quick_action__dictate_classic_layout">Класическа подредба</string>
+    <string name="quick_action__dictate_classic_layout__tooltip">Назад към класическата подредба за диктовка</string>
     <string name="enum__space_bar_mode__transcription_provider">Доставчик на транскрибиране</string>
     <string name="dictate__prompt_selection_none">Няма</string>
     <string name="dictate__prompt_selection_predefined">По подразбиране</string>
@@ -1813,7 +1822,8 @@
     </plurals>
     <string name="dictate__fallback_title">Резервен вариант</string>
     <string name="dictate__fallback_off">Изключено</string>
-    <string name="dictate__fallback_hint">Поема диктовката, когато доставчикът на транскрибиране е недостъпен.</string>
+    <string name="dictate__fallback_hint">Поема диктовката, когато доставчикът на транскрибиране е недостъпен или я откаже.</string>
+    <string name="dictate__fallback_notice">{provider}: {problem}</string>
     <string name="dictate__providers_transcription_with_fallback">{provider} · Резервен вариант: {fallback}</string>
     <string name="backup_and_restore__back_up__files_dictate_prompts">Запазени промптове за преформулиране</string>
     <string name="dictate__floating_button_undo_failed">Отмяната е невъзможна — текстът може да е променен.</string>

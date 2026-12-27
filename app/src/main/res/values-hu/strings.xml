@@ -152,7 +152,7 @@
     <string name="settings__search__keywords__momentary_layer">nyomva tartás húzás szimbólum réteg írásjel ideiglenes 123 iphone</string>
     <string name="settings__search__keywords__emoji_row">emodzsi emoji sor sáv nemrég használt billentyűzet felett gyors</string>
     <string name="settings__search__keywords__request_timeout">időkorlát időtúllépés lassú várakozás kapcsolat másodperc</string>
-    <string name="settings__search__keywords__floating_side_buttons">visszavonás mégse szünet szüneteltetés folytatás elvetés</string>
+    <string name="settings__search__keywords__floating_side_buttons">visszavonás mégse szünet szüneteltetés folytatás elvetés mikrofon headset bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Nyelvek és elrendezések</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">Nyelvek neveinek megjelenítése ebben</string>
     <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Billentyűzetcímkék megjelenítése altípusok nyelvén</string>
@@ -1213,7 +1213,7 @@
     <string name="setup__provider__choice_cloud_body">Dictate Cloud: sehol nem kell fiók, nem kell API-kulcs. A diktálási perceket a Google Play-en keresztül veszi meg, és soha nem járnak le. A kényelmes út — és valamivel drágább, mintha közvetlenül egy szolgáltatóhoz fordulna.</string>
     <string name="setup__provider__choice_cloud_btn">Egyenlegcsomagok megjelenítése</string>
     <string name="setup__provider__choice_own_title">Saját MI-szolgáltató használata</string>
-    <string name="setup__provider__choice_own_body">Hozzon létre kulcsot egy tetszőleges szolgáltatónál — a Groq ingyenes a mindennapi diktáláshoz. Megmarad a saját fiókja, és közvetlenül a szolgáltatónak fizet, az ő árain. Nagyjából két perc.</string>
+    <string name="setup__provider__choice_own_body">Hozzon létre kulcsot egy tetszőleges szolgáltatónál — a Groq naponta korlátozott számú diktálásig ingyenes. Megmarad a saját fiókja, és közvetlenül a szolgáltatónak fizet, az ő árain. Nagyjából két perc.</string>
     <string name="setup__provider__choice_own_btn">Saját kulcs beállítása</string>
     <string name="setup__provider__back_to_choice">Vissza az összes lehetőséghez</string>
     <string name="setup__provider__more_ways">Inkább felhőszolgáltatás nélkül?</string>
@@ -1229,7 +1229,7 @@
     <string name="setup__provider__local_all_models">Összes modell megjelenítése</string>
     <string name="setup__provider__intro">A Dictate egy online MI-szolgáltatás segítségével alakítja át a beszédét szöveggé. A használatához saját személyes kulcsra van szüksége egy ilyen szolgáltatáshoz.</string>
     <string name="setup__provider__what_is_key">Az API-kulcs egy személyes jelszóhoz hasonlít, amely lehetővé teszi, hogy a Dictate Ön helyett használja a szolgáltatást. A létrehozása ingyenes, és körülbelül két percet vesz igénybe.</string>
-    <string name="setup__provider__recommended">A <b>Groq</b> szolgáltatást ajánljuk — gyors és ingyenes a mindennapi diktáláshoz.</string>
+    <string name="setup__provider__recommended">A <b>Groq</b> szolgáltatást ajánljuk — gyors, és naponta korlátozott számú diktálásig ingyenes.</string>
     <string name="setup__provider__steps_groq">1. Koppintson az alábbi gombra a Groq megnyitásához.\n2. Jelentkezzen be a Google-fiókjával vagy e-mail-címével.\n3. Koppintson a „Create API Key” lehetőségre, adjon neki tetszőleges nevet, és erősítse meg.\n4. Másolja ki a kulcsot (a „gsk_” karakterekkel kezdődik).\n5. Térjen vissza ide, és koppintson alább az „API-kulcs beillesztése” gombra.</string>
     <string name="setup__provider__steps_generic">1. Koppintson az alábbi gombra a(z) {provider} megnyitásához.\n2. Hozzon létre egy fiókot, ha még nincs.\n3. Hozzon létre egy új API-kulcsot, és másolja ki.\n4. Térjen vissza ide, és koppintson alább az „API-kulcs beillesztése” gombra.</string>
     <string name="setup__provider__open_btn">{provider} megnyitása és kulcs létrehozása</string>
@@ -1363,6 +1363,9 @@
     <string name="dictate__error_unknown">Ismeretlen hiba az átírás során.</string>
     <string name="dictate__error_rewording_failed">Az átfogalmazás sikertelen.</string>
     <string name="dictate__error_prompt_field_unreadable">A teljes szöveg nem olvasható – előbb jelölje ki</string>
+    <string name="dictate__error_prompt_without_text">Az utasítással nem lett szöveg elküldve</string>
+    <string name="dictate__error_prompt_without_text_detail">Csak maga az utasítás lett elküldve, és a modell semmit sem válaszolt. Ha az utasításnak a szövegén kell dolgoznia, kapcsolja be a beállításaiban ezt: „%1$s”.</string>
+    <string name="dictate__error_live_prompt_without_text_detail">Az élő utasításnál az, amit mond, az utasítás, nem a szöveg. Előbb jelölje ki a szöveget, amelyen dolgoznia kell, vagy diktáljon a mikrofon gombbal.</string>
     <string name="dictate__error_rewording_default_model">A(z) %1$s a(z) %2$s beépített alapértelmezett modellje, nem az, amit kiválasztottál. Válassz átfogalmazó modellt az MI-szolgáltatóknál.</string>
     <string name="dictate__notice_rewording_failed">Az átfogalmazás sikertelen – nyers szöveg beszúrva</string>
     <string name="dictate__error_overlay_insert_clipboard">Ez az alkalmazás nem fogadta el a szöveget. A vágólapon van — tartsa nyomva a mezőt és illessze be.</string>
@@ -1514,6 +1517,10 @@
     <string name="dictate__audio_focus_summary">Zene és más alkalmazások szüneteltetése felvétel közben</string>
     <string name="dictate__bluetooth_mic_title">Bluetooth mikrofon</string>
     <string name="dictate__bluetooth_mic_summary">Felvétel csatlakoztatott Bluetooth headseten keresztül, ha elérhető</string>
+    <string name="dictate__action_mic_switch">Mikrofonváltó</string>
+    <string name="dictate__mic_switch_phone">Telefon mikrofonja</string>
+    <string name="dictate__mic_switch_bluetooth">Bluetooth mikrofon</string>
+    <string name="dictate__mic_switch_bluetooth_unavailable">A Bluetooth mikrofon nem érhető el</string>
     <string name="dictate__keep_screen_awake_title">Képernyő ébren tartása</string>
     <string name="dictate__keep_screen_awake_summary">A képernyő kikapcsolásának megakadályozása felvétel közben</string>
     <string name="dictate__push_to_talk_title">Tartsd nyomva a felvételhez</string>
@@ -1602,6 +1609,8 @@
     <string name="dictate__languages_follow_keyboard_summary">A diktálás is vált, ha a nyelv ki van választva</string>
     <string name="quick_action__dictate_switch_provider">Átírási szolgáltató</string>
     <string name="quick_action__dictate_switch_provider__tooltip">Átírási szolgáltató váltása</string>
+    <string name="quick_action__dictate_classic_layout">Klasszikus elrendezés</string>
+    <string name="quick_action__dictate_classic_layout__tooltip">Vissza a klasszikus diktálási elrendezéshez</string>
     <string name="enum__space_bar_mode__transcription_provider">Átírási szolgáltató</string>
     <string name="dictate__prompt_selection_none">Nincs</string>
     <string name="dictate__prompt_selection_predefined">Alapértelmezett</string>
@@ -1809,7 +1818,8 @@
     </plurals>
     <string name="dictate__fallback_title">Tartalék</string>
     <string name="dictate__fallback_off">Ki</string>
-    <string name="dictate__fallback_hint">Átveszi a diktálást, ha az átírási szolgáltató nem érhető el.</string>
+    <string name="dictate__fallback_hint">Átveszi a diktálást, ha az átírási szolgáltató nem érhető el vagy elutasítja.</string>
+    <string name="dictate__fallback_notice">{provider}: {problem}</string>
     <string name="dictate__providers_transcription_with_fallback">{provider} · Tartalék: {fallback}</string>
     <string name="backup_and_restore__back_up__files_dictate_prompts">Mentett átfogalmazási utasítások</string>
     <string name="dictate__floating_button_undo_failed">A visszavonás nem sikerült — a szöveg időközben megváltozhatott.</string>

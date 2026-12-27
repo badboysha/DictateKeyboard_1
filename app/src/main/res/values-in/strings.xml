@@ -148,7 +148,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="settings__search__keywords__momentary_layer">tahan geser simbol lapisan tanda baca sementara sesaat 123 iphone</string>
     <string name="settings__search__keywords__emoji_row">emoji baris deret terbaru digunakan di atas papan ketik cepat</string>
     <string name="settings__search__keywords__request_timeout">batas waktu timeout lambat menunggu koneksi detik</string>
-    <string name="settings__search__keywords__floating_side_buttons">urungkan batal jeda lanjutkan buang</string>
+    <string name="settings__search__keywords__floating_side_buttons">urungkan batal jeda lanjutkan buang mikrofon headset bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Tata letak Bahasa &amp;</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">Tampilkan nama-nama bahasa di</string>
     <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Tampilkan label keyboard dalam bahasa subtipe</string>
@@ -1170,7 +1170,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="setup__provider__choice_cloud_body">Dictate Cloud: tanpa akun di mana pun, tanpa kunci API. Kamu membeli menit pendiktean lewat Google Play dan saldonya tidak pernah kedaluwarsa. Jalan yang praktis — dan sedikit lebih mahal daripada langsung ke penyedia.</string>
     <string name="setup__provider__choice_cloud_btn">Tampilkan paket saldo</string>
     <string name="setup__provider__choice_own_title">Pakai penyedia AI sendiri</string>
-    <string name="setup__provider__choice_own_body">Buat kunci di penyedia pilihanmu — Groq gratis untuk pendiktean sehari-hari. Kamu tetap memegang akunmu sendiri dan membayar langsung ke penyedia dengan harganya. Perlu sekitar dua menit.</string>
+    <string name="setup__provider__choice_own_body">Buat kunci di penyedia pilihanmu — Groq gratis untuk jumlah dikte yang terbatas per hari. Kamu tetap memegang akunmu sendiri dan membayar langsung ke penyedia dengan harganya. Perlu sekitar dua menit.</string>
     <string name="setup__provider__choice_own_btn">Siapkan kunci saya sendiri</string>
     <string name="setup__provider__back_to_choice">Kembali ke semua pilihan</string>
     <string name="setup__provider__more_ways">Lebih suka tanpa layanan awan?</string>
@@ -1186,7 +1186,7 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="setup__provider__local_all_models">Tampilkan semua model</string>
     <string name="setup__provider__intro">Dictate mengubah ucapan Anda menjadi teks dengan bantuan layanan AI online. Untuk menggunakannya, Anda memerlukan kunci pribadi Anda sendiri untuk layanan tersebut.</string>
     <string name="setup__provider__what_is_key">Kunci API seperti kata sandi pribadi yang memungkinkan Dictate menggunakan layanan untuk Anda. Membuatnya gratis dan memakan waktu sekitar dua menit.</string>
-    <string name="setup__provider__recommended">Kami merekomendasikan <b>Groq</b> — cepat dan gratis untuk dikte sehari-hari.</string>
+    <string name="setup__provider__recommended">Kami merekomendasikan <b>Groq</b> — cepat, dan gratis untuk jumlah dikte yang terbatas per hari.</string>
     <string name="setup__provider__steps_groq">1. Ketuk tombol di bawah untuk membuka Groq.\n2. Masuk dengan Google atau alamat email Anda.\n3. Ketuk “Create API Key”, beri nama apa saja, lalu konfirmasi.\n4. Salin kuncinya (diawali dengan “gsk_”).\n5. Kembali ke sini dan ketuk “Tempel kunci API” di bawah.</string>
     <string name="setup__provider__steps_generic">1. Ketuk tombol di bawah untuk membuka {provider}.\n2. Buat akun jika Anda belum punya.\n3. Buat kunci API baru dan salin.\n4. Kembali ke sini dan ketuk “Tempel kunci API” di bawah.</string>
     <string name="setup__provider__open_btn">Buka {provider} &amp; buat kunci</string>
@@ -1320,6 +1320,9 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__error_unknown">Kesalahan tidak diketahui saat transkripsi.</string>
     <string name="dictate__error_rewording_failed">Penyusunan ulang gagal.</string>
     <string name="dictate__error_prompt_field_unreadable">Tidak dapat membaca seluruh teks – pilih teks terlebih dahulu</string>
+    <string name="dictate__error_prompt_without_text">Tidak ada teks yang dikirim bersama perintah</string>
+    <string name="dictate__error_prompt_without_text_detail">Hanya perintahnya yang dikirim, dan model tidak menjawab apa pun. Jika perintah ini seharusnya mengolah teks Anda, aktifkan “%1$s” di pengaturannya.</string>
+    <string name="dictate__error_live_prompt_without_text_detail">Pada perintah suara, yang Anda ucapkan adalah instruksinya, bukan teksnya. Pilih dahulu teks yang harus diolah, atau gunakan tombol mikrofon untuk mendikte.</string>
     <string name="dictate__error_rewording_default_model">%1$s adalah model bawaan default %2$s, bukan yang kamu pilih. Pilih model penyusunan ulang di Penyedia AI.</string>
     <string name="dictate__notice_rewording_failed">Penyusunan ulang gagal – teks mentah dimasukkan</string>
     <string name="dictate__error_overlay_insert_clipboard">Aplikasi ini tidak menerima teksnya. Teks ada di papan klip — tekan lama kolomnya lalu tempel.</string>
@@ -1468,6 +1471,10 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__audio_focus_summary">Jeda musik dan aplikasi lain saat merekam</string>
     <string name="dictate__bluetooth_mic_title">Mikrofon Bluetooth</string>
     <string name="dictate__bluetooth_mic_summary">Rekam melalui headset Bluetooth yang terhubung jika tersedia</string>
+    <string name="dictate__action_mic_switch">Pengalih mikrofon</string>
+    <string name="dictate__mic_switch_phone">Mikrofon ponsel</string>
+    <string name="dictate__mic_switch_bluetooth">Mikrofon Bluetooth</string>
+    <string name="dictate__mic_switch_bluetooth_unavailable">Mikrofon Bluetooth tidak tersedia</string>
     <string name="dictate__keep_screen_awake_title">Jaga layar tetap menyala</string>
     <string name="dictate__keep_screen_awake_summary">Cegah layar mati saat merekam</string>
     <string name="dictate__push_to_talk_title">Tahan untuk merekam</string>
@@ -1556,6 +1563,8 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__languages_follow_keyboard_summary">Juga mengganti bahasa dikte, jika bahasanya dipilih</string>
     <string name="quick_action__dictate_switch_provider">Penyedia transkripsi</string>
     <string name="quick_action__dictate_switch_provider__tooltip">Ganti penyedia transkripsi</string>
+    <string name="quick_action__dictate_classic_layout">Tata letak klasik</string>
+    <string name="quick_action__dictate_classic_layout__tooltip">Kembali ke tata letak dikte klasik</string>
     <string name="enum__space_bar_mode__transcription_provider">Penyedia transkripsi</string>
     <string name="dictate__prompt_selection_none">Tidak ada</string>
     <string name="dictate__prompt_selection_predefined">Bawaan</string>
@@ -1762,7 +1771,8 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     </plurals>
     <string name="dictate__fallback_title">Cadangan</string>
     <string name="dictate__fallback_off">Nonaktif</string>
-    <string name="dictate__fallback_hint">Mengambil alih dikte saat penyedia transkripsi tidak dapat dijangkau.</string>
+    <string name="dictate__fallback_hint">Mengambil alih dikte saat penyedia transkripsi tidak dapat dijangkau atau menolaknya.</string>
+    <string name="dictate__fallback_notice">{provider}: {problem}</string>
     <string name="dictate__providers_transcription_with_fallback">{provider} · Cadangan: {fallback}</string>
     <string name="backup_and_restore__back_up__files_dictate_prompts">Prompt penataan ulang yang tersimpan</string>
     <string name="dictate__floating_button_undo_failed">Tidak dapat membatalkan — teks mungkin telah berubah.</string>

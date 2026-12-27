@@ -106,6 +106,72 @@ class WordRunTest {
         assertEquals(0, WordRun.runStart(afterDot, afterDot.length))
     }
 
+    // ── Apostrophes inside Ukrainian and Belarusian words (issue #506) ───────────────────────────
+
+    @Test
+    fun `all three apostrophe spellings continue a word in ukrainian and belarusian`() {
+        for (lang in listOf("uk", "be")) {
+            for (apostrophe in listOf('\'', '’', 'ʼ')) {
+                assertTrue(
+                    WordRun.continuesRun("м", apostrophe, lang),
+                    "$lang: '$apostrophe' after a letter",
+                )
+            }
+            // The run at the cursor reaches back over the apostrophe, exactly as the input path does.
+            assertEquals(0, WordRun.runStart("м'я", 2, lang), lang)
+            assertEquals(0, WordRun.runStart("м’я", 2, lang), lang)
+            assertEquals(0, WordRun.runStart("мʼя", 2, lang), lang)
+            assertTrue(WordRun.isOneRun("комп'ютер", lang))
+        }
+        // A blank or digit-ending run still has no word to join.
+        assertFalse(WordRun.continuesRun("", '\'', "uk"))
+        assertFalse(WordRun.continuesRun("3", '’', "uk"))
+    }
+
+    /** `'добрий день'`: the quote behind the word is held by the run, and must not become part of it. */
+    @Test
+    fun `a closing quote is neither corrected away nor learned`() {
+        for (quote in listOf('\'', '’')) {
+            assertFalse(WordRun.mayBeJudged("день$quote", "uk", listHasApostrophes = true))
+            assertEquals("день", WordRun.trimTrailingPunctuation("день$quote", "uk"))
+            assertEquals("м'ясо", WordRun.trimTrailingPunctuation("м'ясо$quote.", "uk"))
+        }
+        // Italian po' is a word; only the two languages take the apostrophe off.
+        assertEquals("po'", WordRun.trimTrailingPunctuation("po'", "it"))
+        // One apostrophe does not follow another, `ʼ` included, which Unicode calls a letter.
+        assertFalse(WordRun.continuesRun("м'", '\'', "uk"))
+        assertFalse(WordRun.continuesRun("мʼ", '\'', "uk"))
+    }
+
+    /** The published uk.json split every word at the apostrophe, so it cannot tell м'ясо from a typo. */
+    @Test
+    fun `a list without apostrophes has no say about a word with one`() {
+        assertFalse(WordRun.mayBeJudged("м'ясо", "uk", listHasApostrophes = false))
+        assertTrue(WordRun.mayBeJudged("м'ясо", "uk", listHasApostrophes = true))
+        assertTrue(WordRun.mayBeJudged("масо", "uk", listHasApostrophes = false))
+        assertTrue(WordRun.mayBeJudged("dont'", "en", listHasApostrophes = false))
+    }
+
+    @Test
+    fun `a suggestion keeps the apostrophe that was typed`() {
+        assertEquals("м’ясо", WordRun.withApostropheOf("м’я", "м'ясо", "uk"))
+        assertEquals("мʼясо", WordRun.withApostropheOf("мʼ", "м'ясо", "uk"))
+        assertEquals("м'ясо", WordRun.withApostropheOf("м", "м'ясо", "uk"))
+        assertEquals("l'homme", WordRun.withApostropheOf("l’h", "l'homme", "fr"))
+    }
+
+    @Test
+    fun `other languages keep their old apostrophe boundary`() {
+        // ASCII and typographic apostrophes still end an English/French/German word.
+        assertFalse(WordRun.continuesRun("don", '\'', "en"))
+        assertFalse(WordRun.continuesRun("l", '’', "fr"))
+        assertFalse(WordRun.continuesRun("Satz", '\'', "de"))
+        // U+02BC is Unicode category Lm, so it was already a letter outside the apostrophe languages —
+        // that behaviour is deliberately left alone.
+        assertTrue(WordRun.continuesRun("don", 'ʼ', "en"))
+        assertFalse(WordRun.isOneRun("м'я", "en"))
+    }
+
     @Test
     fun `prose is left exactly where it was`() {
         val sentence = "Das war der Satz. Nächster"

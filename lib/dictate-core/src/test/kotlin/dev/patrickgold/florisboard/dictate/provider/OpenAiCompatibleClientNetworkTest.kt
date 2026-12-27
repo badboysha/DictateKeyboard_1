@@ -539,8 +539,36 @@ class OpenAiCompatibleClientNetworkTest : FunSpec({
             // The thinking is measured, never repeated: it must not reach the user through the notice
             // either, and above all it must never come back as the rewritten text.
             error.message.orEmpty() shouldNotContain "Let me think"
+            // Cut off, not finished: that says nothing about whether the prompt had a text to work on.
+            error.isEmptyAnswer shouldBe false
             server.requestCount shouldBe 2
         }
+    }
+
+    // What Groq's gpt-oss sent for "Translate to English" without a text (2026-12-27), and the same from a model
+    // that does not think. The app tells the user about the missing text only for this kind of empty answer.
+    test("a model that ends its answer with nothing in it is told apart from one that was cut off") {
+        suspend fun failureFor(vararg bodies: String): DictateApiException = MockWebServer().use { server ->
+            bodies.forEach { server.enqueue(MockResponse().setResponseCode(200).setBody(it)) }
+            val client = OpenAiCompatibleClient(
+                ProviderConfig(baseUrl = server.url("/v1/").toString(), apiKey = "test"),
+            )
+            val error = shouldThrow<DictateApiException> {
+                client.complete(ChatRequest.ofUser("openai/gpt-oss-120b", "Translate to English"))
+            }
+            server.requestCount shouldBe bodies.size
+            error
+        }
+        val thoughtAndStopped =
+            """{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"","reasoning":"No text."}}]}"""
+
+        failureFor(thoughtAndStopped, thoughtAndStopped).isEmptyAnswer shouldBe true
+        failureFor("""{"choices":[{"finish_reason":"stop","message":{"content":""}}]}""").isEmptyAnswer shouldBe true
+        // A filter, and an error inside a 200, are somebody stopping the model.
+        failureFor("""{"choices":[{"finish_reason":"content_filter","message":{"content":""}}]}""")
+            .isEmptyAnswer shouldBe false
+        failureFor("""{"choices":[],"error":{"message":"No endpoints found for this model."}}""")
+            .isEmptyAnswer shouldBe false
     }
 
     // The other way an empty 200 arrives. Asking again with less thinking would only pay twice for the
@@ -1425,7 +1453,7 @@ class OpenAiCompatibleClientNetworkTest : FunSpec({
                 ProviderConfig(
                     baseUrl = "http://127.0.0.1:$closedPort/v1/",
                     apiKey = "test",
-                    handOverUnreachable = true,
+                    fallbackWaiting = true,
                 ),
             )
             val started = System.nanoTime()
@@ -1443,7 +1471,7 @@ class OpenAiCompatibleClientNetworkTest : FunSpec({
         }
     }
 
-    test("a server that answered keeps its retries while another provider waits") {
+    test("a single bad answer is still retried while a fallback waits") {
         val audio = createTempFile(suffix = ".wav").toFile().apply {
             writeBytes("RIFF-test-audio".encodeToByteArray())
         }
@@ -1452,7 +1480,7 @@ class OpenAiCompatibleClientNetworkTest : FunSpec({
                 server.enqueue(MockResponse().setResponseCode(503))
                 server.enqueue(MockResponse().setResponseCode(200).setBody("""{"text":"Hallo Welt"}"""))
                 val client = OpenAiCompatibleClient(
-                    ProviderConfig(baseUrl = server.url("/v1/").toString(), apiKey = "test", handOverUnreachable = true),
+                    ProviderConfig(baseUrl = server.url("/v1/").toString(), apiKey = "test", fallbackWaiting = true),
                 )
 
                 val result = client.transcribe(TranscriptionRequest(audioFile = audio, model = "whisper-1"))
@@ -1465,9 +1493,102 @@ class OpenAiCompatibleClientNetworkTest : FunSpec({
         }
     }
 
+    test("a server that keeps failing is given up after one retry while a fallback waits") {
+        val audio = createTempFile(suffix = ".wav").toFile().apply {
+            writeBytes("RIFF-test-audio".encodeToByteArray())
+        }
+        try {
+            MockWebServer().use { server ->
+                repeat(4) { server.enqueue(MockResponse().setResponseCode(503).setBody("""{"error":{"message":"overloaded"}}""")) }
+                val client = OpenAiCompatibleClient(
+                    ProviderConfig(baseUrl = server.url("/v1/").toString(), apiKey = "test", fallbackWaiting = true),
+                )
+
+                val error = shouldThrow<DictateApiException> {
+                    client.transcribe(TranscriptionRequest(audioFile = audio, model = "whisper-1"))
+                }
+
+                error.isRefusal shouldBe true
+                error.needsUserAction shouldBe false
+                server.requestCount shouldBe 2
+            }
+        } finally {
+            audio.delete()
+        }
+    }
+
+    test("a used-up limit is handed on at once") {
+        val audio = createTempFile(suffix = ".wav").toFile().apply {
+            writeBytes("RIFF-test-audio".encodeToByteArray())
+        }
+        try {
+            MockWebServer().use { server ->
+                server.enqueue(
+                    MockResponse().setResponseCode(429).setBody(
+                        """{"error":{"message":"Rate limit reached for model `whisper-large-v3`",""" +
+                            """"type":"requests","code":"rate_limit_exceeded"}}""",
+                    ),
+                )
+                val client = OpenAiCompatibleClient(
+                    ProviderConfig(baseUrl = server.url("/v1/").toString(), apiKey = "test", fallbackWaiting = true),
+                )
+
+                val error = shouldThrow<DictateApiException> {
+                    client.transcribe(TranscriptionRequest(audioFile = audio, model = "whisper-1"))
+                }
+
+                error.kind shouldBe DictateApiException.Kind.QUOTA_EXCEEDED
+                error.isRefusal shouldBe true
+                server.requestCount shouldBe 1
+            }
+        } finally {
+            audio.delete()
+        }
+    }
+
+    test("a page that is no answer counts as a refusal") {
+        val audio = createTempFile(suffix = ".wav").toFile().apply {
+            writeBytes("RIFF-test-audio".encodeToByteArray())
+        }
+        try {
+            MockWebServer().use { server ->
+                // A hotspot's login page, delivered with a 200.
+                server.enqueue(MockResponse().setResponseCode(200).setBody("<html><body>Please sign in</body></html>"))
+                val client = OpenAiCompatibleClient(
+                    ProviderConfig(baseUrl = server.url("/v1/").toString(), apiKey = "test", fallbackWaiting = true),
+                )
+
+                val error = shouldThrow<DictateApiException> {
+                    client.transcribe(TranscriptionRequest(audioFile = audio, model = "whisper-1"))
+                }
+
+                error.isRefusal shouldBe true
+                error.needsUserAction shouldBe false
+            }
+        } finally {
+            audio.delete()
+        }
+    }
+
+    test("only a refusal the user has to end asks for the user") {
+        fun http(status: Int, message: String, code: String? = null) =
+            DictateApiException.fromHttp(status, message, code).needsUserAction
+
+        http(401, "Invalid API Key", "invalid_api_key") shouldBe true
+        http(403, "Forbidden") shouldBe true
+        http(402, "Payment required") shouldBe true
+        http(404, "The model `whisper-9` does not exist", "model_not_found") shouldBe true
+        // OpenAI answers both with a 429 and tells them apart in the code.
+        http(429, "The balance for this request is depleted.", "credit_balance_exhausted") shouldBe true
+        http(429, "You exceeded your current quota", "insufficient_quota") shouldBe true
+        http(429, "Rate limit reached", "rate_limit_exceeded") shouldBe false
+        http(503, "Service unavailable") shouldBe false
+        DictateApiException.fromIo(IOException("Connection reset")).needsUserAction shouldBe false
+    }
+
     test("a client with another provider waiting connects with the short timeout") {
         fun connectMillis(handOver: Boolean) = OpenAiCompatibleClient(
-            ProviderConfig(baseUrl = "https://example.test/v1/", apiKey = "test", handOverUnreachable = handOver),
+            ProviderConfig(baseUrl = "https://example.test/v1/", apiKey = "test", fallbackWaiting = handOver),
         ).buildClient().connectTimeoutMillis
 
         connectMillis(handOver = true) shouldBe 4_000

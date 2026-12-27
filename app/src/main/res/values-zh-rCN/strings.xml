@@ -152,7 +152,7 @@
     <string name="settings__search__keywords__momentary_layer">长按 滑动 符号 层 临时 瞬时 标点 123 iphone</string>
     <string name="settings__search__keywords__emoji_row">表情 emoji 行 栏 最近 使用 键盘 上方 快捷</string>
     <string name="settings__search__keywords__request_timeout">超时 等待 慢 连接 秒 断开</string>
-    <string name="settings__search__keywords__floating_side_buttons">撤销 取消 暂停 继续 恢复</string>
+    <string name="settings__search__keywords__floating_side_buttons">撤销 取消 暂停 继续 恢复 麦克风 耳机 bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">语言 &amp; 键盘布局</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">语言名称的显示语言</string>
     <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">以键盘子类型的语言显示键盘标签</string>
@@ -1210,7 +1210,7 @@
     <string name="setup__provider__choice_cloud_body">Dictate Cloud：不用在任何地方注册账号，也不用 API 密钥。你通过 Google Play 购买听写分钟数，且永不过期。这是省事的方式——比直接找服务商略贵一些。</string>
     <string name="setup__provider__choice_cloud_btn">查看额度套餐</string>
     <string name="setup__provider__choice_own_title">使用你自己的 AI 服务商</string>
-    <string name="setup__provider__choice_own_body">在你选定的服务商处创建密钥——Groq 用于日常听写是免费的。你保留自己的账号，按服务商的价格直接付费。大约需要两分钟。</string>
+    <string name="setup__provider__choice_own_body">在你选定的服务商处创建密钥——Groq 每天可免费听写有限的次数。你保留自己的账号，按服务商的价格直接付费。大约需要两分钟。</string>
     <string name="setup__provider__choice_own_btn">设置我自己的密钥</string>
     <string name="setup__provider__back_to_choice">返回全部选项</string>
     <string name="setup__provider__more_ways">不想用云服务？</string>
@@ -1226,7 +1226,7 @@
     <string name="setup__provider__local_all_models">显示全部模型</string>
     <string name="setup__provider__intro">Dictate 借助在线 AI 服务将您的语音转换为文字。要使用它，您需要拥有该服务的个人密钥。</string>
     <string name="setup__provider__what_is_key">API 密钥就像一个个人密码，让 Dictate 代您使用该服务。创建它是免费的，大约需要两分钟。</string>
-    <string name="setup__provider__recommended">我们推荐 <b>Groq</b>——它快速且对日常听写免费。</string>
+    <string name="setup__provider__recommended">我们推荐 <b>Groq</b>——它速度快，每天可免费听写有限的次数。</string>
     <string name="setup__provider__steps_groq">1. 点按下方按钮打开 Groq。\n2. 使用 Google 或您的电子邮箱登录。\n3. 点按“Create API Key”，任意命名并确认。\n4. 复制密钥（以“gsk_”开头）。\n5. 返回此处，点按下方的“粘贴 API 密钥”。</string>
     <string name="setup__provider__steps_generic">1. 点按下方按钮打开 {provider}。\n2. 如果还没有账户，请先创建。\n3. 创建一个新的 API 密钥并复制。\n4. 返回此处，点按下方的“粘贴 API 密钥”。</string>
     <string name="setup__provider__open_btn">打开 {provider} 并创建密钥</string>
@@ -1360,6 +1360,9 @@
     <string name="dictate__error_unknown">转录时发生未知错误。</string>
     <string name="dictate__error_rewording_failed">改写失败。</string>
     <string name="dictate__error_prompt_field_unreadable">无法读取全部文本 – 请先选中文本</string>
+    <string name="dictate__error_prompt_without_text">提示词没有附带任何文本</string>
+    <string name="dictate__error_prompt_without_text_detail">只发送了提示词本身，模型没有返回任何内容。如果该提示词应处理你的文本，请在它的设置中开启“%1$s”。</string>
+    <string name="dictate__error_live_prompt_without_text_detail">使用实时指令时，你说的话是指令，而不是文本。请先选中要处理的文本，或使用麦克风按钮进行听写。</string>
     <string name="dictate__error_rewording_default_model">%1$s 是 %2$s 的内置默认模型，并非你选择的模型。请在“AI 提供商”中选择改写模型。</string>
     <string name="dictate__notice_rewording_failed">改写失败 – 已插入原始文本</string>
     <string name="dictate__error_overlay_insert_clipboard">该应用没有接受这段文字。它已复制到剪贴板——长按输入框粘贴即可。</string>
@@ -1508,6 +1511,10 @@
     <string name="dictate__audio_focus_summary">录音时暂停音乐和其他应用</string>
     <string name="dictate__bluetooth_mic_title">蓝牙麦克风</string>
     <string name="dictate__bluetooth_mic_summary">可用时通过已连接的蓝牙耳机录音</string>
+    <string name="dictate__action_mic_switch">切换麦克风</string>
+    <string name="dictate__mic_switch_phone">手机麦克风</string>
+    <string name="dictate__mic_switch_bluetooth">蓝牙麦克风</string>
+    <string name="dictate__mic_switch_bluetooth_unavailable">蓝牙麦克风不可用</string>
     <string name="dictate__keep_screen_awake_title">保持屏幕常亮</string>
     <string name="dictate__keep_screen_awake_summary">录音时防止屏幕关闭</string>
     <string name="dictate__push_to_talk_title">按住录音</string>
@@ -1596,6 +1603,8 @@
     <string name="dictate__languages_follow_keyboard_summary">若该语言已选中，听写语言也随之切换</string>
     <string name="quick_action__dictate_switch_provider">转录服务商</string>
     <string name="quick_action__dictate_switch_provider__tooltip">切换转录服务商</string>
+    <string name="quick_action__dictate_classic_layout">经典布局</string>
+    <string name="quick_action__dictate_classic_layout__tooltip">返回经典听写布局</string>
     <string name="enum__space_bar_mode__transcription_provider">转录服务商</string>
     <string name="dictate__prompt_selection_none">无</string>
     <string name="dictate__prompt_selection_predefined">默认</string>
@@ -1802,7 +1811,8 @@
     </plurals>
     <string name="dictate__fallback_title">回退</string>
     <string name="dictate__fallback_off">关闭</string>
-    <string name="dictate__fallback_hint">无法连接转录服务商时，由它接管本次听写。</string>
+    <string name="dictate__fallback_hint">无法连接转录服务商或其拒绝请求时，由它接管本次听写。</string>
+    <string name="dictate__fallback_notice">{provider}：{problem}</string>
     <string name="dictate__providers_transcription_with_fallback">{provider} · 回退：{fallback}</string>
     <string name="backup_and_restore__back_up__files_dictate_prompts">已保存的改写提示词</string>
     <string name="dictate__floating_button_undo_failed">无法撤销——文本可能已更改。</string>

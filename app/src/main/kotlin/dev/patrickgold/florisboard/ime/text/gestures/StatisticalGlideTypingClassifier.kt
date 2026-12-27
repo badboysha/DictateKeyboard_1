@@ -120,8 +120,23 @@ class StatisticalGlideTypingClassifier internal constructor(
                 gesture.addPoint(position.x, position.y)
             }
         } else {
+            updateDistanceThreshold()
             gesture.addPoint(position.x, position.y)
         }
+    }
+
+    /**
+     * Sets the point spacing to a quarter key width, read again whenever a gesture starts, not only in [setLayout]
+     * (issue #458). [setLayout] runs while the keyboard is composed, before its keys are laid out, so every width it
+     * sees is 0, and later it returns early for the same keys even after they were resized. A spacing of 0 keeps every
+     * touch sample, and a long or slow swipe then fills [Gesture]'s fixed capacity and loses its end — the classifier
+     * looks for the last letter where the kept points stop, mid-word. While no key has a width yet, the spacing stays
+     * as it was.
+     */
+    private fun updateDistanceThreshold() {
+        val width = keys.firstOrNull { it.visibleBounds.width > 0f }?.visibleBounds?.width ?: return
+        val spacing = (width / 4).toInt()
+        distanceThresholdSquared = spacing * spacing
     }
 
     override fun setLayout(keyViews: List<TextKey>, subtype: Subtype) {
@@ -138,8 +153,7 @@ class StatisticalGlideTypingClassifier internal constructor(
         keys.addAll(keyViews)
         keyMap = GlideKeyMap(keyViews, subtype.primaryLocale.base)
         layoutSubtype = subtype
-        distanceThresholdSquared = (keyViews.first().visibleBounds.width / 4).toInt()
-        distanceThresholdSquared *= distanceThresholdSquared
+        updateDistanceThreshold()
 
         if (
             (wordDataSubtype == layoutSubtype)
@@ -363,6 +377,7 @@ class StatisticalGlideTypingClassifier internal constructor(
             val remainingWords = ArrayList<String>()
 
             val key = keys.firstOrNull() ?: return arrayListOf()
+            forgetLengthsIfMoved(keys)
             val radius = min(key.visibleBounds.height, key.visibleBounds.width)
             val userLength = userGesture.getLength()
             for (word in words) {
@@ -376,6 +391,31 @@ class StatisticalGlideTypingClassifier internal constructor(
         }
 
         private val cachedIdealLengths = ConcurrentHashMap<String, FloatArray>()
+
+        /** Where the keys were when [cachedIdealLengths] were measured: left, top, width and height of each. */
+        @Volatile
+        private var measuredOn = FloatArray(0)
+
+        /**
+         * Drops the ideal lengths once the keys are somewhere else (issue #458). They are pixels, and the pruner
+         * outlives a rotation, a split, one-handed mode and a new keyboard height, all of which move the same key
+         * objects: a word swiped once in portrait was measured against its portrait length from then on, and a
+         * long one was thrown out in landscape before it was ever compared.
+         */
+        private fun forgetLengthsIfMoved(keys: List<TextKey>) {
+            val now = FloatArray(keys.size * 4)
+            keys.forEachIndexed { i, key ->
+                val bounds = key.visibleBounds
+                now[i * 4] = bounds.left
+                now[i * 4 + 1] = bounds.top
+                now[i * 4 + 2] = bounds.width
+                now[i * 4 + 3] = bounds.height
+            }
+            if (now.contentEquals(measuredOn)) return
+            cachedIdealLengths.clear()
+            measuredOn = now
+        }
+
         private fun idealLengths(word: String, keyMap: GlideKeyMap): FloatArray {
             return cachedIdealLengths.getOrPut(word) {
                 Gesture.generateIdealGestures(word, keyMap).map { it.getLength() }.toFloatArray()

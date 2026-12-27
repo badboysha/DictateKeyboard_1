@@ -145,7 +145,7 @@
     <string name="settings__search__keywords__momentary_layer">turēt vilkt simbols slānis pieturzīmes pagaidu Īsā brīdī 123 iphone</string>
     <string name="settings__search__keywords__emoji_row">emocijzīmes rinda josla nesen izmantotās virs tastatūras ātri</string>
     <string name="settings__search__keywords__request_timeout">noildze taimauts lēns gaidīšana savienojums sekundes</string>
-    <string name="settings__search__keywords__floating_side_buttons">atsaukt atcelt pauze apturēt turpināt</string>
+    <string name="settings__search__keywords__floating_side_buttons">atsaukt atcelt pauze apturēt turpināt mikrofons austiņas bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Valodas un izkārtojumi</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">Attēlot valodu nosaukumu</string>
     <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Attēlot tastatūras iezīmes apakšveida valodā</string>
@@ -1160,7 +1160,7 @@
     <string name="setup__provider__choice_cloud_body">Dictate Cloud: nekur nav vajadzīgs konts, nav vajadzīga API atslēga. Diktēšanas minūtes pērkat caur Google Play, un tās nekad nezaudē derīgumu. Ērtais ceļš — un mazliet dārgāks nekā doties tieši pie pakalpojuma sniedzēja.</string>
     <string name="setup__provider__choice_cloud_btn">Rādīt kredīta paketes</string>
     <string name="setup__provider__choice_own_title">Izmantot savu MI pakalpojuma sniedzēju</string>
-    <string name="setup__provider__choice_own_body">Izveidojiet atslēgu pie sev tīkama pakalpojuma sniedzēja — Groq ikdienas diktēšanai ir bez maksas. Jūs paturat savu kontu un maksājat tieši sniedzējam pēc viņa cenām. Aizņem apmēram divas minūtes.</string>
+    <string name="setup__provider__choice_own_body">Izveidojiet atslēgu pie sev tīkama pakalpojuma sniedzēja — Groq ir bez maksas ierobežotam diktātu skaitam dienā. Jūs paturat savu kontu un maksājat tieši sniedzējam pēc viņa cenām. Aizņem apmēram divas minūtes.</string>
     <string name="setup__provider__choice_own_btn">Iestatīt savu atslēgu</string>
     <string name="setup__provider__back_to_choice">Atpakaļ pie visām iespējām</string>
     <string name="setup__provider__more_ways">Labāk pavisam bez mākoņpakalpojuma?</string>
@@ -1176,7 +1176,7 @@
     <string name="setup__provider__local_all_models">Rādīt visus modeļus</string>
     <string name="setup__provider__intro">Dictate pārvērš jūsu runu tekstā ar tiešsaistes MI pakalpojuma palīdzību. Lai to izmantotu, jums ir vajadzīga sava personīgā atslēga šādam pakalpojumam.</string>
     <string name="setup__provider__what_is_key">API atslēga ir kā personīga parole, kas ļauj Dictate izmantot pakalpojumu jūsu vietā. Tās izveide ir bezmaksas un aizņem aptuveni divas minūtes.</string>
-    <string name="setup__provider__recommended">Mēs iesakām <b>Groq</b> — tas ir ātrs un bezmaksas ikdienas diktēšanai.</string>
+    <string name="setup__provider__recommended">Mēs iesakām <b>Groq</b> — tas ir ātrs un bez maksas ierobežotam diktātu skaitam dienā.</string>
     <string name="setup__provider__steps_groq">1. Pieskarieties zemāk esošajai pogai, lai atvērtu Groq.\n2. Pierakstieties ar Google vai savu e-pasta adresi.\n3. Pieskarieties “Create API Key”, piešķiriet jebkādu nosaukumu un apstipriniet.\n4. Nokopējiet atslēgu (tā sākas ar “gsk_”).\n5. Atgriezieties šeit un zemāk pieskarieties “Ielīmēt API atslēgu”.</string>
     <string name="setup__provider__steps_generic">1. Pieskarieties zemāk esošajai pogai, lai atvērtu {provider}.\n2. Izveidojiet kontu, ja jums tāda vēl nav.\n3. Izveidojiet jaunu API atslēgu un nokopējiet to.\n4. Atgriezieties šeit un zemāk pieskarieties “Ielīmēt API atslēgu”.</string>
     <string name="setup__provider__open_btn">Atvērt {provider} un izveidot atslēgu</string>
@@ -1310,6 +1310,9 @@
     <string name="dictate__error_unknown">Nezināma kļūda transkribēšanas laikā.</string>
     <string name="dictate__error_rewording_failed">Pārformulēšana neizdevās.</string>
     <string name="dictate__error_prompt_field_unreadable">Neizdevās nolasīt visu tekstu – vispirms to atlasiet</string>
+    <string name="dictate__error_prompt_without_text">Kopā ar uzvedni netika nosūtīts teksts</string>
+    <string name="dictate__error_prompt_without_text_detail">Tika nosūtīta tikai pati uzvedne, un modelis neko neatbildēja. Ja uzvednei jādarbojas ar jūsu tekstu, tās iestatījumos ieslēdziet “%1$s”.</string>
+    <string name="dictate__error_live_prompt_without_text_detail">Balss norādījumā tas, ko sakāt, ir norādījums, nevis teksts. Vispirms atlasiet tekstu, ar kuru tam jādarbojas, vai diktējiet ar mikrofona pogu.</string>
     <string name="dictate__error_rewording_default_model">%1$s ir %2$s iebūvētais noklusējuma modelis, nevis jūsu izvēlētais. Izvēlieties pārfrāzēšanas modeli sadaļā MI pakalpojumu sniedzēji.</string>
     <string name="dictate__notice_rewording_failed">Pārformulēšana neizdevās – ievietots neapstrādāts teksts</string>
     <string name="dictate__error_overlay_insert_clipboard">Šī lietotne tekstu nepieņēma. Tas ir starpliktuvē — turiet lauku un ielīmējiet.</string>
@@ -1464,6 +1467,10 @@
     <string name="dictate__audio_focus_summary">Apturēt mūziku un citas lietotnes ierakstīšanas laikā</string>
     <string name="dictate__bluetooth_mic_title">Bluetooth mikrofons</string>
     <string name="dictate__bluetooth_mic_summary">Ierakstīt, izmantojot pievienotās Bluetooth austiņas, kad tās ir pieejamas</string>
+    <string name="dictate__action_mic_switch">Mikrofona pārslēgšana</string>
+    <string name="dictate__mic_switch_phone">Tālruņa mikrofons</string>
+    <string name="dictate__mic_switch_bluetooth">Bluetooth mikrofons</string>
+    <string name="dictate__mic_switch_bluetooth_unavailable">Bluetooth mikrofons nav pieejams</string>
     <string name="dictate__keep_screen_awake_title">Neļaut ekrānam izslēgties</string>
     <string name="dictate__keep_screen_awake_summary">Neļaut ekrānam izslēgties ierakstīšanas laikā</string>
     <string name="dictate__push_to_talk_title">Turi, lai ierakstītu</string>
@@ -1552,6 +1559,8 @@
     <string name="dictate__languages_follow_keyboard_summary">Maina arī diktēšanas valodu, ja tā ir atlasīta</string>
     <string name="quick_action__dictate_switch_provider">Transkribēšanas pakalpojuma sniedzējs</string>
     <string name="quick_action__dictate_switch_provider__tooltip">Mainīt transkribēšanas pakalpojuma sniedzēju</string>
+    <string name="quick_action__dictate_classic_layout">Klasiskais izkārtojums</string>
+    <string name="quick_action__dictate_classic_layout__tooltip">Atgriezties klasiskajā diktēšanas izkārtojumā</string>
     <string name="enum__space_bar_mode__transcription_provider">Transkribēšanas pakalpojuma sniedzējs</string>
     <string name="dictate__prompt_selection_none">Nav</string>
     <string name="dictate__prompt_selection_predefined">Noklusējums</string>
@@ -1760,7 +1769,8 @@
     </plurals>
     <string name="dictate__fallback_title">Rezerve</string>
     <string name="dictate__fallback_off">Izslēgts</string>
-    <string name="dictate__fallback_hint">Pārņem diktēšanu, ja transkripcijas pakalpojumu sniedzējs nav sasniedzams.</string>
+    <string name="dictate__fallback_hint">Pārņem diktēšanu, ja transkripcijas pakalpojumu sniedzējs nav sasniedzams vai to noraida.</string>
+    <string name="dictate__fallback_notice">{provider}: {problem}</string>
     <string name="dictate__providers_transcription_with_fallback">{provider} · Rezerve: {fallback}</string>
     <string name="backup_and_restore__back_up__files_dictate_prompts">Saglabātie pārformulēšanas norādījumi</string>
     <string name="dictate__floating_button_undo_failed">Neizdevās atsaukt — teksts, iespējams, ir mainījies.</string>

@@ -21,7 +21,7 @@ import java.net.UnknownHostException
  * Normalised error for all provider calls. The [kind] lets the UI show the right message/action
  * (mirrors the error handling of the original Dictate input method service).
  */
-class DictateApiException(
+open class DictateApiException(
     val kind: Kind,
     message: String? = null,
     cause: Throwable? = null,
@@ -35,6 +35,12 @@ class DictateApiException(
      * that one case has to be told apart from the rest by something more precise than a keyword.
      */
     val code: String? = null,
+    /**
+     * The model ended its answer by itself (`finish_reason` "stop"), and the answer was nothing. No error and
+     * no limit stopped it. This is what gpt-oss does with an instruction that came without a text to apply
+     * it to: seven of eight "translate to English" requests on Groq (2026-12-27).
+     */
+    val isEmptyAnswer: Boolean = false,
 ) : Exception(message, cause) {
 
     enum class Kind {
@@ -104,6 +110,31 @@ class DictateApiException(
         get() = httpStatus == null && generateSequence(cause) { it.cause }.take(MAX_CAUSE_DEPTH).any(::isUnreachable)
 
     /**
+     * Whether the provider answered, and the answer was no transcript: a used-up limit, a rejected key, no
+     * credit, a model it does not serve, a server error, or a page that is no answer at all (a hotspot's
+     * login). The request is over then and nothing more is coming, so somebody else can take the recording
+     * without an answer being thrown away.
+     *
+     * A lost connection and a timeout are not refusals. Nobody knows there what became of the request.
+     */
+    val isRefusal: Boolean
+        get() = httpStatus != null
+
+    /**
+     * Whether only the user can end this refusal: the key is rejected, the model is not to be had, or the
+     * account has no credit. A rate limit or a server error passes by itself; these fail every dictation from
+     * now on, so a fallback that quietly steps in has to say why.
+     *
+     * OpenAI answers an account without credit, or over the spending limit somebody set, with the 429 of a rate
+     * limit, and tells them apart in the code only ([ACCOUNT_LIMIT_CODES] against `rate_limit_exceeded`).
+     */
+    val needsUserAction: Boolean
+        get() = isRefusal && (
+            kind == Kind.INVALID_API_KEY || kind == Kind.MODEL_UNAVAILABLE || httpStatus == 402 ||
+                code in ACCOUNT_LIMIT_CODES
+            )
+
+    /**
      * The provider refused the model because it has switched it off, not because this key may not use it
      * (#503). Both are [Kind.MODEL_UNAVAILABLE], since the remedy is the same setting, but the first deserves
      * a sentence that says so: someone who has used the same model for a year reads "not available for this
@@ -119,6 +150,19 @@ class DictateApiException(
     companion object {
         private const val RETIRED_GEMINI = "no longer available"
         private const val RETIRED_OPENAI = "has been deprecated"
+
+        /**
+         * OpenAI's codes for a 429 that waiting does not end (its error-codes guide, read 2026-12-27), and
+         * `insufficient_quota`, which the compatible servers copied from it and the guide now has as a type.
+         */
+        private val ACCOUNT_LIMIT_CODES = setOf(
+            "credit_balance_exhausted",
+            "organization_spend_limit_exceeded",
+            "project_spend_limit_exceeded",
+            "api_key_spend_limit_exceeded",
+            "organization_usage_limit_exceeded",
+            "insufficient_quota",
+        )
 
         private const val MAX_CAUSE_DEPTH = 8
 
