@@ -58,7 +58,10 @@ object LocalModelActivation {
      * one an error message should name.
      */
     fun modelInUse(account: ProviderAccount, isModelInstalled: (String) -> Boolean): String {
-        val oneShot = account.transcriptionModel.ifBlank { ProviderRegistry.LOCAL.defaultTranscriptionModel.orEmpty() }
+        // A pick the catalog no longer knows (a removed model) counts as no pick at all.
+        val oneShot = account.transcriptionModel
+            .takeIf { LocalModelCatalog.byId(it) != null }
+            ?: ProviderRegistry.LOCAL.defaultTranscriptionModel.orEmpty()
         if (oneShot.isNotBlank() && isModelInstalled(oneShot)) return oneShot
         return account.realtimeModel.takeIf { it.isNotBlank() && isModelInstalled(it) } ?: oneShot
     }

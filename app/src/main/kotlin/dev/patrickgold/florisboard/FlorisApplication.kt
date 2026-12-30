@@ -83,6 +83,10 @@ class FlorisApplication : Application() {
         // preference store, the dictionaries, the Wear publisher would all be a second copy of the
         // keyboard in memory, in the process that exists precisely to keep memory out of the keyboard.
         if (isTranslationEngineProcess()) return
+        // Removed on-device models leave their directories behind; clear them once, off-thread.
+        scope.launch {
+            dev.patrickgold.florisboard.dictate.provider.LocalModelManager.deleteOrphanedModels(this@FlorisApplication)
+        }
         // Mutual TLS (#498): the network code asks for a client certificate by its KeyChain alias, during a
         // handshake and so off the main thread, and KeyChain needs a Context to answer.
         dev.patrickgold.florisboard.dictate.provider.ClientCertificates.resolver = { alias ->

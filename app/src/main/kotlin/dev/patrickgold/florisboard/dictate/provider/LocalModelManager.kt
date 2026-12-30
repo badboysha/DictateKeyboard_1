@@ -53,6 +53,18 @@ object LocalModelManager {
     fun installedIds(context: Context): List<String> =
         LocalModelCatalog.all.map { it.id }.filter { isInstalled(context, it) }
 
+    /**
+     * Deletes model directories the catalog no longer knows. The old sherpa models are gone from
+     * the catalog, so without this their hundreds of megabytes would sit in private storage with
+     * no row left to delete them from. Smart Turn stays; it is not a speech model.
+     */
+    fun deleteOrphanedModels(context: Context) {
+        val keep = LocalModelCatalog.all.map { it.id }.toSet() + LocalModelCatalog.SMART_TURN_ID
+        LocalTranscriptionProvider.modelsRoot(context).listFiles()
+            ?.filter { it.isDirectory && it.name !in keep }
+            ?.forEach { it.deleteRecursively() }
+    }
+
     /** Removes an installed model. Returns true if the directory is gone afterwards. */
     fun delete(context: Context, modelId: String): Boolean {
         val dir = LocalTranscriptionProvider.modelDir(context, modelId)
