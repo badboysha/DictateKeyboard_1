@@ -115,6 +115,47 @@ class HindiScriptTest : FunSpec({
         ) shouldBe "Rahul को OTP मत भेजना, meeting कल है"
     }
 
+    // Short spellings no dictionary entry covers are matched by consonant skeleton against
+    // the known words and their verb forms: chlnge, khlna and hmesha are in no list here.
+    test("translation input matches short spellings by consonant skeleton") {
+        val cases = mapOf(
+            "E kese ho skta h" to "यह कैसे हो सकता है",
+            "kl hm sb chlnge" to "कल हम सब चलेंगे",
+            "mujhe khlna h" to "मुझे खेलना है",
+            "vo hmesha der se aata h" to "वह हमेशा देर से आता है",
+            "bthna h to bth jao" to "बैठना है तो बैठा जाओ",
+            "dkho vo aa rha h" to "देखो वह आ रहा है",
+            "smjhaya tha na tumko" to "समझाया था ना तुमको",
+            "ghr jana h abi" to "घर जाना है अभी",
+            "vo kb aayega pta nhi" to "वह कब आएगा पता नहीं",
+            "mujhe bht kaam h aaj" to "मुझे बहुत काम है आज",
+            "vo nhi aaya to kya hoga" to "वह नहीं आया तो क्या होगा",
+            "sb log aa gye h" to "सब लोग आ गये है",
+            "mujhe nhi smjh aaya" to "मुझे नहीं समझ आया",
+            "fir se btao yr" to "फिर से बताओ यार",
+            "chlo chlte h abi" to "चलो चलते है अभी",
+            "der hogyi h jldi kro" to "देर हो गयी है जल्दी करो",
+            "vo bhi aayega kl" to "वह भी आएगा कल",
+            "hmne khana khaya tha" to "हमने खाना खाया था",
+            "tmko pta h vo kaha h" to "तुमको पता है वह कहाँ है",
+            "apko kl aana h" to "आपको कल आना है",
+            "vo uthnge to hm chlnge" to "वह उठेंगे तो हम चलेंगे",
+            "bazaar se sabzi lana h" to "बाज़ार से सब्ज़ी लेना है",
+        )
+        for ((input, expected) in cases) {
+            HindiScriptConverter.translationInput(input) shouldBe expected
+        }
+    }
+
+    test("fuzzy matching never rewrites English, names or acronyms") {
+        HindiScriptConverter.translationInput(
+            "Rahul ko OTP mt bhejna, meeting kl h, phone krna h",
+        ) shouldBe "Rahul को OTP मत भेजना, meeting कल है, phone करना है"
+        HindiScriptConverter.translationInput(
+            "garden me window kholo, office jana h",
+        ) shouldBe "garden में window खोलो, office जाना है"
+    }
+
     test("translation input sounds out Hinglish words the dictionary does not know") {
         HindiScriptConverter.translationInput("likhna samjha karo") shouldBe "लिखना समझा करो"
     }

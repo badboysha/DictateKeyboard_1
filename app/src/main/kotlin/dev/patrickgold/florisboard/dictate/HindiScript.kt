@@ -91,7 +91,191 @@ object HindiScriptConverter {
         if (lower in ENGLISH_KEEP) return word
         if (word.length < 3) return word
         if (word.any { it.isUpperCase() }) return word // a name we do not know
+        // Chat spelling drops vowels (skta, krta, smjha) in ways no fixed dictionary can list
+        // every form of. Match the consonant skeleton against the words already known here
+        // before sounding the short form out, which is what fed the model garbage.
+        fuzzyShortWord(lower)?.let { return it }
         return romanHindiDevanagari(lower) ?: word
+    }
+
+    /**
+     * A short/chat spelling matched to the Hindi word it stands for by consonant skeleton:
+     * "skta" → सकता, "chlnge" → चलेंगे, "hmesha" → हमेशा. The candidate list is built from
+     * the dictionaries already in this file plus the verb forms they imply (लिखना → लिखता,
+     * लिखेगी, लिखेंगे…), so no new asset ships and the APK does not grow.
+     *
+     * Conservative by design: only a word that actually looks shortened is matched (vowels
+     * dropped), the consonants must line up exactly, a vowel the user did type must agree
+     * with the candidate's — the final vowel most of all, since it carries gender/number —
+     * and a weak best match is refused, leaving the word to be sounded out as before.
+     * English words reach here only when [ENGLISH_KEEP] does not know them, and their
+     * skeletons do not line up with a Hindi word (meeting, phone, garden match nothing).
+     */
+    private fun fuzzyShortWord(word: String): String? {
+        val (initial, slots) = consonantSlots(word)
+        if (slots.size < 2) return null
+        val typedVowels = initial.length + slots.sumOf { it.second.length }
+        // A fully spelled word sounds out correctly on its own; only shortened ones match.
+        if (word.length >= 4 && typedVowels * 2 > slots.size + 2) return null
+        var best: Pair<Double, String>? = null
+        val seen = mutableSetOf<String>()
+        for (skeleton in skeletonVariants(word)) {
+            for ((order, candidate, devanagari) in SKELETON_INDEX[skeleton].orEmpty()) {
+                if (candidate == word || !seen.add(candidate)) continue
+                val (candidateInitial, candidateSlots) = consonantSlots(candidate)
+                var score = 0.0
+                var rejected = false
+                if (candidateSlots.size == slots.size) {
+                    when {
+                        initial.isNotEmpty() && candidateInitial.isEmpty() -> rejected = true
+                        initial.isNotEmpty() -> score += vowelAgreement(initial, candidateInitial)
+                        candidateInitial.isNotEmpty() -> score -= 1.5
+                    }
+                    if (!rejected) {
+                        for (index in slots.indices) {
+                            val typed = slots[index].second
+                            val full = candidateSlots[index].second
+                            if (typed.isEmpty()) {
+                                // A dropped vowel is usually the inherent "a".
+                                score += if (full == "a") 0.6 else if (full.isEmpty()) 0.4 else 0.2
+                            } else {
+                                var agreement = vowelAgreement(typed, full)
+                                if (index == slots.lastIndex && typed != full && agreement < 2) {
+                                    agreement -= 2 // final vowel carries gender/number
+                                }
+                                if (agreement <= -3) {
+                                    rejected = true
+                                    break
+                                }
+                                score += agreement
+                            }
+                        }
+                    }
+                } else {
+                    // Same raw skeleton, different digraph reading (bhn = b+h+n, not bh+n):
+                    // only the final vowel can be checked slot-free.
+                    if (word.last() in "aeiou" && candidate.last() != word.last()) score -= 1.0
+                    score += 0.5
+                }
+                if (rejected) continue
+                val candidateVowels = candidateInitial.length +
+                    candidateSlots.sumOf { it.second.length }
+                score += candidateVowels * 0.7 // prefer the fuller spelling
+                if (candidateVowels * 2 < candidateSlots.size) score -= 1.5 // itself short-spelled
+                score -= order * 0.0005 // earlier in the dictionary = more common
+                if (best == null || score > best.first) best = score to devanagari
+            }
+        }
+        return best?.takeIf { it.first >= 0.5 }?.second
+    }
+
+    /** How well a typed vowel agrees with the full spelling's: exact, chat-equivalent, or no. */
+    private fun vowelAgreement(typed: String, full: String): Double = when {
+        typed == full -> 2.0
+        // The equivalences chat spelling actually uses: e for ai (kese), o for au, i for ee…
+        (typed to full) in setOf(
+            "a" to "aa", "e" to "ai", "e" to "ee", "i" to "ee",
+            "o" to "au", "o" to "oo", "u" to "oo", "a" to "e",
+        ) -> 1.0
+        else -> -3.0
+    }
+
+    /**
+     * A Roman word as its initial vowel plus (consonant, vowel-after-it) slots, digraphs
+     * (kh, chh, sh…) as one consonant and doubled consonants collapsed.
+     */
+    private fun consonantSlots(word: String): Pair<String, List<Pair<Char, String>>> {
+        var w = word.lowercase().replace('v', 'w').replace('z', 'j').replace('q', 'k')
+        for ((digraph, single) in DIGRAPH_SINGLES) w = w.replace(digraph, single.toString())
+        var i = 0
+        val initial = StringBuilder()
+        while (i < w.length && w[i] in "aeiou") initial.append(w[i++])
+        val slots = mutableListOf<Pair<Char, String>>()
+        while (i < w.length) {
+            val consonant = w[i++]
+            val vowel = StringBuilder()
+            while (i < w.length && w[i] in "aeiou") vowel.append(w[i++])
+            val last = slots.lastOrNull()
+            if (last != null && last.first == consonant && last.second.isEmpty()) {
+                slots[slots.lastIndex] = consonant to vowel.toString()
+            } else {
+                slots += consonant to vowel.toString()
+            }
+        }
+        return initial.toString() to slots
+    }
+
+    private val DIGRAPH_SINGLES = listOf(
+        "chh" to 'C', "kh" to 'K', "gh" to 'G', "ch" to 'c', "jh" to 'J',
+        "th" to 'T', "dh" to 'D', "bh" to 'B', "sh" to 'S', "ph" to 'f',
+    )
+
+    /**
+     * The skeletons a word can be filed under: digraphs merged (bh as one consonant) and
+     * raw (b+h as two), since chat spelling writes both readings the same way.
+     */
+    private fun skeletonVariants(word: String): Set<String> {
+        val merged = consonantSlots(word).second.joinToString("") { it.first.toString() }
+        val raw = word.lowercase().replace('v', 'w').replace('z', 'j').replace('q', 'k')
+            .filter { it !in "aeiou" }
+            .fold(StringBuilder()) { acc, c ->
+                if (acc.isEmpty() || acc.last() != c) acc.append(c)
+                acc
+            }.toString()
+        return setOf(merged, raw)
+    }
+
+    /**
+     * Skeleton → (dictionary order, Roman form, Devanagari) for every known Hindi word and
+     * the verb forms the known -na verbs imply. Built once, lazily, from data already here.
+     */
+    private val SKELETON_INDEX by lazy {
+        val candidates = LinkedHashMap<String, String>()
+        for ((roman, devanagari) in HINGLISH_WORDS) {
+            if (' ' !in devanagari) candidates.putIfAbsent(roman, devanagari)
+        }
+        for ((devanagari, roman) in ROMAN_OVERRIDES) {
+            candidates.putIfAbsent(roman.lowercase(), devanagari)
+        }
+        val verbSuffixes = listOf(
+            "ta" to "ता", "ti" to "ती", "te" to "ते", "ya" to "या", "yi" to "यी",
+            "ye" to "ये", "ega" to "ेगा", "egi" to "ेगी", "enge" to "ेंगे",
+            "na" to "ना", "ni" to "नी", "ne" to "ने", "o" to "ो",
+        )
+        for ((roman, devanagari) in candidates.entries.toList()) {
+            if (roman.endsWith("na") && devanagari.endsWith("ना") && roman.length > 3) {
+                for ((romanSuffix, devanagariSuffix) in verbSuffixes) {
+                    candidates.putIfAbsent(
+                        roman.dropLast(2) + romanSuffix,
+                        devanagari.dropLast(2) + devanagariSuffix,
+                    )
+                }
+            }
+        }
+        // Pronoun + postposition, typed as one short word: hmne, tmko, apse.
+        val pronouns = mapOf(
+            "hum" to "हम", "tum" to "तुम", "aap" to "आप", "main" to "मैं",
+        )
+        val postpositions = mapOf(
+            "ne" to "ने", "ko" to "को", "se" to "से", "mein" to "में", "par" to "पर",
+        )
+        for ((pronoun, pronounDevanagari) in pronouns) {
+            for ((postposition, postpositionDevanagari) in postpositions) {
+                candidates.putIfAbsent(
+                    pronoun + postposition,
+                    pronounDevanagari + postpositionDevanagari,
+                )
+            }
+        }
+        val index = mutableMapOf<String, MutableList<Triple<Int, String, String>>>()
+        candidates.entries.forEachIndexed { order, (roman, devanagari) ->
+            for (skeleton in skeletonVariants(roman)) {
+                if (skeleton.length >= 2) {
+                    index.getOrPut(skeleton) { mutableListOf() } += Triple(order, roman, devanagari)
+                }
+            }
+        }
+        index
     }
 
     /**
@@ -207,6 +391,9 @@ object HindiScriptConverter {
         "typing", "voice", "audio", "image", "picture", "name", "people", "person", "man",
         "woman", "child", "children", "thing", "things", "way", "world", "life", "hand",
         "part", "place", "case", "point", "government", "system", "program", "group",
+        "garden", "kitchen", "bedroom", "bathroom", "balcony", "terrace", "parking",
+        "traffic", "signal", "recharge", "balance", "offer", "discount", "parcel",
+        "courier", "charger", "battery", "network", "data", "wifi", "sim", "plan",
     )
 
     // --- Roman ---------------------------------------------------------------------------------
