@@ -67,19 +67,9 @@ Downloaded on demand into <filesDir>/dictate-models/<model>/ ; no audio ever lea
 
   - Silero VAD — detects speech for TinyASR and to skip silent recordings.
     © Silero Team, MIT License. https://github.com/snakers4/silero-vad
-  - Smart Turn v3 — decides whether a spoken thought is finished, for long-form auto-split.
-    © Pipecat AI, licensed BSD-2-Clause. https://github.com/pipecat-ai/smart-turn
-
-5. Model runtime
-----------------
-
-Speech segmentation and Smart Turn run through sherpa-onnx / k2-fsa (Apache-2.0,
-https://github.com/k2-fsa/sherpa-onnx) and ONNX Runtime, © Microsoft, MIT License.
-https://onnxruntime.ai
-
-6. Emoji names and keywords (emoji search, emoji suggestions)
+5. Emoji names and keywords (emoji search, emoji suggestions)
 -------------------------------------------------------------
-Files: ime/media/emoji/annotations/<lang>.txt  (bundled, 51 languages)
+Files: ime/media/emoji/annotations/<lang>.txt  (bundled, English and Hindi)
 
 The searchable name and keywords of every emoji, in each language, come from the Unicode Common
 Locale Data Repository (CLDR v48), both the curated and the derived annotation sets.

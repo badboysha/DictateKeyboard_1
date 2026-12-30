@@ -99,34 +99,14 @@ object TranslationCatalog {
         setOf(from, to) - ENGLISH
 
     /**
-     * The catalog code for a detected or system [languageTag], or `null` when the catalog has none.
-     *
-     * Exact tag first, so Traditional Chinese finds `zh_hant`; then the bare language, so `pt-BR` finds
-     * Portuguese and `nb-NO` finds Bokmål. A script only falls back to the bare language when it is the
-     * script that language is written in by default: `zh-Hans` is the plain `zh` model, but `zh-Hant`
-     * must never be translated with the Simplified one just because both are "zh".
+     * The catalog code for a detected or system [languageTag], or `null` when the catalog has none:
+     * English and Hindi only, so `hi-Deva` and `hi-IN` are Hindi and everything else is `null` —
+     * a stored or detected removed language falls back instead of crashing.
      */
     fun codeFor(languageTag: String): String? {
-        val parts = languageTag.replace('_', '-').split('-').filter { it.isNotEmpty() }
-        val language = parts.firstOrNull()?.lowercase() ?: return null
+        val language = languageTag.replace('_', '-').split('-').firstOrNull()?.lowercase() ?: return null
         if (language == ENGLISH) return ENGLISH
-        ALIASES[language]?.let { return it }
-        val script = parts.drop(1).firstOrNull { it.length == 4 }?.lowercase()
-        if (script != null) {
-            languages.firstOrNull { it.languageTag.equals("$language-$script", ignoreCase = true) }?.let { return it.code }
-            // Only matters where the catalog splits a language by script; elsewhere "hi-Deva" is just Hindi.
-            val splitByScript = languages.any { it.languageTag.startsWith("$language-", ignoreCase = true) }
-            if (splitByScript && DEFAULT_SCRIPTS[language] != script) return null
-        }
         return language(language)?.code
     }
 
-    /** The script a bare language code implies, where the catalog also carries another one. */
-    private val DEFAULT_SCRIPTS = mapOf("zh" to "hans")
-
-    /**
-     * Codes Mozilla publishes a model under that is byte for byte another code's: its "no" (Norwegian)
-     * is the "nb" (Bokmål) model, so the catalog carries it once and a detected "no" lands there.
-     */
-    private val ALIASES = mapOf("no" to "nb")
 }

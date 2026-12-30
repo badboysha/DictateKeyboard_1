@@ -598,7 +598,6 @@ fun SubtypeEditorScreen(id: Long?) = FlorisScreen {
                 //  optionally use a string resource below
                 val nlpProviderMappings = mapOf(
                     LatinLanguageProvider.ProviderId to "Latin",
-                    HanShapeBasedLanguageProvider.ProviderId to "Chinese shape-based"
                 )
 
                 val nlpProviderMappingIds = remember(nlpProviderMappings) {

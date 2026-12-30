@@ -38,10 +38,8 @@ jobs:
           fi
           echo "Bergamot library found."
 
-      - name: Prepare Sherpa-ONNX
-        run: |
-          chmod +x gradlew tools/fetch-sherpa-onnx.sh
-          ./tools/fetch-sherpa-onnx.sh
+      - name: Make Gradle executable
+        run: chmod +x gradlew
 
       - name: Build TinyASR
         run: |

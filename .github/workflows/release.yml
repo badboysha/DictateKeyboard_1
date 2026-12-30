@@ -41,7 +41,6 @@ jobs:
       - name: Make scripts executable
         run: |
           chmod +x gradlew
-          chmod +x tools/fetch-sherpa-onnx.sh
           chmod +x tools/bergamot/build-android.sh
 
       - name: Build Bergamot Android library
@@ -65,10 +64,6 @@ jobs:
           fi
 
           echo "Bergamot library found."
-
-      - name: Fetch Sherpa-ONNX libraries
-        run: |
-          ./tools/fetch-sherpa-onnx.sh
 
       - name: Build TinyASR
         run: |

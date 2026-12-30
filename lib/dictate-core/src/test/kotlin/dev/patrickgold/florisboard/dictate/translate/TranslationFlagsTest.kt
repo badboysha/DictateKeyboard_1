@@ -30,26 +30,17 @@ class TranslationFlagsTest : FunSpec({
     }
 
     test("the flag is two regional-indicator letters") {
-        TranslationFlags.emoji("DE") shouldBe "🇩🇪"
-        TranslationFlags.emoji("tw") shouldBe "🇹🇼"
+        TranslationFlags.emoji("IN") shouldBe "🇮🇳"
+        TranslationFlags.emoji("gb") shouldBe "🇬🇧"
     }
 
     test("the phone's own region wins for its own language, and only for it") {
-        TranslationFlags.countryFor("de") shouldBe "DE"
-        TranslationFlags.countryFor("de", deviceLanguageTag = "de-AT") shouldBe "AT"
+        TranslationFlags.countryFor("hi") shouldBe "IN"
         TranslationFlags.countryFor("en", deviceLanguageTag = "en-US") shouldBe "US"
-        TranslationFlags.countryFor("pt", deviceLanguageTag = "pt-BR") shouldBe "BR"
-        TranslationFlags.countryFor("zh_hant", deviceLanguageTag = "zh-Hant-HK") shouldBe "HK"
-        // A German phone does not decide what English looks like.
-        TranslationFlags.countryFor("en", deviceLanguageTag = "de-DE") shouldBe "GB"
+        TranslationFlags.countryFor("en", deviceLanguageTag = "en-IN") shouldBe "IN"
+        // A Hindi phone does not decide what English looks like.
+        TranslationFlags.countryFor("en", deviceLanguageTag = "hi-IN") shouldBe "GB"
         // No region on the phone: the table's choice.
-        TranslationFlags.countryFor("de", deviceLanguageTag = "de") shouldBe "DE"
-    }
-
-    test("Catalan, Basque and Galician are never given Spain's flag") {
-        for (code in listOf("ca", "eu", "gl")) {
-            TranslationFlags.countryFor(code) shouldBe null
-            TranslationFlags.countryFor(code, deviceLanguageTag = "$code-ES") shouldBe null
-        }
+        TranslationFlags.countryFor("en", deviceLanguageTag = "en") shouldBe "GB"
     }
 })

@@ -20,11 +20,16 @@
 #include <string>
 
 struct tinyasr_models;
+struct tinyasr_vad;
 struct tinyasr_session;
 struct tinyasr_file;
 
 extern "C" {
 uint32_t tinyasr_version(void);
+tinyasr_vad *tinyasr_vad_load_file(const char *vad_path, char *err, size_t err_len);
+float tinyasr_vad_prob(tinyasr_vad *v, const float *pcm, size_t n);
+void tinyasr_vad_reset(tinyasr_vad *v);
+void tinyasr_vad_free(tinyasr_vad *v);
 tinyasr_models *tinyasr_load_file(const char *asr_path, const char *vad_path,
                                   char *err, size_t err_len);
 void tinyasr_free(tinyasr_models *m);
@@ -77,6 +82,40 @@ Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_version(JNIEnv *
 JNIEXPORT jstring JNICALL
 Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_lastError(JNIEnv *env, jobject) {
     return to_jstring(env, g_last_error.c_str());
+}
+
+JNIEXPORT jlong JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_vadLoad(
+    JNIEnv *env, jobject, jstring vad_path) {
+    const char *vad = env->GetStringUTFChars(vad_path, nullptr);
+    char err[512] = {};
+    tinyasr_vad *handle = tinyasr_vad_load_file(vad, err, sizeof(err));
+    env->ReleaseStringUTFChars(vad_path, vad);
+    if (handle == nullptr) g_last_error = err[0] != '\0' ? err : "TinyASR VAD load failed";
+    return to_handle(handle);
+}
+
+JNIEXPORT jfloat JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_vadProb(
+    JNIEnv *env, jobject, jlong vad, jfloatArray pcm) {
+    jsize count = env->GetArrayLength(pcm);
+    jfloat *samples = env->GetFloatArrayElements(pcm, nullptr);
+    float prob = tinyasr_vad_prob(from_handle<tinyasr_vad>(vad), samples,
+                                  static_cast<size_t>(count));
+    env->ReleaseFloatArrayElements(pcm, samples, JNI_ABORT);
+    return prob;
+}
+
+JNIEXPORT void JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_vadReset(
+    JNIEnv *, jobject, jlong vad) {
+    tinyasr_vad_reset(from_handle<tinyasr_vad>(vad));
+}
+
+JNIEXPORT void JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_vadFree(
+    JNIEnv *, jobject, jlong vad) {
+    tinyasr_vad_free(from_handle<tinyasr_vad>(vad));
 }
 
 JNIEXPORT jlong JNICALL

@@ -67,8 +67,11 @@ fun SelectLocaleScreen() = FlorisScreen {
     val displayLanguageNamesIn by prefs.localization.displayLanguageNamesIn.collectAsState()
     var searchTermValue by remember { mutableStateOf(TextFieldValue()) }
     val context = LocalContext.current
+    // Hindi/Hinglish/English only: no other language can be picked for a subtype.
     val systemLocales =
-        FlorisLocale.extendedAvailableLocales(context).sortedBy { locale ->
+        FlorisLocale.extendedAvailableLocales(context)
+            .filter { it.language in setOf("en", "hi") }
+            .sortedBy { locale ->
             when (displayLanguageNamesIn) {
                 DisplayLanguageNamesIn.SYSTEM_LOCALE -> locale.displayName()
                 DisplayLanguageNamesIn.NATIVE_LOCALE -> locale.displayName(locale)

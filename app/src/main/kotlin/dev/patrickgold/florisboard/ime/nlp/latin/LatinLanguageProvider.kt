@@ -457,7 +457,10 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
 
     /** Whether a dictionary (downloaded or bundled) exists for [lang]. */
     private fun hasDict(lang: String): Boolean =
-        GlideDictionaryManager.isInstalled(appContext, lang) || lang in bundledDictLangs
+        // Hindi/Hinglish/English only: a dictionary downloaded by an older version for any
+        // other language must not resurrect that language's suggestions.
+        lang in setOf("en", "hi") &&
+            (GlideDictionaryManager.isInstalled(appContext, lang) || lang in bundledDictLangs)
 
     /**
      * The dictionary language to use for [subtype], or null when there is none.

@@ -28,6 +28,16 @@ internal object TinyAsrNative {
     external fun version(): Int
     external fun lastError(): String
 
+    /**
+     * Standalone Silero VAD (the recognizer's own model/runtime, exposed by
+     * `tools/tinyasr-vad.patch`): gate/split audio without loading a recognition pack.
+     * [vadProb] takes exactly 512 samples at 16 kHz and answers 0..1, or -1 on failure.
+     */
+    external fun vadLoad(vadPath: String): Long
+    external fun vadProb(vad: Long, pcm: FloatArray): Float
+    external fun vadReset(vad: Long)
+    external fun vadFree(vad: Long)
+
     /** Loads an uncompressed `.tzf` pack plus the Silero VAD `.onnx`; both are mandatory. */
     external fun load(asrPath: String, vadPath: String): Long
     external fun free(models: Long)

@@ -72,6 +72,9 @@ trap 'rm -rf "$TMP"' EXIT
 echo "↓ Fetching TinyASR @ $PINNED_COMMIT …"
 git clone --quiet "$REPO_URL" "$TMP/tinyasr"
 git -C "$TMP/tinyasr" checkout --quiet "$PINNED_COMMIT"
+# Expose the library's own Silero VAD in the C API (upstream has it only in the Rust API),
+# so SpeechGate/LiveSpeechSplitter run on TinyASR instead of sherpa-onnx/ONNX Runtime.
+git -C "$TMP/tinyasr" apply "$REPO_ROOT/tools/tinyasr-vad.patch"
 
 # --- Build ------------------------------------------------------------------
 echo "· Building libtinyasr.a for $ABI ($RUST_TARGET) …"

@@ -62,12 +62,23 @@ class SubtypeManager(context: Context) {
         private set(v) { activeSubtypeFlow.value = v }
 
     init {
+        GlideDictionaryManager.pruneUnsupported(appContext)
         prefs.localization.subtypes.asFlow().collectLatestIn(scope) { listRaw ->
             flogDebug { listRaw }
-            val list = if (listRaw.isNotBlank()) {
+            val decoded = if (listRaw.isNotBlank()) {
                 SubtypeJsonConfig.decodeFromString<List<Subtype>>(listRaw)
             } else {
                 emptyList()
+            }
+            // Hindi/Hinglish/English only: a subtype of any other language left over from an
+            // older version is dropped here, and its downloaded dictionary freed, instead of
+            // lingering as a keyboard whose layout and dictionary no longer exist.
+            val list = decoded.filter { it.primaryLocale.language in setOf("en", "hi") }
+            if (list.size != decoded.size) {
+                persistNewSubtypeList(list)
+                decoded.map { it.primaryLocale.language }.distinct()
+                    .filter { lang -> lang !in setOf("en", "hi") }
+                    .forEach { GlideDictionaryManager.deleteDownloaded(appContext, it) }
             }
             subtypes = list
             evaluateActiveSubtype(list)

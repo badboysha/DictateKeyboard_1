@@ -69,36 +69,28 @@ class TranslationCatalogTest : FunSpec({
         files.map { it.url }.distinct().size shouldBe files.size
     }
 
-    test("a route runs through English only when neither side is English") {
-        TranslationCatalog.route("de", "de")!!.shouldBeEmpty()
-        TranslationCatalog.route("de", "en")!!.map { it.id } shouldContainExactly listOf("de-en")
-        TranslationCatalog.route("en", "de")!!.map { it.id } shouldContainExactly listOf("en-de")
-        TranslationCatalog.route("de", "hi")!!.map { it.id } shouldContainExactly listOf("de-en", "en-hi")
-        TranslationCatalog.route("de", "xx") shouldBe null
-        TranslationCatalog.route("xx", "en") shouldBe null
+    test("only Hindi and English route") {
+        TranslationCatalog.codes shouldContainExactly listOf("en", "hi")
+        TranslationCatalog.route("hi", "hi")!!.shouldBeEmpty()
+        TranslationCatalog.route("hi", "en")!!.map { it.id } shouldContainExactly listOf("hi-en")
+        TranslationCatalog.route("en", "hi")!!.map { it.id } shouldContainExactly listOf("en-hi")
+        TranslationCatalog.route("de", "en") shouldBe null
+        TranslationCatalog.route("en", "de") shouldBe null
     }
 
     test("English is never something to download") {
-        TranslationCatalog.requiredLanguages("de", "en") shouldBe setOf("de")
+        TranslationCatalog.requiredLanguages("hi", "en") shouldBe setOf("hi")
         TranslationCatalog.requiredLanguages("en", "hi") shouldBe setOf("hi")
-        TranslationCatalog.requiredLanguages("de", "hi") shouldBe setOf("de", "hi")
     }
 
-    test("a detected language maps onto the catalog, and a script is not thrown away") {
+    test("a detected language maps onto the catalog, removed languages do not") {
         TranslationCatalog.codeFor("en") shouldBe "en"
         TranslationCatalog.codeFor("en-GB") shouldBe "en"
-        TranslationCatalog.codeFor("de") shouldBe "de"
-        TranslationCatalog.codeFor("de-AT") shouldBe "de"
-        TranslationCatalog.codeFor("pt-BR") shouldBe "pt"
+        TranslationCatalog.codeFor("hi") shouldBe "hi"
         TranslationCatalog.codeFor("hi-Deva") shouldBe "hi"
-        TranslationCatalog.codeFor("zh-Hant") shouldBe "zh_hant"
-        TranslationCatalog.codeFor("zh-Hant-TW") shouldBe "zh_hant"
-        TranslationCatalog.codeFor("zh") shouldBe "zh"
-        TranslationCatalog.codeFor("zh-Hans-CN") shouldBe "zh"
-        // Mozilla's "no" model is its "nb" one; the catalog carries it once.
-        TranslationCatalog.language("no") shouldBe null
-        TranslationCatalog.codeFor("no") shouldBe "nb"
-        TranslationCatalog.codeFor("nb-NO") shouldBe "nb"
+        TranslationCatalog.codeFor("hi-IN") shouldBe "hi"
+        TranslationCatalog.codeFor("de") shouldBe null
+        TranslationCatalog.codeFor("zh-Hant") shouldBe null
         TranslationCatalog.codeFor("xx") shouldBe null
         TranslationCatalog.codeFor("") shouldBe null
     }

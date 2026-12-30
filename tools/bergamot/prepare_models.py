@@ -5,8 +5,8 @@
 Mirrors Mozilla's released translation models for the on-device translator (issue #424) and writes
 the catalog the app downloads from.
 
-For every language Mozilla has released in *both* directions (xx→en and en→xx — English is the pivot,
-so a language missing either half cannot be translated to or from anything but English one way), this
+For Hindi (hi→en and en→hi — English is the pivot,
+and Hindi is the only language this app ships), this
 
   1. downloads the three .gz files of each direction from Mozilla's registry into build/models/,
   2. checks the model against the hash Mozilla publishes (the shortlist and vocab carry none),
@@ -38,6 +38,8 @@ RELEASE = "translation-models-v1"
 # one), then "Release". Anything else — no status, Nightly, desktop-only — Mozilla has not shipped
 # to phones, so neither do we.
 STATUS_PREFERENCE = ["Release Android", "Release"]
+# Hindi/Hinglish/English only: English is the pivot, Hindi is the one mirrored language.
+LANGUAGES = {"hi"}
 # The Kotlin roles, and the registry key each comes from.
 ROLES = {"model": "MODEL", "lexicalShortlist": "SHORTLIST", "vocab": "VOCAB", "srcVocab": "SOURCE_VOCAB", "trgVocab": "TARGET_VOCAB"}
 
@@ -91,7 +93,7 @@ def main() -> None:
     languages = []
     seen_models = {}
     for code in codes:
-        if code == "en":
+        if code not in LANGUAGES:
             continue
         entries = {d: pick(models, d) for d in (f"{code}-en", f"en-{code}")}
         if not all(entries.values()):

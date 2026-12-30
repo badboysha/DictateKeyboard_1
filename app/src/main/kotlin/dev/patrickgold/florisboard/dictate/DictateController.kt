@@ -47,7 +47,6 @@ import dev.patrickgold.florisboard.dictate.audio.BluetoothMicRouter
 import dev.patrickgold.florisboard.dictate.audio.LiveSpeechSplitter
 import dev.patrickgold.florisboard.dictate.audio.MicRoute
 import dev.patrickgold.florisboard.dictate.audio.MicSwap
-import dev.patrickgold.florisboard.dictate.audio.SmartTurnModel
 import dev.patrickgold.florisboard.dictate.audio.Pcm16Resampler
 import dev.patrickgold.florisboard.dictate.audio.RecordingController
 import dev.patrickgold.florisboard.dictate.audio.RouteReopen
@@ -1981,15 +1980,13 @@ object DictateController {
                 // Long-form segmented dictation (#170): transcribe cut segments in the background while
                 // recording continues. Off for realtime / live-prompt / system voice input / multimodal (see the gate).
                 val segmented = isSegmentedMode(appContext)
-                // Auto-split: Silero VAD finds candidate pauses, then Smart Turn v3 decides whether the
-                // thought is complete; the configured pause remains the Pipecat-style safety fallback.
+                // Auto-split: TinyASR's Silero VAD finds the pause; the configured pause length
+                // is how long it must last before the segment is cut.
                 segmentVad?.release()
                 segmentVad = if (segmented && prefs.dictate.longformMode.get() == DictateLongformMode.AUTO) {
                     LiveSpeechSplitter(
                         appContext,
                         prefs.dictate.longformAutoSplitSeconds.get() * 1000,
-                        useSmartTurn = prefs.dictate.smartTurnEnabled.get() &&
-                            SmartTurnModel.isModelAvailable(appContext),
                     ) { cutAt -> flushSegment(appContext, splitterAlreadyReset = true, cutAtSample = cutAt) }
                         .also { it.start() }
                 } else null

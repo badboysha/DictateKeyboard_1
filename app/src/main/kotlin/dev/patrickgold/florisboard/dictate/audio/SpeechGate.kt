@@ -12,9 +12,7 @@ package dev.patrickgold.florisboard.dictate.audio
 
 import android.content.Context
 import android.util.Log
-import com.k2fsa.sherpa.onnx.SileroVadModelConfig
-import com.k2fsa.sherpa.onnx.Vad
-import com.k2fsa.sherpa.onnx.VadModelConfig
+import dev.patrickgold.florisboard.dictate.provider.TinyAsrNative
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -33,9 +31,10 @@ import java.util.concurrent.TimeUnit
  * "Thanks for watching" — which wastes API credits and dumps garbage into the user's field. Running a
  * Silero VAD locally first lets us skip the upload entirely when the recording is just silence/noise.
  *
- * This reuses the sherpa-onnx runtime and the Silero VAD already bundled for on-device STT (issue #104);
- * the only addition is the ~640 KB `silero_vad.onnx` shipped in the APK assets so the gate works for
- * every provider even when no on-device model is installed. As a *gate* ([hasSpeech]) it never clips the
+ * This runs the same Silero VAD model through TinyASR's own runtime (exposed standalone by
+ * `tools/tinyasr-vad.patch`), so no second speech engine ships in the APK. The ~640 KB
+ * `silero_vad.onnx` in the APK assets lets the gate work for every provider even when no
+ * on-device model is installed. As a *gate* ([hasSpeech]) it never clips the
  * audio. As an optional *trimmer* ([analyze] + [writeTrimmedWav], issue #232) it can additionally cut long
  * internal pauses out of the recording before upload — keeping every speech segment plus a short pad, and
  * only collapsing silences longer than the threshold — so a dictation with big gaps uploads (and costs)
@@ -52,13 +51,19 @@ object SpeechGate {
     private const val VAD_MODEL_BYTES = 643_854L
     /** Silero v5 processes fixed 512-sample windows at 16 kHz. */
     private const val WINDOW = 512
-    /** The shortest sound the VAD reports as speech. At a quarter of a second it missed a brisk "¡Hola!". */
-    private const val MIN_SEGMENT_SECONDS = 0.1f
-    /** A quarter of a second of speech; sherpa's segments start two windows before it. */
+    /** Speech probability at or over this is speech. */
+    private const val THRESHOLD = 0.5f
+    /** The shortest sound reported as speech. At a quarter of a second it missed a brisk "¡Hola!". */
+    private const val MIN_SEGMENT_SAMPLES = 1_600
+    /** Silence this long closes a segment. */
+    private const val MIN_SILENCE_SAMPLES = 4_000
+    /** No segment runs longer than this; long speech is cut into pieces of at most this size. */
+    private const val MAX_SPEECH_SAMPLES = 20 * 16_000
+    /** A quarter of a second of speech; segments start two windows before it. */
     internal const val MIN_SPEECH_SAMPLES = 4_000 + 2 * WINDOW
     private const val LOG_TAG = "DictateLatency"
     private val vadMutex = Mutex()
-    private var cachedVad: Vad? = null
+    private var cachedVad: TinyVad? = null
 
     /**
      * Creates the native VAD session while the user is still speaking so stopping a recording does not
@@ -108,7 +113,7 @@ object SpeechGate {
      * Dictations share the one kept warm for them. A long recording gets a session of its own: going through
      * hours of audio takes a while, and a dictation in the meantime would have to wait for it.
      */
-    private suspend fun <T> withVad(model: File, audio: DecodedAudio, block: (vad: Vad, createMs: Long) -> T): T? {
+    private suspend fun <T> withVad(model: File, audio: DecodedAudio, block: (vad: TinyVad, createMs: Long) -> T): T? {
         val startedNanos = System.nanoTime()
         if (audio.isLong) {
             val vad = createVad(model) ?: return null
@@ -138,20 +143,58 @@ object SpeechGate {
         }
     }
 
-    /** The speech in [audio], in full, or as far as it takes for [enough] to be satisfied with it. */
-    private fun findSpeech(vad: Vad, audio: DecodedAudio, enough: (List<IntRange>) -> Boolean): List<IntRange> {
+    /**
+     * The speech in [audio], in full, or as far as it takes for [enough] to be satisfied with it.
+     *
+     * Segment rules mirror what the gate always ran with: a window at or over the threshold is
+     * speech, a segment needs [MIN_SEGMENT_SECONDS] of it to count, [MIN_SILENCE_SECONDS] of
+     * silence closes it, no segment runs past [MAX_SPEECH_SECONDS], and a segment starts two
+     * windows before the speech that opened it so a word's first breath is not clipped.
+     */
+    private fun findSpeech(vad: TinyVad, audio: DecodedAudio, enough: (List<IntRange>) -> Boolean): List<IntRange> {
         val segments = ArrayList<IntRange>()
+        var candidateStart = -1
+        var speechSamples = 0
+        var lastSpeechEnd = -1
+        var silenceSamples = 0
+
+        fun closeSegment() {
+            if (candidateStart >= 0 && speechSamples >= MIN_SEGMENT_SAMPLES) {
+                val start = (candidateStart - 2 * WINDOW).coerceAtLeast(0)
+                if (lastSpeechEnd > start) segments.add(start until lastSpeechEnd)
+            }
+            candidateStart = -1
+            speechSamples = 0
+            lastSpeechEnd = -1
+            silenceSamples = 0
+        }
+
         var i = 0
         while (i < audio.size) {
-            val window = audio.slice(i, i + WINDOW)
-            vad.acceptWaveform(window)
-            i += window.size
-            drainSegments(vad, segments)
-            if (enough(segments)) return segments
+            val slice = audio.slice(i, i + WINDOW)
+            val window = if (slice.size == WINDOW) slice else slice.copyOf(WINDOW)
+            val prob = vad.prob(window)
+            if (prob < 0f) throw IllegalStateException("TinyASR VAD failed")
+            if (prob >= THRESHOLD) {
+                if (candidateStart < 0) candidateStart = i
+                speechSamples += slice.size
+                lastSpeechEnd = i + slice.size
+                silenceSamples = 0
+                if (lastSpeechEnd - candidateStart >= MAX_SPEECH_SAMPLES) {
+                    closeSegment()
+                    if (enough(segments)) return segments
+                }
+            } else if (candidateStart >= 0) {
+                silenceSamples += slice.size
+                if (silenceSamples >= MIN_SILENCE_SAMPLES) {
+                    closeSegment()
+                    if (enough(segments)) return segments
+                }
+            }
+            i += slice.size
         }
-        // Speech that ran up to the very end hasn't closed a segment yet: flush, then collect it.
-        vad.flush()
-        drainSegments(vad, segments)
+        // Speech that ran up to the very end hasn't closed a segment yet: collect it.
+        closeSegment()
         return segments
     }
 
@@ -216,16 +259,6 @@ object SpeechGate {
         }
     }
 
-    /** Pulls every closed segment out of the VAD queue as `start until endExclusive` sample ranges. */
-    private fun drainSegments(vad: Vad, out: MutableList<IntRange>) {
-        while (!vad.empty()) {
-            val seg = vad.front()
-            val len = seg.samples.size
-            if (len > 0 && seg.start >= 0) out.add(seg.start until (seg.start + len))
-            vad.pop()
-        }
-    }
-
     /**
      * Writes a silence-trimmed copy of the analysed audio to [outFile] and returns it (issue #232), or null
      * if there was nothing worth trimming (in which case the caller keeps the untouched original, so a clip
@@ -285,22 +318,7 @@ object SpeechGate {
     /** Below this much removed silence, trimming isn't worth the re-encode (issue #232). */
     private const val MIN_TRIM_MS = 500
 
-    private fun createVad(model: File): Vad? = runCatching {
-        Vad(
-            config = VadModelConfig().apply {
-                sileroVadModelConfig = SileroVadModelConfig(
-                    model = model.absolutePath,
-                    threshold = 0.5f,
-                    minSilenceDuration = 0.25f,
-                    minSpeechDuration = MIN_SEGMENT_SECONDS,
-                    windowSize = WINDOW,
-                    maxSpeechDuration = 20f,
-                )
-                sampleRate = AudioDecode.TARGET_SAMPLE_RATE
-                numThreads = 2
-            },
-        )
-    }.getOrNull()
+    private fun createVad(model: File): TinyVad? = TinyVad.create(model)
 
     private fun elapsedMillis(startedNanos: Long): Long =
         TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos)
@@ -309,8 +327,8 @@ object SpeechGate {
     internal const val VAD_WINDOW = WINDOW
 
     /**
-     * Extracts the bundled Silero VAD model to a stable file path (sherpa-onnx needs a filesystem path,
-     * not an asset stream) and returns it, or null if extraction fails. Copied once; re-copied only if the
+     * Extracts the bundled Silero VAD model to a stable file path (the native loader needs a
+     * filesystem path, not an asset stream) and returns it, or null if extraction fails. Copied once; re-copied only if the
      * on-disk size doesn't match the expected model. Internal so the live splitter ([LiveSpeechSplitter])
      * can reuse the same bundled model.
      */
@@ -326,5 +344,33 @@ object SpeechGate {
             check(tmp.renameTo(dest)) { "could not move VAD model into place" }
             dest
         }.getOrNull()
+    }
+
+    /**
+     * One standalone TinyASR VAD session: the recognizer's own Silero model and runtime, loaded
+     * without a recognition pack. Not thread-safe; [SpeechGate] serialises its shared session
+     * and gives long recordings one of their own, exactly as it did with the previous runtime.
+     */
+    internal class TinyVad private constructor(private var handle: Long) {
+
+        /** Speech probability of one 512-sample window, or -1 when the native call failed. */
+        fun prob(window: FloatArray): Float =
+            if (handle == 0L) -1f else TinyAsrNative.vadProb(handle, window)
+
+        fun reset() {
+            if (handle != 0L) TinyAsrNative.vadReset(handle)
+        }
+
+        fun release() {
+            if (handle != 0L) TinyAsrNative.vadFree(handle)
+            handle = 0L
+        }
+
+        companion object {
+            fun create(model: File): TinyVad? = runCatching {
+                val handle = TinyAsrNative.vadLoad(model.absolutePath)
+                if (handle == 0L) null else TinyVad(handle)
+            }.getOrNull()
+        }
     }
 }

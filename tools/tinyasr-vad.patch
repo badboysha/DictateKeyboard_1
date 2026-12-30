@@ -1,0 +1,90 @@
+diff --git a/src/ffi.rs b/src/ffi.rs
+index 4d4f8cc..634a208 100644
+--- a/src/ffi.rs
++++ b/src/ffi.rs
+@@ -7,6 +7,7 @@ use alloc::string::String;
+ use alloc::vec::Vec;
+ use core::ffi::{c_char, CStr};
+ 
++use crate::vad::{Vad, VadState};
+ use crate::{Event, Files, Models, Options, Session, Transcription, Word};
+ 
+ pub struct CSession {
+@@ -188,6 +189,77 @@ pub fn events_json(ev: &[Event]) -> String {
+     o
+ }
+ 
++/// A standalone Silero VAD: the same model and runtime the recognizer uses internally, exposed
++/// on its own so a host can gate or split audio without loading a recognition pack. Added by
++/// DictateKeyboard (tools/tinyasr-vad.patch); upstream exposes Vad only in the Rust API.
++pub struct CVad {
++    vad: Vad,
++    state: VadState,
++}
++
++/// Load only the Silero VAD model from a file path. On failure returns null and writes the
++/// reason (NUL-terminated, truncated) to `err` if not null.
++/// # Safety: vad_path is null or a NUL-terminated UTF-8 path; err is null or has err_len bytes.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn tinyasr_vad_load_file(
++    vad_path: *const c_char,
++    err: *mut c_char,
++    err_len: usize,
++) -> *mut CVad {
++    let r = (|| {
++        // SAFETY: caller passes null or a NUL-terminated UTF-8 path string.
++        let path = unsafe { text(vad_path) };
++        if path.is_empty() {
++            return Err("no VAD model");
++        }
++        let bytes = std::fs::read(path).map_err(|_| "silero_vad.onnx: cannot read file")?;
++        Ok(CVad { vad: Vad::from_onnx(&bytes)?, state: VadState::new() })
++    })();
++    match r {
++        Ok(v) => Box::into_raw(Box::new(v)),
++        Err(e) => {
++            // SAFETY: err is null or has err_len bytes.
++            unsafe { put_err(e, err, err_len) };
++            core::ptr::null_mut()
++        }
++    }
++}
++
++/// Speech probability (0..1) of the next 512 samples at 16 kHz; -1 on a bad handle or length.
++/// # Safety: v is null or came from tinyasr_vad_load_file; pcm points to n floats.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn tinyasr_vad_prob(v: *mut CVad, pcm: *const f32, n: usize) -> f32 {
++    // SAFETY: v is null or a live CVad; samples() handles a null pcm.
++    let Some(v) = (unsafe { v.as_mut() }) else {
++        return -1.0;
++    };
++    let x = unsafe { samples(pcm, n) };
++    if x.len() != crate::vad::CHUNK {
++        return -1.0;
++    }
++    v.vad.chunk(&mut v.state, x)
++}
++
++/// Forget the stream state, so the next chunk starts a fresh stream.
++/// # Safety: v is null or came from tinyasr_vad_load_file.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn tinyasr_vad_reset(v: *mut CVad) {
++    // SAFETY: v is null or a live CVad.
++    if let Some(v) = unsafe { v.as_mut() } {
++        v.state = VadState::new();
++    }
++}
++
++/// Free a VAD from tinyasr_vad_load_file (null is fine).
++/// # Safety: v is null or came from tinyasr_vad_load_file and is not used again.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn tinyasr_vad_free(v: *mut CVad) {
++    if !v.is_null() {
++        // SAFETY: v came from Box::into_raw in tinyasr_vad_load_file.
++        drop(unsafe { Box::from_raw(v) });
++    }
++}
++
+ /// Version of the library (its API and the model files it reads).
+ #[unsafe(no_mangle)]
+ pub extern "C" fn tinyasr_version() -> u32 {

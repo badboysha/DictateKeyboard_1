@@ -86,6 +86,12 @@ object TranslationModelManager {
         installed(context).value.sumOf { code -> TranslationCatalog.language(code)?.installedBytes ?: 0L }
 
     fun refresh(context: Context) {
+        // Packs of languages no longer in the catalog (Hindi/English only) are deleted, not
+        // left orphaned in private storage with no row left to remove them from.
+        val keep = TranslationCatalog.languages.flatMap { it.directions }.map { it.id }.toSet()
+        root(context).listFiles()
+            ?.filter { it.isDirectory && it.name !in keep }
+            ?.forEach { it.deleteRecursively() }
         _installed.value = TranslationCatalog.languages
             .filter { isInstalled(context, it) }
             .mapTo(mutableSetOf()) { it.code }

@@ -126,6 +126,23 @@ object GlideDictionaryManager {
 
     fun dictsRoot(context: Context): File = File(context.filesDir, "glide-dicts")
 
+    /**
+     * Deletes downloaded dictionary data for every language but English and Hindi — leftovers
+     * from versions that offered more languages, which nothing else would ever clean up.
+     */
+    fun pruneUnsupported(context: Context) {
+        val appContext = context.applicationContext
+        scope.launch {
+            val keep = setOf("en", "hi")
+            var changed = false
+            dictsRoot(appContext).listFiles()?.forEach { file ->
+                val lang = file.name.substringBefore('.').substringBefore('_')
+                if (file.isFile && lang !in keep && file.delete()) changed = true
+            }
+            if (changed) _installedVersion.value += 1
+        }
+    }
+
     fun dictFile(context: Context, lang: String): File =
         File(dictsRoot(context), "${lang.lowercase()}.json")
 

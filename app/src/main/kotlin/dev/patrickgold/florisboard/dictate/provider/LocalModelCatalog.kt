@@ -127,9 +127,6 @@ object LocalModelCatalog {
     private const val HF =
         "https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models"
 
-    /** Project-hosted mirror, still used by Smart Turn below. */
-    private const val REL = "https://github.com/DevEmperor/DictateKeyboard/releases/download/whisper-models-v1"
-
     private val TINY_ASR_CREDIT = ModelCredit(
         "Telegram Messenger", "Apache-2.0", "https://huggingface.co/TelegramMessenger/TinyASR",
     )
@@ -144,11 +141,11 @@ object LocalModelCatalog {
         gunzip = true,
     )
 
-    /** Hindi (inline English stays Latin), Marathi and Urdu. ~32 MB download. */
+    /** Hindi, Hinglish included (inline English stays Latin). ~32 MB download. */
     val TINY_ASR_HINDI = LocalModelSpec(
         id = "tinyasr-hi",
         displayName = "TinyASR Hindi",
-        languages = listOf("hi", "mr", "ur"),
+        languages = listOf("hi"),
         primaryLanguage = "hi",
         punctuates = true,
         isStreaming = true,
@@ -164,11 +161,11 @@ object LocalModelCatalog {
         ),
     )
 
-    /** English, Russian and Ukrainian. ~34 MB download. */
+    /** English. ~34 MB download. */
     val TINY_ASR_ENGLISH = LocalModelSpec(
         id = "tinyasr-en",
         displayName = "TinyASR English",
-        languages = listOf("en", "ru", "uk"),
+        languages = listOf("en"),
         primaryLanguage = "en",
         punctuates = true,
         isStreaming = true,
@@ -181,24 +178,6 @@ object LocalModelCatalog {
                 gunzip = true,
             ),
             VAD_FILE,
-        ),
-    )
-
-    /** Install-dir id of the on-device Smart Turn v3 classifier (issue #191). */
-    const val SMART_TURN_ID = "smart-turn-v3"
-
-    /**
-     * The Smart Turn v3.2 semantic turn-completion model for long-form auto-split (issue #191). Kept out
-     * of [all] because it is not an STT model; downloaded on demand from the long-form settings.
-     */
-    val SMART_TURN = LocalModelSpec(
-        id = SMART_TURN_ID,
-        displayName = "Smart Turn v3",
-        files = listOf(
-            LocalModelFile(
-                "$REL/smart-turn-v3.2-cpu.onnx", "smart-turn.onnx", 8_840_701,
-                "7e7bfa1924cf89bd12ca9ba8f6d9165e3154884c377944911926ed9fda2f6bab",
-            ),
         ),
     )
 

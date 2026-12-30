@@ -11,46 +11,33 @@
 package dev.patrickgold.florisboard.dictate.audio
 
 import android.content.Context
-import com.k2fsa.sherpa.onnx.SileroVadModelConfig
-import com.k2fsa.sherpa.onnx.Vad
-import com.k2fsa.sherpa.onnx.VadModelConfig
-import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
 /**
- * Pipecat-compatible Smart Turn v3 pipeline for long-form segmentation (issue #170): Silero VAD first
- * detects a short speech pause, then Smart Turn classifies the latest eight seconds of the current turn.
- * A complete prediction cuts immediately; an incomplete prediction keeps buffering until speech resumes
- * or [pauseThresholdMs] expires as the safety fallback.
+ * Long-form auto-split (issue #170): TinyASR's own Silero VAD watches the microphone feed, and a
+ * pause of [pauseThresholdMs] after speech cuts the segment so it can be transcribed in the
+ * background while recording continues. The same VAD model and runtime the on-device recognizer
+ * uses — no second speech engine ships for this.
  *
- * VAD and Smart Turn run on separate single-thread workers. [feed] only copies into a queue, so neither
- * model blocks microphone capture. Prediction results are posted back through the same ordered event queue:
- * if speech resumed during inference, that audio is processed first and the stale result is discarded.
- * If Smart Turn is unavailable, the VAD silence fallback and manual Next button remain functional.
- *
- * A cut is placed in the pause, not at the moment it is decided. The verdict can arrive after the speaker
- * went on, because the VAD only reports speech once 0.25 s of it are in, and a cut at that moment split
- * the next word in two: "Please... Please meet me", or a lost "I" (2026-11-04). So [onPause] is told the
- * sample at which to cut, counted like [RecordingController]'s capture, and the recorder hands everything
- * after it to the next segment.
+ * A cut is placed in the pause, not at the moment it is decided. The verdict can arrive after the
+ * speaker went on, because the VAD only reports speech once 0.25 s of it are in, and a cut at that
+ * moment split the next word in two: "Please... Please meet me", or a lost "I" (2026-11-04). So
+ * [onPause] is told the sample at which to cut, counted like [RecordingController]'s capture, and
+ * the recorder hands everything after it to the next segment.
  *
  * @param pauseThresholdMs how long a pause must last (after speech) before a cut is fired.
- * @param onPause invoked (on the worker thread) when a qualifying pause is detected, with the cut position
- *   as a sample count since the recording started; must be cheap and thread-safe (e.g. it hands off to a
- *   coroutine).
+ * @param onPause invoked (on the worker thread) when a qualifying pause is detected, with the cut
+ *   position as a sample count since the recording started; must be cheap and thread-safe (e.g.
+ *   it hands off to a coroutine).
  */
 class LiveSpeechSplitter(
     context: Context,
     private val pauseThresholdMs: Int,
-    private val useSmartTurn: Boolean,
     private val onPause: (cutAtSample: Long) -> Unit,
 ) {
     private val appContext = context.applicationContext
     private val queue = LinkedBlockingQueue<Event>()
-    private val inferenceExecutor = Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, "dictate-smart-turn").apply { isDaemon = true }
-    }
     @Volatile private var running = false
     private var worker: Thread? = null
 
@@ -85,80 +72,33 @@ class LiveSpeechSplitter(
         running = false
         worker?.interrupt()
         worker = null
-        inferenceExecutor.shutdownNow()
         queue.clear()
     }
 
     private fun loop() {
         val model = SpeechGate.ensureVadModel(appContext) ?: return
-        val vad = runCatching {
-            Vad(
-                config = VadModelConfig().apply {
-                    sileroVadModelConfig = SileroVadModelConfig(
-                        model = model.absolutePath,
-                        threshold = 0.5f,
-                        // From the constant [cutPosition] counts back with, so the two cannot drift apart.
-                        minSilenceDuration = VAD_MIN_SILENCE_SAMPLES.toFloat() / AudioDecode.TARGET_SAMPLE_RATE,
-                        minSpeechDuration = 0.25f,
-                        windowSize = SpeechGate.VAD_WINDOW,
-                        maxSpeechDuration = 20f,
-                    )
-                    sampleRate = AudioDecode.TARGET_SAMPLE_RATE
-                    numThreads = 1
-                },
-            )
-        }.getOrNull() ?: return
+        val vad = SpeechGate.TinyVad.create(model) ?: return
 
         val window = FloatArray(SpeechGate.VAD_WINDOW)
-        val turnBuffer = SmartTurnPcmBuffer()
         var filled = 0
-        // Samples taken in since the recording started: the same count as the recorder's, so a cut position
-        // computed here means the same moment in its file.
+        // Samples taken in since the recording started: the same count as the recorder's, so a cut
+        // position computed here means the same moment in its file.
         var processed = 0L
-        // Pipecat invokes Smart Turn after Silero reports 0.2 seconds of silence. An incomplete turn then
-        // falls back to stop_secs (the user-facing maximum-pause slider, 2–8 seconds in Dictate).
         val windowMs = SpeechGate.VAD_WINDOW * 1000 / AudioDecode.TARGET_SAMPLE_RATE
-        val smartTurnWindows = ((SMART_TURN_VAD_STOP_MS + windowMs - 1) / windowMs).coerceAtLeast(1)
-        val fallbackWindows = ((pauseThresholdMs + windowMs - 1) / windowMs).coerceAtLeast(smartTurnWindows)
-        val policy = SmartTurnPausePolicy(smartTurnWindows, fallbackWindows)
+        val fallbackWindows = ((pauseThresholdMs + windowMs - 1) / windowMs).coerceAtLeast(1)
 
-        fun resetDetector(keepSamples: Int = 0) {
-            if (keepSamples > 0) turnBuffer.keepNewest(keepSamples) else turnBuffer.clear()
+        // Speech is only "detected" once 0.25 s of it are in, and stays detected through the
+        // first 0.25 s of silence after it — the hangover [cutPosition] counts back with.
+        var hadSpeech = false
+        var speechWindows = 0
+        var silentWindows = 0
+
+        fun resetDetector() {
             filled = 0
-            runCatching { vad.reset() }
-        }
-
-        fun handle(action: SmartTurnPausePolicy.Action) {
-            when (action) {
-                SmartTurnPausePolicy.Action.None -> Unit
-                SmartTurnPausePolicy.Action.BeginTurn -> {
-                    // Match Pipecat's 500 ms pre-speech buffer plus the VAD's 200 ms start confirmation.
-                    turnBuffer.keepNewest(PRE_SPEECH_SAMPLES)
-                }
-                is SmartTurnPausePolicy.Action.Cut -> {
-                    val cutAt = cutPosition(processed, action.silentWindows)
-                    // What follows the cut opens the next turn, so the next analysis hears its start too.
-                    resetDetector(keepSamples = (processed - cutAt).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
-                    runCatching { onPause(cutAt) }
-                }
-                is SmartTurnPausePolicy.Action.Analyze -> {
-                    if (!useSmartTurn) {
-                        // Smart Turn disabled/undownloaded → behave as the pure VAD silence timer: report no
-                        // semantic signal so the policy cuts only via the maximum-pause fallback.
-                        queue.offer(Event.Prediction(action.epoch, null))
-                    } else {
-                        val audio = turnBuffer.snapshotNormalizedLeftPadded()
-                        runCatching {
-                            inferenceExecutor.execute {
-                                val complete = if (running) SmartTurnModel.predictsComplete(appContext, audio) else null
-                                if (running) queue.offer(Event.Prediction(action.epoch, complete))
-                            }
-                        }.onFailure {
-                            queue.offer(Event.Prediction(action.epoch, null))
-                        }
-                    }
-                }
-            }
+            hadSpeech = false
+            speechWindows = 0
+            silentWindows = 0
+            vad.reset()
         }
 
         try {
@@ -169,16 +109,10 @@ class LiveSpeechSplitter(
                     break
                 } ?: continue
                 if (event is Event.Reset) {
-                    policy.reset()
                     resetDetector()
                     continue
                 }
-                if (event is Event.Prediction) {
-                    handle(policy.onPrediction(event.epoch, event.complete))
-                    continue
-                }
                 val chunk = (event as Event.Audio).samples
-                turnBuffer.append(chunk)
                 var idx = 0
                 while (idx < chunk.size) {
                     val take = minOf(SpeechGate.VAD_WINDOW - filled, chunk.size - idx)
@@ -192,38 +126,59 @@ class LiveSpeechSplitter(
                     processed += take
                     if (filled < SpeechGate.VAD_WINDOW) continue
                     filled = 0
-                    runCatching { vad.acceptWaveform(window) }
-                    val speech = runCatching { vad.isSpeechDetected() }.getOrDefault(false)
-                    handle(policy.onVadWindow(speech))
+                    val prob = vad.prob(window)
+                    if (prob < 0f) return // native VAD faulted; manual cutting still works
+                    if (prob >= THRESHOLD) {
+                        speechWindows++
+                        if (speechWindows * SpeechGate.VAD_WINDOW >= MIN_SPEECH_SAMPLES) {
+                            hadSpeech = true
+                            silentWindows = 0
+                        }
+                    } else if (hadSpeech) {
+                        speechWindows = 0
+                        silentWindows++
+                        // The first quarter second of silence is the VAD's hangover, not yet
+                        // counted as silence — [cutPosition] counts back through it.
+                        val countedSilent = silentWindows - VAD_MIN_SILENCE_SAMPLES / SpeechGate.VAD_WINDOW
+                        if (countedSilent >= fallbackWindows) {
+                            val cutAt = cutPosition(processed, countedSilent)
+                            resetDetector()
+                            runCatching { onPause(cutAt) }
+                        }
+                    } else {
+                        speechWindows = 0
+                    }
                 }
             }
         } catch (_: Throwable) {
             // Fail silent — manual cutting still works.
         } finally {
-            runCatching { vad.release() }
+            vad.release()
         }
     }
 
     private sealed interface Event {
         data class Audio(val samples: ShortArray) : Event
-        data class Prediction(val epoch: Long, val complete: Boolean?) : Event
         data object Reset : Event
     }
 
     internal companion object {
-        const val SMART_TURN_VAD_STOP_MS = 200
-        const val PRE_SPEECH_MS = 500 + 200
-        const val PRE_SPEECH_SAMPLES = AudioDecode.TARGET_SAMPLE_RATE * PRE_SPEECH_MS / 1000
+        /** Speech probability at or over this is speech. */
+        const val THRESHOLD = 0.5f
 
-        /** The VAD's minSilenceDuration in samples: it reports silence only after this much of it. */
+        /** Speech shorter than this never opens a segment. */
+        const val MIN_SPEECH_SAMPLES = AudioDecode.TARGET_SAMPLE_RATE / 4
+
+        /** The VAD's silence hangover in samples: it reports silence only after this much of it. */
         const val VAD_MIN_SILENCE_SAMPLES = AudioDecode.TARGET_SAMPLE_RATE / 4
 
         /**
-         * Where to cut, as a sample count since the recording started, when the VAD has been silent for
-         * [silentWindows] windows up to [processed]. The VAD turned silent [silentWindows] windows ago, and it
-         * does so a quarter of a second after the speech actually stopped; the only stretch known to be
-         * silence is that quarter second, so the cut goes into its middle — an eighth of a second clear of the
-         * last word and of anything said after it. Nothing earlier than the start of the recording.
+         * Where to cut, as a sample count since the recording started, when the VAD has been
+         * silent for [silentWindows] windows up to [processed]. The VAD turned silent
+         * [silentWindows] windows ago, and it does so a quarter of a second after the speech
+         * actually stopped; the only stretch known to be silence is that quarter second, so the
+         * cut goes into its middle — an eighth of a second clear of the last word and of
+         * anything said after it. Nothing earlier than the start of the recording.
          */
         fun cutPosition(processed: Long, silentWindows: Int): Long =
             (processed - silentWindows.toLong() * SpeechGate.VAD_WINDOW - VAD_MIN_SILENCE_SAMPLES / 2)

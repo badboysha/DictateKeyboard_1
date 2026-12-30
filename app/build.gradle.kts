@@ -102,6 +102,9 @@ configure<ApplicationExtension> {
         versionCode = projectVersionCode.toInt()
         versionName = projectVersionName.substringBefore("-")
 
+        // Hindi/Hinglish/English only: strip every other locale, libraries included.
+        resConfigs("en", "hi")
+
         testInstrumentationRunner =
             "androidx.test.runner.AndroidJUnitRunner"
 
@@ -336,17 +339,6 @@ dependencies {
     implementation(libs.patrickgold.jetpref.datastore.ui)
     implementation(libs.patrickgold.jetpref.material.ui)
 
-    /*
-     * On-device speech recognition.
-     */
-    implementation(
-        files("libs/sherpa-onnx-1.13.3.jar")
-    )
-
-    implementation(
-        files("libs/onnxruntime-android-1.24.3.jar")
-    )
-
     implementation(projects.lib.android)
     implementation(projects.lib.color)
     implementation(projects.lib.dictateCore)
@@ -378,30 +370,10 @@ dependencies {
  *
  * This keeps ARM64 and ARMv7 builds separate.
  */
-val verifySherpaOnnxLibs by tasks.registering {
+val verifyNativeLibs by tasks.registering {
     val projectDir = layout.projectDirectory
 
     val required = listOf(
-        projectDir.file(
-            "libs/sherpa-onnx-1.13.3.jar"
-        ).asFile,
-
-        projectDir.file(
-            "libs/onnxruntime-android-1.24.3.jar"
-        ).asFile,
-
-        projectDir.file(
-            "src/main/jniLibs/$targetAbi/libonnxruntime.so"
-        ).asFile,
-
-        projectDir.file(
-            "src/main/jniLibs/$targetAbi/libonnxruntime4j_jni.so"
-        ).asFile,
-
-        projectDir.file(
-            "src/main/jniLibs/$targetAbi/libsherpa-onnx-jni.so"
-        ).asFile,
-
         projectDir.file(
             "src/main/jniLibs/$targetAbi/libtinyasr.a"
         ).asFile,
@@ -418,11 +390,11 @@ val verifySherpaOnnxLibs by tasks.registering {
 
         if (missing.isNotEmpty()) {
             throw GradleException(
-                "Missing Sherpa-ONNX files for ABI: $targetAbi\n\n" +
+                "Missing native libraries for ABI: $targetAbi\n\n" +
                     missing.joinToString("\n") {
                         "  - ${it.path}"
                     } +
-                    "\n\nRun: tools/fetch-sherpa-onnx.sh, tools/build-tinyasr.sh $targetAbi" +
+                    "\n\nRun: tools/build-tinyasr.sh $targetAbi" +
                     " and tools/bergamot/build-android.sh $targetAbi"
             )
         }
@@ -430,7 +402,7 @@ val verifySherpaOnnxLibs by tasks.registering {
 }
 
 tasks.named("preBuild").configure {
-    dependsOn(verifySherpaOnnxLibs)
+    dependsOn(verifyNativeLibs)
 }
 
 /*

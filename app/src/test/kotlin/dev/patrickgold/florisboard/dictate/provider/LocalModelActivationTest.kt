@@ -99,7 +99,7 @@ class LocalModelActivationTest {
             afterDownload(batch, accountsOf(picked, openAiWithKey), openai, installed(otherBatch), chosen = true),
         )
         assertFalse(besideOpenAi.takesOver)
-        assertNull(afterDownload(LocalModelCatalog.SMART_TURN_ID, chosen = true))
+        assertNull(afterDownload("smart-turn-v3", chosen = true))
     }
 
     @Test
@@ -158,8 +158,8 @@ class LocalModelActivationTest {
     }
 
     @Test
-    fun `Smart Turn is no transcription model and changes nothing`() {
-        assertNull(afterDownload(LocalModelCatalog.SMART_TURN_ID))
+    fun `a download that is no transcription model changes nothing`() {
+        assertNull(afterDownload("smart-turn-v3"))
     }
 
     @Test
