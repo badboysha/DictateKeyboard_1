@@ -119,10 +119,22 @@ class LearnedSnapshotTest {
     }
 
     @Test
+    fun `a word typed once is offered the next time, and forgetting it removes it`() {
+        // One sighting is the whole point now: type it once, and the strip offers it from then on.
+        val floor = WordLearningGate.scoreFloorFor(WordLearningGate.SIGHTINGS_FOR_SUGGESTIONS)
+        val snapshot = snapshotOf(entry("klabautersteg", 1))
+        assertEquals(listOf("klabautersteg"), snapshot.startingWith("kla", floor, 5))
+        // Delete / long-press forget rebuilds the snapshot without the row, and then it is gone —
+        // a one-off slip is one gesture from never being offered again.
+        val forgotten = snapshotOf()
+        assertEquals(emptyList(), forgotten.startingWith("kla", floor, 5))
+    }
+
+    @Test
     fun `a word below the minimum score is not offered`() {
         val snapshot = snapshotOf(entry("klabautersteg", 1), entry("klaviatur", 3))
-        val suggestable = WordLearningGate.SIGHTINGS_FOR_SUGGESTIONS.toDouble()
-        assertEquals(listOf("klaviatur"), snapshot.startingWith("kla", suggestable, 5))
+        val correctionFloor = WordLearningGate.scoreFloorFor(WordLearningGate.SIGHTINGS_FOR_CORRECTION)
+        assertEquals(listOf("klaviatur"), snapshot.startingWith("kla", correctionFloor, 5))
     }
 
     @Test

@@ -20,8 +20,9 @@ import kotlin.test.assertTrue
  * It used to be one number for everything learned, which meant a name typed every day ranked exactly
  * like one typed twice in March. The rank now grows with the decayed sighting count — but it has to grow
  * *between* two fixed points, and both of them are load-bearing: at exactly two sightings nothing may
- * move, or the day this shipped every existing user's strip would have reshuffled for no reason; and no
- * amount of usage may reach the band of the words the user typed into their dictionary on purpose.
+ * move, so no existing user's strip reshuffles; a word seen only once is offered now, but at the bottom
+ * of the band; and no amount of usage may reach the band of the words the user typed into their
+ * dictionary on purpose.
  */
 class LearnedRankTest {
 
@@ -31,8 +32,10 @@ class LearnedRankTest {
     private val userDictionaryBand = 212
 
     @Test
-    fun `two sightings keep the rank they always had`() {
-        assertEquals(187, rank(WordLearningGate.SIGHTINGS_FOR_SUGGESTIONS.toDouble()))
+    fun `two sightings keep the rank they always had, one sighting starts at the bottom`() {
+        assertEquals(187, rank(2.0))
+        assertEquals(178, rank(WordLearningGate.SIGHTINGS_FOR_SUGGESTIONS.toDouble()))
+        assertTrue(rank(1.0) < rank(2.0))
     }
 
     @Test

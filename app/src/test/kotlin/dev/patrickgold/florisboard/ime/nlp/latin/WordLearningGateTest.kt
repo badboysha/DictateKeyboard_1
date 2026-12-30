@@ -141,10 +141,17 @@ class WordLearningGateTest {
     // ── The ladder ───────────────────────────────────────────────────────────────────────────────
 
     @Test
-    fun `one sighting does nothing, two may be suggested, three are promoted`() {
-        assertEquals(Stage.REMEMBERED, WordLearningGate.stageOf(1.0))
+    fun `one sighting may be suggested, three are promoted`() {
+        // The strip is cheap to be wrong in — a suggestion nobody picks changes nothing — so the
+        // first typing is enough to be offered the next time. Promotion, which makes autocorrect
+        // leave the word alone, still takes three: that is the rung a slip must not climb quickly.
+        assertEquals(Stage.SUGGESTED, WordLearningGate.stageOf(1.0))
         assertEquals(Stage.SUGGESTED, WordLearningGate.stageOf(2.0))
         assertEquals(Stage.PROMOTED, WordLearningGate.stageOf(3.0))
+        assertEquals(1, WordLearningGate.SIGHTINGS_FOR_SUGGESTIONS)
+        assertEquals(3, WordLearningGate.SIGHTINGS_FOR_PROMOTION)
+        // Being offered as a correction of another word stays on the slower rung.
+        assertEquals(2, WordLearningGate.SIGHTINGS_FOR_CORRECTION)
     }
 
     /**
@@ -159,19 +166,22 @@ class WordLearningGateTest {
     fun `a sighting still counts a second after it was made`() {
         val now = 1_000_000L
         val aSecondAgo = now - 1
+        assertEquals(Stage.SUGGESTED, WordLearningGate.stageOf(WordLearningGate.decayedScore(1, aSecondAgo, now)))
         assertEquals(Stage.SUGGESTED, WordLearningGate.stageOf(WordLearningGate.decayedScore(2, aSecondAgo, now)))
         assertEquals(Stage.PROMOTED, WordLearningGate.stageOf(WordLearningGate.decayedScore(3, aSecondAgo, now)))
         // …and a week later, which is the case the ladder is actually about.
         val aWeekAgo = now - 7 * day
+        assertEquals(Stage.SUGGESTED, WordLearningGate.stageOf(WordLearningGate.decayedScore(1, aWeekAgo, now)))
         assertEquals(Stage.SUGGESTED, WordLearningGate.stageOf(WordLearningGate.decayedScore(2, aWeekAgo, now)))
     }
 
     @Test
     fun `a word decayed most of the way down loses its rung`() {
         val now = 1_000_000L
-        // Two sightings, two half-lives ago: worth 0.5, which is closer to one sighting than to two.
+        // One sighting, two half-lives ago: worth 0.25, below half a sighting, so it leaves the strip
+        // on its own — a one-off slip does not sit there forever.
         val longAgo = now - (WordLearningGate.HALF_LIFE_DAYS * 2 * day).toLong()
-        assertEquals(Stage.REMEMBERED, WordLearningGate.stageOf(WordLearningGate.decayedScore(2, longAgo, now)))
+        assertEquals(Stage.REMEMBERED, WordLearningGate.stageOf(WordLearningGate.decayedScore(1, longAgo, now)))
     }
 
     @Test
@@ -185,8 +195,12 @@ class WordLearningGateTest {
     @Test
     fun `a rejected auto-correction is worth two ordinary sightings`() {
         // Not a coincidence worth losing: taking a correction back is the clearest statement the user
-        // can make that they meant what they typed.
+        // can make that they meant what they typed. Two sightings is also the correction rung, so a
+        // word the user defended once may be offered back as a correction straight away — but it is
+        // still one short of promotion.
         assertEquals(Stage.SUGGESTED, WordLearningGate.stageOf(WordLearningGate.REJECTION_WEIGHT.toDouble()))
+        assertTrue(WordLearningGate.REJECTION_WEIGHT >= WordLearningGate.SIGHTINGS_FOR_CORRECTION)
+        assertTrue(WordLearningGate.REJECTION_WEIGHT < WordLearningGate.SIGHTINGS_FOR_PROMOTION)
     }
 
     @Test

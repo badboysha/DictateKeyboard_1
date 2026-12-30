@@ -222,13 +222,13 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
          * exactly like one typed twice in March, and that is the difference the reporter put his finger
          * on: usage is what makes a personal vocabulary feel personal rather than merely present.
          *
-         * Anchored so that a word at exactly [WordLearningGate.SIGHTINGS_FOR_SUGGESTIONS] sightings keeps
-         * the rank it has always had — the day this shipped, nothing moved for anyone who had just
-         * started using it.
+         * Anchored so that a word at exactly two sightings keeps the rank it has always had. A word
+         * seen only once is offered now too, but at the bottom of the band: it has earned a place in
+         * the strip, not yet the standing of a word the user keeps coming back to.
          */
         internal fun learnedRankFor(score: Double): Int {
             if (score <= 0.0) return LEARNED_RANK_MIN
-            val sightings = score / WordLearningGate.SIGHTINGS_FOR_SUGGESTIONS
+            val sightings = score / 2.0
             val rank = LEARNED_RANK_FREQ + LEARNED_RANK_GROWTH * ln(sightings)
             return rank.toInt().coerceIn(LEARNED_RANK_MIN, LEARNED_RANK_MAX)
         }
@@ -1403,7 +1403,9 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         val learned = learnedSnapshotFor(subtype)
         if (personal.isEmpty() && (learned == null || learned.isEmpty)) return emptyList()
         val folded = index.fold(word)
-        val minScore = WordLearningGate.scoreFloorFor(WordLearningGate.SIGHTINGS_FOR_SUGGESTIONS)
+        // Corrections stay on the slower rung even though the strip does not: see
+        // [WordLearningGate.SIGHTINGS_FOR_CORRECTION].
+        val minScore = WordLearningGate.scoreFloorFor(WordLearningGate.SIGHTINGS_FOR_CORRECTION)
         val out = LinkedHashSet<String>()
         for (edit in EditDistance.edits1(folded, index.alphabet)) {
             if (edit == folded) continue
@@ -1967,8 +1969,9 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         }
         var personalTaken = 0
 
-        // The words this keyboard picked up on its own (issue #318). Only from the second sighting — one
-        // is remembered and nothing more — and always marked, so the strip can say where they came from.
+        // The words this keyboard picked up on its own (issue #318). Offered from the first sighting,
+        // and always marked, so the strip can say where they came from — and a long-press can forget
+        // the one that was only ever a slip.
         // A promoted word arrives through [personal] above instead, but is still marked here: it is no
         // less the user's word for having graduated into the dictionary.
         val learned = learnedSnapshot

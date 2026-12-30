@@ -1787,7 +1787,7 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             default = true,
         )
         // Build a personal vocabulary out of what is typed (issue #318): a word no dictionary knows is
-        // remembered, offered from the second sighting and added to the personal dictionary at the third.
+        // remembered, offered from the first sighting and added to the personal dictionary at the third.
         //
         // **On by default since issue #375.** It shipped off, on the reasoning that a keyboard which
         // starts keeping a record of what you write is a thing to be asked about rather than told. What

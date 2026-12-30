@@ -573,7 +573,7 @@ class NlpManager(context: Context) {
             )
             if (!outcome.learned) return@launch
             if (outcome.readyForPromotion) promoteLearnedWord(subtype, outcome)
-            // From the second sighting the word may appear in the strip, so the suggestions standing on
+            // From the first sighting the word may appear in the strip, so the suggestions standing on
             // screen are now out of date for the word that is about to be typed next.
             suggest(subtype, editorInstance.activeContent)
         }

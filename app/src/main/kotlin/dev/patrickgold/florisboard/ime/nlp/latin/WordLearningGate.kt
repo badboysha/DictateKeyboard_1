@@ -30,9 +30,16 @@ import kotlin.math.pow
  *
  * | sightings | may appear in the strip | protects itself from autocorrect |
  * |---|---|---|
- * | 1 · [Stage.REMEMBERED] | no | no |
- * | 2 · [Stage.SUGGESTED]  | yes, marked, never auto-committed | no |
+ * | 1 · [Stage.SUGGESTED]  | yes, marked, never auto-committed | no |
  * | 3 · [Stage.PROMOTED]   | yes — it is now an ordinary personal-dictionary entry | yes |
+ *
+ * A word typed once is offered the next time straight away: the strip is the cheap place to be wrong,
+ * because a suggestion nobody picks changes nothing, it is marked as learned, a long-press forgets it,
+ * and it decays away on its own. What stays slow is everything that can rewrite or cement a word —
+ * promotion still takes three sightings, and being offered as a *correction* of something else still
+ * takes two ([SIGHTINGS_FOR_CORRECTION]) — so one slip can sit in the strip for a while but can never
+ * protect itself from autocorrect or be swapped in for a word the user typed correctly. [Stage.REMEMBERED]
+ * is what is left when a once-seen word has decayed below half a sighting.
  *
  * The shape is the one AOSP's `UserHistoryDictionary` has (its `isValidWord()` answers *false* for
  * everything it holds; only promotion into the personal dictionary makes a word valid), reached
@@ -52,8 +59,17 @@ internal object WordLearningGate {
     /** Shorter than this is noise: initials, stray letters, the tail of an interrupted word. */
     const val MIN_LENGTH = 3
 
-    /** Sightings before a word may be offered in the suggestion strip. */
-    const val SIGHTINGS_FOR_SUGGESTIONS = 2
+    /** Sightings before a word may be offered in the suggestion strip: the first typing is enough. */
+    const val SIGHTINGS_FOR_SUGGESTIONS = 1
+
+    /**
+     * Sightings before a learned word may be offered as a correction of a different typed word.
+     *
+     * Deliberately higher than [SIGHTINGS_FOR_SUGGESTIONS]: a strip suggestion only risks being
+     * ignored, while a correction candidate is a word correctly typed input can be rewritten into.
+     * One sighting may be a slip; two of the same spelling is a word.
+     */
+    const val SIGHTINGS_FOR_CORRECTION = 2
 
     /** Sightings before a word is promoted into the personal dictionary. */
     const val SIGHTINGS_FOR_PROMOTION = 3
@@ -73,7 +89,7 @@ internal object WordLearningGate {
 
     /** How far up the ladder a word has climbed. */
     enum class Stage {
-        /** Counted, and nothing more. Invisible to the user and to every other part of the engine. */
+        /** Decayed below half a sighting. Invisible to the user and to every other part of the engine. */
         REMEMBERED,
 
         /** May be offered in the strip, marked as learned. Never auto-committed, never "known". */
