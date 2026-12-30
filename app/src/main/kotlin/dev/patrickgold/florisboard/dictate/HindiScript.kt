@@ -571,7 +571,7 @@ object HindiScriptConverter {
      * English words as Hindi actually writes them, plus the Hinglish words a cloud provider may
      * answer in Latin — those convert back to their Devanagari spelling.
      */
-    private val DEVANAGARI_WORDS = mapOf(
+    private val DEVANAGARI_WORDS by lazy { mapOf(
         "meeting" to "मीटिंग", "office" to "ऑफिस", "phone" to "फोन", "mobile" to "मोबाइल",
         "computer" to "कंप्यूटर", "laptop" to "लैपटॉप", "school" to "स्कूल",
         "college" to "कॉलेज", "hospital" to "हॉस्पिटल", "doctor" to "डॉक्टर",
@@ -616,7 +616,7 @@ object HindiScriptConverter {
         "setting" to "सेटिंग", "settings" to "सेटिंग्स", "screen" to "स्क्रीन",
         "button" to "बटन", "keyboard" to "कीबोर्ड", "language" to "लैंग्वेज",
         "hindi" to "हिंदी", "english" to "इंग्लिश", "india" to "इंडिया",
-    ) + HINGLISH_WORDS
+    ) + HINGLISH_WORDS }
 
     /**
      * Hinglish words as they are typed in Latin letters, back to their Devanagari spelling —
