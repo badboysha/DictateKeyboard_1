@@ -529,8 +529,14 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
                 val loaded = runCatching {
                     Json.decodeFromString(wordDataSerializer, readDict(lang))
                 }.getOrDefault(emptyMap())
-                cache[lang] = loaded
-                loaded
+                // Hinglish rides on the English data, because QWERTY typing resolves to it and
+                // the English list alone does not hold `kese`, `skta` or `rha` — see
+                // [HinglishWords] for the frequency bands and why the merge lives here, where
+                // completion, autocorrect protection, spell check and glide all read one map.
+                // The Hindi (Devanagari) data is never touched.
+                val data = if (lang == FALLBACK_LANG) HinglishWords.mergedInto(loaded) else loaded
+                cache[lang] = data
+                data
             }
         }
 
@@ -1145,6 +1151,17 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         }
         val corpusPairs = bigrams.topContinuations(prevWord, maxCandidateCount)
 
+        // Hinglish continuations (`jana hai`, `kal meeting`): the English tables cannot know
+        // them, and after a Hinglish word they are the useful offer. They sit behind the learned
+        // pairs — the user's own writing still wins — and ahead of the corpus, whose answer after
+        // `jana` is filler at best. English-only, like the word-data merge: the Devanagari
+        // subtype predicts from its own tables alone.
+        val hinglishPairs = if (dictLangFor(subtype) == FALLBACK_LANG) {
+            HinglishWords.continuationsAfter(prevWord)
+        } else {
+            emptyList()
+        }
+
         // When nothing above matched, the most common words of the language rather than an empty strip
         // (issue #334, his §3.2).
         //
@@ -1160,7 +1177,9 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         // Deliberately the dictionary's own frequency order rather than the user's learned words: a
         // fresh install has no learned words at all, and this exists precisely for the moments when
         // there is nothing better to say.
-        val fallback = if (learnedPairs.isEmpty() && deepPairs.isEmpty() && corpusPairs.isEmpty()) {
+        val fallback = if (
+            learnedPairs.isEmpty() && deepPairs.isEmpty() && corpusPairs.isEmpty() && hinglishPairs.isEmpty()
+        ) {
             rankedWordsFor(subtype).take(maxCandidateCount).map { index.fold(it) }.filter { it.isNotEmpty() }
         } else {
             emptyList()
@@ -1171,7 +1190,9 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
             deepPrefix?.let { trigrams.spellingOf("$it $candidate")?.first }
                 ?: bigrams.spellingOf("$prevWord $candidate")?.first
 
-        return mergePredictions(learnedPairs, deepPairs, corpusPairs + fallback, maxCandidateCount).map { (candidate, isLearned) ->
+        return mergePredictions(
+            learnedPairs, hinglishPairs, deepPairs + corpusPairs + fallback, maxCandidateCount,
+        ).map { (candidate, isLearned) ->
             // A learned pair is stored as the user typed it, so it needs no spelling looked up.
             val text = if (isLearned) index.canonical[candidate] ?: candidate else index.spell(candidate, written(candidate))
             WordSuggestionCandidate(
@@ -2085,7 +2106,16 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
                 ctxBigrams.topContinuations(ctxPrevWord, CONTEXT_COMPLETION_SCAN)
                     .filter { it.startsWith(foldedTyped) && index.freq.containsKey(it) }
             }
-            for (continuation in orderContextCompletions(deep, blessed, CONTEXT_COMPLETION_MAX)) {
+            // The Hinglish pair table answers the same question mid-word (`jana h` → `hai`),
+            // ahead of the corpus for the same reason as in next-word prediction. Every
+            // continuation is in the merged dictionary, so the subset rule above still holds.
+            val hinglishBlessed = if (index.lang == FALLBACK_LANG) {
+                HinglishWords.continuationsAfter(ctxPrevWord)
+                    .filter { it.startsWith(foldedTyped) && index.freq.containsKey(it) }
+            } else {
+                emptyList()
+            }
+            for (continuation in orderContextCompletions(deep, hinglishBlessed + blessed, CONTEXT_COMPLETION_MAX)) {
                 if (out.size >= completionCap) break
                 // In the spelling the corpus used after these words, not the language's commonest one.
                 val written = (if (continuation == deep) deepPrefix else null)
@@ -2127,6 +2157,17 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
             if (!matches) return true
             val freq = data[dictWord] ?: 0
             addPersonalDownTo(freq)
+            // A word the user actually keeps typing outranks the Hinglish list, even though the
+            // core band (208) sits above the learned band's ceiling (205): the list is what
+            // everybody might write, the learned word is what this user does write. Only the
+            // established end of the learned band is flushed here — a single sighting keeps the
+            // bottom-of-the-band place the faster learning gave it, below the list.
+            // Only where the Hinglish band is what put the word here: `me` and `to` are English
+            // words that happen to be on the list, and flushing there would reshuffle the
+            // English strip for no Hinglish reason.
+            if (index.lang == FALLBACK_LANG && HinglishWords.frequencyOf(dictWord) == freq) {
+                addLearnedDownTo(LEARNED_RANK_FREQ)
+            }
             addLearnedDownTo(freq)
             if (out.size >= completionCap) return false
             val text = cased(dictWord)

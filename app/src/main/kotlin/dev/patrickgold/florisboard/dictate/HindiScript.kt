@@ -42,6 +42,16 @@ enum class HindiScript {
  */
 object HindiScriptConverter {
 
+    /**
+     * The Roman spellings of [HINGLISH_WORDS], for the keyboard's Hinglish suggestions: the same
+     * list that converts and translates is the list that completes, so the two can never drift.
+     * A getter, not a property initialised here — the map is declared at the bottom of this
+     * object, and reading it during initialisation is the init-order trap this file already
+     * fell into once.
+     */
+    val hinglishWords: Set<String>
+        get() = HINGLISH_WORDS.keys
+
     fun convert(text: String, language: String?, script: HindiScript): String {
         if (text.isEmpty() || script == HindiScript.MIXED) return text
         val base = language?.substringBefore('-')?.lowercase()
@@ -1146,5 +1156,19 @@ object HindiScriptConverter {
         "khayenge" to "खाएंगे", "piyenge" to "पिएंगे", "soyenge" to "सोएंगे",
         "uthenge" to "उठेंगे", "baithenge" to "बैठेंगे", "khelenge" to "खेलेंगे",
         "denge" to "देंगे", "lenge" to "लेंगे", "sakte" to "सकते",
+        "matlab" to "मतलब", "warna" to "वरना", "kiye" to "किये",
+        "peeta" to "पीता", "peeti" to "पीती", "rehta" to "रहता",
+        "rehti" to "रहती", "rehte" to "रहते", "banta" to "बनता",
+        "banti" to "बनती", "arey" to "अरे", "doston" to "दोस्तों",
+        "logon" to "लोगों", "sabko" to "सबको", "sabne" to "सबने",
+        "sabse" to "सबसे", "kahi" to "कहीं", "kahin" to "कहीं",
+        "jidhar" to "जिधर", "wahin" to "वहीं", "yahin" to "यहीं",
+        "wahaan" to "वहाँ", "yahaan" to "यहाँ", "takreeban" to "तक़रीबन",
+        "keval" to "केवल", "waala" to "वाला", "waali" to "वाली",
+        "waale" to "वाले", "scene" to "सीन", "tension" to "टेंशन",
+        "chala" to "चला", "dekho" to "देखो", "hui" to "हुई",
+        "khela" to "खेला", "khelo" to "खेलो", "likho" to "लिखो",
+        "padho" to "पढ़ो", "bhar" to "भर", "dikkat" to "दिक्कत",
+        "kaha" to "कहा", "piyo" to "पियो",
     )
 }
