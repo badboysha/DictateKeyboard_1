@@ -32,9 +32,6 @@ Because `values-zh-rCN` carries implicit script `Hans`, Taiwan devices (`zh-Hant
 - `app/src/main/res/values-zh-rTW/strings.xml`
   - Translated directly from the English base (`app/src/main/res/values/strings.xml`), **not** machine-converted from `values-zh-rCN`.
   - Aligned 100% with the base resource keys (`2547` `<string>` + `11` `<plurals>`), preserving all `1618` `comment="..."` translation hints, all placeholders (`{...}`, `%1$s`, etc.), and inline `<b>`/`<i>` markup.
-- `wear/src/main/res/values-zh-rTW/strings.xml`
-  - Aligned 100% with `wear/src/main/res/values/strings.xml` (`69` `<string>` entries).
-  - Note: the `wear` module does not override `Locale` / `Configuration`, so Wear OS UI strings follow the watch's system locale rather than the phone app's in-app language picker.
 - `app/src/main/kotlin/dev/patrickgold/florisboard/app/settings/advanced/OtherScreen.kt`
   - 1-line addition: `"zh-TW"` added after `"zh-CN"`.
 - `values/strings_dont_translate.xml` is untouched.
@@ -49,7 +46,7 @@ To prevent static translation drift when `values/strings.xml` changes, you can a
 
 - **Source**: Translate directly from English `values/strings.xml` and follow `comment="..."` length/tone guidance. Do **not** convert from `zh-rCN`.
 - **Preserve**: Keep `comment="..."` attributes, all placeholders (`{app_name}`, `%1$s`, `%2$d`, etc.), `\n`, `\'`, and inline `<b>`/`<i>` tags intact.
-- **Keep in English**: `Dictate`, `Dictate (Wear)`, `Dictate Cloud`, `Wear OS`, `Groq`, `OpenAI`, `Gemini`, `Claude`, `Whisper`, `Parakeet`, `OpenRouter`, `Soniox`, `Deepgram`, `AssemblyAI`, `ElevenLabs`, `Aurora`, `Lattice`, `AMOLED`, `Material You`, `GIF`, `API`, `dp`.
+- **Keep in English**: `Dictate`, `Dictate Cloud`, `Groq`, `OpenAI`, `Gemini`, `Claude`, `Whisper`, `Parakeet`, `OpenRouter`, `Soniox`, `Deepgram`, `AssemblyAI`, `ElevenLabs`, `Aurora`, `Lattice`, `AMOLED`, `Material You`, `GIF`, `API`, `dp`.
 - **Register**: Concise, natural Taiwan Traditional Chinese (台灣繁體中文). Never use Simplified Chinese characters or Mainland Chinese technical terms.
 
 ### Canonical English → Taiwan Traditional Chinese Glossary

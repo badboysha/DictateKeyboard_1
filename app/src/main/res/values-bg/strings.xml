@@ -1919,10 +1919,6 @@
     <string name="dictate__mappings_title">Персонализирани правила</string>
     <string name="dictate__mappings_wholeword_summary">Замяна само на самостоятелни думи, не на съвпадения вътре в по-дълги думи.</string>
     <string name="dictate__mappings_wholeword_title">Само цяла дума</string>
-    <string name="dictate__wear_standalone_summary">Изпратете API ключа към часовника, за да диктува без телефона наблизо.</string>
-    <string name="dictate__wear_tether_notif_channel_name">Диктовка от часовника</string>
-    <string name="dictate__wear_tether_notif_title">Транскрибиране за часовника…</string>
-    <string name="dictate__wear_standalone_title">Синхронизиране на ключа с часовника</string>
     <string name="emoji__search__hint">Търсене на емоджи</string>
     <string name="emoji__row__open_panel">Отваряне на всички емоджита</string>
     <string name="emoji__search__no_results">Няма съвпадащи емоджи</string>
@@ -1935,12 +1931,6 @@
     <string name="dictate__providers_single_call_title">Единична мултимодална заявка</string>
     <string name="dictate__providers_single_call_summary">Един модел с поддръжка на аудио транскрибира и форматира с една заявка.</string>
     <string name="dictate__providers_rewording_single_call_note">В момента не се използва — вашият доставчик за транскрипция извършва преформулирането в своята единична заявка.</string>
-    <string name="dictate__wear_title">Wear OS</string>
-    <string name="dictate__wear_summary">Опции за диктуване от сдвоен часовник</string>
-    <string name="dictate__wear_install_title">Инсталиране на Dictate на часовника ви</string>
-    <string name="dictate__wear_install_summary">Отваря Play Store — на сдвоен часовник с Wear OS 3+ изберете часовника си като цел.</string>
-    <string name="dictate__wear_auto_rewording_title">Преформулиране от часовника</string>
-    <string name="dictate__wear_auto_rewording_summary">Точно както на телефона.</string>
     <string name="quick_action__system_prev_input_method">Смяна на клавиатура</string>
     <string name="quick_action__system_prev_input_method__tooltip">Връщане към предишната клавиатура</string>
     <string name="quick_action__system_input_method_picker">Избор на клавиатура</string>

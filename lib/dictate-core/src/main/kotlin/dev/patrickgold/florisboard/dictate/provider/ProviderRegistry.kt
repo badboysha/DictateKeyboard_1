@@ -22,7 +22,7 @@ package dev.patrickgold.florisboard.dictate.provider
  * leave live dictation talking to the default region while everything else moved — which is exactly the
  * failure this issue asked us not to build. Null where the provider has no streaming (OpenRouter).
  *
- * The region is stored as the account's own base URL, so nothing about persistence, the Wear bridge, the
+ * The region is stored as the account's own base URL, so nothing about persistence, the
  * importer or the connection test needed a new field to learn about.
  */
 data class ProviderRegion(

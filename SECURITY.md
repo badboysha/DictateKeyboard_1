@@ -30,7 +30,7 @@ older versions.
 
 ## In scope
 
-The Android app, the Wear OS app, and the Dictate Cloud backend. In particular:
+The Android app and the Dictate Cloud backend. In particular:
 
 - Anything that exposes a stored provider API key, or a Dictate Cloud wallet or recovery code, to
   another app or to someone on the network.

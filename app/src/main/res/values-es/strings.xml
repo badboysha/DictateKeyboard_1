@@ -1900,10 +1900,6 @@
     <string name="dictate__mappings_title">Asignaciones personalizadas</string>
     <string name="dictate__mappings_wholeword_summary">Reemplazar solo palabras independientes, no coincidencias dentro de palabras más largas.</string>
     <string name="dictate__mappings_wholeword_title">Solo palabra completa</string>
-    <string name="dictate__wear_standalone_summary">Envía tu clave API al reloj para que pueda dictar sin el teléfono cerca.</string>
-    <string name="dictate__wear_tether_notif_channel_name">Dictado desde el reloj</string>
-    <string name="dictate__wear_tether_notif_title">Transcribiendo para tu reloj…</string>
-    <string name="dictate__wear_standalone_title">Sincronizar clave con el reloj</string>
     <string name="emoji__search__hint">Buscar emoji</string>
     <string name="emoji__row__open_panel">Abrir todos los emojis</string>
     <string name="emoji__search__no_results">No hay emojis coincidentes</string>
@@ -1916,12 +1912,6 @@
     <string name="dictate__providers_single_call_title">Llamada única multimodal</string>
     <string name="dictate__providers_single_call_summary">Un solo modelo con audio transcribe y da formato en una única solicitud.</string>
     <string name="dictate__providers_rewording_single_call_note">Ahora mismo no se usa: tu proveedor de transcripción hace la reformulación en su llamada única.</string>
-    <string name="dictate__wear_title">Wear OS</string>
-    <string name="dictate__wear_summary">Opciones para dictar desde un reloj vinculado</string>
-    <string name="dictate__wear_install_title">Instala Dictate en tu reloj</string>
-    <string name="dictate__wear_install_summary">Abre la Play Store — en un reloj Wear OS 3+ vinculado, elige tu reloj como destino.</string>
-    <string name="dictate__wear_auto_rewording_title">Reformular los dictados del reloj</string>
-    <string name="dictate__wear_auto_rewording_summary">Igual que en el teléfono.</string>
     <string name="quick_action__system_prev_input_method">Cambiar teclado</string>
     <string name="quick_action__system_prev_input_method__tooltip">Volver al teclado anterior</string>
     <string name="quick_action__system_input_method_picker">Elegir teclado</string>

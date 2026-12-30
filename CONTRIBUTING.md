@@ -42,9 +42,8 @@ often a way that fits what is already there. One idea per issue, please.
 | Path | What lives there |
 |---|---|
 | `app/` | the Android app: keyboard, dictation, on-device engine, settings |
-| `lib/dictate-core/` | providers, their wire formats, prompts, the watch protocol |
+| `lib/dictate-core/` | providers, their wire formats, prompts |
 | `lib/*` | FlorisBoard's own modules |
-| `wear/` | the Wear OS app |
 | `cloud/` | the Dictate Cloud server (TypeScript, Cloudflare Workers) |
 | `tools/` | scripts for dictionaries, model checks and generated files |
 

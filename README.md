@@ -79,14 +79,6 @@
 
 <br>
 
-<p align="center">
-  <a href="https://github.com/DevEmperor/DictateKeyboard/wiki/Wear-OS"><img src="img/watch.webp" width="100%" alt="On your wrist as well: emoji, dictation and a number pad on a round watch."></a>
-</p>
-
-<p align="center">The <a href="https://github.com/DevEmperor/DictateKeyboard/wiki/Wear-OS">Wear OS app</a> dictates through your phone, or on its own when the phone stayed at home.</p>
-
-<br>
-
 <h2 align="center">A whole keyboard for everything else</h2>
 
 <p align="center">Some things are quicker to type. Each picture leads to the page about it in the guide.</p>

@@ -2310,16 +2310,6 @@
     <string name="dictate__request_timeout_title" comment="Title of the slider setting how long a request to the AI provider may take before it counts as failed">Request timeout</string>
     <string name="dictate__request_timeout_summary" comment="Summary under the request timeout slider; {v} is the chosen number of seconds">{v} s · raise this for a slow server of your own</string>
 
-    <string name="dictate__wear_title" comment="Title of the Wear OS companion settings screen">Wear OS</string>
-    <string name="dictate__wear_summary" comment="Summary of the Wear OS settings entry on the main Dictate screen">Options for dictating from a paired watch</string>
-    <string name="dictate__wear_install_title" comment="Title of the button that opens the Play Store to install the Wear OS app">Install Dictate on your watch</string>
-    <string name="dictate__wear_install_summary" comment="Summary explaining the install button opens the Play Store listing where a paired watch can be chosen">Opens the Play Store — on a paired Wear OS 3+ watch, pick your watch as the target.</string>
-    <string name="dictate__wear_auto_rewording_title" comment="Title of the toggle that auto-rewords watch dictations">Auto-reword watch dictations</string>
-    <string name="dictate__wear_auto_rewording_summary" comment="Short summary for the auto-rewording-on-watch toggle">Just like on the phone.</string>
-    <string name="dictate__wear_standalone_title" comment="Title of the toggle that lets a paired Wear OS watch transcribe on its own">Sync key to watch</string>
-    <string name="dictate__wear_standalone_summary" comment="Short summary for the Wear OS standalone transcription toggle">Send your API key to the watch so it can dictate without the phone nearby.</string>
-    <string name="dictate__wear_tether_notif_channel_name" comment="Notification channel name for the short notice shown while the phone transcribes a watch dictation">Watch dictation</string>
-    <string name="dictate__wear_tether_notif_title" comment="Silent notification shown for the few seconds the phone transcribes a dictation sent from the watch">Transcribing for your watch…</string>
 
     <!-- Dictate network proxy -->
     <string name="dictate__proxy_title" comment="Title of the proxy settings screen / row">Proxy</string>

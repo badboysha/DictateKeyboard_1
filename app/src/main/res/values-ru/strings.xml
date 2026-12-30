@@ -1931,10 +1931,6 @@
     <string name="dictate__mappings_title">Свои замены</string>
     <string name="dictate__mappings_wholeword_summary">Заменять только отдельные слова, а не совпадения внутри более длинных слов.</string>
     <string name="dictate__mappings_wholeword_title">Только слово целиком</string>
-    <string name="dictate__wear_standalone_summary">Отправьте свой ключ API на часы, чтобы диктовать без телефона рядом.</string>
-    <string name="dictate__wear_tether_notif_channel_name">Диктовка с часов</string>
-    <string name="dictate__wear_tether_notif_title">Расшифровка для ваших часов…</string>
-    <string name="dictate__wear_standalone_title">Синхронизировать ключ с часами</string>
     <string name="emoji__search__hint">Поиск эмодзи</string>
     <string name="emoji__row__open_panel">Открыть все эмодзи</string>
     <string name="emoji__search__no_results">Нет подходящих эмодзи</string>
@@ -1947,12 +1943,6 @@
     <string name="dictate__providers_single_call_title">Один мультимодальный запрос</string>
     <string name="dictate__providers_single_call_summary">Одна аудиомодель расшифровывает и форматирует за один запрос.</string>
     <string name="dictate__providers_rewording_single_call_note">Сейчас не используется — ваш провайдер транскрипции выполняет переформулирование в своём едином запросе.</string>
-    <string name="dictate__wear_title">Wear OS</string>
-    <string name="dictate__wear_summary">Параметры диктовки с сопряжённых часов</string>
-    <string name="dictate__wear_install_title">Установите Dictate на часы</string>
-    <string name="dictate__wear_install_summary">Открывает Play Store — на сопряжённых часах Wear OS 3+ выберите часы как цель.</string>
-    <string name="dictate__wear_auto_rewording_title">Переформулировать с часов</string>
-    <string name="dictate__wear_auto_rewording_summary">Так же, как на телефоне.</string>
     <string name="quick_action__system_prev_input_method">Сменить клавиатуру</string>
     <string name="quick_action__system_prev_input_method__tooltip">Вернуться к предыдущей клавиатуре</string>
     <string name="quick_action__system_input_method_picker">Выбрать клавиатуру</string>

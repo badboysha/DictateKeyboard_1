@@ -12,7 +12,6 @@ SCREEN_ROUTE = {
     "DictateAddProviderScreen": "Routes.Settings.DictateProvidersAdd",
     "DictateMappingsScreen": "Routes.Settings.DictateMappings",
     "DictateProxyScreen": "Routes.Settings.DictateProxy",
-    "DictateWearScreen": "Routes.Settings.DictateWear",
     "DictateRewordingScreen": "Routes.Settings.DictateRewording",
     "DictateFormattingScreen": "Routes.Settings.DictateFormatting",
     "DictateRecordingScreen": "Routes.Settings.DictateRecording",
@@ -47,7 +46,7 @@ SCREEN_ROUTE = {
 DICTATE = "R.string.dictate__title"
 PARENT = {}
 for s in ["DictateLanguagesScreen","DictateProvidersScreen","DictateMappingsScreen","DictateProxyScreen",
-          "DictateWearScreen","DictateRewordingScreen","DictateFormattingScreen","DictateRecordingScreen",
+          "DictateRewordingScreen","DictateFormattingScreen","DictateRecordingScreen",
           "DictateOutputScreen","DictateLayoutScreen","DictateStatsScreen","DictateHistoryScreen","DictateFloatingButtonScreen",
           "DictatePromptLibraryScreen","DictatePromptsScreen"]:
     PARENT[s] = DICTATE

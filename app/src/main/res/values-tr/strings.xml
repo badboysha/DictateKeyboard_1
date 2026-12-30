@@ -1899,10 +1899,6 @@
     <string name="dictate__mappings_title">Özel eşlemeler</string>
     <string name="dictate__mappings_wholeword_summary">Yalnızca tek başına duran kelimeleri değiştirir, kelime içlerini değil.</string>
     <string name="dictate__mappings_wholeword_title">Yalnızca tam kelime</string>
-    <string name="dictate__wear_standalone_summary">API anahtarını saate gönder; telefon yokken de dikte edebilsin.</string>
-    <string name="dictate__wear_tether_notif_channel_name">Saatten dikte</string>
-    <string name="dictate__wear_tether_notif_title">Saatin için yazıya dökülüyor…</string>
-    <string name="dictate__wear_standalone_title">Anahtarı saatle senkronize et</string>
     <string name="emoji__search__hint">Emoji ara</string>
     <string name="emoji__row__open_panel">Tüm emojileri aç</string>
     <string name="emoji__search__no_results">Eşleşen emoji yok</string>
@@ -1915,12 +1911,6 @@
     <string name="dictate__providers_single_call_title">Tek çağrılı çok kipli</string>
     <string name="dictate__providers_single_call_summary">Sesi destekleyen tek bir model, tek bir istekte yazıya döker ve biçimlendirir.</string>
     <string name="dictate__providers_rewording_single_call_note">Şu anda kullanılmıyor — yazıya dökme sağlayıcınız yeniden ifadeyi tek çağrısında yapıyor.</string>
-    <string name="dictate__wear_title">Wear OS</string>
-    <string name="dictate__wear_summary">Eşleştirilmiş saatten dikte seçenekleri</string>
-    <string name="dictate__wear_install_title">Dictate\'i saatinize yükleyin</string>
-    <string name="dictate__wear_install_summary">Play Store\'u açar — eşleşmiş Wear OS 3+ saatte saatinizi hedef olarak seçin.</string>
-    <string name="dictate__wear_auto_rewording_title">Saat diktelerini otomatik yeniden ifade et</string>
-    <string name="dictate__wear_auto_rewording_summary">Telefondaki gibi.</string>
     <string name="quick_action__system_prev_input_method">Klavye değiştir</string>
     <string name="quick_action__system_prev_input_method__tooltip">Önceki klavyene geri dön</string>
     <string name="quick_action__system_input_method_picker">Klavye seç</string>

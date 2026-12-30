@@ -1869,10 +1869,6 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__mappings_title">Pemetaan khusus</string>
     <string name="dictate__mappings_wholeword_summary">Hanya ganti kata yang berdiri sendiri, bukan kecocokan di dalam kata yang lebih panjang.</string>
     <string name="dictate__mappings_wholeword_title">Hanya seluruh kata</string>
-    <string name="dictate__wear_standalone_summary">Kirim kunci API ke jam tangan agar bisa mendikte tanpa ponsel di dekatnya.</string>
-    <string name="dictate__wear_tether_notif_channel_name">Dikte dari jam tangan</string>
-    <string name="dictate__wear_tether_notif_title">Mentranskripsikan untuk jam tangan Anda…</string>
-    <string name="dictate__wear_standalone_title">Sinkronkan kunci ke jam</string>
     <string name="emoji__search__hint">Cari emoji</string>
     <string name="emoji__row__open_panel">Buka semua emoji</string>
     <string name="emoji__search__no_results">Tidak ada emoji yang cocok</string>
@@ -1885,12 +1881,6 @@ Klik di sini untuk menyelesaikan masalah ini.</string>
     <string name="dictate__providers_single_call_title">Panggilan tunggal multimodal</string>
     <string name="dictate__providers_single_call_summary">Satu model audio mentranskripsi dan memformat dalam satu permintaan.</string>
     <string name="dictate__providers_rewording_single_call_note">Sedang tidak digunakan — penyedia transkripsi Anda melakukan penyusunan ulang dalam panggilan tunggalnya.</string>
-    <string name="dictate__wear_title">Wear OS</string>
-    <string name="dictate__wear_summary">Opsi untuk mendikte dari jam tangan yang dipasangkan</string>
-    <string name="dictate__wear_install_title">Instal Dictate di jam tangan Anda</string>
-    <string name="dictate__wear_install_summary">Membuka Play Store — pada jam tangan Wear OS 3+ yang dipasangkan, pilih jam tangan Anda sebagai tujuan.</string>
-    <string name="dictate__wear_auto_rewording_title">Susun ulang dikte dari jam</string>
-    <string name="dictate__wear_auto_rewording_summary">Sama seperti di ponsel.</string>
     <string name="quick_action__system_prev_input_method">Ganti keyboard</string>
     <string name="quick_action__system_prev_input_method__tooltip">Kembali ke keyboard sebelumnya</string>
     <string name="quick_action__system_input_method_picker">Pilih keyboard</string>

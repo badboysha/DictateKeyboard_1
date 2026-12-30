@@ -40,7 +40,7 @@ import dev.patrickgold.florisboard.nlpManager
 object TranscriptJoin {
 
     /**
-     * For callers with no keyboard in reach (the Wear transcriber, tests). Mirrors the "default" rule in
+     * For callers with no keyboard in reach (tests). Mirrors the "default" rule in
      * the localization extension — a caller that can ask the active rule should, or French silently loses
      * the space it wants before `?` and `!`.
      */
@@ -152,7 +152,7 @@ object TranscriptJoin {
  * Only if the NLP stack is already up, which is why the [Lazy] is inspected instead of unwrapped.
  * Building it pulls in the clipboard, the editor, the keyboard resources and both language providers —
  * a whole keyboard, to learn how a language spaces its commas. Where it is not up there is no field with
- * conventions to match either (a shared file, a Wear request), so the conservative default is the honest
+ * conventions to match either (a shared file), so the conservative default is the honest
  * answer rather than a degraded one.
  */
 internal fun Context.transcriptTighteningSymbols(): String = runCatching {

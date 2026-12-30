@@ -34,7 +34,6 @@ import java.text.DecimalFormat
 import kotlin.math.roundToInt
 import dev.patrickgold.jetpref.material.ui.JetPrefAlertDialog
 import dev.patrickgold.florisboard.dictate.DictateLongformMode
-import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.Bolt
@@ -241,13 +240,6 @@ fun DictateScreen() = FlorisScreen {
                 title = stringRes(R.string.dictate__layout_title),
                 summary = stringRes(R.string.dictate__layout_menu_summary),
                 onClick = { navController.navigate(Routes.Settings.DictateLayout) },
-            )
-            Preference(
-                icon = Icons.Default.Watch,
-                modifier = Modifier.settingsSearchAnchor("dictate__wear_title"),
-                title = stringRes(R.string.dictate__wear_title),
-                summary = stringRes(R.string.dictate__wear_summary),
-                onClick = { navController.navigate(Routes.Settings.DictateWear) },
             )
         }
 

@@ -1908,10 +1908,6 @@
     <string name="dictate__mappings_title">自定义映射</string>
     <string name="dictate__mappings_wholeword_summary">仅替换独立的字词，不替换较长词语中的匹配部分。</string>
     <string name="dictate__mappings_wholeword_title">仅整词匹配</string>
-    <string name="dictate__wear_standalone_summary">将 API 密钥发送到手表，即使手机不在附近也能听写。</string>
-    <string name="dictate__wear_tether_notif_channel_name">手表听写</string>
-    <string name="dictate__wear_tether_notif_title">正在为手表转写…</string>
-    <string name="dictate__wear_standalone_title">将密钥同步到手表</string>
     <string name="emoji__search__hint">搜索表情符号</string>
     <string name="emoji__row__open_panel">打开全部表情</string>
     <string name="emoji__search__no_results">没有匹配的表情符号</string>
@@ -1923,12 +1919,6 @@
     <string name="dictate__providers_single_call_title">单次多模态调用</string>
     <string name="dictate__providers_single_call_summary">一个支持音频的模型在一次请求中完成转录和格式化。</string>
     <string name="dictate__providers_rewording_single_call_note">当前未使用 — 你的转录服务商在其单次调用中完成改写。</string>
-    <string name="dictate__wear_title">Wear OS</string>
-    <string name="dictate__wear_summary">从已配对手表听写的选项</string>
-    <string name="dictate__wear_install_title">在手表上安装 Dictate</string>
-    <string name="dictate__wear_install_summary">打开 Play Store——在已配对的 Wear OS 3+ 手表上，选择手表作为安装目标。</string>
-    <string name="dictate__wear_auto_rewording_title">自动改写手表听写</string>
-    <string name="dictate__wear_auto_rewording_summary">与手机上相同。</string>
     <string name="quick_action__system_prev_input_method">切换键盘</string>
     <string name="quick_action__system_prev_input_method__tooltip">切换回上一个键盘</string>
     <string name="quick_action__system_input_method_picker">选择键盘</string>

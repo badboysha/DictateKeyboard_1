@@ -49,9 +49,8 @@ existed: we have no server in your path and no data about you.
   switched on without a purchase you make yourself, and section 4 says exactly
   what it does.
 - Your API keys, prompts, and settings are stored **only on your device**. The
-  two exceptions are Android's own backup, if you use it, where they are
-  end-to-end encrypted (section 2.6), and your watch, if you use the Wear OS app
-  (section 3.5).
+  one exception is Android's own backup, if you use it, where they are
+  end-to-end encrypted (section 2.6).
 - The App contains **no advertising, no tracking, no telemetry, and no
   crash-reporting SDKs**.
 - As a keyboard, the App **does not log your keystrokes or collect what you type**
@@ -243,25 +242,6 @@ is sent with them. As with any download, GitHub sees your IP address and which
 file was requested. See
 https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.
 
-### 3.5 The Wear OS watch app
-If you use Dictate on a Wear OS watch, your phone sends the watch what it needs to
-dictate:
-
-- your chosen providers and models, the style prompt, your custom words and the
-  rewording prompts;
-- **your API keys** for those providers, so that the watch can also dictate
-  without the phone. You can switch this off in the App's Wear OS settings, on
-  the phone or on the watch, and the watch then always goes through the phone.
-
-On the watch, the recording goes to your phone, which transcribes it as described
-above. Without the phone, and with the keys on the watch, the watch sends it
-straight to your provider instead.
-
-Phone and watch exchange all of this through Google Play services. That happens
-over Bluetooth, and through Google's servers when Bluetooth is not available.
-Google states that this route is end-to-end encrypted.
-
----
 
 ## 4. Dictate Cloud (optional credit)
 

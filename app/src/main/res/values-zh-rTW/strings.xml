@@ -2302,16 +2302,6 @@
     <string name="dictate__request_timeout_title" comment="Title of the slider setting how long a request to the AI provider may take before it counts as failed">請求逾時</string>
     <string name="dictate__request_timeout_summary" comment="Summary under the request timeout slider; {v} is the chosen number of seconds">{v} 秒 · 如果你自己的伺服器較慢，可調高此數值</string>
 
-    <string name="dictate__wear_title" comment="Title of the Wear OS companion settings screen">Wear OS</string>
-    <string name="dictate__wear_summary" comment="Summary of the Wear OS settings entry on the main Dictate screen">從已配對的手錶進行語音輸入的相關選項</string>
-    <string name="dictate__wear_install_title" comment="Title of the button that opens the Play Store to install the Wear OS app">在手錶上安裝 Dictate</string>
-    <string name="dictate__wear_install_summary" comment="Summary explaining the install button opens the Play Store listing where a paired watch can be chosen">開啟 Play 商店 —— 在已配對的 Wear OS 3 以上手錶時，可將手錶選為安裝目標。</string>
-    <string name="dictate__wear_auto_rewording_title" comment="Title of the toggle that auto-rewords watch dictations">自動改寫手錶語音輸入</string>
-    <string name="dictate__wear_auto_rewording_summary" comment="Short summary for the auto-rewording-on-watch toggle">與手機上相同。</string>
-    <string name="dictate__wear_standalone_title" comment="Title of the toggle that lets a paired Wear OS watch transcribe on its own">同步金鑰至手錶</string>
-    <string name="dictate__wear_standalone_summary" comment="Short summary for the Wear OS standalone transcription toggle">將你的 API 金鑰傳送到手錶，讓手錶在手機不在身邊時也能獨立語音輸入。</string>
-    <string name="dictate__wear_tether_notif_channel_name" comment="Notification channel name for the short notice shown while the phone transcribes a watch dictation">手錶語音輸入</string>
-    <string name="dictate__wear_tether_notif_title" comment="Silent notification shown for the few seconds the phone transcribes a dictation sent from the watch">正在為你的手錶進行轉錄…</string>
 
     <!-- Dictate network proxy -->
     <string name="dictate__proxy_title" comment="Title of the proxy settings screen / row">代理伺服器（Proxy）</string>

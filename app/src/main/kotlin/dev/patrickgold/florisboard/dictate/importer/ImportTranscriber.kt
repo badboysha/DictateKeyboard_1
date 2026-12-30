@@ -44,7 +44,7 @@ import java.io.IOException
 /**
  * Transcribing a file the user shared or picked (issue #301).
  *
- * A sibling of `wear/PhoneTranscriber`, and but for [unfinished] stateless for the same reason:
+ * But for [unfinished] stateless:
  * `DictateController` is a process-wide singleton with one state and one latched output target, so a
  * share screen running through it would fight the keyboard for both — its stop button would cancel our
  * work, and its commit could land in whatever field it happens to be attached to (see #293). The screen

@@ -1869,10 +1869,6 @@
     <string name="dictate__mappings_title">Pielāgotās kārtulas</string>
     <string name="dictate__mappings_wholeword_summary">Aizstāt tikai atsevišķus vārdus, nevis sakritības garāku vārdu iekšienē.</string>
     <string name="dictate__mappings_wholeword_title">Tikai vesels vārds</string>
-    <string name="dictate__wear_standalone_summary">Nosūtiet API atslēgu pulkstenim, lai tas var diktēt bez tālruņa tuvumā.</string>
-    <string name="dictate__wear_tether_notif_channel_name">Diktēšana no pulksteņa</string>
-    <string name="dictate__wear_tether_notif_title">Atšifrē pulkstenim…</string>
-    <string name="dictate__wear_standalone_title">Sinhronizēt atslēgu ar pulksteni</string>
     <string name="emoji__search__hint">Meklēt emocijzīmes</string>
     <string name="emoji__row__open_panel">Atvērt visas emocijzīmes</string>
     <string name="emoji__search__no_results">Nav atbilstošu emocijzīmju</string>
@@ -1885,12 +1881,6 @@
     <string name="dictate__providers_single_call_title">Viens multimodāls pieprasījums</string>
     <string name="dictate__providers_single_call_summary">Viens audio modelis transkribē un formatē vienā pieprasījumā.</string>
     <string name="dictate__providers_rewording_single_call_note">Pašlaik netiek izmantots — jūsu transkripcijas pakalpojums veic pārformulēšanu savā vienreizējā pieprasījumā.</string>
-    <string name="dictate__wear_title">Wear OS</string>
-    <string name="dictate__wear_summary">Diktēšanas opcijas no savienota pulksteņa</string>
-    <string name="dictate__wear_install_title">Instalēt Dictate savā pulkstenī</string>
-    <string name="dictate__wear_install_summary">Atver Play Store — savienotā Wear OS 3+ pulkstenī izvēlies pulksteni kā mērķi.</string>
-    <string name="dictate__wear_auto_rewording_title">Pārformulēt pulksteņa diktātus</string>
-    <string name="dictate__wear_auto_rewording_summary">Tāpat kā tālrunī.</string>
     <string name="quick_action__system_prev_input_method">Mainīt tastatūru</string>
     <string name="quick_action__system_prev_input_method__tooltip">Pārslēgties atpakaļ uz iepriekšējo tastatūru</string>
     <string name="quick_action__system_input_method_picker">Izvēlēties tastatūru</string>

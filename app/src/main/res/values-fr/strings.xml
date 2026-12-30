@@ -1801,10 +1801,6 @@
     <string name="dictate__mappings_title">Remplacements personnalisés</string>
     <string name="dictate__mappings_wholeword_summary">Remplacer seulement les mots isolés, pas à l’intérieur d’autres mots.</string>
     <string name="dictate__mappings_wholeword_title">Mot entier uniquement</string>
-    <string name="dictate__wear_standalone_summary">Envoyez votre clé API à la montre pour qu\'elle puisse dicter sans le téléphone.</string>
-    <string name="dictate__wear_tether_notif_channel_name">Dictée depuis la montre</string>
-    <string name="dictate__wear_tether_notif_title">Transcription pour votre montre…</string>
-    <string name="dictate__wear_standalone_title">Synchroniser la clé avec la montre</string>
     <string name="emoji__search__hint">Rechercher un emoji</string>
     <string name="emoji__row__open_panel">Ouvrir tous les émojis</string>
     <string name="emoji__search__no_results">Aucun emoji correspondant</string>
@@ -1815,12 +1811,6 @@
     <string name="dictate__providers_single_call_title">Appel unique multimodal</string>
     <string name="dictate__providers_single_call_summary">Un seul modèle compatible audio transcrit et met en forme en une seule requête.</string>
     <string name="dictate__providers_rewording_single_call_note">Non utilisé actuellement — votre fournisseur de transcription effectue la reformulation dans son appel unique.</string>
-    <string name="dictate__wear_title">Wear OS</string>
-    <string name="dictate__wear_summary">Options pour dicter depuis une montre associée</string>
-    <string name="dictate__wear_install_title">Installer Dictate sur votre montre</string>
-    <string name="dictate__wear_install_summary">Ouvre le Play Store — sur une montre Wear OS 3+ associée, choisissez votre montre comme cible.</string>
-    <string name="dictate__wear_auto_rewording_title">Reformuler les dictées de la montre</string>
-    <string name="dictate__wear_auto_rewording_summary">Comme sur le téléphone.</string>
     <string name="quick_action__system_prev_input_method">Changer de clavier</string>
     <string name="quick_action__system_prev_input_method__tooltip">Revenir au clavier précédent</string>
     <string name="quick_action__system_input_method_picker">Choisir un clavier</string>

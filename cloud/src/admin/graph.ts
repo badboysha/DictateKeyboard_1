@@ -69,7 +69,7 @@ export const COLUMNS: GraphColumn[] = [
 
 export const ZONES: GraphZone[] = [
   {
-    id: 'client', label: 'Gerät des Nutzers', sub: 'Android, Wear OS, Browser', tone: 'client',
+    id: 'client', label: 'Gerät des Nutzers', sub: 'Android, Browser', tone: 'client',
     long:
       '<p>Alles in dieser Spalte gehört der nutzenden Person, nicht dem Dienst. Was hier liegt — das ' +
       'Zugangstoken, der Wiederherstellungscode, die Aufnahme vor dem Absenden —, liegt in der ' +
@@ -139,22 +139,6 @@ export const NODES: GraphNode[] = [
       'Guthabenkonto weg, sagt die App das und bietet Kaufen, Wiederherstellen oder einen anderen ' +
       'Anbieter an — sie entscheidet nicht selbst, wohin die nächste Aufnahme geht.</p>',
     source: 'app/.../dictate/cloud/DictateCloud.kt',
-  },
-  {
-    id: 'wear', zone: 'client', label: 'Dictate (Wear OS)', sub: 'Uhr, standalone oder getethert',
-    col: 0, row: 1,
-    holds: ['Wallet-Token (synchronisiert)'],
-    detail: 'Bekommt Basis-URL und Token über den Data-Layer-Sync vom Telefon und rechnet dasselbe Guthaben ab. Nimmt 16-kHz-Mono-WAV auf — das Format, dessen Dauer der Server exakt misst.',
-    long:
-      '<p>Die Uhr hat kein eigenes Guthaben und soll keines haben. Sie bekommt Basis-URL und Token über ' +
-      'den Data-Layer-Sync vom Telefon und bucht von demselben Konto ab. Ein zweites Konto für die Uhr ' +
-      'wäre die naheliegende Lösung und die schlechtere: Man kauft einmal Minuten, nicht einmal je ' +
-      'Gerät.</p>' +
-      '<p>Sie zählt gegen die Gerätegrenze, weil sie ein eigenes Token hält — drei Geräte heißt hier ' +
-      'wirklich drei, Uhr eingeschlossen.</p>' +
-      '<p>Praktisch günstig: Die Uhr nimmt 16-kHz-Mono-WAV auf. Das ist das Format, dessen Dauer der ' +
-      'Server auf die Sekunde aus dem Dateikopf lesen kann, ohne irgendetwas zu schätzen.</p>',
-    source: 'app/.../dictate/wear/PhoneWearSettingsResolver.kt',
   },
   {
     id: 'billing', zone: 'client', label: 'Play Billing 8', sub: 'Kaufabwicklung in der App',
@@ -648,27 +632,6 @@ export const EDGES: GraphEdge[] = [
       '<p>Auf dieser Verbindung greifen Rate-Limit je Konto und Tagesbudget. Beide antworten mit einem ' +
       'Statuscode, den die App in eine verständliche Meldung übersetzt — 402 heißt "Guthaben alle" und ' +
       'bietet Aufladen an, 503 heißt "gerade nicht verfügbar" und bietet Wiederholen an.</p>',
-  },
-  {
-    from: 'wear', to: 'worker', kind: 'data',
-    label: 'HTTPS · standalone', token: 'Bearer Wallet-Token',
-    long:
-      '<p>Ist die Uhr ohne Telefon unterwegs, spricht sie direkt mit dem Dienst — mit demselben Token ' +
-      'und gegen dasselbe Guthaben.</p>' +
-      '<p>Der Server unterscheidet die Uhr nicht von einem Telefon; er sieht nur ein weiteres Gerät an ' +
-      'einem Konto. Das ist beabsichtigt: Eine Sonderbehandlung müsste an jeder Grenze mitgedacht ' +
-      'werden — Rate-Limit, Gerätezählung, Abrechnung — und würde genau dort vergessen.</p>',
-  },
-  {
-    from: 'wear', to: 'app', kind: 'auth',
-    label: 'Data Layer · Einstellungs-Sync', token: 'Wallet-Token',
-    long:
-      '<p>Basis-URL, Token und Einstellungen wandern über Wear OS’ Data Layer vom Telefon auf die ' +
-      'Uhr. Niemand tippt einen Wiederherstellungscode auf einer Uhr ab.</p>' +
-      '<p>Die Richtung ist einseitig: Das Telefon ist die Quelle, die Uhr übernimmt. Zwei Seiten, die ' +
-      'einander überschreiben dürfen, erzeugen Konflikte, die sich mit einem Token besonders unschön ' +
-      'auflösen — ein alter Wert von der Uhr könnte einen frisch wiederhergestellten auf dem Telefon ' +
-      'überschreiben.</p>',
   },
   {
     from: 'billing', to: 'app', kind: 'auth',

@@ -1849,10 +1849,6 @@
     <string name="dictate__mappings_title">カスタムマッピング</string>
     <string name="dictate__mappings_wholeword_summary">独立した単語のみを置き換え、長い単語の一部に一致するものは置き換えません。</string>
     <string name="dictate__mappings_wholeword_title">単語全体のみ</string>
-    <string name="dictate__wear_standalone_summary">API キーを時計に送れば、近くにスマートフォンがなくても音声入力できます。</string>
-    <string name="dictate__wear_tether_notif_channel_name">ウォッチからの音声入力</string>
-    <string name="dictate__wear_tether_notif_title">ウォッチの音声を文字起こし中…</string>
-    <string name="dictate__wear_standalone_title">キーを時計に同期</string>
     <string name="emoji__search__hint">絵文字を検索</string>
     <string name="emoji__row__open_panel">すべての絵文字を開く</string>
     <string name="emoji__search__no_results">一致する絵文字がありません</string>
@@ -1865,12 +1861,6 @@
     <string name="dictate__providers_single_call_title">シングルコール（マルチモーダル）</string>
     <string name="dictate__providers_single_call_summary">音声対応の 1 つのモデルが、1 回のリクエストで文字起こしと整形を行います。</string>
     <string name="dictate__providers_rewording_single_call_note">現在は使用されていません。文字起こしプロバイダーがシングルコール内で書き換えを行います。</string>
-    <string name="dictate__wear_title">Wear OS</string>
-    <string name="dictate__wear_summary">ペアリングした時計から音声入力するためのオプション</string>
-    <string name="dictate__wear_install_title">時計に Dictate をインストール</string>
-    <string name="dictate__wear_install_summary">Play Store を開きます — ペアリングした Wear OS 3+ の時計で、時計をインストール先に選びます。</string>
-    <string name="dictate__wear_auto_rewording_title">時計の音声入力を自動で書き換える</string>
-    <string name="dictate__wear_auto_rewording_summary">スマートフォンと同じように書き換えます。</string>
     <string name="quick_action__system_prev_input_method">キーボード切替</string>
     <string name="quick_action__system_prev_input_method__tooltip">前のキーボードに戻す</string>
     <string name="quick_action__system_input_method_picker">キーボード選択</string>

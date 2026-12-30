@@ -17,7 +17,6 @@ import dev.patrickgold.florisboard.dictate.data.prompts.DictatePromptDefaults
 // One definition for every path that transcribes: the keyboard, a long dictation's segments, a shared file,
 // and the watch, whether it dictates through the phone or calls the provider itself. The watch's settings
 // are made from these, so every preference read here is one the watch publisher listens to
-// (WearPublisherCoverageTest reads this file).
 
 /**
  * The style prompt WITHOUT the appended custom-words glossary — the predefined per-language sentence or
