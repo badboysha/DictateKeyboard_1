@@ -156,9 +156,6 @@ object Routes {
         object DictateMappings
 
         @Serializable
-        @Deeplink("settings/dictate/cloud")
-
-        @Serializable
         @Deeplink("settings/dictate/proxy")
         object DictateProxy
 
