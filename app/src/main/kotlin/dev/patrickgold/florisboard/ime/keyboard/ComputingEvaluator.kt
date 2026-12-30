@@ -53,7 +53,7 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.material.icons.filled.VerticalAlignTop
-import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.HourglassEmpty
@@ -381,18 +381,19 @@ fun ComputingEvaluator.computeImageVector(data: KeyData): ImageVector? {
             }
         }
         KeyCode.DICTATE_LIVE_PROMPT -> {
-            // Live prompt: record a spoken instruction, then hand it to the rewording model. Sparkle
-            // icon (AI) when idle; send arrow while recording; hourglass while the request is running.
+            // Live prompt: record a spoken instruction, then hand it to the rewording model. The
+            // voice icon it had in the AI prompts panel when idle; send arrow while recording;
+            // hourglass while the request is running.
             when (dev.patrickgold.florisboard.dictate.DictateController.state.value) {
                 is dev.patrickgold.florisboard.dictate.DictateController.UiState.Recording -> Icons.AutoMirrored.Filled.Send
                 is dev.patrickgold.florisboard.dictate.DictateController.UiState.Transcribing,
                 is dev.patrickgold.florisboard.dictate.DictateController.UiState.Rewording -> Icons.Default.HourglassEmpty
-                else -> Icons.Default.AutoAwesome
+                else -> Icons.Default.RecordVoiceOver
             }
         }
         KeyCode.DICTATE_PROMPTS -> {
             // Opens the AI rewording-prompt panel. Magic-wand glyph (distinct from the live-prompt
-            // sparkle), hourglass while a rewording request is running.
+            // voice icon), hourglass while a rewording request is running.
             when (dev.patrickgold.florisboard.dictate.DictateController.state.value) {
                 is dev.patrickgold.florisboard.dictate.DictateController.UiState.Rewording -> Icons.Default.HourglassEmpty
                 else -> Icons.Default.AutoFixHigh
