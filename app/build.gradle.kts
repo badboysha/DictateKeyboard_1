@@ -135,6 +135,15 @@ configure<ApplicationExtension> {
         }
     }
 
+    // Compress native libraries in the APK; they are extracted on install.
+    // Without this AGP stores every .so uncompressed and page-aligned,
+    // which roughly doubles the APK file size.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildFeatures {
         buildConfig = true
         compose = true
