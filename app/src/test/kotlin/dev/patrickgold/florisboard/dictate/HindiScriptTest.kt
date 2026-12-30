@@ -96,6 +96,25 @@ class HindiScriptTest : FunSpec({
         ) shouldBe "कल meeting में Rahul को phone करना है, OTP मत भेजना"
     }
 
+    // Chat spelling drops vowels and shortens words to their skeleton (e, kese, skta, mt, sb).
+    // Sounded out as-is those reached the model as garbage and translated as garbage.
+    test("translation input understands chat spelling") {
+        HindiScriptConverter.translationInput("E kese ho skta h") shouldBe
+            "यह कैसे हो सकता है"
+        HindiScriptConverter.translationInput("e bhi nhi kr skta, mt kro yr") shouldBe
+            "यह भी नहीं कर सकता, मत करो यार"
+        HindiScriptConverter.translationInput("kl sb yhi aayenge, vhi btao jo shi h") shouldBe
+            "कल सब यही आएंगे, वही बताओ जो सही है"
+        HindiScriptConverter.translationInput("mujhe nhi pta vo kb aayega, bht der hogyi h") shouldBe
+            "मुझे नहीं पता वह कब आएगा, बहुत देर हो गयी है"
+    }
+
+    test("translation input keeps names, acronyms and inline English in chat spelling") {
+        HindiScriptConverter.translationInput(
+            "Rahul ko OTP mt bhejna, meeting kl h",
+        ) shouldBe "Rahul को OTP मत भेजना, meeting कल है"
+    }
+
     test("translation input sounds out Hinglish words the dictionary does not know") {
         HindiScriptConverter.translationInput("likhna samjha karo") shouldBe "लिखना समझा करो"
     }
