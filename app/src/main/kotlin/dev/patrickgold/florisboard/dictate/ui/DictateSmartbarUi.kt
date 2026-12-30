@@ -1229,19 +1229,15 @@ private fun PromoContent(kind: DictateController.PromoKind, message: String? = n
         DictateController.PromoKind.DONATE -> rememberVectorPainter(Icons.Default.Favorite)
         DictateController.PromoKind.CHANGELOG -> rememberVectorPainter(Icons.Default.NewReleases)
         DictateController.PromoKind.MILESTONE -> rememberVectorPainter(Icons.Default.EmojiEvents)
-        // Another app's own icon, the orb its users see on their watch, so the nudge is recognisable as
-        // that app rather than as one more of Dictate's glyphs.
-        DictateController.PromoKind.SAYOVA -> painterResource(R.drawable.sayova_icon)
         DictateController.PromoKind.RETIRING_MODEL -> rememberVectorPainter(Icons.Default.EventBusy)
     }
-    val iconTint = if (kind == DictateController.PromoKind.SAYOVA) Color.Unspecified else accent
+    val iconTint = accent
     // Milestone text is dynamic (which milestone), so it arrives via [message]; the rest map to a res.
     val messageRes = when (kind) {
         DictateController.PromoKind.RATE -> R.string.dictate__promo_rate_message
         DictateController.PromoKind.DONATE -> R.string.dictate__promo_donate_message
         DictateController.PromoKind.CHANGELOG -> R.string.dictate__promo_changelog_message
         DictateController.PromoKind.MILESTONE -> R.string.dictate__stats_milestone_title
-        DictateController.PromoKind.SAYOVA -> R.string.dictate__promo_sayova_message
         // Names the provider, the model and the date, so it always arrives via [message].
         DictateController.PromoKind.RETIRING_MODEL -> R.string.dictate__model_retiring_action
     }
@@ -1250,7 +1246,6 @@ private fun PromoContent(kind: DictateController.PromoKind, message: String? = n
         DictateController.PromoKind.DONATE -> R.string.dictate__promo_donate_action
         DictateController.PromoKind.CHANGELOG -> R.string.dictate__promo_changelog_action
         DictateController.PromoKind.MILESTONE -> R.string.dictate__promo_milestone_action
-        DictateController.PromoKind.SAYOVA -> R.string.dictate__promo_sayova_action
         DictateController.PromoKind.RETIRING_MODEL -> R.string.dictate__model_retiring_action
     }
 
@@ -1275,8 +1270,7 @@ private fun PromoContent(kind: DictateController.PromoKind, message: String? = n
                 scaleY = s
             },
     ) {
-        // Tinted leading icon (star = rate, heart = donate, badge = update/changelog); SayOVA's in its own
-        // colours.
+        // Tinted leading icon (star = rate, heart = donate, badge = update/changelog).
         Icon(
             painter = leadingIcon,
             contentDescription = null,
@@ -1318,7 +1312,6 @@ private fun PromoContent(kind: DictateController.PromoKind, message: String? = n
  * lines. It stays on one line while it fits at [BAR_MESSAGE_ONE_LINE_RATIO] of [fontSize] and takes the
  * second line only below that, so a short message looks as it always did and a long one does not lose
  * its last word to the next line. These were single lines with an ellipsis, and on a Galaxy A55 the
- * German SayOVA nudge was cut off halfway, with nothing to tap to read the rest.
  *
  * The bar's height is part of the fit: where two lines do not fit at the font scale in use, the text
  * shrinks further, down to [BAR_MESSAGE_MIN_RATIO], before anything is cut.

@@ -287,10 +287,9 @@ object DictateController {
     /**
      * Which one-time nudge is being shown. RATE/DONATE are usage-gated (see [maybePromptForReview]);
      * CHANGELOG is shown right after an app update (see [maybePromptChangelog]) and opens the in-app
-     * "What's new" dialog instead of a web page. SAYOVA points at the developer's watch app (see
-     * [maybePromptSayova]).
+     * "What's new" dialog instead of a web page.
      */
-    enum class PromoKind { RATE, DONATE, CHANGELOG, MILESTONE, SAYOVA, RETIRING_MODEL }
+    enum class PromoKind { RATE, DONATE, CHANGELOG, MILESTONE, RETIRING_MODEL }
 
     /**
      * Where the active dictation's output goes: the keyboard editor ([OutputTarget.IME]) or the
@@ -4991,7 +4990,6 @@ object DictateController {
         if (maybeWarnRetiringModel(context)) return
         // Before rate/donate: those stay until answered, so somebody who never answers them would never
         // get to see this one.
-        if (maybePromptSayova()) return
         val total = prefs.dictate.totalAudioSeconds.get()
         val kind = when {
             total > DONATE_THRESHOLD_SECONDS && !prefs.dictate.hasDonated.get() -> PromoKind.DONATE
@@ -4999,30 +4997,6 @@ object DictateController {
             else -> return
         }
         _state.value = UiState.Promo(kind)
-    }
-
-    /** How long the SayOVA nudge waits after the keyboard open that scheduled it. */
-    private const val SAYOVA_NUDGE_DELAY_MS = 3 * 24 * 60 * 60 * 1000L
-
-    /**
-     * Points everybody once at SayOVA, the developer's voice assistant for Wear OS watches, and returns true
-     * if it did. Not on the day of the update: the first keyboard open that reaches this point — the update
-     * notice comes first and holds the Smartbar until answered — only schedules it [SAYOVA_NUDGE_DELAY_MS]
-     * later, so the days are counted from that answer, not from the install.
-     * Tapping it opens the "More apps" page under About rather than the store, so nobody lands in Play
-     * without having read what the app is and that it needs a watch.
-     */
-    private fun maybePromptSayova(): Boolean {
-        if (prefs.dictate.sayovaNudgeDone.get()) return false
-        val now = System.currentTimeMillis()
-        val dueAt = prefs.dictate.sayovaNudgeDueAt.get()
-        if (dueAt == 0L) {
-            scope.launch { prefs.dictate.sayovaNudgeDueAt.set(now + SAYOVA_NUDGE_DELAY_MS) }
-            return false
-        }
-        if (now < dueAt) return false
-        _state.value = UiState.Promo(PromoKind.SAYOVA)
-        return true
     }
 
     /** The [dev.patrickgold.florisboard.dictate.provider.Retirement.key] of the switch-off notice on show. */
@@ -5105,8 +5079,7 @@ object DictateController {
 
     /**
      * Acts on the active promo and marks it done: RATE/DONATE open the Play Store / PayPal page,
-     * CHANGELOG opens the app (which then shows the "What's new" dialog), SAYOVA the "More apps" page
-     * under About. No-op otherwise.
+     * CHANGELOG opens the app (which then shows the "What's new" dialog). No-op otherwise.
      */
     fun acceptPromo(context: Context) {
         val kind = (_state.value as? UiState.Promo)?.kind ?: return
@@ -5119,12 +5092,6 @@ object DictateController {
                 PromoKind.MILESTONE -> Intent(
                     Intent.ACTION_VIEW,
                     Uri.parse("ui://florisboard/settings/dictate/stats"),
-                    context,
-                    FlorisAppActivity::class.java,
-                ).addCategory(Intent.CATEGORY_BROWSABLE)
-                PromoKind.SAYOVA -> Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse("ui://florisboard/settings/about/more-apps"),
                     context,
                     FlorisAppActivity::class.java,
                 ).addCategory(Intent.CATEGORY_BROWSABLE)
@@ -5164,7 +5131,6 @@ object DictateController {
                 PromoKind.CHANGELOG -> prefs.dictate.changelogNudgeVersion.set(BuildConfig.VERSION_NAME)
                 // The milestone was already consumed when shown; nothing further to persist.
                 PromoKind.MILESTONE -> Unit
-                PromoKind.SAYOVA -> prefs.dictate.sayovaNudgeDone.set(true)
                 PromoKind.RETIRING_MODEL -> shownRetirementKey?.let { key ->
                     val told = prefs.dictate.retiringModelsTold.get().split(',').filter { it.isNotBlank() }
                     prefs.dictate.retiringModelsTold.set((told + key).distinct().joinToString(","))

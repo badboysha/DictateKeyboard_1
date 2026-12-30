@@ -306,9 +306,6 @@ internal enum class TourArt {
     /** Two providers' model chips turning over to the newer model, the custom words following (6.5). */
     MODEL_TURN,
 
-    /** SayOVA's store banner, the one picture in the tours that is not drawn at runtime (6.5). */
-    SAYOVA_BANNER,
-
     /** A keyboard lit from behind by two slow lights in the accent colour — the opening page (6.6). */
     GLOW_KEYS,
 
@@ -807,12 +804,7 @@ private val WhatsNewPages64: List<WhatsNewPage> = listOf(
 )
 
 /**
- * 6.5: four pages for what changes how Dictate is used, the list for everything else, and SayOVA.
- *
- * The encrypted backups were a page of their own in the first draft; Jannis moved them into the list,
- * and gave the freed place to SayOVA, just before the outro. That page is the only one that is about
- * another app, so it shows that app's own store picture rather than a drawing, and its button opens
- * More apps, where the Play and website links are, instead of leaving for the store from inside a tour.
+ * 6.5: four pages for what changes how Dictate is used, the list for everything else.
  */
 private val WhatsNewPages65: List<WhatsNewPage> = listOf(
     WhatsNewPage(
@@ -919,20 +911,10 @@ private val WhatsNewPages65: List<WhatsNewPage> = listOf(
                 listOf(
                     R.string.apptour65__more_settings_backup,
                     R.string.apptour65__more_settings_prompts,
-                    R.string.apptour65__more_settings_help,
                     R.string.apptour65__more_settings_chinese,
                 ),
             ),
         ),
-    ),
-    WhatsNewPage(
-        icon = Icons.Filled.Watch,
-        eyebrow = R.string.apptour65__sayova_eyebrow,
-        title = R.string.apptour65__sayova_title,
-        body = R.string.apptour65__sayova_body,
-        cta = R.string.dictate__promo_sayova_action,
-        route = Routes.Settings.MoreApps,
-        art = TourArt.SAYOVA_BANNER,
     ),
     WhatsNewPage(
         icon = Icons.Filled.Celebration,
@@ -4814,24 +4796,6 @@ private fun TourShiftCases() {
 }
 
 /**
- * SayOVA's store banner (6.5). The one picture in the tours that is not drawn here: the page is about
- * another app, and its own picture is what people will meet in the store. English, like the banner on
- * the More apps page — Jannis's rule for SayOVA's pictures; the text around it is translated.
- */
-@Composable
-private fun TourSayovaBanner() {
-    Image(
-        painter = painterResource(R.drawable.sayova_feature_graphic),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        modifier = Modifier
-            .fillMaxWidth()
-            .aspectRatio(1024f / 500f)
-            .clip(RoundedCornerShape(16.dp)),
-    )
-}
-
-/**
  * The lists under the "also" page's text (6.4): a card per area, one line per change.
  *
  * Until 6.3 the small things were one paragraph, which had to pick its handful and leave the rest
@@ -4962,7 +4926,6 @@ private fun PageContent(page: WhatsNewPage) {
                 TourArt.FALLBACK_DETOUR -> TourFallbackDetour()
                 TourArt.BUBBLE_SEGMENTS -> TourBubbleSegments()
                 TourArt.MODEL_TURN -> TourModelTurn()
-                TourArt.SAYOVA_BANNER -> TourSayovaBanner()
                 TourArt.GLOW_KEYS -> TourGlowKeys()
                 TourArt.KEPT_RECORDING -> TourKeptRecording()
                 TourArt.TIDY_ROWS -> TourTidyRows()

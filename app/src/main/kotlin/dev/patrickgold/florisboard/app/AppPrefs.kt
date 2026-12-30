@@ -878,18 +878,6 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "dictate__changelog_nudge_version",
             default = "",
         )
-        // When the Smartbar nudge for SayOVA falls due, in epoch milliseconds. 0 until the first keyboard
-        // open with no other nudge to show; that open schedules it a few days later, so it never arrives
-        // together with the update notice. See DictateController.maybePromptSayova.
-        val sayovaNudgeDueAt = long(
-            key = "dictate__sayova_nudge_due_at",
-            default = 0L,
-        )
-        // Set once the SayOVA nudge was tapped or waved away, so it never reappears.
-        val sayovaNudgeDone = boolean(
-            key = "dictate__sayova_nudge_done",
-            default = false,
-        )
         // The switch-off notices (#503) the user has answered, one Retirement.key per model and date,
         // comma-separated. A new date for the same model is a new key, and so news again.
         val retiringModelsTold = string(

@@ -473,7 +473,7 @@ class FlorisImeService : LifecycleInputMethodService() {
         // who rarely open the settings still discover the changelog. Checked first so it takes priority
         // over the rate/donate nudge; both no-op unless idle, so neither interrupts a recording above.
         dev.patrickgold.florisboard.dictate.DictateController.maybePromptChangelog(this)
-        // Low credit, SayOVA, then rate/donate once enough audio was dictated (roadmap 9.7/9.8).
+        // Rate/donate once enough audio was dictated (roadmap 9.7/9.8).
         // Guarded internally to no-op unless idle, so it never interrupts a recording started above.
         // The keyboard's own resources, which follow the subtype's language where the user asked for that:
         // the switch-off notice is written here, and the Smartbar around it speaks that language.
