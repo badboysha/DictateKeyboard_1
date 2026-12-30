@@ -69,16 +69,16 @@ class ProviderConfiguredTest {
     }
 
     /**
-     * Dictate Cloud has no key page either, so on `apiKeyUrl` alone it looks exactly like Ollama. Its
-     * credential is the wallet token, and without one there is nothing to dictate with.
+     * A stored pointer at a provider this build no longer ships (the removed in-app credit provider,
+     * id "cloud") is not set up, with or without its old credential still in the keyring: it must not
+     * read as a working keyless endpoint the way Ollama does.
      */
     @Test
-    fun `Dictate Cloud without a wallet is not set up`() {
-        val cloud = ProviderRegistry.CLOUD.id
-        assertTrue(ProviderAccount(providerId = cloud).requiresCredential)
-        assertFalse(canTranscribe(accountsOf(), cloud, installed()))
-        assertTrue(
-            canTranscribe(accountsOf(ProviderAccount(providerId = cloud, apiKey = "token")), cloud, installed()),
+    fun `a removed provider is not set up`() {
+        assertTrue(ProviderAccount(providerId = "cloud").requiresCredential)
+        assertFalse(canTranscribe(accountsOf(), "cloud", installed()))
+        assertFalse(
+            canTranscribe(accountsOf(ProviderAccount(providerId = "cloud", apiKey = "token")), "cloud", installed()),
         )
     }
 

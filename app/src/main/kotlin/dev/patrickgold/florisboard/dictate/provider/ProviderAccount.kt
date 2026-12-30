@@ -111,34 +111,10 @@ data class ProviderAccount(
      * app access to it. Additive field, defaults to none.
      */
     val clientCertAlias: String = "",
-    /**
-     * Dictate Cloud only — the credit account this device talks to. The wallet's bearer token is not
-     * stored here but in [apiKey]: it is what the server authenticates, so putting it anywhere else
-     * would mean teaching every call site about a second kind of credential.
-     *
-     * [walletRecoveryCode] is kept because the server hands it out exactly once, when the account is
-     * created, and only ever stores its hash. If it is not written down here at that moment it
-     * cannot be recovered later — and it is the only thing standing between a factory reset and
-     * lost credit, since Google does not restore a consumed one-time product.
-     */
-    val walletId: String = "",
-    val walletRecoveryCode: String = "",
-    /**
-     * Last balance the server reported, in seconds and included rewordings; -1 means never fetched.
-     * A cache for display only — every request is metered server-side, so this may lag behind and
-     * nothing is ever decided from it.
-     */
-    val balanceSeconds: Int = -1,
-    val balanceRewords: Int = -1,
-    val balanceCheckedAt: Long = 0L,
 ) {
     /** True once the user has supplied a usable key (or this is a keyless endpoint like Ollama). */
     val hasKey: Boolean
         get() = apiKey.isNotBlank()
-
-    /** True once a Dictate Cloud credit account exists on this device (see [walletId]). */
-    val hasWallet: Boolean
-        get() = walletId.isNotBlank() && apiKey.isNotBlank()
 
     /** True for user-defined endpoints (the legacy singular "custom" id or a "custom:<uuid>" one). */
     val isCustom: Boolean
@@ -148,9 +124,10 @@ data class ProviderAccount(
      * Whether this account needs a credential before it can be used at all.
      *
      * A server of the user's own does not, and neither do Ollama or the on-device engine — the
-     * `Authorization` header is simply left off. Dictate Cloud has to be named separately: it has no key
-     * page, so its `apiKeyUrl` is null and it looks exactly like a keyless endpoint, but its credential
-     * is the wallet token and without one there is nothing to dictate with.
+     * `Authorization` header is simply left off. An id no preset answers to (a provider this build no
+     * longer ships, still named by an old preference) counts as needing one: it must never read as a
+     * working keyless endpoint, or a dictation would go out to whatever fallback preset resolution
+     * picks, with no credential and no explanation.
      *
      * One rule for one question (issue #273). The setup wizard used to derive its own by resolving the
      * provider through [ProviderRegistry.byId], which returns null for a `custom:<uuid>` id — so a
@@ -158,9 +135,7 @@ data class ProviderAccount(
      * dictated through it.
      */
     val requiresCredential: Boolean
-        get() = !isCustom &&
-            (ProviderRegistry.byId(providerId)?.apiKeyUrl != null ||
-                providerId == ProviderRegistry.CLOUD.id)
+        get() = !isCustom && ProviderRegistry.byId(providerId)?.let { it.apiKeyUrl != null } != false
 
     companion object {
         const val CUSTOM_PREFIX = "custom:"
@@ -177,22 +152,12 @@ data class ProviderAccount(
  * This account with every secret stripped out, the rest left exactly as it was (issue #367).
  *
  * What survives is configuration: which provider, which models, which endpoint. What goes is everything
- * that authenticates — the key, and for Dictate Cloud the wallet it belongs to, because the token lives in
- * [ProviderAccount.apiKey] and handing someone a wallet id without its token leaves a half-account that
- * can only confuse. The balance cache goes back to never-fetched for the same reason: it describes credit
- * that is no longer reachable from this record.
+ * that authenticates — the key.
  *
  * An account that comes out of here reads as "provider chosen, not set up yet", which is a state the app
  * has always had to handle — see [ProviderAccount.requiresCredential].
  */
-fun ProviderAccount.withoutSecrets(): ProviderAccount = copy(
-    apiKey = "",
-    walletId = "",
-    walletRecoveryCode = "",
-    balanceSeconds = -1,
-    balanceRewords = -1,
-    balanceCheckedAt = 0L,
-)
+fun ProviderAccount.withoutSecrets(): ProviderAccount = copy(apiKey = "")
 
 /** [withoutSecrets] across the whole keyring. */
 fun ProviderAccounts.withoutSecrets(): ProviderAccounts =
@@ -204,32 +169,21 @@ fun ProviderAccounts.withoutSecrets(): ProviderAccounts =
  * The repair for restoring a credential-free backup in Merge mode: the whole keyring is a single
  * preference, so an incoming blob with blanked keys would otherwise replace real keys with nothing.
  *
- * An account's credential is taken **whole or not at all**. The key, the wallet it belongs to and that
- * wallet's recovery code are one thing — filling them in field by field could pair one device's wallet id
- * with another's token, which is a state no part of the app expects — so an account that brings any of
- * the three keeps all three and one that brings none takes all three, balance cache included, since that
- * cache describes the credit the wallet reaches. An account the archive carries that [local] has never
- * seen is left as it is; there is nothing to fill it from. And the archive always wins where it has
- * something, so a restore can still bring a newer key.
+ * An account that brings a key keeps it; one that brings none takes the local one. An account the
+ * archive carries that [local] has never seen is left as it is; there is nothing to fill it from. And
+ * the archive always wins where it has something, so a restore can still bring a newer key.
  */
 fun ProviderAccounts.withSecretsFrom(local: ProviderAccounts): ProviderAccounts = copy(
     accounts = accounts.mapValues { (providerId, account) ->
         if (account.hasAnySecret) return@mapValues account
         val mine = local[providerId] ?: return@mapValues account
-        account.copy(
-            apiKey = mine.apiKey,
-            walletId = mine.walletId,
-            walletRecoveryCode = mine.walletRecoveryCode,
-            balanceSeconds = mine.balanceSeconds,
-            balanceRewords = mine.balanceRewords,
-            balanceCheckedAt = mine.balanceCheckedAt,
-        )
+        account.copy(apiKey = mine.apiKey)
     }
 )
 
 /** Whether this account carries any credential at all — the unit [withSecretsFrom] works in. */
 private val ProviderAccount.hasAnySecret: Boolean
-    get() = apiKey.isNotBlank() || walletId.isNotBlank() || walletRecoveryCode.isNotBlank()
+    get() = apiKey.isNotBlank()
 
 /**
  * Whether this keyring has accounts but not one credential among them — i.e. it came out of
@@ -392,7 +346,13 @@ data class ProviderAccounts(
          * two can never drift apart.
          */
         fun deserializeOrNull(value: String): ProviderAccounts? = try {
+            // The in-app credit provider this build no longer ships: its stored account (wallet token
+            // in apiKey, wallet/balance fields the JSON parser now ignores as unknown keys) is dropped
+            // on the way in, so the token can never be sent to a fallback preset or carried into a
+            // backup. The active-provider pointers naming it are moved by
+            // DictateLegacyMigrator.moveTranscriptionOffUnsupportedAccounts.
             json.decodeFromString<ProviderAccounts>(PreferenceJson.decode(value))
+                .let { it.copy(accounts = it.accounts - REMOVED_CREDIT_PROVIDER_ID) }
         } catch (e: Exception) {
             flogError { "Failed to deserialize ProviderAccounts: $e" }
             null
@@ -401,5 +361,8 @@ data class ProviderAccounts(
 
     companion object {
         val Empty = ProviderAccounts(emptyMap())
+
+        /** Id of the removed in-app credit provider; a stored account under it is dropped on parse. */
+        const val REMOVED_CREDIT_PROVIDER_ID = "cloud"
     }
 }

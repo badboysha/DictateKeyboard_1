@@ -14,40 +14,25 @@ If you have any questions about this policy, contact us at
 
 ---
 
-## 0. Two ways to use this App, and only one of them involves us
+## 0. We are not involved
 
-Dictate Keyboard turns your speech into text. There are two ways to set that up,
-and they differ completely in what happens to your data:
-
-**By default, we are not involved at all.** You bring your own API key for a
+Dictate Keyboard turns your speech into text. You bring your own API key for a
 provider you choose, or you use on-device recognition. Your audio goes from your
 phone straight to that provider, or never leaves the phone. We operate no server
 in that path, receive nothing, and store nothing about you.
-
-**Dictate Cloud is optional.** If — and only if — you deliberately buy credit
-through Google Play, your recordings pass through a server we operate. That is
-the only situation in which any of your data reaches us, and it is described
-separately in section 4.
-
-**Nothing about the first way changed when the second was added.** If you never
-buy credit, this policy applies to you exactly as it did before Dictate Cloud
-existed: we have no server in your path and no data about you.
 
 ---
 
 ## 1. Summary (the short version)
 
-- **Unless you choose Dictate Cloud, we do not receive any of your data.** No
-  backend in your path, no database about you, no analytics.
+- **We do not receive any of your data.** No backend in your path, no database
+  about you, no analytics.
 - Dictate Keyboard is a voice-to-text keyboard. To turn your speech into text it
   sends the audio you record to an **AI provider that you choose and configure**
   (for example OpenAI, Groq, or a self-hosted server). That transfer happens
   **directly from your device to that provider** — it never passes through us.
 - **On-device recognition is available** and needs no network connection and no
   provider at all.
-- **Dictate Cloud is the one exception**, it is entirely optional, it is never
-  switched on without a purchase you make yourself, and section 4 says exactly
-  what it does.
 - Your API keys, prompts, and settings are stored **only on your device**. The
   one exception is Android's own backup, if you use it, where they are
   end-to-end encrypted (section 2.6).
@@ -56,8 +41,8 @@ existed: we have no server in your path and no data about you.
 - As a keyboard, the App **does not log your keystrokes or collect what you type**
   in other apps. It only processes audio that you explicitly record by pressing
   the dictation button.
-- **All of this can be checked.** The App and the Dictate Cloud server are open
-  source and readable in full — see section 8.
+- **All of this can be checked.** The App is open source and readable in
+  full — see section 7.
 
 ---
 
@@ -118,8 +103,7 @@ rewording).
 If the backup built into Android is switched on for your phone — the backup to
 your Google account, or a transfer to a new phone — it includes the App's
 settings, so that a new phone starts where the old one left off. That covers
-your API keys, the Dictate Cloud access key and recovery code, the proxy
-password, your prompts and settings, your personal dictionary and the keyboard's
+your API keys, the proxy password, your prompts and settings, your personal dictionary and the keyboard's
 own files.
 
 - On Android 12 and later, the App takes part in the backup to your Google
@@ -222,12 +206,7 @@ If you use the GIF panel, the search terms you type there are sent to **KLIPY**
 yourself. The feature is unavailable until you configure that key, and nothing is
 sent to KLIPY unless you open the panel and search.
 
-### 3.3 Google Play
-Purchases of Dictate Cloud credit are processed by **Google**, who is the seller
-and an independent controller for the payment. We never see your payment details.
-See https://policies.google.com/privacy.
-
-### 3.4 Downloads from GitHub
+### 3.3 Downloads from GitHub
 Some files the App needs are too large to ship inside it. It downloads them from
 the releases of its own repository on **GitHub** (a Microsoft company):
 
@@ -243,136 +222,7 @@ file was requested. See
 https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.
 
 
-## 4. Dictate Cloud (optional credit)
-
-**This section applies only if you buy credit.** If you use your own API key or
-on-device recognition, none of it applies to you and nothing here changes what is
-described above.
-
-Dictate Cloud exists for people who do not want to create an account with an AI
-provider. You buy dictation minutes through Google Play, and your recordings are
-sent to a server we operate, which has them transcribed on **Cloudflare Workers
-AI** and returns the text. Rewording works the same way.
-
-### 4.1 What we process
-
-**Recordings and text.** Your recording is sent to our server, **not stored
-there**, and passed straight on to Cloudflare Workers AI for transcription. The
-same applies to text you have reworded. We keep none of it — no audio, no
-transcript, no prompt.
-
-**Nothing is retained at the other end either.** Workers AI runs the request and
-keeps nothing afterwards: there is no copy to delete, because none is made. Your
-recordings and text are not used to train any model.
-
-**Your credit account.** We store a random identifier, your balance, a hash of
-your recovery code and hashes of your access keys. There is no account in the
-usual sense: we hold no name, no email address and no Google account.
-
-**Device name.** So you can see in the settings which devices use your credit, a
-label such as "SM-A556B · Android 15 · 5.4.0" is stored.
-
-**Purchases.** For each purchase we store the order number, the pack, the amounts
-Google reports, the currency and the billing country. These records are subject
-to statutory retention (see 4.4).
-
-**Usage log.** For each request we store the time, the kind (dictation or
-rewording), the seconds billed, token counts, cost, a status code and the
-duration — **numbers only, never content.** These individual rows are deleted
-after **90 days**; what remains are daily totals with no link to any account.
-
-**A hash of your previous credit account.** When you buy while a credit account
-already exists on your device, the App attaches that account's random identifier
-to the purchase and Google returns it to us with the order. We store only a
-**SHA-256 hash** of it. It is not a Google identifier and says nothing about your
-Play account, your name or your email address; it exists solely to recognise
-repeated refunds after full consumption. A first purchase, or one made after you
-have deleted your credit account, carries nothing at all.
-
-### 4.2 Legal bases
-
-| Purpose | Basis |
-| --- | --- |
-| Providing the service, credit, handling purchases | Art. 6(1)(b) GDPR (contract) |
-| Detecting abuse, operational security, alerting | Art. 6(1)(f) GDPR (legitimate interests) |
-| Retaining purchase records | Art. 6(1)(c) GDPR with § 147 AO |
-
-### 4.3 Recipients and where the data is
-
-- **Cloudflare, Inc.**, USA — **one processor in two roles**: it operates our
-  server and database, *and* it transcribes and rewords your text on Workers AI.
-  Both rest on Cloudflare's data processing addendum, which forms part of its
-  terms, and that transfer relies on the European Commission's **standard
-  contractual clauses**.
-  - For Workers AI, Cloudflare names two sub-processors of its own:
-    **CoreWeave, Inc.** (United States) and **Nebius BV** (England). The
-    inference does not run on Cloudflare's own hardware. Transfers to CoreWeave
-    rest on the same standard contractual clauses; England is covered by an
-    adequacy decision under Art. 45 GDPR.
-
-**Where your data actually is — and the part we cannot promise.** Our database
-and your balance are held in the **European Union** (Western Europe); we pinned
-them there deliberately.
-
-**That pinning does not extend to transcription and rewording.** On our plan the
-location of the inference cannot be chosen — Cloudflare offers that only to
-enterprise customers — so a request runs wherever there is capacity, which may be
-the United States or England. We would rather say so plainly than let the
-sentence about the database be read as covering everything.
-
-Pinning would not be the whole answer in any case: Cloudflare is a US company,
-and access from the United States is itself a transfer under data protection law
-even when the bytes sit in Europe. What carries this is the standard contractual
-clauses above — and the fact that **nothing is kept**, so there is no store for
-anyone to reach into.
-
-### 4.4 How long we keep it
-
-| What | How long |
-| --- | --- |
-| Recordings, transcripts, prompts | not at all — neither with us nor at Cloudflare |
-| Usage log (individual rows) | 90 days |
-| Daily totals | indefinitely, with no link to an account |
-| Credit account, access keys | until you delete it |
-| Purchase records | 10 years (§ 147 AO) |
-
-### 4.5 Deleting your credit account
-
-You can delete it **in the App** under Settings → Dictate Cloud, or **in a
-browser** at **https://api.dictatekeyboard.com/delete** if you no longer have the
-App installed. Deleting removes your account, your recovery code, every signed-in
-device and your usage log.
-
-**Any remaining credit is forfeited. It is not refunded.** If you want your money
-back, contact Google Play before deleting.
-
-Your purchase records remain for the retention period above; they hold an order
-number and an amount, and once the account is gone there is nothing in them that
-leads back to you. Because those records refer to the account, the account's own
-entry is emptied rather than dropped: what is left is the random identifier, the
-dates it was created and deleted, and the minute totals. No recovery code, no
-device, nothing that can be signed in to.
-
-**One exception, and we would rather name it than bury it.** The one-way hash
-described in section 4.1 is kept for **24 months** after deletion, and then
-erased. It exists solely to recognise repeated refunds after full consumption:
-without it, deleting the account would reset that count and make deletion the
-last step of a refund cycle rather than an end to the relationship. It is a
-random identifier of ours, and cannot be turned back into an account, an email
-address or a name. The basis is Art. 6(1)(f) GDPR, our legitimate interest in
-preventing payment abuse.
-
-### 4.6 Identifying you
-
-Because we deliberately store no name, no email address and no account, **we
-cannot identify you.** If you ask us for access to or erasure of your data, we
-therefore need your **recovery code** or the account identifier shown in the App.
-Without one of those we cannot connect a request to any data, and Art. 11 GDPR
-does not require us to collect more information just to be able to (Art. 12(2)).
-
----
-
-## 5. Permissions and why they are used
+## 4. Permissions and why they are used
 
 | Permission | Purpose |
 | --- | --- |
@@ -383,7 +233,6 @@ does not require us to collect more information just to be able to (Art. 12(2)).
 | `POST_NOTIFICATIONS` | To show status notifications (e.g. transcription progress) on Android 13+. |
 | `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_MICROPHONE` | To keep recording while the floating button is in use over another app, and to finish a transcription for a connected watch. |
 | `FOREGROUND_SERVICE_DATA_SYNC` | To keep downloading an on-device model when you leave the App. |
-| `com.android.vending.BILLING` | To buy Dictate Cloud credit through Google Play — only if you choose to. |
 | Accessibility service | The optional floating dictation button; see section 2.7. |
 
 The App requests the microphone permission only for dictation and uses it only
@@ -400,7 +249,7 @@ You can see and delete these names in the App's dictionary settings.
 
 ---
 
-## 6. Data storage and retention
+## 5. Data storage and retention
 
 - **On your device:** API keys, settings, prompts and your dictation history
   remain on your device until you delete them in the App or uninstall it. If you
@@ -408,15 +257,14 @@ You can see and delete these names in the App's dictionary settings.
   Temporary audio recordings are deleted automatically after transcription.
 - **With your chosen provider:** any retention of audio or text is governed by
   that provider's policy, not by us.
-- **With the Developer:** nothing — unless you use Dictate Cloud, where section
-  4.4 applies.
+- **With the Developer:** nothing.
 
 To erase all locally stored data, clear the App's keys, history and settings in
 its settings screens, or uninstall the App.
 
 ---
 
-## 7. We do not collect what you type
+## 6. We do not collect what you type
 
 Although Dictate Keyboard is an input method (a keyboard), it does **not** record,
 log, store, or transmit your general typing. Only audio you deliberately record
@@ -426,49 +274,31 @@ entirely; section 2.3 names the one request whose field the App cannot see.
 
 ---
 
-## 8. You do not have to take our word for any of this
+## 7. You do not have to take our word for any of this
 
-The App is open source, and so is the server behind Dictate Cloud. Both live in
-the same public repository:
+The App is open source, in a public repository:
 
 **<https://github.com/DevEmperor/DictateKeyboard>** — the App under `app/` and
-`lib/`, the Dictate Cloud server under `cloud/`.
+`lib/`.
 
 You can read every line, including the parts this policy describes: what is sent
-to a provider and when, that recordings are streamed through the server without
-ever being written to a disk, how a credit account is deleted, and what is kept
-afterwards. The App is licensed under the Apache License 2.0; you are free to
-build it yourself rather than install ours.
-
-Two honest limits, because a promise of transparency that overstates itself is
-worth less than none:
-
-- **Published source is not proof of what runs.** Reading `cloud/` tells you what
-  the server is built from, not that the deployment matches it byte for byte.
-  Nobody can verify that from outside — here or anywhere else.
-- **Two things are deliberately not in the repository.** Credentials, which live
-  in Cloudflare's secret store and are never committed, and one configuration
-  file holding an alert address and the thresholds our abuse detection trips on.
-  Publishing those would mean publishing exactly what someone would tune against.
-  No behaviour described in this policy depends on them.
+to a provider and when. The App is licensed under the Apache License 2.0; you
+are free to build it yourself rather than install ours.
 
 ---
 
-## 9. Data security
+## 8. Data security
 
-Data sent to AI providers, and to Dictate Cloud, is transmitted over encrypted
-HTTPS connections. The one exception is a plain `http://` address you enter
+Data sent to AI providers is transmitted over encrypted HTTPS connections. The one exception is a plain `http://` address you enter
 yourself for a server of your own; it is allowed for a server on your home
 network, and the App warns under the address field that such a connection is not
 encrypted. Your credentials and settings are kept in the App's private,
-sandboxed storage, which on Android is not accessible to other apps. On the
-Dictate Cloud server, recovery codes and access keys are stored only as SHA-256
-hashes, so possession of the database does not allow anyone to sign in. No method
+sandboxed storage, which on Android is not accessible to other apps. No method
 of transmission or storage is 100% secure.
 
 ---
 
-## 10. Children's privacy
+## 9. Children's privacy
 
 The App is not directed at children under the age of 13 (or the equivalent
 minimum age in your jurisdiction), and we do not knowingly process data from
@@ -477,7 +307,7 @@ requirements.
 
 ---
 
-## 11. International data transfers
+## 10. International data transfers
 
 The AI providers you choose may operate servers in other countries (for example
 the United States). When you send audio or text to a provider, that data may be
@@ -485,29 +315,26 @@ processed in the country where the provider operates, under that provider's
 policies. SiliconFlow processes in mainland China. Scaleway and OVHcloud, and the
 EU regions of Soniox and OpenRouter, keep processing in the EU (section 3.1).
 
-For Dictate Cloud, the transfer arrangements are set out in section 4.3.
 
 ---
 
-## 12. Your choices and rights
+## 11. Your choices and rights
 
 - You decide whether to use any AI provider and which one — or none, using
   on-device recognition.
 - You can change or delete your API keys at any time in the App's settings.
 - You can delete your dictation history, your custom prompts and reset settings
   in the App.
-- You can delete your Dictate Cloud account (section 4.5).
 - You can uninstall the App to remove all locally stored data.
 - Under the GDPR you have the rights of access, rectification, erasure,
   restriction, data portability and objection (Art. 15–21), and the right to
-  complain to a supervisory authority. For Dictate Cloud, please read section 4.6
-  first: we can only act on a request we can connect to an account.
+  complain to a supervisory authority.
 - For data already processed by a third-party provider, please exercise your
   rights directly with that provider, who is the controller for that data.
 
 ---
 
-## 13. Changes to this policy
+## 12. Changes to this policy
 
 We may update this Privacy Policy from time to time. Material changes will be
 reflected by updating the "Last updated" date above and publishing the new version
@@ -516,7 +343,7 @@ of the revised policy.
 
 ---
 
-## 14. Contact
+## 13. Contact
 
 If you have questions or requests regarding this Privacy Policy, contact:
 

@@ -20,7 +20,7 @@ The setup wizard and the page "Set up rewording" name models, a provider, prices
 - [ ] Offline models in the setup: is the one suggested for each language still the best we have, or did one of the models above beat it? Do the sizes shown still match the downloads? (`LocalModelCatalog.forSetup`)
 - [ ] The recommended provider (Groq): still free up to a daily limit, still a good first choice, and does its default model still exist? (`RECOMMENDED_PROVIDER_ID` in `SetupPages.kt`)
 - [ ] Click through the way to a key once, as a new user would: the link, the sign-in, the name of the button and the way the key starts must match the steps on the page
-- [ ] What the cards promise: "about two minutes", what Dictate Cloud costs, which providers are named
+- [ ] What the cards promise: "about two minutes", which providers are named
 - [ ] Wiki, store and website say and show the same as the app
 
 ### Outcome

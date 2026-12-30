@@ -78,7 +78,6 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.AddCard
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
@@ -992,20 +991,6 @@ private fun RowScope.ErrorContent(state: DictateController.UiState.Error) {
             if (state.canResend) SendButton(onClick = { DictateController.sendRetainedAudio(context) })
             DismissButton()
         }
-        DictateController.ErrorAction.TOP_UP -> {
-            SnyggIconButton(
-                elementName = FlorisImeUi.SmartbarActionKey.elementName,
-                onClick = { DictateController.openCloudSettings(context) },
-                modifier = Modifier.fillMaxHeight().aspectRatio(1f),
-            ) {
-                SnyggIcon(
-                    imageVector = Icons.Default.AddCard,
-                    contentDescription = stringRes(R.string.dictate__action_top_up),
-                )
-            }
-            if (state.canResend) SendButton(onClick = { DictateController.sendRetainedAudio(context) })
-            DismissButton()
-        }
         DictateController.ErrorAction.SAVE_AUDIO -> {
             SnyggIconButton(
                 elementName = FlorisImeUi.SmartbarActionKey.elementName,
@@ -1216,7 +1201,6 @@ private fun errorIcon(
     // A stopped transcription with its recording kept (#437): the glyph of the interrupted-recording chip,
     // the other offer of a kept recording, rather than a warning sign over something the user chose.
     neutral && action == DictateController.ErrorAction.RESEND -> Icons.Default.GraphicEq
-    action == DictateController.ErrorAction.TOP_UP -> Icons.Default.AddCard
     kind == DictateApiException.Kind.INVALID_API_KEY -> Icons.Default.VpnKey
     kind == DictateApiException.Kind.QUOTA_EXCEEDED -> Icons.Default.DataUsage
     kind == DictateApiException.Kind.CONTENT_SIZE_LIMIT -> Icons.Default.WarningAmber
@@ -1245,9 +1229,6 @@ private fun PromoContent(kind: DictateController.PromoKind, message: String? = n
         DictateController.PromoKind.DONATE -> rememberVectorPainter(Icons.Default.Favorite)
         DictateController.PromoKind.CHANGELOG -> rememberVectorPainter(Icons.Default.NewReleases)
         DictateController.PromoKind.MILESTONE -> rememberVectorPainter(Icons.Default.EmojiEvents)
-        // The mark of what is running low, not of the action — the accent pill beside it already
-        // says "top up".
-        DictateController.PromoKind.LOW_CREDIT -> painterResource(R.drawable.ic_dictate_cloud)
         // Another app's own icon, the orb its users see on their watch, so the nudge is recognisable as
         // that app rather than as one more of Dictate's glyphs.
         DictateController.PromoKind.SAYOVA -> painterResource(R.drawable.sayova_icon)
@@ -1260,7 +1241,6 @@ private fun PromoContent(kind: DictateController.PromoKind, message: String? = n
         DictateController.PromoKind.DONATE -> R.string.dictate__promo_donate_message
         DictateController.PromoKind.CHANGELOG -> R.string.dictate__promo_changelog_message
         DictateController.PromoKind.MILESTONE -> R.string.dictate__stats_milestone_title
-        DictateController.PromoKind.LOW_CREDIT -> R.string.dictate__promo_low_credit_message
         DictateController.PromoKind.SAYOVA -> R.string.dictate__promo_sayova_message
         // Names the provider, the model and the date, so it always arrives via [message].
         DictateController.PromoKind.RETIRING_MODEL -> R.string.dictate__model_retiring_action
@@ -1270,7 +1250,6 @@ private fun PromoContent(kind: DictateController.PromoKind, message: String? = n
         DictateController.PromoKind.DONATE -> R.string.dictate__promo_donate_action
         DictateController.PromoKind.CHANGELOG -> R.string.dictate__promo_changelog_action
         DictateController.PromoKind.MILESTONE -> R.string.dictate__promo_milestone_action
-        DictateController.PromoKind.LOW_CREDIT -> R.string.dictate__promo_low_credit_action
         DictateController.PromoKind.SAYOVA -> R.string.dictate__promo_sayova_action
         DictateController.PromoKind.RETIRING_MODEL -> R.string.dictate__model_retiring_action
     }

@@ -51,8 +51,6 @@ import dev.patrickgold.florisboard.dictate.audio.Pcm16Resampler
 import dev.patrickgold.florisboard.dictate.audio.RecordingController
 import dev.patrickgold.florisboard.dictate.audio.RouteReopen
 import dev.patrickgold.florisboard.dictate.audio.SpeechGate
-import dev.patrickgold.florisboard.dictate.cloud.DictateCloud
-import dev.patrickgold.florisboard.dictate.cloud.DictateCloudApi
 import dev.patrickgold.florisboard.dictate.data.prompts.CommandTrigger
 import dev.patrickgold.florisboard.dictate.data.prompts.DictatePromptDefaults
 import dev.patrickgold.florisboard.dictate.data.prompts.PromptModel
@@ -282,12 +280,6 @@ object DictateController {
          */
         SAVE_AUDIO,
 
-        /**
-         * Open the Dictate Cloud screen to buy more credit. Offered only when the server said the
-         * balance is spent — the one out-of-quota case this app can actually resolve.
-         */
-        TOP_UP,
-
         /** Open the page that explains and sets up rewording ([openRewordingSetup]). */
         SET_UP_REWORDING,
     }
@@ -298,7 +290,7 @@ object DictateController {
      * "What's new" dialog instead of a web page. SAYOVA points at the developer's watch app (see
      * [maybePromptSayova]).
      */
-    enum class PromoKind { RATE, DONATE, CHANGELOG, MILESTONE, LOW_CREDIT, SAYOVA, RETIRING_MODEL }
+    enum class PromoKind { RATE, DONATE, CHANGELOG, MILESTONE, SAYOVA, RETIRING_MODEL }
 
     /**
      * Where the active dictation's output goes: the keyboard editor ([OutputTarget.IME]) or the
@@ -1249,21 +1241,6 @@ object DictateController {
     }
 
     /**
-     * Opens the Dictate Cloud screen from the keyboard so credit can be topped up without losing the
-     * place in whatever was being written. Same new-task launch as [openProviderSettings].
-     */
-    fun openCloudSettings(context: Context) {
-        runCatching {
-            context.startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse("ui://florisboard/settings/dictate/cloud"))
-                    .addCategory(Intent.CATEGORY_BROWSABLE)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
-        }
-        clearErrorUnlessResendable()
-    }
-
-    /**
      * Opens the page that sets rewording up, for someone who dictates without an online service and has just
      * asked for something that needs one. Same new-task launch as [openProviderSettings].
      *
@@ -1442,12 +1419,7 @@ object DictateController {
         // The provider the failing one had stepped in for. The details then hold both answers, by name.
         refusedBy: RefusedProvider? = null,
     ): UiState.Error {
-        // Dictate Cloud running out of credit is checked first, and before the resend branches: it is
-        // classified as QUOTA_EXCEEDED like every other provider's rate limit, but unlike those it is
-        // neither worth retrying nor something to go and fix at a provider. Buying more is a button.
-        val outOfCredit = e.code == DictateCloudApi.ErrorCode.INSUFFICIENT_CREDITS
         val action = when {
-            outOfCredit -> ErrorAction.TOP_UP
             canResend && e.kind in EXPORTABLE_ERROR_KINDS -> ErrorAction.SAVE_AUDIO
             // A limit too: many are per minute, and after that the same recording goes through. So does it
             // once another provider is picked. Without the button the recording was only to be found in the
@@ -1463,7 +1435,7 @@ object DictateController {
         // it — "try on-device" is more use than repeating that there is no connection. The full sentence
         // goes into the detail popup, where there is room and where the raw provider text for a network
         // failure ("timeout") is next to useless on its own.
-        val hint = suggestOnDevice && !outOfCredit
+        val hint = suggestOnDevice
         // Asks about the active provider's model, which is not the one that failed once a fallback ran.
         val retired = if (refusedBy == null) retiredModelError(context, e, stage) else null
         val own = e.message?.takeIf { it.isNotBlank() }
@@ -1482,7 +1454,6 @@ object DictateController {
         ).joinToString("\n\n").takeIf { it.isNotBlank() }
         return UiState.Error(
             message = when {
-                outOfCredit -> context.getString(R.string.dictate__error_out_of_credit)
                 retired != null -> retired.first
                 withoutText != null -> context.getString(R.string.dictate__error_prompt_without_text)
                 hint -> context.getString(R.string.dictate__error_try_on_device)
@@ -1492,7 +1463,7 @@ object DictateController {
             },
             kind = e.kind,
             action = action,
-            canResend = canResend && (action == ErrorAction.OPEN_SETTINGS || action == ErrorAction.TOP_UP),
+            canResend = canResend && action == ErrorAction.OPEN_SETTINGS,
             detail = if (hint) {
                 listOfNotNull(detail, context.getString(R.string.dictate__error_try_on_device_detail))
                     .joinToString("\n\n")
@@ -2344,7 +2315,7 @@ object DictateController {
         }
 
         if (apiKey.isBlank() && requiresKey(account)) {
-            _state.value = missingCredentialError(context, account)
+            _state.value = missingCredentialError(context)
             logFailureAndDrop()
             return
         }
@@ -5015,9 +4986,8 @@ object DictateController {
      */
     fun maybePromptForReview(context: Context) {
         if (_state.value !is UiState.Idle) return
-        // Credit running out and a model being switched off come first: they are the nudges about the app
-        // about to stop working, and asking someone to rate Dictate minutes before that is poor timing.
-        if (maybeWarnLowCredit()) return
+        // A model being switched off comes first: it is the nudge about the app about to stop working,
+        // and asking someone to rate Dictate minutes before that is poor timing.
         if (maybeWarnRetiringModel(context)) return
         // Before rate/donate: those stay until answered, so somebody who never answers them would never
         // get to see this one.
@@ -5096,44 +5066,6 @@ object DictateController {
         return true
     }
 
-    /** Below this much Dictate Cloud credit the Smartbar says so, once per depletion. */
-    private const val LOW_CREDIT_MINUTES = 10
-
-    /** How often the balance may be re-fetched in the background. */
-    private const val BALANCE_REFRESH_INTERVAL_MS = 15 * 60 * 1000L
-
-    private var lastBalanceRefreshAt = 0L
-
-    /**
-     * Warns that Dictate Cloud credit is nearly gone, and returns true if it did.
-     *
-     * The balance is read from the cached copy rather than fetched here, because this runs on every
-     * keyboard open and a network round trip on that path would be felt. A throttled refresh is
-     * kicked off alongside instead, so the cache is at most [BALANCE_REFRESH_INTERVAL_MS] stale — the
-     * warning may therefore arrive one keyboard open late, which is a fair price for not making the
-     * keyboard wait on the network. Running out entirely is caught anyway, by the 402 that follows.
-     */
-    private fun maybeWarnLowCredit(): Boolean {
-        if (prefs.dictate.transcriptionProviderId.get() != ProviderRegistry.CLOUD.id) return false
-        val account = prefs.dictate.providerAccounts.get().getOrEmpty(ProviderRegistry.CLOUD.id)
-        if (!account.hasWallet) return false
-
-        val now = SystemClock.elapsedRealtime()
-        if (now - lastBalanceRefreshAt > BALANCE_REFRESH_INTERVAL_MS) {
-            lastBalanceRefreshAt = now
-            scope.launch { DictateCloud.refreshBalance() }
-        }
-
-        if (prefs.dictate.cloudLowCreditNudged.get()) return false
-        // -1 means never fetched; saying "0 minutes left" then would be a lie about a full wallet.
-        val minutesLeft = account.balanceSeconds.takeIf { it >= 0 }?.div(60) ?: return false
-        if (minutesLeft > LOW_CREDIT_MINUTES) return false
-
-        scope.launch { prefs.dictate.cloudLowCreditNudged.set(true) }
-        _state.value = UiState.Promo(PromoKind.LOW_CREDIT)
-        return true
-    }
-
     /**
      * If a saved-time / dictation-count milestone is pending (issue #142), shows it as a one-time Smartbar
      * celebration and returns true (consuming the pending marker). Returns false — leaving anything pending
@@ -5190,12 +5122,6 @@ object DictateController {
                     context,
                     FlorisAppActivity::class.java,
                 ).addCategory(Intent.CATEGORY_BROWSABLE)
-                PromoKind.LOW_CREDIT -> Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse("ui://florisboard/settings/dictate/cloud"),
-                    context,
-                    FlorisAppActivity::class.java,
-                ).addCategory(Intent.CATEGORY_BROWSABLE)
                 PromoKind.SAYOVA -> Intent(
                     Intent.ACTION_VIEW,
                     Uri.parse("ui://florisboard/settings/about/more-apps"),
@@ -5238,9 +5164,6 @@ object DictateController {
                 PromoKind.CHANGELOG -> prefs.dictate.changelogNudgeVersion.set(BuildConfig.VERSION_NAME)
                 // The milestone was already consumed when shown; nothing further to persist.
                 PromoKind.MILESTONE -> Unit
-                // The flag was already set when shown, so the nudge cannot come back on the next
-                // keyboard open whether it was acted on or waved away. A purchase clears it again.
-                PromoKind.LOW_CREDIT -> Unit
                 PromoKind.SAYOVA -> prefs.dictate.sayovaNudgeDone.set(true)
                 PromoKind.RETIRING_MODEL -> shownRetirementKey?.let { key ->
                     val told = prefs.dictate.retiringModelsTold.get().split(',').filter { it.isNotBlank() }
@@ -5882,12 +5805,9 @@ object DictateController {
      *
      * For someone who set the app up with the model on their phone nothing is wrong: dictation works, and a
      * prompt is simply the first thing that needs an online service. It used to say "No API key set" in red and
-     * open the list of providers, which means something only to whoever has one already. A credit account that is
-     * gone keeps its own answer: that was set up, and stopped working.
+     * open the list of providers, which means something only to whoever has one already.
      */
     private fun rewordingNotSetUp(context: Context): UiState.Error {
-        val account = rewordingAccount()
-        if (account.providerId == ProviderRegistry.CLOUD.id) return missingCredentialError(context, account)
         return UiState.Error(
             message = context.getString(R.string.dictate__rewording_needs_online),
             action = ErrorAction.SET_UP_REWORDING,
@@ -6255,7 +6175,7 @@ object DictateController {
      * Says no before the microphone opens, when the active provider has no credential to use.
      *
      * The check existed already, but it sat after the recording, just before the upload — so
-     * someone whose credit account had been deleted spoke a whole dictation, waited for it to
+     * someone with no key on the active provider spoke a whole dictation, waited for it to
      * upload, and only then learned it could never have worked. The audio was thrown away.
      *
      * Not a substitute for the later check, which still guards the paths that do not come through
@@ -6265,32 +6185,17 @@ object DictateController {
         val account = prefs.dictate.providerAccounts.get()
             .getOrEmpty(prefs.dictate.transcriptionProviderId.get())
         if (account.apiKey.isNotBlank() || !requiresKey(account)) return false
-        _state.value = missingCredentialError(context, account)
+        _state.value = missingCredentialError(context)
         return true
     }
 
-    /**
-     * What to say when there is no credential, and where to send the user.
-     *
-     * Dictate Cloud gets its own wording and its own destination. "Check your API key" is wrong
-     * twice over for it — there is no key to check, and the provider list it opens is not where
-     * the answer is. The credit screen is: it already explains what happened, because the app
-     * learns from the server whether the account was deleted or this device was signed out.
-     */
-    private fun missingCredentialError(context: Context, account: ProviderAccount): UiState.Error =
-        if (account.providerId == ProviderRegistry.CLOUD.id) {
-            UiState.Error(
-                message = context.getString(R.string.dictate__error_cloud_no_account),
-                kind = DictateApiException.Kind.INVALID_API_KEY,
-                action = ErrorAction.TOP_UP,
-            )
-        } else {
-            UiState.Error(
-                message = context.getString(R.string.dictate__error_no_api_key),
-                kind = DictateApiException.Kind.INVALID_API_KEY,
-                action = ErrorAction.OPEN_SETTINGS,
-            )
-        }
+    /** What to say when there is no credential, and where to send the user: the provider settings. */
+    private fun missingCredentialError(context: Context): UiState.Error =
+        UiState.Error(
+            message = context.getString(R.string.dictate__error_no_api_key),
+            kind = DictateApiException.Kind.INVALID_API_KEY,
+            action = ErrorAction.OPEN_SETTINGS,
+        )
 
     /**
      * Whether [account] needs a credential: built-in cloud providers do; custom/local servers may not.
@@ -6332,7 +6237,7 @@ object DictateController {
 
     /**
      * What to say after a dictation the fallback did, when the provider it stepped in for needs the user (#524): a
-     * rejected key, no credit, a model that is gone. Without it the fallback would hide a broken account for
+     * rejected key, a spent quota, a model that is gone. Without it the fallback would hide a broken account for
      * good, and somebody whose key expired would only wonder why dictation got slower or less accurate. Null
      * for everything that passes by itself, where the detour icon says enough.
      *

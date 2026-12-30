@@ -108,7 +108,6 @@ internal fun FlorisStepLayoutScope.SetupPageContent(
     activeModelId: String?,
     onOpenPage: (SetupPage) -> Unit,
     onSaveKey: (providerId: String, key: String) -> Unit,
-    onOpenCloud: () -> Unit,
     onOpenEditor: (target: String) -> Unit,
     onDownloadModel: (LocalModelSpec) -> Unit,
     onUseModel: (LocalModelSpec) -> Unit,
@@ -117,7 +116,6 @@ internal fun FlorisStepLayoutScope.SetupPageContent(
         StepText(stringRes(R.string.setup__online__intro))
         Spacer(modifier = Modifier.height(16.dp))
         OnlineWays(
-            onCloud = onOpenCloud,
             onOwnKey = { onOpenPage(SetupPage.OWN_KEY) },
             onServer = { onOpenEditor(ProviderSetupHandoff.ADD_CUSTOM) },
         )
@@ -135,9 +133,9 @@ internal fun FlorisStepLayoutScope.SetupPageContent(
 }
 
 /**
- * The choice the setup begins with: the phone, credit, or a provider of the user's own.
+ * The choice the setup begins with: the phone, or a provider of the user's own.
  *
- * Three cards of the same shape, each saying what it costs and what it takes, because those are the questions that
+ * Cards of the same shape, each saying what it costs and what it takes, because those are the questions that
  * decide it. The phone comes first for needing nothing at all, and where its models are weak in the language of
  * this phone the card says so itself ([SetupModels.weak]): an app that lets somebody find that out by dictating has
  * lost them.
@@ -149,7 +147,6 @@ internal fun FlorisStepLayoutScope.ChooseWay(
     /** The language to name when no model on the phone does it well, null when one does. */
     weakLanguage: String?,
     onPhone: () -> Unit,
-    onCloud: () -> Unit,
     onOwnKey: () -> Unit,
     onServer: () -> Unit,
 ) {
@@ -163,15 +160,13 @@ internal fun FlorisStepLayoutScope.ChooseWay(
         onClick = onPhone,
     )
     Spacer(modifier = Modifier.height(12.dp))
-    OnlineWays(onCloud = onCloud, onOwnKey = onOwnKey, onServer = onServer)
+    OnlineWays(onOwnKey = onOwnKey, onServer = onServer)
 }
 
 /**
  * The ways that go over the internet.
  *
- * Credit and a key get the same space, the same shape and the same tone — including the sentence that credit
- * costs more than going to a provider directly. Someone who finds that out after paying has been steered, and the
- * whole point of Dictate Cloud is that it is a convenience, not a funnel.
+ * A key of one's own gets the same space, the same shape and the same tone.
  *
  * The server below them has worked for releases and was invisible here. This screen is where people form their
  * idea of what the app can do, so a paying self-hoster went looking for it, did not find it, and concluded it
@@ -181,20 +176,10 @@ internal fun FlorisStepLayoutScope.ChooseWay(
  */
 @Composable
 internal fun OnlineWays(
-    onCloud: () -> Unit,
     onOwnKey: () -> Unit,
     onServer: () -> Unit,
     forRewording: Boolean = false,
 ) {
-    WayCard(
-        icon = providerIcon(ProviderRegistry.CLOUD.id),
-        title = stringRes(R.string.dictate__cloud_title),
-        body = stringRes(
-            if (forRewording) R.string.rewording_setup__cloud_body else R.string.setup__choose__cloud_body,
-        ),
-        onClick = onCloud,
-    )
-    Spacer(modifier = Modifier.height(12.dp))
     WayCard(
         icon = Icons.Default.Key,
         title = stringRes(R.string.setup__provider__choice_own_title),
@@ -236,8 +221,8 @@ internal fun FlorisStepLayoutScope.OwnKeyPage(
 ) {
     val context = LocalContext.current
 
-    // Neither Dictate Cloud, the on-device engine nor Ollama has a key page, so there is nothing to paste: credit
-    // is the other card, the engine has a page of its own, and Ollama is a server of the user's own.
+    // Neither the on-device engine nor Ollama has a key page, so there is nothing to paste: the engine
+    // has a page of its own, and Ollama is a server of the user's own.
     val offered = remember(forRewording) {
         ProviderRegistry.presets.filter {
             it.apiKeyUrl != null &&

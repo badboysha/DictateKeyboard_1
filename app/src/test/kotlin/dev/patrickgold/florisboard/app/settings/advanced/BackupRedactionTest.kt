@@ -60,29 +60,26 @@ class BackupRedactionTest {
         cachedModels = listOf("gpt-5", "whisper-1"),
     )
 
-    private val cloud = ProviderAccount(
-        providerId = "cloud",
-        apiKey = "the-wallet-token",
-        walletId = "w-123",
-        walletRecoveryCode = "recover-me-once",
-        balanceSeconds = 4200,
-        balanceRewords = 17,
-        balanceCheckedAt = 1_700_000_000_000L,
+    private val groq = ProviderAccount(
+        providerId = "groq",
+        apiKey = "gsk-the-other-secret",
+        transcriptionModel = "whisper-large-v3-turbo",
+        chatModel = "openai/gpt-oss-120b",
     )
 
     @Test
     fun `no secret survives anywhere in the document`() {
-        val redacted = BackupRedaction.redact(keyringLine(accountsOf(openai, cloud)))
+        val redacted = BackupRedaction.redact(keyringLine(accountsOf(openai, groq)))
 
         // The point of the issue: not "the record parses as keyless" but "the string does not contain it".
-        for (secret in listOf("sk-the-secret-one", "the-wallet-token", "w-123", "recover-me-once")) {
+        for (secret in listOf("sk-the-secret-one", "gsk-the-other-secret")) {
             assertFalse(redacted.contains(secret), "redacted document still contains $secret")
         }
     }
 
     @Test
     fun `redaction keeps the configuration and clears the credential`() {
-        val redacted = keyringOf(BackupRedaction.redact(keyringLine(accountsOf(openai, cloud))))
+        val redacted = keyringOf(BackupRedaction.redact(keyringLine(accountsOf(openai, groq))))
 
         val openaiBack = redacted["openai"]!!
         assertEquals("openai", openaiBack.providerId)
@@ -94,17 +91,10 @@ class BackupRedactionTest {
         assertEquals(listOf("gpt-5", "whisper-1"), openaiBack.cachedModels)
         assertEquals("", openaiBack.apiKey)
 
-        // The Cloud wallet is the one secret that cannot be re-issued: the server keeps only a hash of the
-        // recovery code, so a leaked archive is a permanently leaked credit account. The balance goes back
-        // to the documented never-fetched triple, because it described credit this record can no longer
-        // reach — the same reasoning as DictateCloud.forget().
-        val cloudBack = redacted["cloud"]!!
-        assertEquals("", cloudBack.apiKey)
-        assertEquals("", cloudBack.walletId)
-        assertEquals("", cloudBack.walletRecoveryCode)
-        assertEquals(-1, cloudBack.balanceSeconds)
-        assertEquals(-1, cloudBack.balanceRewords)
-        assertEquals(0L, cloudBack.balanceCheckedAt)
+        val groqBack = redacted["groq"]!!
+        assertEquals("", groqBack.apiKey)
+        assertEquals("whisper-large-v3-turbo", groqBack.transcriptionModel)
+        assertEquals("openai/gpt-oss-120b", groqBack.chatModel)
     }
 
     @Test
@@ -127,7 +117,7 @@ class BackupRedactionTest {
 
     @Test
     fun `redaction is idempotent`() {
-        val once = BackupRedaction.redact(keyringLine(accountsOf(openai, cloud)))
+        val once = BackupRedaction.redact(keyringLine(accountsOf(openai, groq)))
         assertEquals(once, BackupRedaction.redact(once))
     }
 
@@ -184,7 +174,6 @@ class BackupRedactionTest {
             "s;gif__customer_id;\"cust-42\"",
             "s;dictate__api_key;\"legacy\"",
             "s;dictate__rewording_api_key;\"legacy-reword\"",
-            "b;dictate__cloud_low_credit_nudged;true",
             "b;dictate__provider_accounts_migrated;true",
             "s;dictate__proxy_host;\"proxy.example.test\"",
         ).joinToString("\n")
@@ -194,7 +183,6 @@ class BackupRedactionTest {
         for (gone in listOf("admin", "hunter2", "klipy-secret", "cust-42", "legacy", "legacy-reword")) {
             assertFalse(redacted.contains(gone), "redacted document still contains $gone")
         }
-        assertFalse(redacted.contains("dictate__cloud_low_credit_nudged"))
         // A key that merely starts with or contains a dropped name is a different preference.
         assertTrue(redacted.contains("b;dictate__provider_accounts_migrated;true"))
         assertTrue(redacted.contains("s;dictate__proxy_host;\"proxy.example.test\""))
@@ -213,36 +201,33 @@ class BackupRedactionTest {
     }
 
     @Test
-    fun `merging takes a credential whole or not at all`() {
+    fun `merging fills a missing credential and never overwrites one`() {
         val local = accountsOf(
             openai,
-            cloud,
-            ProviderAccount(providerId = "groq", apiKey = "local-groq"),
+            groq,
+            ProviderAccount(providerId = "gemini", apiKey = "local-gemini"),
         )
         val incoming = accountsOf(
             openai.withoutSecrets(),
-            // Any one of the three makes this the archive's own credential, so none of it is overwritten —
-            // pairing this wallet id with the local token would be a state nothing in the app expects.
-            cloud.withoutSecrets().copy(walletId = "w-999"),
+            // A key the archive does bring is its own and is never overwritten by the local one.
+            groq.copy(apiKey = "gsk-from-the-archive"),
             ProviderAccount(providerId = "ollama"),
         )
 
         val merged = incoming.withSecretsFrom(local)
 
         assertEquals("sk-the-secret-one", merged["openai"]!!.apiKey)
-        assertEquals("w-999", merged["cloud"]!!.walletId)
-        assertEquals("", merged["cloud"]!!.apiKey)
-        assertEquals("", merged["cloud"]!!.walletRecoveryCode)
-        // The archive does not mention groq, so neither does the result: this fills gaps, it does not add
+        assertEquals("gsk-from-the-archive", merged["groq"]!!.apiKey)
+        // The archive does not mention gemini, so neither does the result: this fills gaps, it does not add
         // accounts — the same whole-preference reading of Merge that JetPref itself applies.
-        assertNull(merged["groq"])
+        assertNull(merged["gemini"])
         // Nothing here to fill an account the device has never seen with.
         assertEquals("", merged["ollama"]!!.apiKey)
     }
 
     @Test
     fun `redacting and merging back is an exact round trip`() {
-        val original = accountsOf(openai, cloud)
+        val original = accountsOf(openai, groq)
         assertEquals(original, original.withoutSecrets().withSecretsFrom(original))
     }
 
@@ -259,11 +244,30 @@ class BackupRedactionTest {
     @Test
     fun `hasNoSecrets answers for the keyring as a whole`() {
         assertFalse(ProviderAccounts.Empty.hasNoSecrets, "an empty keyring says nothing about credentials")
-        assertFalse(accountsOf(openai, cloud).hasNoSecrets)
-        assertFalse(accountsOf(openai.withoutSecrets(), cloud).hasNoSecrets)
-        // A recovery code alone is still a credential — it is what buys a wallet back.
-        assertFalse(accountsOf(cloud.withoutSecrets().copy(walletRecoveryCode = "x")).hasNoSecrets)
-        assertTrue(accountsOf(openai, cloud).withoutSecrets().hasNoSecrets)
+        assertFalse(accountsOf(openai, groq).hasNoSecrets)
+        assertFalse(accountsOf(openai.withoutSecrets(), groq).hasNoSecrets)
+        assertTrue(accountsOf(openai, groq).withoutSecrets().hasNoSecrets)
+    }
+
+    @Test
+    fun `a stored account of the removed credit provider is dropped on parse`() {
+        // The shape an older build stored: wallet fields this build's record no longer has, the wallet
+        // token in apiKey. Parsing must neither crash on the unknown fields nor keep the account, or
+        // the token could be sent to a fallback preset or carried into a backup.
+        val legacyJson = "{\"accounts\":{\"openai\":{\"providerId\":\"openai\",\"apiKey\":\"sk-the-secret-one\"}," +
+            "\"cloud\":{\"providerId\":\"cloud\",\"apiKey\":\"the-wallet-token\",\"walletId\":\"w-123\"," +
+            "\"walletRecoveryCode\":\"recover-me-once\",\"balanceSeconds\":4200,\"balanceRewords\":17," +
+            "\"balanceCheckedAt\":1700000000000}}}"
+        val document = "s;${BackupRedaction.ACCOUNTS_KEY};" + BackupRedaction.encodeValue(legacyJson)
+
+        val parsed = keyringOf(document)
+        assertEquals("sk-the-secret-one", parsed["openai"]!!.apiKey)
+        assertNull(parsed["cloud"])
+
+        val redacted = BackupRedaction.redact(document)
+        for (secret in listOf("sk-the-secret-one", "the-wallet-token", "w-123", "recover-me-once")) {
+            assertFalse(redacted.contains(secret), "redacted document still contains $secret")
+        }
     }
 
     @Test

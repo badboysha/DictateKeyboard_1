@@ -6,7 +6,7 @@ contact_links:
     url: https://github.com/DevEmperor/DictateKeyboard/security/advisories/new
     about: >-
       Anything that could be used against someone's device or data — a leaked API key, another app
-      reading what you type, a way to get Dictate Cloud credit for free. Reported privately, not in
+      reading what you type. Reported privately, not in
       a public issue. See SECURITY.md.
   - name: Questions, ideas and feedback
     url: https://github.com/DevEmperor/DictateKeyboard/discussions

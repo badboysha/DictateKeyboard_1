@@ -390,18 +390,32 @@ object DictateLegacyMigrator {
      * where the app sends someone without a usable provider anyway, and its SenseVoice covers the Chinese
      * this provider was added for. Runs at start, after a restore, and whenever an account is saved, with
      * [keyring] as it is about to be stored. Idempotent: a provider that transcribes is left alone.
+     *
+     * An id no preset answers to and that is not a server of the user's own is a provider this build no
+     * longer ships (the removed in-app credit provider is the live case): it cannot transcribe either,
+     * so it takes the same way out — transcription to the on-device engine, a fallback naming it off,
+     * and rewording back to the default provider, which then simply reads as not set up until a key is
+     * given. Without this the stale pointer resolved through the preset fallback and dictated at the
+     * wrong provider with no credential.
      */
     suspend fun moveTranscriptionOffUnsupportedAccounts(keyring: ProviderAccounts? = null) {
         val prefs by FlorisPreferenceStore
         val accounts = keyring ?: prefs.dictate.providerAccounts.get()
+        fun isOwnServer(id: String): Boolean =
+            id == ProviderAccount.LEGACY_CUSTOM_ID || id.startsWith(ProviderAccount.CUSTOM_PREFIX)
         fun transcribes(id: String): Boolean {
-            val preset = ProviderRegistry.byId(id) ?: return true
+            val preset = ProviderRegistry.byId(id) ?: return isOwnServer(id)
             return ProviderRegistry.transcribesAt(preset, accounts.getOrEmpty(id).customBaseUrl)
         }
         if (!transcribes(prefs.dictate.transcriptionProviderId.get())) {
             prefs.dictate.transcriptionProviderId.set(ProviderRegistry.LOCAL.id)
         }
-        if (!transcribes(prefs.dictate.transcriptionFallbackId.get())) prefs.dictate.transcriptionFallbackId.set("")
+        val fallbackId = prefs.dictate.transcriptionFallbackId.get()
+        if (fallbackId.isNotBlank() && !transcribes(fallbackId)) prefs.dictate.transcriptionFallbackId.set("")
+        val rewordingId = prefs.dictate.rewordingProviderId.get()
+        if (!isOwnServer(rewordingId) && ProviderRegistry.byId(rewordingId) == null) {
+            prefs.dictate.rewordingProviderId.set(ProviderRegistry.OPENAI.id)
+        }
     }
 
     /**

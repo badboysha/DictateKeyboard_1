@@ -167,7 +167,6 @@ The [guide](https://github.com/DevEmperor/DictateKeyboard/wiki) explains every f
 | **[On the phone](https://github.com/DevEmperor/DictateKeyboard/wiki/On-device-transcription)** | Stays on the phone. You download a TinyASR speech pack once (Hindi or English); it transcribes live and one-shot. | Nothing |
 | **[Your own API key](https://github.com/DevEmperor/DictateKeyboard/wiki/Transcription-providers)** | Goes straight to the provider you picked. | You pay the provider |
 | **[Your own server](https://github.com/DevEmperor/DictateKeyboard/wiki/Transcription-providers#your-own-server)** | Goes to any server that speaks the OpenAI API. | Nothing |
-| **[Dictate Cloud](https://github.com/DevEmperor/DictateKeyboard/wiki/Dictate-Cloud)** | Passes through a server of mine that stores neither the recording nor the text. | Prepaid minutes from Google Play |
 
 <details>
 <summary><b>Which provider can do what</b></summary>
@@ -179,15 +178,6 @@ The [guide](https://github.com/DevEmperor/DictateKeyboard/wiki) explains every f
 - **Rewording:** Anthropic, DeepSeek, Together AI, DeepInfra, Ollama
 
 Live text works with OpenAI, Google Gemini, xAI, Deepgram, AssemblyAI, ElevenLabs and Soniox, and with small models on the phone.
-
-</details>
-
-<details>
-<summary><b>What Dictate Cloud knows about you</b></summary>
-
-<br>
-
-Dictate Cloud is the only one of the four that involves a server of mine, so its source is part of this repository, in [`cloud/`](cloud/). What it records about a dictation can be read in [`meter.ts`](cloud/src/meter.ts): the account's random ID, the time and duration, the model, the cost and whether it worked. Never the recording and never the text. An account has no name and no email address.
 
 </details>
 

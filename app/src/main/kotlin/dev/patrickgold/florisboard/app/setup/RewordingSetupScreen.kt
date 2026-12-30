@@ -25,7 +25,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +42,6 @@ import dev.patrickgold.florisboard.app.LocalNavController
 import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.app.settings.dictate.ProviderSetupHandoff
 import dev.patrickgold.florisboard.app.settings.dictate.providerIcon
-import dev.patrickgold.florisboard.dictate.cloud.DictateCloud
 import dev.patrickgold.florisboard.dictate.provider.ProviderListing
 import dev.patrickgold.florisboard.dictate.provider.ProviderRegistry
 import dev.patrickgold.florisboard.dictate.provider.RewordingBlocker
@@ -109,14 +107,6 @@ fun RewordingSetupScreen() = FlorisScreen {
             key = rewordingKeyFor(account, accounts.getOrEmpty(transcriptionId)),
         )
 
-        // Coming back from the credit screen via "use my own provider" lands on the key page.
-        val ownKeyRequested by DictateCloud.ownKeyRequested.collectAsState()
-        LaunchedEffect(ownKeyRequested) {
-            if (ownKeyRequested) {
-                onKeyPage = true
-                DictateCloud.ownKeyRequested.value = false
-            }
-        }
         BackHandler { if (onKeyPage) onKeyPage = false else close() }
 
         fun openEditor(target: String) {
@@ -173,16 +163,6 @@ fun RewordingSetupScreen() = FlorisScreen {
                         }
                         OnlineWays(
                             forRewording = true,
-                            onCloud = {
-                                if (accounts.getOrEmpty(ProviderRegistry.CLOUD.id).hasWallet) {
-                                    scope.launch {
-                                        prefs.dictate.rewordingProviderId.set(ProviderRegistry.CLOUD.id)
-                                    }
-                                } else {
-                                    DictateCloud.openedFrom = DictateCloud.OpenedFrom.REWORDING_SETUP
-                                    navController.navigate(Routes.Settings.DictateCloud)
-                                }
-                            },
                             onOwnKey = { onKeyPage = true },
                             onServer = { openEditor(ProviderSetupHandoff.ADD_CUSTOM) },
                         )

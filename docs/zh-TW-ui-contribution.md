@@ -46,7 +46,7 @@ To prevent static translation drift when `values/strings.xml` changes, you can a
 
 - **Source**: Translate directly from English `values/strings.xml` and follow `comment="..."` length/tone guidance. Do **not** convert from `zh-rCN`.
 - **Preserve**: Keep `comment="..."` attributes, all placeholders (`{app_name}`, `%1$s`, `%2$d`, etc.), `\n`, `\'`, and inline `<b>`/`<i>` tags intact.
-- **Keep in English**: `Dictate`, `Dictate Cloud`, `Groq`, `OpenAI`, `Gemini`, `Claude`, `Whisper`, `Parakeet`, `OpenRouter`, `Soniox`, `Deepgram`, `AssemblyAI`, `ElevenLabs`, `Aurora`, `Lattice`, `AMOLED`, `Material You`, `GIF`, `API`, `dp`.
+- **Keep in English**: `Dictate`, `Groq`, `OpenAI`, `Gemini`, `Claude`, `Whisper`, `Parakeet`, `OpenRouter`, `Soniox`, `Deepgram`, `AssemblyAI`, `ElevenLabs`, `Aurora`, `Lattice`, `AMOLED`, `Material You`, `GIF`, `API`, `dp`.
 - **Register**: Concise, natural Taiwan Traditional Chinese (台灣繁體中文). Never use Simplified Chinese characters or Mainland Chinese technical terms.
 
 ### Canonical English → Taiwan Traditional Chinese Glossary

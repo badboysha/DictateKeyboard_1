@@ -156,7 +156,7 @@ private class Check(
         DictateHttpLog.warnSink = { synchronized(warnings) { warnings += it } }
         try {
             ProviderRegistry.presets
-                .filter { it.id !in setOf("cloud", "ollama", "local") }
+                .filter { it.id !in setOf("ollama", "local") }
                 .filter { only == null || it.id in only }
                 // Written after every provider, so a run that dies half-way still leaves what it found.
                 .forEach { preset -> checkProvider(preset); write() }

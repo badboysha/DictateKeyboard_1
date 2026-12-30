@@ -166,13 +166,6 @@ object ModelCatalog {
         ModelSpec("gpt-transcribe", TR, verified = NOV_3),
     )
 
-    val CLOUD = listOf(
-        ModelSpec(
-            "dictate-cloud", setOf(ModelRole.CHAT, ModelRole.TRANSCRIPTION),
-            note = "Dictate's own server: the provider check does not cover it, and the server fixes the reasoning.",
-        ),
-    )
-
     val GROQ = listOf(
         ModelSpec("openai/gpt-oss-120b", C, GPT_OSS, verified = NOV_4),
         ModelSpec("openai/gpt-oss-20b", C, GPT_OSS, verified = NOV_4),
@@ -425,7 +418,6 @@ object ModelCatalog {
     // a reference back to it would make each object's initialisation wait on the other.
     private val byProvider: Map<String, List<ModelSpec>> = mapOf(
         "openai" to OPENAI,
-        "cloud" to CLOUD,
         "groq" to GROQ,
         "openrouter" to OPENROUTER,
         "gemini" to GEMINI,

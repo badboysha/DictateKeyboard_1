@@ -46,6 +46,9 @@ object LocalModelActivation {
             return ProviderListing.isSetUp(ProviderRegistry.LOCAL, accounts, isModelInstalled)
         }
         val account = accounts.getOrEmpty(providerId)
+        // An id no preset answers to and that is not a server of the user's own names a provider this
+        // build no longer ships; a credential still stored under it must not count as set up.
+        if (!account.isCustom && ProviderRegistry.byId(providerId) == null) return false
         return account.hasKey || !account.requiresCredential
     }
 

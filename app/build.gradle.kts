@@ -302,7 +302,6 @@ dependencies {
         platform(libs.androidx.compose.bom)
 
     implementation(composeBom)
-    implementation(libs.android.billing.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.autofill)

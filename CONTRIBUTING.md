@@ -44,7 +44,6 @@ often a way that fits what is already there. One idea per issue, please.
 | `app/` | the Android app: keyboard, dictation, on-device engine, settings |
 | `lib/dictate-core/` | providers, their wire formats, prompts |
 | `lib/*` | FlorisBoard's own modules |
-| `cloud/` | the Dictate Cloud server (TypeScript, Cloudflare Workers) |
 | `tools/` | scripts for dictionaries, model checks and generated files |
 
 The website is on the `website` branch and the community prompts are on `prompt-library`.

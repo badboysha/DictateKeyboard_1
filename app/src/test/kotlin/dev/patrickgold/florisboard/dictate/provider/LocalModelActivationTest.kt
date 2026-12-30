@@ -73,12 +73,13 @@ class LocalModelActivationTest {
         assertFalse(assertNotNull(afterDownload(batch, accountsOf(account), active = id)).takesOver)
     }
 
+    // A stored pointer at a provider this build no longer ships (the removed in-app credit provider,
+    // id "cloud") is a gap the model fills, even with its old credential still in the keyring.
     @Test
-    fun `Dictate Cloud keeps its place with credit on the device, not without`() {
-        val cloud = ProviderRegistry.CLOUD.id
-        assertTrue(assertNotNull(afterDownload(batch, active = cloud)).takesOver)
-        val withCredit = accountsOf(ProviderAccount(providerId = cloud, apiKey = "token"))
-        assertFalse(assertNotNull(afterDownload(batch, withCredit, cloud)).takesOver)
+    fun `a removed provider does not keep its place`() {
+        assertTrue(assertNotNull(afterDownload(batch, active = "cloud")).takesOver)
+        val stale = accountsOf(ProviderAccount(providerId = "cloud", apiKey = "token"))
+        assertTrue(assertNotNull(afterDownload(batch, stale, "cloud")).takesOver)
     }
 
     @Test
