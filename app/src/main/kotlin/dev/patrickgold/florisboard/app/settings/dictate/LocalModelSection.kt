@@ -48,7 +48,7 @@ import org.florisboard.lib.compose.stringRes
 
 /**
  * Provider-editor body for the on-device (offline) transcription provider (issue #104). Instead of an
- * API key + remote model picker, it lists the downloadable Whisper models with install / delete /
+ * API key + remote model picker, it lists the downloadable TinyASR packs with install / delete /
  * cancel actions and a live download progress bar, and lets the user pick which installed model is
  * active. The active model id is reported via [onActiveModelChange] and persisted by the caller when the
  * dialog is confirmed; installs/deletes take effect immediately on disk.
@@ -92,13 +92,14 @@ fun LocalModelSection(
         activeModelId = activeModelId,
         activeStreamingModelId = activeStreamingModelId,
     )
-    // Built once and handed to both levels, so a Kroko variant behaves identically whether it is tapped
+    // Built once and handed to both levels, so a TinyASR pack behaves identically whether it is tapped
     // in the list or inside its family's dialog — including which of the two slots it lands in and what
     // the delete dialog afterwards has to repair.
     val rowActions = LocalModelActions(
-        onSelect = { spec ->
+        onSelect = { spec, streamingSection ->
             if (spec.id in installed) {
-                if (spec.isStreaming) onActiveStreamingModelChange(spec.id)
+                // The section tapped decides the slot; the same pack can hold both.
+                if (streamingSection) onActiveStreamingModelChange(spec.id)
                 else onActiveModelChange(spec.id)
                 // The row says "tap to use", so it had better be the thing that transcribes.
                 onModelChosen()
@@ -123,7 +124,9 @@ fun LocalModelSection(
         val ids = LocalModelManager.installedIds(context)
         val installedNow = ids.toSet()
         (installedNow - known).forEach { id ->
-            if (LocalModelCatalog.isStreaming(id)) onActiveStreamingModelChange(id) else onActiveModelChange(id)
+            // One TinyASR pack serves both sections, so a fresh download fills both slots.
+            onActiveModelChange(id)
+            onActiveStreamingModelChange(id)
             // Several hundred megabytes are not downloaded by accident, and not while looking at
             // something else: on this page, a model that lands is one the user asked for (issue #343).
             onModelChosen()
@@ -131,7 +134,9 @@ fun LocalModelSection(
         known = installedNow
         // Safety net for a pick that is gone (deleted, or a leftover id from an older version): fall back
         // to something installed of the same kind rather than leaving the slot pointing at nothing.
-        val (streamingIds, batchIds) = ids.partition { LocalModelCatalog.isStreaming(it) }
+        // Every installed pack works in both sections.
+        val streamingIds = ids
+        val batchIds = ids
         if (activeModelId.isNotBlank() && activeModelId !in installedNow) {
             onActiveModelChange(batchIds.firstOrNull().orEmpty())
         }
@@ -203,9 +208,7 @@ fun LocalModelSection(
         )
         HorizontalDivider(modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
 
-        // One list, in catalog order, with only the live models set apart. Ordered there by what most
-        // people will want rather than by architecture, so the small broadly-useful models come first
-        // and Whisper sits at the bottom.
+        // One list: the TinyASR family one-shot, then the same family again under Live.
         ModelRows(LocalModelCatalog.visibleTopLevel(installed), rowState, rowActions) { openFamily = it }
     }
 
@@ -231,11 +234,8 @@ fun LocalModelSection(
             confirmButton = {
                 TextButton(onClick = {
                     LocalModelManager.delete(context, spec.id)
-                    if (spec.isStreaming) {
-                        if (activeStreamingModelId == spec.id) onActiveStreamingModelChange("")
-                    } else if (activeModelId == spec.id) {
-                        onActiveModelChange("")
-                    }
+                    if (activeStreamingModelId == spec.id) onActiveStreamingModelChange("")
+                    if (activeModelId == spec.id) onActiveModelChange("")
                     refreshTick++
                     pendingDelete = null
                 }) { Text(stringRes(R.string.dictate__local_model_action_delete)) }
@@ -252,9 +252,8 @@ fun LocalModelSection(
 /**
  * One group of the first level, with the "Live" heading injected where the streaming rows begin.
  *
- * The heading belongs to the capability rather than to Kroko — a future live model under another name
- * would otherwise be swallowed by a brand's family row — and it lands correctly because the streaming
- * entries are a contiguous tail of the catalog, which a test holds them to.
+ * The heading belongs to the capability: the same TinyASR family stands in the one-shot list
+ * above it and again here, and this row is the live one.
  */
 @Composable
 private fun ModelRows(

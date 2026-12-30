@@ -19,6 +19,7 @@ import okhttp3.Request
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
+import java.util.zip.GZIPInputStream
 import kotlin.coroutines.coroutineContext
 
 /**
@@ -136,6 +137,18 @@ object LocalModelManager {
                 val actual = digest.digest().joinToString("") { "%02x".format(it) }
                 check(actual.equals(file.sha256, ignoreCase = true)) {
                     "checksum mismatch for ${file.destName}"
+                }
+            }
+            if (file.gunzip) {
+                // Verified as downloaded; the runtime reads only the uncompressed model, so the
+                // verified bytes are decompressed into place and the .gz does not stay behind.
+                val unpacked = File(dest.parentFile, dest.name + ".unpacked")
+                GZIPInputStream(dest.inputStream().buffered()).use { input ->
+                    unpacked.outputStream().buffered().use { output -> input.copyTo(output) }
+                }
+                check(unpacked.length() > 0) { "decompressed ${file.destName} is empty" }
+                check(dest.delete() && unpacked.renameTo(dest)) {
+                    "could not unpack ${file.destName}"
                 }
             }
         }

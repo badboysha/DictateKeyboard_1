@@ -30,6 +30,11 @@ jobs:
           chmod +x gradlew tools/fetch-sherpa-onnx.sh
           ./tools/fetch-sherpa-onnx.sh
 
+      - name: Build TinyASR
+        run: |
+          chmod +x tools/build-tinyasr.sh
+          ./tools/build-tinyasr.sh arm64-v8a
+
       - name: Build ARM64 Release
         run: |
           ./gradlew assembleRelease \

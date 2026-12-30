@@ -1,0 +1,48 @@
+/*
+ * Copyright (C) 2026 DevEmperor (Dictate)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ */
+
+package dev.patrickgold.florisboard.dictate.provider
+
+/**
+ * JNI bridge to Telegram's TinyASR C API (`include/tinyasr.h`, library version 10), implemented in
+ * `app/src/main/cpp/tinyasr_jni.cpp` against the static library `tools/build-tinyasr.sh` builds.
+ *
+ * Handles are native pointers as [Long]; 0 means the call failed and [lastError] says why. Returned
+ * strings are the library's UTF-8 JSON, copied out in native code before the next call can
+ * invalidate them. Audio is mono float32 at 16 kHz in [-1, 1]. One recognition is exactly one
+ * language, named by code (`hi`, `en`, …); the library never guesses.
+ */
+internal object TinyAsrNative {
+
+    init {
+        System.loadLibrary("tinyasr_jni")
+    }
+
+    external fun version(): Int
+    external fun lastError(): String
+
+    /** Loads an uncompressed `.tzf` pack plus the Silero VAD `.onnx`; both are mandatory. */
+    external fun load(asrPath: String, vadPath: String): Long
+    external fun free(models: Long)
+    external fun setThreads(models: Long, threads: Int)
+
+    /** Live streaming session: push audio, read JSON events, finish to flush the open sentence. */
+    external fun sessionNew(models: Long, lang: String): Long
+    external fun sessionPush(session: Long, pcm: FloatArray): String
+    external fun sessionFinish(session: Long): String
+    external fun sessionFree(session: Long)
+
+    /** Finished-recording pass: push chunks, drain [fileNext] until it returns null. */
+    external fun fileNew(models: Long, lang: String): Long
+    external fun filePush(file: Long, pcm: FloatArray)
+    external fun fileFinish(file: Long)
+    external fun fileNext(file: Long): String?
+    external fun fileFree(file: Long)
+}

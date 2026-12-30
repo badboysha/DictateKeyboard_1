@@ -32,59 +32,20 @@ On-device speech recognition models
 ================================================================================
 
 The on-device models are downloaded on demand and are not part of this source
-distribution. They are mirrored on the project's GitHub releases, unmodified
-except where noted below.
+distribution.
 
-    Kroko ASR community models (streaming, issue #233)
-    Copyright Banafo — https://huggingface.co/Banafo/Kroko-ASR
-    Licensed under CC-BY-SA. ONNX export by the sherpa-onnx project (Apache-2.0).
-
-    OpenAI Whisper — https://openai.com/index/whisper/ (MIT)
-    NVIDIA Parakeet TDT 0.6B v3 and the primeline German fine-tune (CC-BY-4.0)
-    NVIDIA Parakeet TDT 110M English —
-    https://huggingface.co/nvidia/parakeet-tdt_ctc-110m (CC-BY-4.0)
-    NVIDIA FastConformer German —
-    https://huggingface.co/nvidia/stt_de_fastconformer_hybrid_large_pc (CC-BY-4.0)
-    NVIDIA Canary 180M Flash — https://huggingface.co/nvidia/canary-180m-flash
-    (CC-BY-4.0)
-    GigaAM v2 and v3 Russian — https://github.com/salute-developers/GigaAM (MIT)
-    Dolphin base (40 Eastern languages) — Copyright DataoceanAI and Tsinghua
-    University — https://github.com/DataoceanAI/Dolphin (Apache-2.0). Only the
-    CTC branch is exported.
-
-    SenseVoice Small (Chinese, Cantonese, English, Japanese, Korean)
-    Copyright Alibaba Group — https://github.com/FunAudioLLM/SenseVoice
-    Licensed under the FunASR Model Open Source License Agreement v1.1
-    (https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE), which permits
-    use, modification and sharing with attribution of source, author and model
-    name. Mirrored unmodified; the model name is retained as required.
+    TinyASR (Hindi/Marathi/Urdu and English/Russian/Ukrainian packs)
+    Copyright Telegram Messenger — https://huggingface.co/TelegramMessenger/TinyASR
+    Licensed under Apache-2.0. Library: https://github.com/dkaraush/tinyasr
+    (Apache-2.0), built from source by tools/build-tinyasr.sh. Models trained
+    primarily on YODAS v3 (ESPnet, CC BY 3.0).
 
     Silero VAD — https://github.com/snakers4/silero-vad (MIT)
     Smart Turn v3 — https://github.com/pipecat-ai/smart-turn (BSD-2-Clause)
 
-    All of the above are exported to ONNX by the sherpa-onnx project
-    (https://github.com/k2-fsa/sherpa-onnx), licensed under Apache-2.0.
-
-    Parakeet Ultra — Copyright moondream —
-    https://huggingface.co/moondream/parakeet-ultra (CC-BY-4.0). moondream
-    publishes no ONNX build; its weights are substituted into sherpa-onnx's own
-    Parakeet TDT 0.6B v3 graph.
-
-    Fluid Speech Pro by FluidVoice — Copyright FluidVoice —
-    https://huggingface.co/FluidVoice-Labs/fluid-speech-pro (CC-BY-4.0). Repacked
-    from FluidVoice's own ONNX build: int8 compute (accuracy_level 4) set on its
-    quantised layers and the external weight files inlined; the weights are
-    unchanged.
-
-    Cohere Transcribe 2 Nano — Copyright Cohere Labs —
-    https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano (Apache-2.0).
-    ONNX conversion with 4-bit weights by whisperian
-    (https://huggingface.co/whisperian/cohere-transcribe-2.0-nano-onnx, Apache-2.0),
-    sherpa-onnx graph layout by Sporer
-    (https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int4,
-    Apache-2.0). Repacked with the external weight files inlined, and the decoder's
-    4-bit weights copied into both of its branches so that it loads on ARM64; the weights
-    are unchanged.
+    Speech segmentation and Smart Turn run through the sherpa-onnx project
+    (https://github.com/k2-fsa/sherpa-onnx), licensed under Apache-2.0, and
+    ONNX Runtime (MIT).
 
 ================================================================================
 Chinese Pinyin language pack

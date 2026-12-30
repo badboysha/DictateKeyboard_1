@@ -43,7 +43,7 @@ import org.florisboard.lib.compose.stringRes
  * The rows the on-device picker is built from, shared by its two levels: the list in the provider
  * editor and the dialog a family opens.
  *
- * They are here rather than in [LocalModelSection] because a Kroko variant must behave identically
+ * They are here rather than in [LocalModelSection] because a TinyASR pack must behave identically
  * whether it is reached directly or through its family — including which slot it lands in and what the
  * delete dialog then repairs.
  */
@@ -70,7 +70,7 @@ private val LEADING_SLOT = 24.dp + RADIO_TEXT_GAP
  * the two levels pass exactly the same four and a divergence between them would be a bug.
  */
 internal class LocalModelActions(
-    val onSelect: (LocalModelSpec) -> Unit,
+    val onSelect: (LocalModelSpec, Boolean) -> Unit,
     val onInstall: (LocalModelSpec) -> Unit,
     val onCancel: (LocalModelSpec) -> Unit,
     val onDelete: (LocalModelSpec) -> Unit,
@@ -85,8 +85,9 @@ internal class LocalModelState(
 ) {
     fun isInstalled(spec: LocalModelSpec) = spec.id in installed
 
-    fun isActive(spec: LocalModelSpec) =
-        spec.id == if (spec.isStreaming) activeStreamingModelId else activeModelId
+    /** Active in the section being shown: one TinyASR pack can hold both slots at once. */
+    fun isActive(spec: LocalModelSpec, streamingSection: Boolean) =
+        spec.id == if (streamingSection) activeStreamingModelId else activeModelId
 
     fun percentOf(spec: LocalModelSpec) = downloads[spec.id]?.takeIf { it.error == null }?.percent
 
@@ -98,9 +99,10 @@ internal fun ModelRow(
     spec: LocalModelSpec,
     state: LocalModelState,
     actions: LocalModelActions,
+    streamingSection: Boolean = false,
 ) {
     val isInstalled = state.isInstalled(spec)
-    val isActive = state.isActive(spec)
+    val isActive = state.isActive(spec, streamingSection)
     val downloadPercent = state.percentOf(spec)
     val downloading = downloadPercent != null
     val error = if (state.hasError(spec)) stringRes(R.string.dictate__local_model_download_failed) else null
@@ -121,7 +123,7 @@ internal fun ModelRow(
                     selected = isActive,
                     enabled = isInstalled && !downloading,
                     role = Role.RadioButton,
-                    onClick = { actions.onSelect(spec) },
+                    onClick = { actions.onSelect(spec, streamingSection) },
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -192,7 +194,7 @@ internal fun ModelRow(
 }
 
 /**
- * The stand-in row for a whole family: Whisper's six size and language variants, Kroko's ten languages.
+ * The stand-in row for a whole family: TinyASR's Hindi and English packs.
  * Tapping it opens the family's own dialog.
  *
  * Not a radio and not installable — a family is a place to go, not one of the options. Giving it a
@@ -208,7 +210,7 @@ internal fun FamilyRow(
     val members = entry.members
     val downloadingMember = members.firstOrNull { state.percentOf(it) != null }
     val failedMember = members.firstOrNull { state.hasError(it) }
-    val activeMember = members.firstOrNull { state.isActive(it) }
+    val activeMember = members.firstOrNull { state.isActive(it, entry.isStreaming) }
     val installedCount = members.count { state.isInstalled(it) }
 
     val downloadFailed = stringRes(R.string.dictate__local_model_download_failed)
@@ -217,7 +219,7 @@ internal fun FamilyRow(
     val installedLabel = stringRes(R.string.dictate__local_model_family_installed)
         .replace("{count}", installedCount.toString())
         .replace("{total}", members.size.toString())
-    // Every language any member covers, so Kroko reads "10 languages" rather than whichever one is first.
+    // Every language any member covers, rather than whichever pack is first.
     val coverage = languagesLabel(members.flatMap { it.languages }.distinct())
     val sizes = sizeRangeLabel(members)
 

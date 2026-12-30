@@ -916,7 +916,7 @@ object ProviderRegistry {
 
     /**
      * On-device, fully offline transcription (issue #104). No network, no API key. Handled by
-     * [LocalTranscriptionProvider] (sherpa-onnx + a bundled Whisper model), not by the HTTP client –
+     * TinyASR with a manually downloaded pack, not by the HTTP client –
      * [TranscriptionApi.LOCAL_ONDEVICE] marks it so the dictation flow routes there. The model id is the
      * name of an installed model directory; models are downloaded on demand (the catalog is fixed, not
      * fetched), hence supportsDynamicModels = false.
@@ -929,9 +929,9 @@ object ProviderRegistry {
         transcriptionApi = TranscriptionApi.LOCAL_ONDEVICE,
         supportsDynamicModels = false,
         apiKeyUrl = null,
-        // Base is the recommended balance of accuracy/speed; tiny is offered for low-end devices.
-        defaultTranscriptionModel = "whisper-base",
-        curatedTranscriptionModels = listOf("whisper-base", "whisper-tiny"),
+        // TinyASR only: Hindi first, English beside it. One pack fills both slots.
+        defaultTranscriptionModel = "tinyasr-hi",
+        curatedTranscriptionModels = listOf("tinyasr-hi", "tinyasr-en"),
     )
 
     /** All built-in presets in display order. The custom option is added by the UI on top of these. */

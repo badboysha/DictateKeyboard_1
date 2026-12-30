@@ -91,25 +91,22 @@ object LocalModelActivation {
         val takesOver = !canTranscribe(accounts, activeProviderId, isModelInstalled) ||
             (activeProviderId == insteadOf && activeProviderId != ProviderRegistry.LOCAL.id)
         val account = accounts.getOrEmpty(ProviderRegistry.LOCAL.id)
-        val selected = if (spec.isStreaming) {
-            account.realtimeModel
-        } else {
-            // A blank one-shot pick is the preset's default, as it is when dictating.
-            account.transcriptionModel.ifBlank { ProviderRegistry.LOCAL.defaultTranscriptionModel.orEmpty() }
-        }
-        if (!chosen && !takesOver && selected.isNotBlank() && isModelInstalled(selected)) return null
-        return Change(if (chosen) select(accounts, spec) else fill(accounts, spec), takesOver)
-    }
-
-    /** Puts [spec] into the slot of its own kind. */
-    private fun fill(accounts: ProviderAccounts, spec: LocalModelSpec) = accounts.edit(ProviderRegistry.LOCAL.id) {
-        if (spec.isStreaming) it.copy(realtimeModel = spec.id) else it.copy(transcriptionModel = spec.id)
+        // TinyASR fills both slots from one pack, so either pick already naming an installed
+        // model means this download changes nothing unless it was chosen or takes over.
+        val oneShot = account.transcriptionModel
+            .ifBlank { ProviderRegistry.LOCAL.defaultTranscriptionModel.orEmpty() }
+        val selected = listOf(oneShot, account.realtimeModel)
+        if (!chosen && !takesOver && selected.any { it.isNotBlank() && isModelInstalled(it) }) return null
+        return Change(select(accounts, spec), takesOver)
     }
 
     /**
-     * Makes [spec] *the* model on this phone, which is what picking it in the setup means. A live one takes both
-     * slots: in its own alone, a one-shot model from before would go on reading everything that is not live.
+     * Makes [spec] *the* model on this phone, in both slots: the same TinyASR pack transcribes
+     * one-shot and live, so leaving either slot on an older pick would split the two sections
+     * across different packs for no reason.
      */
     fun select(accounts: ProviderAccounts, spec: LocalModelSpec): ProviderAccounts =
-        fill(accounts, spec).edit(ProviderRegistry.LOCAL.id) { it.copy(transcriptionModel = spec.id) }
+        accounts.edit(ProviderRegistry.LOCAL.id) {
+            it.copy(transcriptionModel = spec.id, realtimeModel = spec.id)
+        }
 }

@@ -61,7 +61,7 @@ internal fun LocalModelFamilyDialog(
                 )
             }
             LocalModelCatalog.visibleMembers(entry, state.installed).forEach { spec ->
-                ModelRow(spec = spec, state = state, actions = actions)
+                ModelRow(spec = spec, state = state, actions = actions, streamingSection = entry.isStreaming)
             }
         }
     }

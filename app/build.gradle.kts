@@ -140,6 +140,14 @@ configure<ApplicationExtension> {
         compose = true
     }
 
+    // TinyASR JNI shim; the Rust static library it links is built by tools/build-tinyasr.sh.
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
     /*
      * Release signing.
      *
@@ -385,6 +393,10 @@ val verifySherpaOnnxLibs by tasks.registering {
 
         projectDir.file(
             "src/main/jniLibs/$targetAbi/libsherpa-onnx-jni.so"
+        ).asFile,
+
+        projectDir.file(
+            "src/main/jniLibs/$targetAbi/libtinyasr.a"
         ).asFile
     )
 
@@ -399,7 +411,7 @@ val verifySherpaOnnxLibs by tasks.registering {
                     missing.joinToString("\n") {
                         "  - ${it.path}"
                     } +
-                    "\n\nRun: tools/fetch-sherpa-onnx.sh"
+                    "\n\nRun: tools/fetch-sherpa-onnx.sh and tools/build-tinyasr.sh $targetAbi"
             )
         }
     }

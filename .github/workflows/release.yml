@@ -70,6 +70,11 @@ jobs:
         run: |
           ./tools/fetch-sherpa-onnx.sh
 
+      - name: Build TinyASR
+        run: |
+          chmod +x tools/build-tinyasr.sh
+          ./tools/build-tinyasr.sh arm64-v8a
+
       - name: Build Release APK
         run: |
           ./gradlew assembleRelease --stacktrace

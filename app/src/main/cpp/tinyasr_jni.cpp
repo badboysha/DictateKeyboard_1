@@ -1,0 +1,185 @@
+/*
+ * Copyright (C) 2026 DevEmperor (Dictate)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * JNI shim over Telegram's TinyASR C API (dkaraush/tinyasr, include/tinyasr.h, library
+ * version 10, Apache-2.0). The static library is built by tools/build-tinyasr.sh; the
+ * prototypes below are that header's, kept here so the shim compiles without vendoring it.
+ */
+
+#include <jni.h>
+
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <string>
+
+struct tinyasr_models;
+struct tinyasr_session;
+struct tinyasr_file;
+
+extern "C" {
+uint32_t tinyasr_version(void);
+tinyasr_models *tinyasr_load_file(const char *asr_path, const char *vad_path,
+                                  char *err, size_t err_len);
+void tinyasr_free(tinyasr_models *m);
+void tinyasr_set_threads(tinyasr_models *m, uint32_t threads);
+tinyasr_session *tinyasr_session_new(const tinyasr_models *m, const char *lang,
+                                     double (*clock)(void), uint32_t beam, int low_cpu,
+                                     char *err, size_t err_len);
+const char *tinyasr_session_push(tinyasr_session *s, const float *pcm, size_t n);
+const char *tinyasr_session_finish(tinyasr_session *s);
+void tinyasr_session_free(tinyasr_session *s);
+tinyasr_file *tinyasr_file_new(const tinyasr_models *m, const char *lang, uint32_t beam,
+                               char *err, size_t err_len);
+void tinyasr_file_push(tinyasr_file *f, const float *pcm, size_t n);
+void tinyasr_file_finish(tinyasr_file *f);
+const char *tinyasr_file_next(tinyasr_file *f);
+void tinyasr_file_free(tinyasr_file *f);
+}
+
+namespace {
+
+std::string g_last_error;
+
+jstring to_jstring(JNIEnv *env, const char *text) {
+    return env->NewStringUTF(text != nullptr ? text : "");
+}
+
+// The library's returned strings are owned by the object and valid only until its next call,
+// so every one is copied into a Java string here, immediately.
+jstring copy_json(JNIEnv *env, const char *json) { return to_jstring(env, json); }
+
+template <typename T>
+T *from_handle(jlong handle) {
+    return reinterpret_cast<T *>(static_cast<intptr_t>(handle));
+}
+
+template <typename T>
+jlong to_handle(T *ptr) {
+    return static_cast<jlong>(reinterpret_cast<intptr_t>(ptr));
+}
+
+} // namespace
+
+extern "C" {
+
+JNIEXPORT jint JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_version(JNIEnv *, jobject) {
+    return static_cast<jint>(tinyasr_version());
+}
+
+JNIEXPORT jstring JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_lastError(JNIEnv *env, jobject) {
+    return to_jstring(env, g_last_error.c_str());
+}
+
+JNIEXPORT jlong JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_load(
+    JNIEnv *env, jobject, jstring asr_path, jstring vad_path) {
+    const char *asr = env->GetStringUTFChars(asr_path, nullptr);
+    const char *vad = env->GetStringUTFChars(vad_path, nullptr);
+    char err[512] = {};
+    tinyasr_models *models = tinyasr_load_file(asr, vad, err, sizeof(err));
+    env->ReleaseStringUTFChars(asr_path, asr);
+    env->ReleaseStringUTFChars(vad_path, vad);
+    if (models == nullptr) g_last_error = err[0] != '\0' ? err : "TinyASR load failed";
+    return to_handle(models);
+}
+
+JNIEXPORT void JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_free(JNIEnv *, jobject, jlong models) {
+    tinyasr_free(from_handle<tinyasr_models>(models));
+}
+
+JNIEXPORT void JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_setThreads(
+    JNIEnv *, jobject, jlong models, jint threads) {
+    tinyasr_set_threads(from_handle<tinyasr_models>(models),
+                        static_cast<uint32_t>(threads < 0 ? 0 : threads));
+}
+
+JNIEXPORT jlong JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_sessionNew(
+    JNIEnv *env, jobject, jlong models, jstring lang) {
+    const char *code = env->GetStringUTFChars(lang, nullptr);
+    char err[512] = {};
+    // beam 0 = the library default (4); streaming text itself is always greedy.
+    tinyasr_session *session = tinyasr_session_new(
+        from_handle<tinyasr_models>(models), code, nullptr, 0, 0, err, sizeof(err));
+    env->ReleaseStringUTFChars(lang, code);
+    if (session == nullptr) g_last_error = err[0] != '\0' ? err : "TinyASR session failed";
+    return to_handle(session);
+}
+
+JNIEXPORT jstring JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_sessionPush(
+    JNIEnv *env, jobject, jlong session, jfloatArray pcm) {
+    jsize count = env->GetArrayLength(pcm);
+    jfloat *samples = env->GetFloatArrayElements(pcm, nullptr);
+    const char *json = tinyasr_session_push(
+        from_handle<tinyasr_session>(session), samples, static_cast<size_t>(count));
+    jstring out = copy_json(env, json);
+    env->ReleaseFloatArrayElements(pcm, samples, JNI_ABORT);
+    return out;
+}
+
+JNIEXPORT jstring JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_sessionFinish(
+    JNIEnv *env, jobject, jlong session) {
+    return copy_json(env, tinyasr_session_finish(from_handle<tinyasr_session>(session)));
+}
+
+JNIEXPORT void JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_sessionFree(
+    JNIEnv *, jobject, jlong session) {
+    tinyasr_session_free(from_handle<tinyasr_session>(session));
+}
+
+JNIEXPORT jlong JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_fileNew(
+    JNIEnv *env, jobject, jlong models, jstring lang) {
+    const char *code = env->GetStringUTFChars(lang, nullptr);
+    char err[512] = {};
+    tinyasr_file *file = tinyasr_file_new(
+        from_handle<tinyasr_models>(models), code, 0, err, sizeof(err));
+    env->ReleaseStringUTFChars(lang, code);
+    if (file == nullptr) g_last_error = err[0] != '\0' ? err : "TinyASR file pass failed";
+    return to_handle(file);
+}
+
+JNIEXPORT void JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_filePush(
+    JNIEnv *env, jobject, jlong file, jfloatArray pcm) {
+    jsize count = env->GetArrayLength(pcm);
+    jfloat *samples = env->GetFloatArrayElements(pcm, nullptr);
+    tinyasr_file_push(from_handle<tinyasr_file>(file), samples, static_cast<size_t>(count));
+    env->ReleaseFloatArrayElements(pcm, samples, JNI_ABORT);
+}
+
+JNIEXPORT void JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_fileFinish(
+    JNIEnv *, jobject, jlong file) {
+    tinyasr_file_finish(from_handle<tinyasr_file>(file));
+}
+
+JNIEXPORT jstring JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_fileNext(
+    JNIEnv *env, jobject, jlong file) {
+    const char *json = tinyasr_file_next(from_handle<tinyasr_file>(file));
+    if (json == nullptr) return nullptr;
+    return copy_json(env, json);
+}
+
+JNIEXPORT void JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_fileFree(
+    JNIEnv *, jobject, jlong file) {
+    tinyasr_file_free(from_handle<tinyasr_file>(file));
+}
+
+} // extern "C"

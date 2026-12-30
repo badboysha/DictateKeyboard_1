@@ -4162,7 +4162,7 @@ private fun TourModelDownload() {
             Icon(imageVector = Icons.Filled.PhoneAndroid, contentDescription = null, tint = muted, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(10.dp))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = "Parakeet Ultra", style = MaterialTheme.typography.labelLarge, color = muted)
+                Text(text = "TinyASR", style = MaterialTheme.typography.labelLarge, color = muted)
                 Box(
                     modifier = Modifier
                         .size(width = 62.dp, height = 5.dp)

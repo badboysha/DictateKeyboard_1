@@ -22,9 +22,9 @@ class LocalModelActivationTest {
 
     private val local = ProviderRegistry.LOCAL.id
     private val openai = ProviderRegistry.OPENAI.id
-    private val batch = LocalModelCatalog.all.first { !it.isStreaming }.id
-    private val otherBatch = LocalModelCatalog.all.last { !it.isStreaming }.id
-    private val live = LocalModelCatalog.all.first { it.isStreaming }.id
+    private val batch = LocalModelCatalog.TINY_ASR_HINDI.id
+    private val otherBatch = LocalModelCatalog.TINY_ASR_ENGLISH.id
+    private val live = LocalModelCatalog.TINY_ASR_ENGLISH.id
 
     private fun accountsOf(vararg accounts: ProviderAccount) =
         ProviderAccounts(accounts.associateBy { it.providerId })
@@ -51,11 +51,11 @@ class LocalModelActivationTest {
     }
 
     @Test
-    fun `a live model goes into its own slot`() {
+    fun `one pack fills both slots`() {
         val change = assertNotNull(afterDownload(live))
         assertTrue(change.takesOver)
         assertEquals(live, change.accounts.getOrEmpty(local).realtimeModel)
-        assertEquals("", change.accounts.getOrEmpty(local).transcriptionModel)
+        assertEquals(live, change.accounts.getOrEmpty(local).transcriptionModel)
     }
 
     @Test
@@ -133,17 +133,14 @@ class LocalModelActivationTest {
     @Test
     fun `a blank pick counts as the default model when that is on disk`() {
         val default = ProviderRegistry.LOCAL.defaultTranscriptionModel!!
-        val other = LocalModelCatalog.all.first { !it.isStreaming && it.id != default }.id
+        val other = LocalModelCatalog.all.first { it.id != default }.id
         assertNull(afterDownload(other, accountsOf(), local, installed(default)))
     }
 
     @Test
-    fun `a one-shot and a live model stand side by side`() {
+    fun `a second pack does not split the slots`() {
         val liveOnly = accountsOf(ProviderAccount(providerId = local, realtimeModel = live))
-        val change = assertNotNull(afterDownload(batch, liveOnly, local, installed(live)))
-        assertFalse(change.takesOver)
-        assertEquals(batch, change.accounts.getOrEmpty(local).transcriptionModel)
-        assertEquals(live, change.accounts.getOrEmpty(local).realtimeModel)
+        assertNull(afterDownload(batch, liveOnly, local, installed(live)))
     }
 
     @Test

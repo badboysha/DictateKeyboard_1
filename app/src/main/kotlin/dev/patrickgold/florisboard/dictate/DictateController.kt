@@ -3319,8 +3319,9 @@ object DictateController {
                 LocalTranscriptionProvider.setIdleUnloadMillis(
                     prefs.dictate.localModelUnloadMinutes.get() * 60_000L,
                 )
-                // The model is language-specific, so the input-language pref is irrelevant here.
-                LocalRealtimeSession(localModelDir, callbacks)
+                // TinyASR is told exactly one language: the input-language pref when the pack
+                // speaks it, else the pack's primary (Hindi keeps inline English in Latin).
+                LocalRealtimeSession(localModelDir, callbacks, language = language)
             } else {
                 // Where the socket goes when it is not the vendor's default address: a custom endpoint's
                 // own base URL (#249), or the streaming host of the account's data-residency region

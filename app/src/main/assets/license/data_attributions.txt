@@ -56,74 +56,26 @@ Derived from the Leipzig Corpora Collection (Wortschatz), used under CC BY.
 ----------------------------------------------------------
 Downloaded on demand into <filesDir>/dictate-models/<model>/ ; no audio ever leaves the device.
 
-One-shot models — these transcribe after you stop speaking:
-
-  - Whisper (tiny/base/small, multilingual and English) — © OpenAI, MIT License.
-    https://github.com/openai/whisper
-  - Parakeet Ultra — a post-train of NVIDIA Parakeet TDT 0.6B v3 covering the same 25 European
-    languages, © moondream, licensed CC BY 4.0. https://huggingface.co/moondream/parakeet-ultra
-  - Fluid Speech Pro by FluidVoice — a post-train of Parakeet Ultra and NVIDIA Parakeet TDT 0.6B v3
-    covering the same 25 European languages, © FluidVoice, licensed CC BY 4.0.
-    https://huggingface.co/FluidVoice-Labs/fluid-speech-pro
-    Repacked from FluidVoice's ONNX build: weights unchanged, int8 compute switched on and the
-    external weight files inlined.
-  - Cohere Transcribe 2 Nano (English, German, French, Spanish, Italian, Portuguese, Dutch,
-    Japanese, Korean, Vietnamese) — © Cohere Labs, Apache-2.0.
-    https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano
-    ONNX conversion with 4-bit weights by whisperian (Apache-2.0),
-    https://huggingface.co/whisperian/cohere-transcribe-2.0-nano-onnx ; sherpa-onnx graph layout by
-    Sporer (Apache-2.0), https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int4 .
-    Repacked with the external weight files inlined, and the decoder's 4-bit weights copied into both
-    of its branches so that it loads on ARM64; weights unchanged.
-  - Parakeet TDT 0.6B v3 — © NVIDIA, licensed CC BY 4.0.
-    https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
-  - Parakeet TDT 110M (English) — © NVIDIA, licensed CC BY 4.0.
-    https://huggingface.co/nvidia/parakeet-tdt_ctc-110m
-  - Parakeet German (primeline) — a German-specialized fine-tune of NVIDIA Parakeet TDT 0.6B v3,
-    © primeline, licensed CC BY 4.0. https://huggingface.co/primeline/parakeet-primeline
-  - FastConformer German — © NVIDIA, licensed CC BY 4.0.
-    https://huggingface.co/nvidia/stt_de_fastconformer_hybrid_large_pc
-  - Canary 180M Flash — © NVIDIA, licensed CC BY 4.0.
-    https://huggingface.co/nvidia/canary-180m-flash
-  - GigaAM v2 and v3 Russian, GigaAM v4 Russian and English — © Salute Devices / GigaChat Team, MIT License.
-    https://github.com/salute-developers/GigaAM
-  - Dolphin base (40 Eastern languages: Hindi, Arabic, Persian, Thai, Vietnamese, Indonesian,
-    Bengali, Tamil, Urdu and more) — © DataoceanAI and Tsinghua University, Apache-2.0.
-    https://github.com/DataoceanAI/Dolphin
-    Redistributed unmodified; only the CTC branch is exported.
-  - SenseVoice Small (Chinese, Cantonese, English, Japanese, Korean) — © Alibaba Group,
-    licensed under the FunASR Model Open Source License Agreement v1.1, which permits use,
-    modification and sharing with attribution of the source, the author and the model name.
-    https://github.com/FunAudioLLM/SenseVoice
-    License text: https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE
-    Redistributed unmodified, under its own name.
-
-Streaming models — these transcribe live, while you are still speaking:
-
-  - Kroko ASR community models (German, English, Spanish, French, Italian, Dutch, Portuguese,
-    Swedish, Turkish, Hebrew) — © Banafo, licensed CC BY-SA.
-    https://huggingface.co/Banafo/Kroko-ASR
-    Redistributed unmodified. The ShareAlike term governs adaptations of the model itself; the
-    files shipped here are verbatim copies.
+  - TinyASR (Hindi/Marathi/Urdu and English/Russian/Ukrainian packs) — © Telegram Messenger,
+    Apache-2.0. https://huggingface.co/TelegramMessenger/TinyASR
+    Library: https://github.com/dkaraush/tinyasr (Apache-2.0). Models trained primarily on
+    YODAS v3 (ESPnet, CC BY 3.0). One pack transcribes both live, while you speak, and
+    one-shot, after you stop.
 
 4. Supporting on-device models
 -------------------------------
 
-  - Silero VAD — detects speech, used to segment long recordings and to skip silent ones.
+  - Silero VAD — detects speech for TinyASR and to skip silent recordings.
     © Silero Team, MIT License. https://github.com/snakers4/silero-vad
   - Smart Turn v3 — decides whether a spoken thought is finished, for long-form auto-split.
     © Pipecat AI, licensed BSD-2-Clause. https://github.com/pipecat-ai/smart-turn
 
-5. Model runtime and conversions
----------------------------------
+5. Model runtime
+----------------
 
-The ONNX (int8) exports of the models above, except where an entry names its own conversion, and the
-on-device inference runtime come from the sherpa-onnx / k2-fsa project, Apache-2.0.
-https://github.com/k2-fsa/sherpa-onnx
-Inference runs through ONNX Runtime, © Microsoft, MIT License. https://onnxruntime.ai
-
-All of the above permit redistribution; the files are mirrored on the project's own GitHub release
-for a stable, project-controlled source.
+Speech segmentation and Smart Turn run through sherpa-onnx / k2-fsa (Apache-2.0,
+https://github.com/k2-fsa/sherpa-onnx) and ONNX Runtime, © Microsoft, MIT License.
+https://onnxruntime.ai
 
 6. Emoji names and keywords (emoji search, emoji suggestions)
 -------------------------------------------------------------
