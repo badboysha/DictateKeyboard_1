@@ -23,7 +23,20 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Install Android NDK
-        run: sdkmanager --install "ndk;27.2.12479018"
+        run: sdkmanager --install "ndk;29.0.14206865" "cmake;4.1.2"
+
+      - name: Build Bergamot Android library
+        run: |
+          chmod +x tools/bergamot/build-android.sh
+          ./tools/bergamot/build-android.sh arm64-v8a
+
+      - name: Verify Bergamot library
+        run: |
+          if [ ! -f app/src/main/jniLibs/arm64-v8a/libdictate_bergamot.so ]; then
+            echo "ERROR: libdictate_bergamot.so was not generated."
+            exit 1
+          fi
+          echo "Bergamot library found."
 
       - name: Prepare Sherpa-ONNX
         run: |

@@ -397,6 +397,10 @@ val verifySherpaOnnxLibs by tasks.registering {
 
         projectDir.file(
             "src/main/jniLibs/$targetAbi/libtinyasr.a"
+        ).asFile,
+
+        projectDir.file(
+            "src/main/jniLibs/$targetAbi/libdictate_bergamot.so"
         ).asFile
     )
 
@@ -411,7 +415,8 @@ val verifySherpaOnnxLibs by tasks.registering {
                     missing.joinToString("\n") {
                         "  - ${it.path}"
                     } +
-                    "\n\nRun: tools/fetch-sherpa-onnx.sh and tools/build-tinyasr.sh $targetAbi"
+                    "\n\nRun: tools/fetch-sherpa-onnx.sh, tools/build-tinyasr.sh $targetAbi" +
+                    " and tools/bergamot/build-android.sh $targetAbi"
             )
         }
     }
