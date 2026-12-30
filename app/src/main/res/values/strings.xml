@@ -2504,6 +2504,11 @@
     <string name="dictate__languages_active_title" comment="Row/dialog title to pick the currently active transcription language">Active language</string>
     <string name="dictate__languages_follow_keyboard" comment="Switch title: the dictation language follows the keyboard language">Follow the keyboard language</string>
     <string name="dictate__languages_follow_keyboard_summary" comment="Switch summary. Only languages chosen under “Selected languages” are switched to. Must fit two lines">Switches dictation too, if the language is selected</string>
+    <string name="dictate__hindi_script_title" comment="Setting: which script a Hindi dictation is written in">Hindi dictation script</string>
+    <string name="dictate__hindi_script_summary" comment="Summary under the Hindi dictation script setting">How Hindi mixed with English is written</string>
+    <string name="dictate__hindi_script_devanagari" comment="Hindi script option: everything in Devanagari, with the example sentence">Devanagari — कल मीटिंग में जाना है</string>
+    <string name="dictate__hindi_script_mixed" comment="Hindi script option: Hindi in Devanagari, English words in Latin, with the example sentence">Mixed — कल meeting में जाना है</string>
+    <string name="dictate__hindi_script_roman" comment="Hindi script option: everything in Latin letters (Roman Hinglish), with the example sentence">Roman Hinglish — Kal meeting me jana hai</string>
 
     <!-- Dictate prompt selection (system & style prompt: none / predefined / custom) -->
     <string name="dictate__prompt_selection_none" comment="Prompt option: do not send any prompt">None</string>

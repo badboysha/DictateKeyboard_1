@@ -16,6 +16,7 @@ import android.util.Log
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceModel
 import dev.patrickgold.florisboard.dictate.DictateLanguages
+import dev.patrickgold.florisboard.dictate.HindiScriptConverter
 import dev.patrickgold.florisboard.dictate.TranscriptJoin
 import dev.patrickgold.florisboard.dictate.audio.AudioConvert
 import dev.patrickgold.florisboard.dictate.audio.AudioDecode
@@ -400,7 +401,8 @@ object ImportTranscriber {
         }
         // A silent piece can come back as the sample sentence, as on the keyboard (#77): it is nothing said.
         val echo = DictatePromptDefaults.looksLikeStylePromptEcho(text, transcriptionStyleBasePrompt(prefs, language))
-        return if (echo) "" else text
+        // A shared Hindi file lands in the same script a Hindi dictation would.
+        return if (echo) "" else HindiScriptConverter.convert(text, language, prefs.dictate.hindiScript.get())
     }
 
     /** How long [audio] plays, or 0 when it does not say. */

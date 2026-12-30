@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -41,6 +42,7 @@ import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.app.settings.search.settingsSearchAnchor
 import dev.patrickgold.florisboard.dictate.DictateController
 import dev.patrickgold.florisboard.dictate.DictateLanguages
+import dev.patrickgold.florisboard.dictate.HindiScript
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.subtypeManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
@@ -75,6 +77,8 @@ fun DictateLanguagesScreen() = FlorisScreen {
         val enabledLanguages = remember(selectedCodes) { DictateLanguages.all.filter { it.code in selectedCodes } }
         var showLanguagesPicker by remember { mutableStateOf(false) }
         var showActivePicker by remember { mutableStateOf(false) }
+        var showHindiScriptPicker by remember { mutableStateOf(false) }
+        val hindiScript by prefs.dictate.hindiScript.collectAsState()
 
         fun saveSelection(codes: Set<String>) {
             // Preserve catalog order and never allow an empty selection.
@@ -142,6 +146,17 @@ fun DictateLanguagesScreen() = FlorisScreen {
             },
         )
 
+        // Which script a Hindi dictation lands in. The three options carry their example in the
+        // label itself, because "Devanagari / Mixed / Roman" says less than one sentence does.
+        JetPrefListItem(
+            modifier = Modifier
+                .settingsSearchAnchor("dictate__hindi_script_title")
+                .clickable { showHindiScriptPicker = true },
+            icon = { Icon(Icons.Default.TextFields, contentDescription = null) },
+            text = stringRes(R.string.dictate__hindi_script_title),
+            secondaryText = stringRes(hindiScriptLabelRes(hindiScript)),
+        )
+
         if (showLanguagesPicker) {
             // Fixed for as long as the dialog is open: auto-detect and the user's own languages on top, so
             // what is on can be seen and taken off without scrolling, then everything else. A row never
@@ -202,6 +217,40 @@ fun DictateLanguagesScreen() = FlorisScreen {
                 }
             }
         }
+        if (showHindiScriptPicker) {
+            fun pick(script: HindiScript) {
+                scope.launch { prefs.dictate.hindiScript.set(script) }
+                showHindiScriptPicker = false
+            }
+            JetPrefAlertDialog(
+                scrollModifier = florisDialogScroll(),
+                title = stringRes(R.string.dictate__hindi_script_title),
+                dismissLabel = stringRes(android.R.string.cancel),
+                onDismiss = { showHindiScriptPicker = false },
+            ) {
+                Column {
+                    Text(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                        text = stringRes(R.string.dictate__hindi_script_summary),
+                        color = LocalContentColor.current.copy(alpha = 0.7f),
+                    )
+                    HindiScript.entries.forEach { script ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { pick(script) },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = script == hindiScript, onClick = { pick(script) })
+                            Text(
+                                text = stringRes(hindiScriptLabelRes(script)),
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -220,4 +269,11 @@ private fun LanguageCheckRow(label: String, checked: Boolean, onCheckedChange: (
         Checkbox(checked = checked, onCheckedChange = onCheckedChange)
         Text(text = label, modifier = Modifier.padding(start = 8.dp))
     }
+}
+
+/** The label (with its example sentence) for one [HindiScript] option. */
+private fun hindiScriptLabelRes(script: HindiScript): Int = when (script) {
+    HindiScript.DEVANAGARI -> R.string.dictate__hindi_script_devanagari
+    HindiScript.MIXED -> R.string.dictate__hindi_script_mixed
+    HindiScript.ROMAN -> R.string.dictate__hindi_script_roman
 }

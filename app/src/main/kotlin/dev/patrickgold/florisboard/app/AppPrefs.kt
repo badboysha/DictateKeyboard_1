@@ -27,6 +27,7 @@ import dev.patrickgold.florisboard.dictate.DictateFloatingButtonAppScope
 import dev.patrickgold.florisboard.dictate.DictateFloatingButtonDesign
 import dev.patrickgold.florisboard.dictate.DictateFloatingButtonShowWhen
 import dev.patrickgold.florisboard.dictate.DictateLongformMode
+import dev.patrickgold.florisboard.dictate.HindiScript
 import dev.patrickgold.florisboard.dictate.audio.AudioSpeedUp
 import dev.patrickgold.florisboard.dictate.audio.DictateAudioSource
 import dev.patrickgold.florisboard.dictate.provider.ProviderRegistry
@@ -926,6 +927,14 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         // one of inputLanguages (issue #431). Off by default: #347 settled that a layout says nothing
         // about the spoken language for most people, so this is for the ones for whom it does. Acts on
         // the switch only — never on opening the keyboard — so a language picked by hand stays picked.
+        // Which script a Hindi dictation is written in: Devanagari throughout, the recognizer's
+        // own mixed output (Hindi in Devanagari, inline English in Latin — the default, and what
+        // TinyASR's Hindi pack natively writes), or Roman Hinglish throughout. English dictation
+        // is never touched by it. See HindiScriptConverter.
+        val hindiScript = enum(
+            key = "dictate__hindi_script",
+            default = HindiScript.MIXED,
+        )
         val languageFollowsKeyboard = boolean(
             key = "dictate__language_follows_keyboard",
             default = false,

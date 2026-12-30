@@ -2705,7 +2705,9 @@ object DictateController {
                 val finalizeStartedNanos = SystemClock.elapsedRealtimeNanos()
                 finalizeAndCommit(
                     appContext,
-                    result.text,
+                    // Hindi lands in the script the user picked, whichever engine heard it —
+                    // TinyASR on the phone or a cloud provider. English is untouched.
+                    HindiScriptConverter.convert(result.text, pinnedLanguage, prefs.dictate.hindiScript.get()),
                     recordedSeconds,
                     live,
                     // The single call formats while it transcribes; the engine on the phone only transcribes.
@@ -3226,6 +3228,10 @@ object DictateController {
         // Read once for the session: a trigger word changed mid-dictation would judge its own first
         // words by one rule and the rest by another.
         val commandWord = commandTrigger()
+        // Read once for the session, like the command word: a script switched mid-dictation would
+        // write the first words one way and the rest another. Every partial and the final pass go
+        // through the same conversion in showLive, so the preview never flips script at the end.
+        val hindiScript = prefs.dictate.hindiScript.get()
         val closed = CompletableDeferred<Unit>()
         realtimeClosed = closed
         // Type the growing transcript live into the field, applying only the minimal diff each time (#128) —
@@ -3234,9 +3240,13 @@ object DictateController {
         // user is shown, so hiding it costs no speed and removes the word-by-word churn.
         suspend fun showLive(full: String) {
             if (realtimeCancelled) return   // a late callback must not re-add text after a cancel or a finalize
-            _interimText.value = full
+            // The command word is judged on the raw transcript below; what the field and the
+            // caption see is the chosen Hindi script. The stored transcript is the converted
+            // one too, so the final commit continues exactly what the preview showed.
+            val shown = HindiScriptConverter.convert(full, language, hindiScript)
+            _interimText.value = shown
             realtimeTranscript.setLength(0)
-            realtimeTranscript.append(full)
+            realtimeTranscript.append(shown)
             // The spoken command word (#139). Unlike batch, streaming can act on it while the user is
             // still talking — which is also why it has to: the words are being typed into the field as
             // they arrive, so the decision has to be made before the first of them lands there.
@@ -3276,7 +3286,7 @@ object DictateController {
             // it (#421). Waiting loses nothing: the next update brings the whole transcript again. A
             // selection from before the first word is the opposite — dictating over it is the point.
             if (realtimeShown.isNotEmpty() && outSink.selectedText().isNotEmpty()) return
-            writePreview(appContext, outSink, full)
+            writePreview(appContext, outSink, shown)
         }
         // Read once for the whole session rather than per piece, so a subtype switch mid-dictation cannot
         // leave one transcript joined by two different conventions.
@@ -3760,10 +3770,17 @@ object DictateController {
         fallbackEngine: HistoryEngine? = null,
     ) {
         val tightening = appContext.transcriptTighteningSymbols()
+        // Each segment lands in the chosen Hindi script, so the preview and the assembled
+        // dictation read one way throughout. English segments pass through untouched.
+        val scripted = HindiScriptConverter.convert(
+            text,
+            prefs.dictate.activeInputLanguage.get().takeIf { it != DictateLanguages.DETECT },
+            prefs.dictate.hindiScript.get(),
+        )
         val shouldFinish = segmentMutex.withLock {
             if (generation != segmentGeneration) return@withLock false
-            segmentResults[idx] = text
-            if (text.isNotBlank()) {
+            segmentResults[idx] = scripted
+            if (scripted.isNotBlank()) {
                 if (fallbackEngine != null) segmentFallbackEngine = fallbackEngine else segmentAnsweredAsConfigured = true
             }
             while (segmentResults.containsKey(segmentCommitIndex)) {
