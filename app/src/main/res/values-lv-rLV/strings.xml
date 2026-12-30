@@ -112,7 +112,7 @@
     <string name="quick_actions_editor__subheader_sticky_action">Lipīga darbība ({n})</string>
     <string name="quick_actions_editor__subheader_dynamic_actions">Dinamiskas darbības ({n})</string>
     <string name="quick_actions_editor__subheader_hidden_actions">Paslēptas darbības ({n})</string>
-    <string name="select_subtype_panel__header">Atlasīt apakšveidu</string>
+    <string name="select_subtype_panel__header">Atlasīt valodu</string>
     <!-- Incognito mode strings -->
     <string name="incognito_mode__toast_after_enabled">Slepenība tagad ir iespējota\n\n{app_name} neiegaumēs ievadītos vārdus, kamēr darbojas slepenība</string>
     <string name="incognito_mode__toast_after_disabled">Slepenība tagad ir atspējota pēc noklusējuma</string>
@@ -122,7 +122,22 @@
     <string name="settings__help" comment="General label for help buttons in Settings">Palīdzība</string>
     <string name="settings__default" comment="General string which is used when a preference has the default value set">Noklusējums</string>
     <string name="settings__system_default" comment="General string which is used when a preference has the system default value set">Sistēmas noklusējums</string>
-    <string name="settings__home__title" comment="Title of the Home screen">Laipni lūgts {app_name}</string>
+    <string name="settings__home__group_dictation">Diktēšana</string>
+    <string name="settings__home__group_keyboard">Jūsu tastatūra</string>
+    <string name="settings__home__group_tools">Rīki</string>
+    <string name="settings__home__group_app">Lietotne</string>
+    <string name="settings__home__dictate_summary">Pakalpojumi, valodas, ierakstīšana, pārformulēšana</string>
+    <string name="settings__home__theme_summary">Krāsas, gaišais un tumšais režīms</string>
+    <string name="settings__home__keyboard_summary">Izmērs, ciparu rinda, skaņas un vibrācija</string>
+    <string name="settings__home__smartbar_summary">Josla virs taustiņiem</string>
+    <string name="settings__home__typing_summary">Automātiskā labošana, ieteikumi, vārdnīcas</string>
+    <string name="settings__home__gestures_summary">Slīdošā rakstīšana un žesti</string>
+    <string name="settings__home__clipboard_summary">Vēsture, ieteikumi, tīrīšana</string>
+    <string name="settings__home__media_summary">Nesen lietotie, GIF meklēšana, uzlīmju mape</string>
+    <string name="settings__home__translation_summary">Valodas tulkošanai bezsaistē</string>
+    <string name="settings__home__addons_summary">Importēt motīvus un valodu pakotnes</string>
+    <string name="settings__home__other_summary">Lietotnes valoda, rezerves kopija, fiziskā tastatūra</string>
+    <string name="settings__home__help_summary">Ceļvedis ar attēliem, tiešsaistē</string>
     <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Dictate Keyboard is not enabled in the system">{app_name} nav iespējots sistēmas iestatījumos, tādēļ tā nebūs pieejama kā ievades avots atlasītājā. Klikšķināt šeit, lai atrisinātu to.</string>
     <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Dictate Keyboard is not selected as the default keyboard">{app_name} nav atlasīts kā noklusējuma ievades veids. Klikšķināt šeit, lai to novērstu.</string>
     <string name="dictate__settings_unreadable_card">Jūsu iestatījumus neizdevās nolasīt, tāpēc Dictate sāka darbu ar noklusējuma vērtībām. Pieskarieties šeit, lai tos atgūtu.</string>
@@ -148,14 +163,15 @@
     <string name="settings__search__keywords__floating_side_buttons">atsaukt atcelt pauze apturēt turpināt mikrofons austiņas bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Valodas un izkārtojumi</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">Attēlot valodu nosaukumu</string>
-    <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Attēlot tastatūras iezīmes apakšveida valodā</string>
-    <string name="settings__localization__group_subtypes__label" comment="Label of subtypes group">Apakšveidi</string>
-    <string name="settings__localization__subtype_add_title" comment="Title of subtype dialog when adding a new subtype">Pievienot apakšveidu</string>
+    <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Taustiņu uzraksti tastatūras valodā</string>
+    <string name="settings__localization__group_subtypes__label" comment="Label of subtypes group">Tastatūras valodas</string>
+    <string name="settings__localization__group_options__label">Citas iespējas</string>
+    <string name="settings__localization__subtype_add_title" comment="Title of subtype dialog when adding a new subtype">Pievienot valodu</string>
     <string name="settings__localization__language_pack_title" comment="Title of the language pack manager screen for managing installed and custom language packs">Pārvaldīt uzstādītās valodas</string>
     <string name="settings__localization__language_pack_summary" comment="Summary of preference item for adding a new language pack">Paplašinājumi, kas pievieno ievades metodi: ķīniešu piņjiņ un uz apveidu balstītās metodes.</string>
     <string name="settings__localization__subtype_download_title">Valodas dati</string>
     <string name="settings__localization__subtype_download_message">Pievienojot valodu {language_name}, tiks lejupielādēti {size} vārdu sarakstu un konteksta datu. Ieteikumiem un automātiskajai labošanai tie ir nepieciešami. Lejupielāde sākas uzreiz un var izmantot mobilos datus.</string>
-    <string name="settings__localization__subtype_edit_title" comment="Title of subtype dialog when editing an existing subtype">Labot apakšveidu</string>
+    <string name="settings__localization__subtype_edit_title" comment="Title of subtype dialog when editing an existing subtype">Labot valodu</string>
     <string name="settings__localization__subtype_locale" comment="Label for locale dropdown in subtype dialog">Galvenā valoda</string>
     <string name="settings__localization__subtype_popup_mapping" comment="Label for popup mapping dropdown in subtype screen">Uznirstošo lodziņu kartēšana</string>
     <string name="settings__localization__subtype_characters_layout" comment="Label for layout dropdown in subtype dialog">Rakstzīmju izkārtojums</string>
@@ -174,22 +190,22 @@
     <string name="settings__localization__subtype_search_locale_not_found" comment="Subtype search language not found">Nebija iespējams atrast valodu, kas atbilstu \"{search_term}\".</string>
     <string name="settings__localization__subtype_select_placeholder" comment="Subtype dialog select value placeholder (&amp;#8210; is a hyphen character)">&#8210; atlasīt &#8210;</string>
     <string name="settings__localization__subtype_summary" comment="Subtype summary">{characters_name} / {symbols_name} / {currency_set_name}</string>
-    <string name="settings__localization__suggested_subtype_presets" comment="Suggested presets title">Iteiktie apakšveidu priekšiestatījumi</string>
-    <string name="settings__localization__suggested_subtype_presets_none_found" comment="Suggested presets none found">Ieteiktie priekšiestatījumi nav pieejami. Jāizmanto zemāk esošā poga, lai skatītu visus apakšveidu priekšiestatījumus.</string>
-    <string name="settings__localization__subtype_presets" comment="Subtype presets dialog title">Apakšveidu priekšiestatījumi</string>
+    <string name="settings__localization__suggested_subtype_presets" comment="Suggested presets title">Ieteiktās valodas</string>
+    <string name="settings__localization__suggested_subtype_presets_none_found" comment="Suggested presets none found">Nav ieteikumu. Zemāk esošā poga parāda visas valodas.</string>
+    <string name="settings__localization__subtype_presets" comment="Subtype presets dialog title">Visas valodas</string>
     <string name="settings__localization__subtype_presets_view_all" comment="View all presets button">Rādīt visu</string>
-    <string name="settings__localization__subtype_no_subtypes_configured_warning" comment="Warning message that no subtype has been defined">Izskatās, ka nav iestatīts neviens apakšveids. Tādēļ tiks izmantots Angļu/QWERTY apakšveids!</string>
-    <string name="settings__localization__subtype_error_already_exists" comment="Error message shown in subtype dialog when a subtype to add already exists">Šis apakšveids jau pastāv!</string>
+    <string name="settings__localization__subtype_no_subtypes_configured_warning" comment="Warning message that no subtype has been defined">Jūs vēl neesat pievienojis nevienu valodu. Līdz tam jūs rakstāt angliski (QWERTY).</string>
+    <string name="settings__localization__subtype_error_already_exists" comment="Error message shown in subtype dialog when a subtype to add already exists">Šī valoda jau ir ar tādu pašu izkārtojumu.</string>
     <string name="settings__localization__subtype_error_fields_no_value" comment="Error message shown in subtype editor if at least one field is set to '- select -' (means no value specified)">Vismaz vienam laukam nav atlasīta vērtība. Lūgums norādīt vērtību laukam(iem).</string>
     <string name="settings__localization__subtype_error_layout_not_installed" comment="Error message shown in subtype list when a layout is not installed, where %s will be replaced by the layout ID">{layout_id} (nav uzstādīts)</string>
     <string name="settings__localization__subtype_missing_language_pack_title">Nepieciešama vārdnīca</string>
     <string name="settings__localization__subtype_missing_language_pack_message">Šai ievades metodei nepieciešama lejupielādējama tabula, lai rakstīto pārvērstu rakstzīmēs. Kamēr tā nav uzstādīta, taustiņi darbojas, bet nekas netiek pārvērsts.</string>
     <string name="settings__localization__subtype_language_pack_auto_title">Tabula lejupielādējas pati</string>
-    <string name="settings__localization__subtype_language_pack_auto_message">Šī ievades metode pārvērš rakstīto rakstzīmēs, izmantojot aptuveni 3 MB lielu tabulu. Tā tiek lejupielādēta vienreiz, tūlīt pēc šī apakštipa saglabāšanas.</string>
+    <string name="settings__localization__subtype_language_pack_auto_message">Šī ievades metode pārvērš rakstīto rakstzīmēs, izmantojot aptuveni 3 MB lielu tabulu. Tā tiek lejupielādēta vienreiz, tūlīt pēc saglabāšanas.</string>
     <string name="settings__localization__subtype_missing_language_pack_action">Lejupielādēt vārdnīcu</string>
     <string name="settings__localization__group_layouts__label" comment="Label of layouts group">Izkārtojumi</string>
     <string name="settings__localization__subtype_delete_confirmation_title" comment="Title of the subtype delete confirmation dialog">Izdzēšanas apstiprināšana</string>
-    <string name="settings__localization__subtype_delete_confirmation_warning" comment="Warning message in the confirmation dialog to confirm the user's intent to delete">Vai tiešām izdzēst šo apakšveidu?</string>
+    <string name="settings__localization__subtype_delete_confirmation_warning" comment="Warning message in the confirmation dialog to confirm the user's intent to delete">Vai noņemt šo tastatūras valodu?</string>
     <string name="settings__theme__title" comment="Title of the Theme screen">Izskats</string>
     <string name="pref__theme__high_contrast__label" comment="Label of the switch that turns on the measured high-contrast theme pair">Augsts kontrasts</string>
     <string name="pref__theme__high_contrast__summary" comment="Summary of the high-contrast switch. 7:1 is the WCAG AAA contrast ratio for body text; keep the ratio as digits.">Apmaloti taustiņi, katrs uzraksts mērīts 7:1. Iestata dienu un nakti.</string>
@@ -312,10 +328,12 @@
     <string name="snygg__rule_element__smartbar_candidate_clip_text">Viedjoslas ieteikumu starpliktuves vienuma teksts</string>
     <string name="snygg__rule_element__smartbar_candidate_clip_dismiss">Viedjoslas starpliktuves ieteikuma aizvēršanas poga</string>
     <string name="snygg__rule_element__smartbar_candidate_spacer">Viedjoslas ieteikumu atdalītājs</string>
-    <string name="snygg__rule_element__subtype_panel_list">Apakšveida paneļu saraksts</string>
-    <string name="snygg__rule_element__subtype_panel_list_item">Apakšveida paneļu saraksta vienums</string>
-    <string name="snygg__rule_element__subtype_panel_list_item_icon_leading">Apakšveida paneļu saraksta vienuma ikona (galvenā)</string>
-    <string name="snygg__rule_element__subtype_panel_list_item_text">Apakšveida paneļu saraksta vienuma teksts</string>
+    <string name="snygg__rule_element__subtype_panel">Valodas izvēle</string>
+    <string name="snygg__rule_element__subtype_panel_header">Valodas izvēle: galvene</string>
+    <string name="snygg__rule_element__subtype_panel_list">Valodas izvēle: saraksts</string>
+    <string name="snygg__rule_element__subtype_panel_list_item">Valodas izvēle: vienums</string>
+    <string name="snygg__rule_element__subtype_panel_list_item_icon_leading">Valodas izvēle: ikona pirms vienuma</string>
+    <string name="snygg__rule_element__subtype_panel_list_item_text">Valodas izvēle: vienuma teksts</string>
     <string name="snygg__rule_selector__pressed">Nospiests</string>
     <string name="snygg__rule_selector__focus">Fokusēts</string>
     <string name="snygg__rule_selector__disabled">Atspējots</string>
@@ -326,6 +344,7 @@
     <string name="snygg__property_name__content_scale">Satura mērogs</string>
     <string name="snygg__property_name__border_color">Apmales krāsa</string>
     <string name="snygg__property_name__border_style">Apmales veids</string>
+    <string name="snygg__property_name__background_glow">Fona mirdzums</string>
     <string name="snygg__property_name__background_sheen">Virsmas spīdums</string>
     <string name="snygg__property_name__border_sheen">Malas spīdums</string>
     <string name="snygg__property_name__border_width">Apmales platums</string>
@@ -379,13 +398,13 @@
     <string name="settings__input_feedback__title" comment="Title of Input Feedback screen">Skaņas un vibrācija</string>
     <string name="pref__input_feedback__group_audio__label" comment="Preference group title">Dzirdamā atgriezeniskā saite / Skaņas</string>
     <string name="pref__input_feedback__audio_enabled__label" comment="Preference title">Iespējot dzirdamo atgriezenisko saiti</string>
-    <string name="pref__input_feedback__audio_enabled__summary_disabled" comment="Preference summary">Nekad neatskaņot ievades notikumu skaņas neatkarīgi no tā, kādi ir sistēmas uzstādījumi</string>
+    <string name="pref__input_feedback__audio_enabled__summary_disabled" comment="Preference summary">Nekad neatskaņot skaņas, lai kādi būtu sistēmas iestatījumi</string>
     <string name="pref__input_feedback__audio_volume__label" comment="Preference title">Ievades notikumu skaņu skaļums</string>
     <string name="pref__input_feedback__audio_feat_key_press__label" comment="Preference title">Taustiņu nospiešanas skaņas</string>
     <string name="pref__input_feedback__audio_feat_key_long_press__label" comment="Preference title">Ilgas taustiņu nospiešanas skaņas</string>
     <string name="pref__input_feedback__audio_feat_key_repeated_action__label" comment="Preference title">Taustiņa atkārtošanās skaņas</string>
     <string name="pref__input_feedback__audio_feat_gesture_swipe__label" comment="Preference title">Pavilkšanas kustību skaņas</string>
-    <string name="pref__input_feedback__audio_feat_gesture_moving_swipe__label" comment="Preference title">Pavilkšanas pārvietošanās kustības skaņas</string>
+    <string name="pref__input_feedback__audio_feat_gesture_moving_swipe__label" comment="Preference title">Pārvietošanas žesta skaņas</string>
     <string name="pref__input_feedback__group_haptic__label" comment="Preference group title">Taustes efekti / Vibrācija</string>
     <string name="pref__input_feedback__haptic_enabled__label" comment="Preference title">Iespējot sajūtu atgriezenisko saiti</string>
     <string name="pref__input_feedback__haptic_enabled__summary_disabled" comment="Preference summary">Izslēgt vibrāciju neatkarīgi no sistēmas iestatījumiem</string>
@@ -405,6 +424,7 @@
     <string name="pref__input_feedback__any_feat_gesture_swipe__summary" comment="Preference summary">piemēram, valodas maiņa ar pavilkšanu, vilkšanas rakstīšana</string>
     <string name="pref__input_feedback__any_feat_gesture_moving_swipe__summary" comment="Preference summary">piemēram, rādītāja vadīšanas pavilkšana</string>
     <string name="settings__keyboard__title" comment="Title of Keyboard preferences screen">Tastatūra</string>
+    <string name="pref__keyboard__group_keys__label">Taustiņi</string>
     <string name="pref__keyboard__number_row__label" comment="Preference title">Ciparu rinda</string>
     <string name="pref__keyboard__number_row__summary" comment="Preference summary">Rādīt ciparu rindu virs rakstzīmju izkārtojuma</string>
     <string name="pref__keyboard__hinted_number_row_mode__label" comment="Preference title">Slēpta ciparu rinda</string>
@@ -445,7 +465,7 @@
     <string name="pref__keyboard__group_keypress__label" comment="Preference group title">Taustiņa piespiešana</string>
     <string name="pref__keyboard__popup_enabled__label" comment="Preference title">Uznirstošā lodziņa redzamība</string>
     <string name="pref__keyboard__popup_enabled__summary" comment="Preference summary">Rādīt uznirstošo lodziņu, kad tiek nospiests taustiņš</string>
-    <string name="pref__keyboard__merge_hint_popups_enabled__label" comment="Preference title">Uzsvara zīmes ietver zīmju uznirstošos lodziņus</string>
+    <string name="pref__keyboard__merge_hint_popups_enabled__label" comment="Preference title">Simboli uzsvara zīmju lodziņos</string>
     <string name="pref__keyboard__merge_hint_popups_enabled__summary" comment="Preference summary">Pievieno zīmju uznirstošos lodziņus noklusējuma izkārtojuma uzsvara zīmēm</string>
     <string name="pref__keyboard__long_press_delay__label" comment="Preference title">Ilgas taustiņa piespiešanas aizture</string>
     <string name="pref__keyboard__space_bar_switches_to_characters__label" comment="Preference title">Atstarpes taustiņš atgriežas pie burtiem</string>
@@ -464,8 +484,6 @@
     <string name="pref__smartbar__flip_toggles__summary" comment="Preference summary">Apvērš darbību rindas slēdžus</string>
     <string name="pref__smartbar__selection_metrics__label" comment="Preference title, keep short">Atlases skaitītājs</string>
     <string name="pref__smartbar__selection_metrics__summary" comment="Preference summary, keep short (one line)">Atlasītie vārdi un rakstzīmes</string>
-    <string name="pref__smartbar__shared_actions_auto_expand_collapse__label" comment="Preference title">Pašizpildoša izvēršanās/sakļaušanās</string>
-    <string name="pref__smartbar__shared_actions_auto_expand_collapse__summary" comment="Preference summary">Pašizpildoši izvērš/sakļauj kopīgo darbību rindu atbilstoši pašreizējam stāvoklim</string>
     <string name="pref__smartbar__extended_actions_placement__label" comment="Preference title">Darbību rindas novietojums</string>
     <string name="settings__smartbar__second_actions__title" comment="Title of the Smartbar second actions screen">Otrās darbības</string>
     <string name="settings__smartbar__second_actions__summary" comment="Preference summary">Turiet Smartbar pogu, lai izpildītu otro darbību</string>
@@ -508,16 +526,19 @@
     <string name="pref__spelling__use_udm_entries__label" comment="Label of Use user dictionary entries pref">Izmantot lietotāja vārdnīcas ierakstus</string>
     <string name="pref__spelling__use_udm_entries__summary" comment="Summary of Use user dictionary entries pref">Meklēt ierakstus lietotāja vārdnīcās</string>
     <string name="settings__dictionary__title" comment="Title of the User dictionaries screen">Lietotāja vārdnīcas</string>
-    <string name="pref__dictionary__enable_system_user_dictionary__label" comment="Preference title">Iespējot sistēmas lietotāja vārdnīcu</string>
-    <string name="pref__dictionary__enable_system_user_dictionary__summary" comment="Preference summary">Ieteikt vārdus, kas tiek glabāti sistēmas lietotāja vārdnīcā</string>
-    <string name="pref__dictionary__manage_system_user_dictionary__label" comment="Preference title">Pārvaldīt sistēmas lietotāja vārdnīcu</string>
-    <string name="pref__dictionary__manage_system_user_dictionary__summary" comment="Preference summary">Pievienot, skatīt un noņemt ierakstus sistēmas lietotāja vārdnīcā</string>
-    <string name="pref__dictionary__enable_internal_user_dictionary__label" comment="Preference title">Iespējot iekšējo lietotāja vārdnīcu</string>
-    <string name="pref__dictionary__enable_internal_user_dictionary__summary" comment="Preference summary">Ieteikt vārdus, kas tiek glabāti iekšējā lietotāja vārdnīcā</string>
-    <string name="pref__dictionary__manage_floris_user_dictionary__label" comment="Preference title">Pārvaldīt iekšējo lietotāja vārdnīcu</string>
-    <string name="pref__dictionary__manage_floris_user_dictionary__summary" comment="Preference summary">Pievienot, skatīt un noņemt ierakstus iekšējā lietotāja vārdnīcā</string>
-    <string name="settings__udm__title_floris" comment="Title of the User Dictionary Manager activity for internal">Iekšējā lietotāja vārdnīca</string>
-    <string name="settings__udm__title_system" comment="Title of the User Dictionary Manager activity for system">Sistēmas lietotāja vārdnīca</string>
+    <string name="settings__dictionary__summary">Jūsu un apgūtie vārdi</string>
+    <string name="settings__dictionary__group_dictate">Lietotnē Dictate</string>
+    <string name="settings__dictionary__group_android">Sistēmā Android</string>
+    <string name="pref__dictionary__enable_system_user_dictionary__label" comment="Preference title">Izmantot Android vārdnīcu</string>
+    <string name="pref__dictionary__enable_system_user_dictionary__summary" comment="Preference summary">Iesaka vārdus, ko izmanto arī citas tastatūras</string>
+    <string name="pref__dictionary__manage_system_user_dictionary__label" comment="Preference title">Labot Android vārdnīcu</string>
+    <string name="pref__dictionary__manage_system_user_dictionary__summary" comment="Preference summary">Skatīt, pievienot un noņemt vārdus</string>
+    <string name="pref__dictionary__enable_internal_user_dictionary__label" comment="Preference title">Izmantot Dictate vārdnīcu</string>
+    <string name="pref__dictionary__enable_internal_user_dictionary__summary" comment="Preference summary">Iesaka jūsu pievienotos vārdus</string>
+    <string name="pref__dictionary__manage_floris_user_dictionary__label" comment="Preference title">Labot Dictate vārdnīcu</string>
+    <string name="pref__dictionary__manage_floris_user_dictionary__summary" comment="Preference summary">Skatīt, pievienot un noņemt vārdus</string>
+    <string name="settings__udm__title_floris" comment="Title of the User Dictionary Manager activity for internal">Dictate vārdnīca</string>
+    <string name="settings__udm__title_system" comment="Title of the User Dictionary Manager activity for system">Android vārdnīca</string>
     <string name="settings__udm__no_words_in_dictionary" comment="String to show if no words are present in the dictionary">Šī lietotāja vārdnīca nesatur nevienu vārdu.</string>
     <string name="settings__udm__word_summary_freq" comment="Summary label for a word entry. The decimal placeholder inserts the frequency for the word it summarizes.">Biežums: {freq}</string>
     <string name="settings__udm__word_summary_freq_shortcut" comment="Summary label for a word entry. The first placeholder inserts the frequency for the word it summarizes, the second placeholder the shortcut defined.">Biežums: {freq} | Saīsne: {shortcut}</string>
@@ -553,7 +574,7 @@
     <string name="pref__glide__show_trail__summary" comment="Preference summary">Izzudīs pēc katra vārda</string>
     <string name="pref__glide_trail_fade_duration">Slīdēšanas pēdu izzušanas laiks</string>
     <string name="pref__glide_preview_refresh_delay">Priekšskatīt atsvaidzināšanas aizkavi</string>
-    <string name="pref__glide__show_preview">Rādīt priekšskatījumu slīdošās rakstīšanas laikā</string>
+    <string name="pref__glide__show_preview">Priekšskatījums slīdošajā rakstīšanā</string>
     <string name="pref__glide__show_preview__summary">Slīdēšanas laikā rādīt labāko vārdu ieteikumu joslā</string>
     <string name="pref__glide__immediate_backspace_deletes_word__label">Vienmēr izdzēst vārdu</string>
     <string name="pref__glide__immediate_backspace_deletes_word__summary">Dzēšanas taustiņa nospiešana uzreiz pēc slidināšanas izdzēš visu vārdu</string>
@@ -590,7 +611,6 @@
     <string name="pref__other__clear_cache__summary">Pagaidu faili: {size}</string>
     <string name="pref__other__clear_cache__confirm">Notīrīt</string>
     <string name="pref__other__clear_cache__message">Dzēš pagaidu failus, kurus lietotne var izveidot no jauna: kopīgotu failu, kas tiek transkribēts, lejupielādētus GIF un uzlīmes, atkodētus attēlus. Diktēšanas vēsture, ieraksti, iestatījumi un vārdnīcas netiek aiztiktas. Šobrīd notiekošs ieraksts vai transkripcija var tikt pārtraukta.</string>
-    <string name="pref__other__show_app_icon__summary_atleast_q" comment="Summary of Show app icon preference in Other for Android 10+">Vienmēr iespējots Android 10+ sistēmas ierobežojumu dēļ</string>
     <!-- About UI strings -->
     <string name="about__title" comment="Title of About activity">Par</string>
     <string name="about__app_icon_content_description" comment="Content description of app icon in About">{app_name} lietotnes ikona</string>
@@ -616,23 +636,68 @@
     <string name="about__third_party_licenses__title" comment="Preference title">Trešo pušu licences</string>
     <string name="about__third_party_licenses__summary" comment="Preference summary">Šajā lietotnē iekļauto trešo pušu bibliotēku licences</string>
     <!-- Setup UI strings -->
-    <string name="setup__title" comment="Title of Setup">Sveiciens!</string>
-    <string name="setup__intro_message" comment="Short intro message welcoming new users">Paldies par {app_name} izmantošanu! Ātrā uzstādīšana virza caur nepieciešamajiem soļiem, lai ierīcē izmantotu {app_name}.</string>
+    <string name="setup__choose__text">Visi veidi darbojas jebkurā lietotnē, un jūs varat mainīt jebkurā laikā.</string>
+    <string name="setup__choose__phone_body">Bez maksas un bez konta, un jūsu balss paliek tālrunī. Tekstu pārformulēšana darbojas tikai tiešsaistē. Vienreizēja lejupielāde: {model}</string>
+    <string name="setup__choose__phone_weak">{language}: šeit tiešsaistes pakalpojumi ir ievērojami precīzāki.</string>
+    <string name="setup__choose__cloud_body">Tiešsaistē, bez konta un bez atslēgas. Diktēšanas minūtes pērkat caur Google Play, un tās nekad nezaudē derīgumu. Mazliet dārgāk nekā tieši pie pakalpojuma sniedzēja.</string>
+    <string name="setup__choose__own_body">Tiešsaistē, ar Groq, OpenAI, Google vai citu atslēgu. Maksājat tieši pakalpojuma sniedzējam, un Groq ir bez maksas līdz dienas limitam. Aizņem apmēram divas minūtes.</string>
+    <string name="setup__try__other_way_btn">Izvēlēties citu veidu</string>
+    <string name="setup__local__language">Runas valoda</string>
+    <string name="setup__welcome__title">Runājiet, nevis rakstiet</string>
+    <string name="setup__welcome__text">Dictate pārvērš jūsu balsi tekstā jebkurā lietotnē: pašā tālrunī bez interneta vai ar tiešsaistes pakalpojumu. To izvēlēsieties pēc brīža.</string>
+    <string name="setup__welcome__btn">Sākt</string>
+    <string name="setup__welcome__mic_blocked">Android vairs nejautā par mikrofonu. Lietotnes iestatījumos pieskarieties “Atļaujas” un atļaujiet to tur.</string>
+    <string name="setup__welcome__without_mic_btn">Turpināt bez mikrofona</string>
+    <string name="setup__try__title">Izmēģiniet</string>
+    <string name="setup__try__downloading_text">Runas modelis jau tiek lejupielādēts. Pēc tam varēsiet nodiktēt pirmo teikumu.</string>
+    <string name="setup__try__meanwhile_btn">Tikmēr iestatīt tastatūru</string>
+    <string name="setup__try__costs_data">Šis savienojums var tērēt jūsu datu apjomu.</string>
+    <string name="setup__try__offline">Nav interneta savienojuma. Tas vajadzīgs tikai vienreiz lejupielādei, nevis diktēšanai.</string>
+    <string name="setup__try__no_space">Nepietiek brīvas vietas: modelim vajag {size}.</string>
+    <string name="setup__try__other_model_btn">Cita valoda vai cits modelis</string>
+    <string name="setup__try__say_text">Pieskarieties mikrofonam un nolasiet to skaļi vai sakiet, ko vēlaties:</string>
+    <string name="setup__try__sample">Sveiki! Šis ir mans pirmais teksts bez rakstīšanas.</string>
+    <string name="setup__try__listening">Klausos. Kad esat pabeidzis, pieskarieties vēlreiz.</string>
+    <string name="setup__try__nothing_heard">Nekas nebija dzirdams. Mēģiniet vēlreiz:</string>
+    <string name="setup__try__failed">Neizdevās. Mēģiniet vēlreiz:</string>
+    <string name="setup__try__success_text">Jūsu pirmais diktāts!</string>
+    <string name="setup__try__continue_btn">Turpināt</string>
+    <string name="setup__try__again_btn">Vēlreiz</string>
+    <string name="setup__try__skip_btn">Izlaist</string>
+    <string name="setup__enable_ime__text">Sarakstā, kas atvērsies, ieslēdziet “{keyboard}”. “{voice_input}” var palikt izslēgts. Pēc tam Android parāda brīdinājumu, tāpat kā katrai tastatūrai.</string>
+    <string name="setup__enable_ime__only_button_btn">Paturēt manu tastatūru, izmantot tikai peldošo pogu</string>
+    <string name="setup__online__intro">Šajos variantos ieraksts tiek nosūtīts pakalpojumam internetā. Tie bieži ir precīzāki nekā modelis tālrunī, un lielākā daļa prot arī pārfrāzēt jūsu tekstus.</string>
+    <string name="setup__finish__almost_title">Gandrīz gatavs</string>
+    <string name="setup__finish__try_text">Izmēģiniet tepat: pieskarieties laukam un tad mikrofonam uz tastatūras.</string>
+    <string name="setup__finish__field_hint">Nodiktējiet vai uzrakstiet kaut ko</string>
+    <string name="setup__finish__downloading_text">Runas modelis vēl tiek lejupielādēts. Dictate jau var lietot, un diktēšana darbosies, tiklīdz modelis būs klāt.</string>
+    <string name="setup__finish__missing_text">Dictate vēl nav runas atpazīšanas, tāpēc mikrofons neko nevar uzrakstīt.</string>
+    <string name="setup__finish__missing_btn">Iestatīt runas atpazīšanu</string>
+    <string name="setup__finish__notifications_note">Pēc tam Android jautās par paziņojumiem. Dictate tādu rāda, kamēr lejupielādē modeli un kamēr peldošā poga ieraksta.</string>
+    <string name="setup__finish__options_title">Vēl iespējas, ja vēlaties</string>
+    <string name="setup__finish__model_title">Precīzāks runas modelis</string>
+    <string name="setup__finish__model_body">Arī tālrunī un bez pastāvīgām izmaksām, taču lejupielāde ir lielāka: {model}</string>
+    <string name="setup__finish__online_title">Runas atpazīšana tiešsaistē</string>
+    <string name="setup__finish__online_body">Bieži precīzāka un var pārfrāzēt jūsu tekstus. Maksā naudu, vai arī ir dienas limits.</string>
+    <string name="rewording_setup__title">Iestatīt pārformulēšanu</string>
+    <string name="rewording_setup__intro">MI izlabo, iztulko vai pārformulē jūsu tekstu, kad pieskaraties uzvednei. Tam vajadzīgs tiešsaistes pakalpojums.</string>
+    <string name="rewording_setup__dictation_stays">Diktēšana paliek jūsu tālrunī. Tiek nosūtīts tikai teksts, ko pārformulējat.</string>
+    <string name="rewording_setup__cloud_body">Bez konta un bez atslēgas. Kredītu pērkat caur Google Play, un tas nekad nezaudē derīgumu. Mazliet dārgāk nekā tieši pie pakalpojuma sniedzēja.</string>
+    <string name="rewording_setup__server_body">MI modelis, ko uzturat pats, piemēram, ar Ollama, vai jebkurš ar OpenAI saderīgs galapunkts.</string>
+    <string name="rewording_setup__recommended">Mēs iesakām <b>Groq</b> — tas ir ātrs un līdz dienas limitam bez maksas.</string>
+    <string name="rewording_setup__hide_text">Nav vajadzīgs? Jebkurā laikā varat to atkal ieslēgt iestatījumos, sadaļā “Pārformulēšana (MI)”.</string>
+    <string name="rewording_setup__hide_btn">Paslēpt pārformulēšanu</string>
+    <string name="rewording_setup__ready_title">Pārformulēšana ir gatava</string>
+    <string name="rewording_setup__ready_text">Uzrakstiet kaut ko un pēc tam pieskarieties uzvednei uz tastatūras.</string>
     <string name="setup__footer__privacy_policy" comment="Privacy policy label for URL">Privātuma nosacījumi</string>
     <string name="setup__footer__repository" comment="Repository label for URL">Glabātava</string>
     <string name="setup__enable_ime__title">Iespējot {app_name}</string>
-    <string name="setup__enable_ime__description">Android ir nepieciešams pirms katras pielāgotās tastatūras izmantošanas to iespējot. Lai to izdarītu, jāatver sistēmas iestatījumi <i>Valoda un ievade</i> un tur jāiespējo \"{app_name}\".</string>
     <string name="setup__enable_ime__open_settings_btn">Atvērt sistēmas iestatījumus</string>
     <string name="setup__select_ime__title">Atlasīt {app_name}</string>
     <string name="setup__select_ime__description">{app_name} tagad ir iespējots. Lai to izmantotu, jāpārslēdzas uz {app_name}, atlasot to ievades izvēles logā.</string>
     <string name="setup__select_ime__switch_keyboard_btn">Pārslēgt tastatūru</string>
-    <string name="setup__grant_notification_permission__title">Atļaut paziņojumus</string>
-    <string name="setup__grant_notification_permission__description">Sākot ar Android 13, lietotnēm ir jāprasa atļauja, pirms tās rāda paziņojumus. Dictate Keyboard rāda paziņojumu, kamēr peldošā poga ieraksta, kamēr tiek lejupielādēts runas modelis un kamēr jūsu pulkstenis diktē caur tālruni, un avārijas gadījumā atver avārijas ziņojumu. To var jebkurā laikā mainīt sistēmas iestatījumos.</string>
-    <string name="setup__grant_notification_permission__btn">Piešķirt atļauju</string>
-    <string name="setup__finish_up__title">Pabeigt</string>
-    <string name="setup__finish_up__description_p1">{app_name} tagad ir iespējots un ir gatavs pielāgojumiem.</string>
-    <string name="setup__finish_up__description_p2">Ja tiek pamanītas kādas nepilnības, kļūdas, avārijas vai ir vēlme kaut ko ieteikt, apskati projekta glabātavu, kuras saite ir sadaļā \"Par\"!</string>
-    <string name="setup__finish_up__finish_btn">Sākt pielāgošanu</string>
+    <string name="setup__finish_up__title">Viss ir gatavs!</string>
+    <string name="setup__finish_up__finish_btn">Sākt lietot Dictate</string>
     <!-- Physical keyboard -->
     <string name="physical_keyboard__title">Fiziska tastatūra</string>
     <string name="physical_keyboard__system_settings__title">Fiziskās tastatūras iestatījumi</string>
@@ -650,10 +715,10 @@
     <string name="backup_and_restore__back_up__files">Atlasīt, kam veidot rezerves kopiju</string>
     <string name="backup_and_restore__back_up__files_jetpref_datastore">Uzstādījumi</string>
     <string name="backup_and_restore__back_up__files_provider_credentials">API atslēgas un paroles</string>
-    <string name="backup_and_restore__back_up__credentials_warning">Šis arhīvs satur tavas API atslēgas un paroles atklātā tekstā, kā arī tavu Dictate Cloud kredītu — ikviens, kas to saņem, var diktēt uz tava rēķina. Nenodod to tālāk, un, ja jau esi nodevis, nomaini atslēgu pie sava pakalpojuma sniedzēja. Viss pārējais, kas atzīmēts zemāk, ceļo kopā ar to, tostarp transkripcijas vēsture un starpliktuve.</string>
-    <string name="backup_and_restore__back_up__credentials_excluded_note">Šajā arhīvā nav ne API atslēgu, ne paroļu, ne Dictate Cloud kredīta, tāpēc to var nodot tālāk, taču tavas tas arī neatjaunos. Viss pārējais, kas atzīmēts zemāk, tajā joprojām ir, tostarp transkripcijas vēsture un starpliktuve.</string>
-    <string name="backup_and_restore__back_up__personal_content_note">Šajā arhīvā nav API atslēgu un paroļu, bet ir viss, kas atzīmēts zemāk: transkripcijas vēsture kopā ar saglabātajiem ierakstiem, starpliktuve, tavi uzvedņi un vārdi, ko tastatūra no tevis iemācījusies.</string>
-    <string name="backup_and_restore__back_up__encrypted_note">Šis arhīvs ir šifrēts ar tavu paroli, un visu, kas atzīmēts zemāk, var atjaunot tikai ar to. Ja aizmirsīsi paroli, neviens nevarēs atjaunot šo dublējumu – pat ne tu.</string>
+    <string name="backup_and_restore__back_up__credentials_warning">Šis arhīvs satur jūsu API atslēgas, paroles un Dictate Cloud kredītu atklātā tekstā. Ikviens, kas to saņem, var diktēt uz jūsu rēķina. Nenododiet to tālāk.</string>
+    <string name="backup_and_restore__back_up__credentials_excluded_note">Šis arhīvs nesatur API atslēgas, paroles un Dictate Cloud kredītu, bet satur visu, kas atzīmēts zemāk.</string>
+    <string name="backup_and_restore__back_up__personal_content_note">Šis arhīvs nesatur API atslēgas un paroles, bet satur personisku saturu: visu, kas atzīmēts zemāk.</string>
+    <string name="backup_and_restore__back_up__encrypted_note">Šis arhīvs ir šifrēts ar jūsu paroli. Ja to aizmirsīsiet, rezerves kopiju nevarēs atjaunot neviens, arī jūs ne.</string>
     <string name="backup_and_restore__back_up__password">Aizsardzība ar paroli</string>
     <string name="backup_and_restore__back_up__password_enabled">Šifrēt ar paroli</string>
     <string name="backup_and_restore__back_up__password_too_short">Vismaz {count} rakstzīmes</string>
@@ -739,6 +804,8 @@
     <string name="pref__clipboard__sync_from_system_clipboard__label">Sinhronizēt no sistēmas starpliktuves</string>
     <string name="pref__clipboard__sync_to_system_clipboard__label">Sinhronizēt uz sistēmas starpliktuvi</string>
     <string name="pref__clipboard__group_clipboard_suggestion__label">Starpliktuves ieteikumi</string>
+    <string name="pref__clipboard__group_copy_paste__label">Kopēšana un ielīmēšana</string>
+    <string name="pref__clipboard__group_internal__label">Dictate starpliktuve</string>
     <string name="pref__clipboard__suggestion_enabled__label" comment="Preference title">Starpliktuves satura ieteikumi</string>
     <string name="pref__clipboard__trim_on_copy__label" comment="Preference title, keep short">Apgriezt kopējot</string>
     <string name="pref__clipboard__trim_on_copy__summary" comment="Preference summary, keep short (one line)">Noņem atstarpes un rindu pārtraukumus galos</string>
@@ -757,7 +824,7 @@
     <string name="pref__clipboard__limit_history_size__label">Ierobežot vēstures lielumu</string>
     <string name="pref__clipboard__max_history_size__label">Lielākais pieļaujamais vēstures lielums</string>
     <string name="pref__clipboard__history_hide_on_paste__label">Paslēpt vēsturi pēc ielīmēšanas</string>
-    <string name="pref__clipboard__history_hide_on_next_text_field__label">Paslēpt vēsturi pēc pāriešanas uz nākamo teksta lauku</string>
+    <string name="pref__clipboard__history_hide_on_next_text_field__label">Paslēpt vēsturi, mainot teksta lauku</string>
     <string name="pref__clipboard__clear_primary_clip_affects_history_if_unpinned__label">Vienuma notīrīšana ietekmē vēsturi</string>
     <string name="pref__clipboard__clear_primary_clip_affects_history_if_unpinned__summary">Galvenā vienuma notīrīšana noņem to arī no vēstures, ja tas nav piesprausts</string>
     <string name="send_to_clipboard__unknown_error">Radusies nezināma kļūda. Lūgums vēlāk mēģināt vēlreiz.</string>
@@ -892,6 +959,7 @@
     <string name="ext__check_updates__title">Pārbaudīt atjauninājumus</string>
     <!-- Action strings -->
     <string name="action__add">Pievienot</string>
+    <string name="action__done">Gatavs</string>
     <string name="action__apply">Pielietot</string>
     <string name="action__back_up">Veikt rezerves kopēšanu</string>
     <string name="action__cancel">Atcelt</string>
@@ -1059,7 +1127,7 @@
     <string name="enum__space_bar_mode__current_language" comment="Enum value label">Pašreizējā valoda</string>
     <string name="enum__space_bar_mode__space_bar_key" comment="Enum value label">␣</string>
     <string name="enum__spelling_language_mode__use_system_languages" comment="Enum value label">Izmantot sistēmas valodas</string>
-    <string name="enum__spelling_language_mode__use_keyboard_subtypes" comment="Enum value label">Izmantot tastatūras apakšveidus</string>
+    <string name="enum__spelling_language_mode__use_keyboard_subtypes" comment="Enum value label">Izmantot tastatūras valodas</string>
     <string name="enum__swipe_action__no_action" comment="Enum value label">Nav darbības</string>
     <string name="enum__swipe_action__cycle_to_previous_keyboard_mode" comment="Enum value label">Pārslēgties uz iepriekšējo tastatūras veidu</string>
     <string name="enum__swipe_action__cycle_to_next_keyboard_mode" comment="Enum value label">Pārslēgties uz nākamo tastatūras veidu</string>
@@ -1086,8 +1154,8 @@
     <string name="enum__swipe_action__select_words_precisely" comment="Enum value label">Rūpīgi atlasīt vārdus</string>
     <string name="enum__swipe_action__show_input_method_picker" comment="Enum value label">Rādīt ievades veida atlasītāju</string>
     <string name="enum__swipe_action__switch_to_prev_keyboard" comment="Enum value label">Pārslēgties uz iepriekšējo tastatūru</string>
-    <string name="enum__swipe_action__switch_to_prev_subtype" comment="Enum value label">Pārslēgties uz iepriekšējo apakšveidu</string>
-    <string name="enum__swipe_action__switch_to_next_subtype" comment="Enum value label">Pārslēgties uz nākamo apakšveidu</string>
+    <string name="enum__swipe_action__switch_to_prev_subtype" comment="Enum value label">Pārslēgties uz iepriekšējo valodu</string>
+    <string name="enum__swipe_action__switch_to_next_subtype" comment="Enum value label">Pārslēgties uz nākamo valodu</string>
     <string name="enum__swipe_action__toggle_smartbar_visibility" comment="Enum value label">Pārslēgt viedjoslas redzamību</string>
     <string name="enum__theme_mode__always_day" comment="Enum value label">Vienmēr diena</string>
     <string name="enum__theme_mode__always_night" comment="Enum value label">Vienmēr nakts</string>
@@ -1155,15 +1223,7 @@
     <string name="about__feedback__email">contact@devemperor.net</string>
     <string name="about__feedback__subject">Dictate Feedback</string>
     <string name="setup__provider__title">Izvēlieties, kā Dictate atšifrē runu</string>
-    <string name="setup__provider__choose_intro">Dictate pārvērš jūsu runu tekstā ar MI pakalpojuma palīdzību. Vairumam cilvēku noder kāds no abiem augšējiem veidiem — un, ja nevēlaties izmantot nevienu mākoņpakalpojumu, zemāk ir vēl divi.</string>
-    <string name="setup__provider__choice_cloud_title">Pirkt kredītu lietotnē</string>
-    <string name="setup__provider__choice_cloud_body">Dictate Cloud: nekur nav vajadzīgs konts, nav vajadzīga API atslēga. Diktēšanas minūtes pērkat caur Google Play, un tās nekad nezaudē derīgumu. Ērtais ceļš — un mazliet dārgāks nekā doties tieši pie pakalpojuma sniedzēja.</string>
-    <string name="setup__provider__choice_cloud_btn">Rādīt kredīta paketes</string>
     <string name="setup__provider__choice_own_title">Izmantot savu MI pakalpojuma sniedzēju</string>
-    <string name="setup__provider__choice_own_body">Izveidojiet atslēgu pie sev tīkama pakalpojuma sniedzēja — Groq ir bez maksas ierobežotam diktātu skaitam dienā. Jūs paturat savu kontu un maksājat tieši sniedzējam pēc viņa cenām. Aizņem apmēram divas minūtes.</string>
-    <string name="setup__provider__choice_own_btn">Iestatīt savu atslēgu</string>
-    <string name="setup__provider__back_to_choice">Atpakaļ pie visām iespējām</string>
-    <string name="setup__provider__more_ways">Labāk pavisam bez mākoņpakalpojuma?</string>
     <string name="setup__provider__choice_local_title">Jūsu ierīcē, bezsaistē</string>
     <string name="setup__provider__choice_local_body">Vienreiz lejupielādējiet runas modeli. Bez konta, bez izmaksām, un neviens ieraksts nepamet tālruni.</string>
     <string name="setup__provider__choice_server_title">Savs serveris</string>
@@ -1174,7 +1234,6 @@
     <string name="setup__provider__local_download_btn">Lejupielādēt modeli</string>
     <string name="setup__provider__local_use_btn">Izmantot šo modeli</string>
     <string name="setup__provider__local_all_models">Rādīt visus modeļus</string>
-    <string name="setup__provider__intro">Dictate pārvērš jūsu runu tekstā ar tiešsaistes MI pakalpojuma palīdzību. Lai to izmantotu, jums ir vajadzīga sava personīgā atslēga šādam pakalpojumam.</string>
     <string name="setup__provider__what_is_key">API atslēga ir kā personīga parole, kas ļauj Dictate izmantot pakalpojumu jūsu vietā. Tās izveide ir bezmaksas un aizņem aptuveni divas minūtes.</string>
     <string name="setup__provider__recommended">Mēs iesakām <b>Groq</b> — tas ir ātrs un bez maksas ierobežotam diktātu skaitam dienā.</string>
     <string name="setup__provider__steps_groq">1. Pieskarieties zemāk esošajai pogai, lai atvērtu Groq.\n2. Pierakstieties ar Google vai savu e-pasta adresi.\n3. Pieskarieties “Create API Key”, piešķiriet jebkādu nosaukumu un apstipriniet.\n4. Nokopējiet atslēgu (tā sākas ar “gsk_”).\n5. Atgriezieties šeit un zemāk pieskarieties “Ielīmēt API atslēgu”.</string>
@@ -1189,7 +1248,6 @@
     <string name="setup__provider__skip_btn">Iestatīt vēlāk</string>
     <string name="setup__provider__other_provider">Izmantot citu MI pakalpojuma sniedzēju</string>
     <string name="setup__provider__other_provider_hint">Pieredzējušiem lietotājiem: izvēlieties citu pakalpojumu Groq vietā. Jums būs vajadzīga API atslēga no šī pakalpojuma sniedzēja.</string>
-    <string name="setup__finish_up__add_key_hint">Padoms: jūs vēl neesat pievienojis MI atslēgu. Pievienojiet to jebkurā laikā sadaļā Iestatījumi → Dictate → MI pakalpojumu sniedzēji, lai sāktu diktēt.</string>
     <string name="crash_dialog__bug_report_template">Avārijas ziņojums</string>
     <string name="enum__swipe_action__toggle_compact_layout">Pārslēgt kompakto izkārtojumu</string>
     <string name="unit__hours__symbol">{v} st.</string>
@@ -1208,6 +1266,7 @@
     <string name="dictate__floating_button_title">Peldošā poga</string>
     <string name="dictate__floating_button_enable_title">Peldošā diktēšanas poga</string>
     <string name="dictate__floating_button_enable_summary">Rādīt peldošu pogu, lai diktētu jebkurā lietotnē, pat ja ir aktīva cita tastatūra.</string>
+    <string name="dictate__floating_button_off_hint">Ieslēdziet to, lai izvēlētos, kad tā parādās un kā izskatās.</string>
     <string name="dictate__floating_button_permission_group">Iestatīšana</string>
     <string name="dictate__floating_button_service_title">Pieejamības pakalpojums</string>
     <string name="dictate__floating_button_service_enabled">Iespējots · pieskarieties, lai atvērtu sistēmas iestatījumus</string>
@@ -1273,17 +1332,24 @@
     <string name="dictate__longform_incomplete">Daļa netika transkribēta</string>
     <string name="dictate__longform_incomplete_in_history">Teksts nav pilnīgs, ieraksts ir Vēsturē</string>
     <string name="dictate__providers_summary_both">Transkripcija: {transcription} · Pārformulēšana: {rewording}</string>
-    <string name="dictate__remember_last_dictation_summary">Saglabā jūsu pēdējo diktātu, lai peldošā poga to varētu atsaukt un klasiskais izkārtojums — ievietot atkārtoti.</string>
+    <string name="dictate__remember_last_dictation_summary">Lai to varētu atsaukt vai ievietot vēlreiz</string>
+    <string name="dictate__group_speech">Runas atpazīšana</string>
+    <string name="dictate__group_text">Jūsu teksts</string>
+    <string name="dictate__group_where">Kur jūs diktējat</string>
+    <string name="dictate__group_dictations">Jūsu diktējumi</string>
+    <string name="dictate__recording_group_start">Diktēšana</string>
+    <string name="dictate__recording_group_mic">Mikrofons</string>
+    <string name="dictate__recording_group_during">Ierakstīšanas laikā</string>
+    <string name="dictate__recording_group_prepare">Pirms transkribēšanas</string>
+    <string name="dictate__output_group_insert">Ievietošana</string>
+    <string name="dictate__output_group_text">Teikumi un rindkopas</string>
+    <string name="dictate__output_group_after">Pēc diktēšanas</string>
     <string name="dictate__remember_last_dictation_title">Atcerēties pēdējo diktātu</string>
-    <string name="changelog__v4_2_0">• JAUNS: peldošā diktēšanas poga — diktējiet tieši jebkurā lietotnē, pat ja aktīva ir cita tastatūra. Izvēlieties no trim stiliem (Kapsula, Gredzens, Lode), vērojiet tiešraides viļņu formu runājot, velciet to jebkur ar piesaisti malām, iestatiet tās krāsu un izmēru un turiet nospiestu, lai pārformulētu. Ieslēdziet to sadaļā Iestatījumi ▸ Dictate ▸ Peldošā poga.\n• JAUNS: Google Gemini — izmanto savu AI Studio API atslēgu transkripcijai un pārformulēšanai.\n• Uzvednes tagad pēc noklusējuma tiek rādītas pastāvīgā rindā virs taustiņiem.\n• Uzticamāka teksta ievietošana lietotnēs, tostarp pārlūkos un citās tastatūrās.</string>
     <string name="setup__floating_button__btn">Iestatīt peldošo pogu</string>
     <string name="setup__nav_back">Atpakaļ</string>
     <string name="setup__nav_next">Tālāk</string>
-    <string name="setup__floating_button__title">Diktējiet jebkur (neobligāti)</string>
     <string name="setup__floating_button__intro">Peldošā poga novieto nelielu diktēšanas burbuli virs jebkuras lietotnes, lai jūs varētu runāt jebkurā teksta laukā, nepārslēdzot tastatūru.</string>
     <string name="setup__floating_button__accessibility_note">Lai to izdarītu, {app_name} izmanto Android pieejamības iestatījumus — tā burbulis var parādīties virs citām lietotnēm un ievietot transkribēto tekstu jūsu vietā. Nākamais ekrāns palīdzēs to ieslēgt.</string>
-    <string name="setup__floating_button__optional_note">Tas ir pilnīgi neobligāti — izlaidiet to, ja vēlaties izmantot {app_name} vienkārši kā pilnvērtīgu tastatūru. To vienmēr varat iestatīt vēlāk iestatījumos.</string>
-    <string name="setup__floating_button__skip_btn">Izlaist — izmantošu tastatūru</string>
     <string name="dictate__floating_button_badge_new">Jauns</string>
     <string name="dictate__panel_title">MI uzvednes</string>
     <string name="dictate__panel_no_prompts">Vēl nav uzvedņu. Pievienojiet tās Dictate iestatījumos sadaļā Pārformulēšana.</string>
@@ -1315,6 +1381,8 @@
     <string name="dictate__error_live_prompt_without_text_detail">Balss norādījumā tas, ko sakāt, ir norādījums, nevis teksts. Vispirms atlasiet tekstu, ar kuru tam jādarbojas, vai diktējiet ar mikrofona pogu.</string>
     <string name="dictate__error_rewording_default_model">%1$s ir %2$s iebūvētais noklusējuma modelis, nevis jūsu izvēlētais. Izvēlieties pārfrāzēšanas modeli sadaļā MI pakalpojumu sniedzēji.</string>
     <string name="dictate__notice_rewording_failed">Pārformulēšana neizdevās – ievietots neapstrādāts teksts</string>
+    <string name="dictate__rewording_needs_online">Pārformulēšanai vajag tiešsaistes pakalpojumu</string>
+    <string name="dictate__action_set_up">Iestatīt</string>
     <string name="dictate__error_overlay_insert_clipboard">Šī lietotne tekstu nepieņēma. Tas ir starpliktuvē — turiet lauku un ielīmējiet.</string>
     <string name="dictate__error_invalid_api_key">Pārbaudiet savu API atslēgu</string>
     <string name="dictate__error_quota_exceeded">Sasniegta kvota vai ierobežojums</string>
@@ -1440,7 +1508,7 @@
     <string name="dictate__proxy_title">Starpniekserveris</string>
     <string name="dictate__proxy_summary_off">Izslēgts · tiešs savienojums</string>
     <string name="dictate__proxy_enabled_title">Izmantot starpniekserveri</string>
-    <string name="dictate__proxy_enabled_summary">Novirzīt visus API savienojumus ar pakalpojumu sniedzējiem caur starpniekserveri</string>
+    <string name="dictate__proxy_enabled_summary">Visi savienojumi ar pakalpojumu sniedzējiem iet caur starpniekserveri</string>
     <string name="dictate__proxy_server_group">Starpniekserveris</string>
     <string name="dictate__proxy_type_title">Veids</string>
     <string name="dictate__proxy_type_http">HTTP</string>
@@ -1727,17 +1795,9 @@
     <string name="dictate__import_only_first">Tiek transkribēts tikai pirmais fails – vēl {count} tika izlaisti.</string>
     <string name="dictate__setup_description">Iestatiet savu MI pakalpojuma sniedzēju un API atslēgu, lai sāktu diktēt ar mikrofonu.</string>
     <string name="dictate__setup_configure_btn">Konfigurēt Dictate</string>
-    <string name="setup__grant_mic_permission__title">Piekļuve mikrofonam</string>
     <string name="setup__grant_mic_permission__description">Dictate ir nepieciešama piekļuve mikrofonam, lai ierakstītu jūsu balsi transkribēšanai.</string>
     <string name="setup__grant_mic_permission__btn">Piešķirt mikrofona atļauju</string>
-    <string name="changelog__dialog_title">Kas jauns</string>
-    <string name="changelog__view_all">Skatīt visas izmaiņas</string>
-    <string name="changelog__intro">Dictate tika atjaunināts. Lūk, kas jauns:</string>
-    <string name="changelog__version_header">Versija {version}</string>
     <string name="changelog__donate">Vai jums patīk Dictate? Pieskarieties šeit, lai atbalstītu izstrādi ♥</string>
-    <string name="changelog__current">• Pavisam jauna tastatūra: Dictate tagad tiek piedāvāta kā pilnvērtīga daudzvalodu izkārtojuma tastatūra ar īpašu mikrofona taustiņu, kas atver balss paneli.\n• Izmantojiet savu MI: izvēlieties jebkuru ar OpenAI saderīgu pakalpojuma sniedzēju un ievadiet savu API atslēgu sadaļā Iestatījumi → Dictate.\n• Vieda formatēšana un pārformulēšana, ko nodrošina jūsu izvēlētais modelis.\n• Jūsu iestatījumi no iepriekšējās Dictate lietotnes tiek importēti automātiski.</string>
-    <string name="changelog__v4_1_0">• Jauns: meklē emocijzīmes tieši no tastatūras.\n• Jauns transkripcijas pakalpojums: Soniox.\n• Atkārtoti ievieto pēdējo diktātu un atjauno ierakstus, kas tika pārtraukti, aizverot tastatūru.\n• Uzvedņu josla tagad atjauninās reāllaikā: turi nospiestu uzvedni, lai to rediģētu.\n• AI pakalpojumu ekrānā tagad redzams gan aktīvais transkripcijas, gan pārformulēšanas pakalpojums.\n• Lielāka ierakstīšanas poga, kurā vieglāk trāpīt.\n• Labojumi: atbalsta paziņojums dažās valodās varēja iestrēgt un aizsegt joslu; dublēšana vairs neizgāžas, kad atlasītas uzvednes, tastatūra vai motīvs; saglabātās API atslēgas tiek saglabātas pēc atjaunināšanas.</string>
-    <string name="changelog__v4_1_1">• Labojums: akcenta krāsa dažās ierīcēs varēja izskatīties zaļa; taustiņi un pogas atkal ir Dictate zilā krāsā.</string>
     <!-- Dictate on-device (offline) models -->
     <string name="dictate__local_models_header">Darbojas jūsu ierīcē — audio netiek sūtīts. Lejupielādējiet modeli, lai sāktu.</string>
     <string name="dictate__local_models_live_header">Tiešraidē (straumēšana)</string>
@@ -1775,7 +1835,7 @@
     <string name="backup_and_restore__back_up__files_dictate_prompts">Saglabātie pārformulēšanas norādījumi</string>
     <string name="dictate__floating_button_undo_failed">Neizdevās atsaukt — teksts, iespējams, ir mainījies.</string>
     <string name="dictate__floating_button_copy_to_clipboard_title">Kopēt katru diktātu starpliktuvē</string>
-    <string name="dictate__floating_button_copy_to_clipboard_summary_on">Katrs diktāts tiek arī kopēts starpliktuvē, lai to varētu ielīmēt manuāli, ja ievietošana neizdodas. Dažos tālruņos var parādīt starpliktuves paziņojumu.</string>
+    <string name="dictate__floating_button_copy_to_clipboard_summary_on">Saglabā kopiju, ja ievietošana neizdodas. Daži tālruņi parāda paziņojumu.</string>
     <string name="dictate__floating_button_copy_to_clipboard_summary_off">Diktāti tiek tikai ievietoti, nevis kopēti starpliktuvē.</string>
     <string name="dictate__floating_button_menu_group">Turēšanas izvēlne</string>
     <string name="dictate__floating_button_menu_settings_title">Dictate iestatījumi</string>
@@ -1816,7 +1876,7 @@
     <string name="emoji__search__hint">Meklēt emocijzīmes</string>
     <string name="emoji__row__open_panel">Atvērt visas emocijzīmes</string>
     <string name="emoji__search__no_results">Nav atbilstošu emocijzīmju</string>
-    <string name="pref__suggestion__api30_inline_suggestions_enabled__label">Sistēmas automātiskās aizpildes ieteikumi</string>
+    <string name="pref__suggestion__api30_inline_suggestions_enabled__label">Sistēmas automātiskā aizpilde</string>
     <string name="pref__suggestion__block_possibly_offensive__summary">Neļauj rakstīšanas laikā ieteikt iespējami aizskarošus vārdus</string>
     <string name="quick_action__dictate_reinsert">Vēsture</string>
     <string name="quick_action__dictate_reinsert__tooltip">Atvērt diktēšanas vēsturi</string>
@@ -1829,13 +1889,12 @@
     <string name="dictate__wear_summary">Diktēšanas opcijas no savienota pulksteņa</string>
     <string name="dictate__wear_install_title">Instalēt Dictate savā pulkstenī</string>
     <string name="dictate__wear_install_summary">Atver Play Store — savienotā Wear OS 3+ pulkstenī izvēlies pulksteni kā mērķi.</string>
-    <string name="dictate__wear_auto_rewording_title">Automātiski pārformulēt pulksteņa diktātus</string>
-    <string name="dictate__wear_auto_rewording_summary">Pārformulējiet pulksteņa diktātus, tāpat kā tālrunī.</string>
+    <string name="dictate__wear_auto_rewording_title">Pārformulēt pulksteņa diktātus</string>
+    <string name="dictate__wear_auto_rewording_summary">Tāpat kā tālrunī.</string>
     <string name="quick_action__system_prev_input_method">Mainīt tastatūru</string>
     <string name="quick_action__system_prev_input_method__tooltip">Pārslēgties atpakaļ uz iepriekšējo tastatūru</string>
     <string name="quick_action__system_input_method_picker">Izvēlēties tastatūru</string>
     <string name="quick_action__system_input_method_picker__tooltip">Atvērt sistēmas tastatūru izvēli</string>
-    <string name="changelog__v4_3_0">• JAUNS: Transkripcija ierīcē — diktējiet pilnībā bezsaistē. Nav vajadzīgs internets, un nekas neatstāj jūsu tālruni. Vienreiz lejupielādējiet runas modeli sadaļā Iestatījumi ▸ Dictate ▸ Pakalpojumu sniedzēji. 📴\n• JAUNS: Wear OS tastatūra — diktējiet tieši no pulksteņa, caur tālruni vai patstāvīgi. ⌚\n• JAUNS: Meklēšanas un aizstāšanas noteikumi — automātiski labojiet atkārtotus vārdus, nosaukumus vai frāzes katrā transkripcijā. Iestatiet tos sadaļā Iestatījumi ▸ Dictate ▸ Pielāgotie kartējumi. 🔁\n• JAUNS: Viena izsaukuma režīms — viens spējīgs MI modelis transkribē un formatē vienā pieprasījumā, ātrāk un bieži lētāk. Ieslēdziet katram pakalpojumu sniedzējam. ⚡\n• JAUNS: Smartbar darbības, lai pārslēgtos atpakaļ uz iepriekšējo tastatūru vai atvērtu sistēmas tastatūru izvēli. ⌨️\n• Tastatūras akcenta krāsa tagad seko krāsai, ko izvēlaties sadaļā Iestatījumi ▸ Motīvs. 🎨\n• Pievienota neobligāta atsaukšanas poga peldošajai diktēšanas pogai. ↩️\n• Dažādi labojumi un stabilitātes uzlabojumi. 🛠️</string>
     <string name="dictate__audio_source_title">Audio ievades avots</string>
     <string name="dictate__audio_source_default">Noklusējuma mikrofons</string>
     <string name="dictate__audio_source_default_summary">Standarta mikrofons ar tālruņa iebūvēto audio apstrādi</string>
@@ -1854,6 +1913,7 @@
     <string name="dictate__history_hold_for_original">turiet, lai iegūtu oriģinālu</string>
     <string name="dictate__history_menu_summary">Atskaņot, ievietot atkārtoti un pārvaldīt iepriekšējos diktējumus</string>
     <string name="dictate__history_empty">Vēl nav diktējumu — jūsu nesenie diktējumi parādīsies šeit.</string>
+    <string name="dictate__history_search_no_results">Neviens diktējums to nesatur</string>
     <string name="dictate__history_enable_title">Saglabāt vēsturi</string>
     <string name="dictate__history_enable_summary">Reģistrē diktējumus, lai tos vēlāk ievietotu atkārtoti vai pārskatītu.</string>
     <string name="dictate__history_audio_title">Saglabāt audio</string>
@@ -1988,7 +2048,7 @@
     <string name="dictate__legacy_select_all">Atlasīt visu</string>
     <string name="dictate__floating_button_retry_hint">%1$s — pieskaries, lai mēģinātu vēlreiz</string>
     <string name="dictate__haptic_feedback_title">Haptiskā atsauce</string>
-    <string name="dictate__haptic_feedback_summary">Vibrē, sākot vai apturot ierakstu, kad transkripcija ir gatava un veicot pārformulēšanu.</string>
+    <string name="dictate__haptic_feedback_summary">Vibrē sākumā un beigās, kad transkripcija ir gatava, un pārformulējot.</string>
     <string name="dictate__audio_source_voice_communication">Balss saziņa</string>
     <string name="dictate__audio_source_voice_communication_summary">Augstākā mikrofona prioritāte — darbojas, kad citā lietotnē tiek izmantots mikrofons, taču var samazināt precizitāti.</string>
     <string name="about__whats_new__title">Jaunumi</string>
@@ -1999,129 +2059,7 @@
     <string name="apptour__start">Sākam</string>
     <string name="apptour__done">Gatavs</string>
     <string name="apptour__badge_highlight">★ Izceļams</string>
-    <string name="apptour__intro_eyebrow">Version 5.0</string>
-    <string name="apptour__intro_title">Ātra tūre</string>
-    <string name="apptour__intro_body">Lūk, kas jauns programmā Dictate 5.0 — svarīgākais mazāk nekā minūtē. Pieskaries «Izmēģināt» jebkurā lapā, lai uzreiz pārietu uz attiecīgo iestatījumu.</string>
-    <string name="apptour__glide_eyebrow">Tastatūra</string>
-    <string name="apptour__glide_title">Velc, lai rakstītu</string>
-    <string name="apptour__glide_body">Slidini pirkstu no taustiņa uz taustiņu, un Dictate pārvērš šo ceļu par veseliem vārdiem. Katrai valodai ir sava vārdnīca, ko lejupielādē pēc pieprasījuma — ieslēdz to sadaļā Žesti.</string>
-    <string name="apptour__glide_cta">Iestatīt vilkšanas rakstīšanu</string>
-    <string name="apptour__suggestions_eyebrow">Tastatūra</string>
-    <string name="apptour__suggestions_title">Automātiskā labošana un ieteikumi</string>
-    <string name="apptour__suggestions_body">Kamēr raksti, Dictate iesaka piemērotus vārdus un klusi izlabo drukas kļūdas. Vārds, ko patiešām ievadīji, paliek ieteikumu joslā, tāpēc viens pieskāriens atceļ jebkuru labojumu.</string>
-    <string name="apptour__suggestions_cta">Pielāgot ieteikumus</string>
-    <string name="apptour__realtime_eyebrow">Transkripcija</string>
-    <string name="apptour__realtime_title">Reāllaika transkripcija</string>
-    <string name="apptour__realtime_body">Vēro, kā tavi vārdi parādās tiešraidē, kamēr vēl runā, negaidot ieraksta beigas. Darbojas ar OpenAI, Deepgram, Soniox, AssemblyAI un ElevenLabs.</string>
-    <string name="apptour__realtime_cta">Ieslēgt reāllaiku</string>
-    <string name="apptour__providers_eyebrow">Transkripcija</string>
-    <string name="apptour__providers_title">Trīs jauni mākoņa pakalpojumi</string>
-    <string name="apptour__providers_body">ElevenLabs Scribe, Deepgram un AssemblyAI pievienojas transkripcijas pakalpojumiem — izvēlies to, kas vislabāk atbilst tavai valodai, precizitātei, ātrumam un budžetam.</string>
-    <string name="apptour__providers_cta">Izvēlēties pakalpojumu</string>
-    <string name="apptour__legacy_eyebrow">Klasika atgriežas</string>
-    <string name="apptour__legacy_title">Klasiskais diktēšanas izkārtojums</string>
-    <string name="apptour__legacy_body">Dod priekšroku balsij, nevis taustiņiem? Dictate 3 ekrāns bez tastatūras ir atgriezies — padari to par noklusējumu vai turi to tikai vienu vilkšanu attālumā no pilnās tastatūras.</string>
-    <string name="apptour__legacy_cta">Izvēlēties izkārtojumu</string>
-    <string name="apptour__library_eyebrow">Kopiena</string>
-    <string name="apptour__library_title">Uzvednu bibliotēka</string>
-    <string name="apptour__library_body">Pārlūko kopienas kopīgotās pārfrāzēšanas uzvednes un instalē tās ar vienu pieskārienu — vai publicē savas, lai tās izmantotu citi.</string>
-    <string name="apptour__library_cta">Atvērt bibliotēku</string>
-    <string name="apptour__stats_eyebrow">Ieskati</string>
-    <string name="apptour__stats_title">Tavas diktēšanas statistika</string>
-    <string name="apptour__stats_body">Seko līdzi, cik daudz laika gaitā esi diktējis un rakstījis, sasniedz atskaites punktus un skati ātru kopsavilkumu tieši sākuma ekrānā.</string>
-    <string name="apptour__stats_cta">Skatīt statistiku</string>
-    <string name="apptour__offline_eyebrow">Bez mākoņa</string>
-    <string name="apptour__offline_title">Transkribē bezsaistē</string>
-    <string name="apptour__offline_body">Palaid NVIDIA Parakeet modeli pilnībā savā tālrunī — bez interneta, nekas neatstāj ierīci. Klusuma filtrs arī izlaiž tukšos ierakstus, tāpēc nekad nesaņem lieku tekstu.</string>
-    <string name="apptour__offline_cta">Iegūt bezsaistes modeli</string>
-    <string name="apptour__outro_eyebrow">Un vēl</string>
-    <string name="apptour__outro_title">Noslīpēts visur</string>
-    <string name="apptour__outro_body">Vēl kas zem pārsega: stabilāka peldoša poga, spriešanas intensitātes vadība pārfrāzēšanai, taktilā atsauce, jauna E-Reader tēma un desmitiem labojumu.</string>
-    <string name="apptour51__cta_try">Izmēģināt</string>
     <string name="apptour51__continue_to">Turpināt uz {version}</string>
-    <string name="apptour51__intro_eyebrow">Versija 5.1</string>
-    <string name="apptour51__intro_title">Jaunumi 5.1 versijā</string>
-    <string name="apptour51__intro_body">Kopš 5.0 Dictate ir daudz audzis. Lūk, svarīgākais 5.1 versijā — pieskaries «Izmēģināt» jebkurā lapā, lai uzreiz pārietu uz attiecīgo funkciju.</string>
-    <string name="apptour51__history_eyebrow">Transkripcija</string>
-    <string name="apptour51__history_title">Transkripciju vēsture</string>
-    <string name="apptour51__history_body">Katra diktēšana tagad tiek saglabāta meklējamā vēsturē. Ar vienu pieskārienu atkārtoti ievieto jebkuru iepriekšēju transkriptu, atskaņo oriģinālo audio, transkribē to no jauna vai piespraud tos, ko izmanto visbiežāk. Atsevišķs ekrāns ļauj pārvaldīt visu, tostarp to, cik ilgi tiek saglabāti audio ieraksti.</string>
-    <string name="apptour51__longform_eyebrow">Transkripcija</string>
-    <string name="apptour51__longform_title">Garā diktēšana</string>
-    <string name="apptour51__longform_body">Runā tik ilgi, cik vēlies. Garie ieraksti tiek automātiski sadalīti segmentos un transkribēti fonā, kamēr tu turpini runāt, tāpēc tekstu saņem ātrāk un nekad nesaskaries ar garuma ierobežojumu. Sadali segmentu pats vai ļauj Dictate atpazīt dabiskās pauzes.</string>
-    <string name="apptour51__gif_eyebrow">Tastatūra</string>
-    <string name="apptour51__gif_title">GIF meklēšana</string>
-    <string name="apptour51__gif_body">Atrodi un nosūti GIF, nemaz nepametot Dictate. Atver GIF paneli, meklē jebko un ievieto to tieši savā sarakstē — ātrs, Gboard stila atlasītājs iebūvēts turpat.</string>
-    <string name="apptour51__classic_eyebrow">Klasiskais izkārtojums</string>
-    <string name="apptour51__classic_title">Klasiskais izkārtojums, pārstrādāts</string>
-    <string name="apptour51__classic_body">Diktēšanas ekrāns bez tastatūras ir būtiski uzlabots: brīvi izkārtojama darbību rinda, ko veido ar vilkšanu un nomešanu, garās diktēšanas vadīklas, viena vai divas uzvedņu rindas, vienmēr pieejama atpakaļatkāpe, rakstzīmju uznirstošais logs uz Enter taustiņa un neobligāta otra poga «pārslēgt tastatūru» ērtākai lietošanai ar vienu roku.</string>
-    <string name="apptour51__search_eyebrow">Iestatījumi</string>
-    <string name="apptour51__search_title">Meklē iestatījumos</string>
-    <string name="apptour51__search_body">Neatceries, kur atrodas kāda opcija? Vienkārši meklē to. Jaunā iestatījumu meklēšana atrod jebkuru iestatījumu pēc nosaukuma, uzreiz pārlec uz to un īsi izceļ rindu — vairs nav jārok cauri izvēlnēm.</string>
-    <string name="apptour51__models_eyebrow">Modeļi un pakalpojumi</string>
-    <string name="apptour51__models_title">Vācu bezsaistes modelis un Claude</string>
-    <string name="apptour51__models_body">Divi papildinājumi tam, kā tiek apstrādāta tava runa: vācu valodai specializēts ierīcē izpildāms modelis (Parakeet German no primeline), kas transkribē pilnībā bezsaistē tavā tālrunī, un Anthropic Claude pievienojas kā jauns pakalpojums diktāta pārfrāzēšanai un formatēšanai.</string>
-    <string name="apptour51__more_eyebrow">Un vēl vairāk</string>
-    <string name="apptour51__more_title">Vēl daudz uzlabojumu</string>
-    <string name="apptour51__more_body">Arī daudz mazāku uzlabojumu: iestatījumos izvēlies aktīvo transkripcijas valodu, apturēšanas poga tagad patiešām atceļ notiekošu pieprasījumu, API atslēgu rādīšanas/slēpšanas slēdzis un daudzvalodu rakstīšana bez starpvalodu automātiskās labošanas — kā arī daudz labojumu klasiskajā izkārtojumā, ciparu blokā un citur.</string>
-    <string name="apptour51__outro_eyebrow">Tā ir 5.1</string>
-    <string name="apptour51__outro_title">Izbaudi atjauninājumu</string>
-    <string name="apptour51__outro_body">Paldies, ka izmanto Dictate! Ja tas tev palīdz katru dienu, neliels ziedojums palīdz projektam turpināties. Jebkuru no šīm tūrēm vari apskatīt jebkurā laikā sadaļā Iestatījumi › Par.</string>
-    <string name="apptour52__cta_try">Izmēģināt</string>
-    <string name="apptour52__intro_eyebrow">Dictate 5.2</string>
-    <string name="apptour52__intro_title">Diktē jebkur</string>
-    <string name="apptour52__intro_body">Šis laidiens paved Dictate ārpus tās pašas tastatūras: kā tālruņa balss ievadi, mutiskām komandām no jebkuras vietas un garu diktātu sakārtošanai. Lūk, kas jauns.</string>
-    <string name="apptour52__voiceinput_eyebrow">Sistēmas balss ievade</string>
-    <string name="apptour52__voiceinput_title">Dictate no jebkuras tastatūras</string>
-    <string name="apptour52__voiceinput_body">Dictate tagad reģistrējas kā sistēmas balss ievade: citu tastatūru un lietotņu mikrofona taustiņš transkribē caur Dictate — ar tavu pakalpojumu sniedzēju, taviem uzvednēm un taviem vietējiem modeļiem. Ieslēdz „Dictate balss ievade“ tastatūru sarakstā un izvēlies to kā balss ievades metodi. (Gboard tur mikrofonu piesaistītu Google — izmanto tastatūru, kas ievēro sistēmas iestatījumu.)</string>
-    <string name="apptour52__liveprompt_eyebrow">Brīva balss komanda</string>
-    <string name="apptour52__liveprompt_title">Pasaki MI, kas jādara — jebkur</string>
-    <string name="apptour52__liveprompt_body">Turi peldošo pogu, lai atvērtu izvēlni, pieskaries „Live prompt“ un vienkārši pasaki, ko vēlies: „uzraksti pieklājīgu atteikumu rītdienas sapulcei“, „iztulko augšā esošo tekstu spāņu valodā“. Atlasītais teksts kalpo par kontekstu; bez atlases MI raksta no nulles.</string>
-    <string name="apptour52__ondevice_eyebrow">Bezsaistē pēc pieprasījuma</string>
-    <string name="apptour52__ondevice_title">Turi sūtīšanu vietējam modelim</string>
-    <string name="apptour52__ondevice_body">Vai diktātam jāpaliek ierīcē? Ieraksta laikā turi sūtīšanas pogu — transkribēs tavs lejupielādētais modelis, nevis mākonis, nemainot pakalpojumu sniedzēju. To ieslēdz vietējā modeļa logā, kas tagad ir saraksta augšgalā.</string>
-    <string name="apptour52__trim_eyebrow">Ātrāk un lētāk</string>
-    <string name="apptour52__trim_title">Garās pauzes tiek apgrieztas</string>
-    <string name="apptour52__trim_body">Aizdomājies teikuma vidū? Klusums, kas ilgāks par pāris sekundēm, tagad tiek izgriezts pirms nosūtīšanas — katrs izrunātais vārds paliek, pazūd tikai tukšais laiks. Īsāka augšupielāde nozīmē mazāk gaidīšanas un zemākas izmaksas.</string>
-    <string name="apptour52__paragraphs_eyebrow">Lasāmi gari diktāti</string>
-    <string name="apptour52__paragraphs_title">Automātiskas rindkopas</string>
-    <string name="apptour52__paragraphs_body">Gari diktāti vairs nenonāk kā viena teksta siena. Iestati vārdu skaitu, un Dictate sāks jaunu rindkopu nākamajās teikuma beigās — deterministiski un tikai tīriem pārrakstiem, nekad MI formatētam tekstam.</string>
-    <string name="apptour52__smartturn_eyebrow">Gudrāks garais režīms</string>
-    <string name="apptour52__smartturn_title">Griež pie pabeigtām domām</string>
-    <string name="apptour52__smartturn_body">Garā diktēšana tagad var izmantot vietējo Smart Turn v3 modeli, lai saprastu, kad tu tiešām esi pabeidzis domu, nevis grieztu pie katras pauzes. Neobligāti un lejupielādē pēc vajadzības.</string>
-    <string name="apptour52__orb_eyebrow">Jauns izskats</string>
-    <string name="apptour52__orb_title">Mākoņa lode</string>
-    <string name="apptour52__orb_body">Ceturtais peldošās pogas izskats: mīksts mākonis, kas aug un virpuļo līdzi tavai balsij un rāda katru posmu — klausās, domā, gatavs. Izvēlas peldošās pogas iestatījumos.</string>
-    <string name="apptour52__outro_eyebrow">Tā ir 5.2</string>
-    <string name="apptour52__outro_title">Veiksmīgu diktēšanu</string>
-    <string name="apptour52__outro_body">Turklāt daudz zem pārsega: ekrāns paliek ieslēgts visu diktātu, vietējie modeļi dīkstāvē atbrīvo atmiņu, pulksteņa diktāti pārdzīvo savienojuma pārrāvumus, un vācu automātiskā labošana tagad pārzina umlautus. Katru ekskursiju vari pārskatīt sadaļā Iestatījumi › Par.</string>
-    <string name="apptour53__cta_try">Izmēģināt</string>
-    <string name="apptour53__intro_eyebrow">Dictate 5.3</string>
-    <string name="apptour53__intro_title">Turi, runā, gatavs</string>
-    <string name="apptour53__intro_body">Šis laidiens ir par divām lietām, ko dari visbiežāk: runā ar telefonu un raksti uz tā. Abas kļuvušas ātrākas, un abas labāk paliek nost no ceļa.</string>
-    <string name="apptour53__pushtotalk_eyebrow">Nospied un runā</string>
-    <string name="apptour53__pushtotalk_title">Turi mikrofonu, atlaid, lai nosūtītu</string>
-    <string name="apptour53__pushtotalk_body">Kā balss ziņa: turi mikrofona taustiņu un runā, atlaid — un tas aiziet. Pavelc pa kreisi, lai ierakstu izmestu, vai velc uz augšu, lai to nofiksētu un atbrīvotu roku. Īss pieskāriens darbojas kā līdz šim. Ieslēdzams Dictate iestatījumos.</string>
-    <string name="apptour53__autocorrect_eyebrow">No jauna uzbūvēta labošana</string>
-    <string name="apptour53__autocorrect_title">Tā lasa tavus pirkstus, nevis tavas kļūdas</string>
-    <string name="apptour53__autocorrect_body">Labojumi tagad izriet no tā, kur tu patiesībā skāri taustiņus, rakstīšanas gaitā pārmeklējot ticamos vārdus, nevis minot pēc pabeigta vārda. Mūsu testu kopā precizitāte pieauga no 88 % līdz 98 % — atšķirība visvairāk redzama, rakstot ātri un pavirši.</string>
-    <string name="apptour53__offline_eyebrow">Bezsaistē, tiešraidē</string>
-    <string name="apptour53__offline_title">Vārdi parādās, kamēr runā — bez savienojuma</string>
-    <string name="apptour53__offline_body">Ierīces modeļi tagad atšifrē jau runāšanas laikā, nevis tikai beigās, desmit valodās. Un klāt nākuši divi jauni: Canary aptver angļu, vācu, franču un spāņu valodu trešdaļā vietas, bet GigaAM specializējas krievu valodā.</string>
-    <string name="apptour53__languages_eyebrow">Vēl 45 valodas</string>
-    <string name="apptour53__languages_title">Horvātu, bengāļu, svahili un vēl 42</string>
-    <string name="apptour53__languages_body">Valodu sarakstā bija robi, kam nebija sakara ar to, ko pakalpojumu sniedzēji patiesībā atbalsta. Tagad tas balstās uz viņu īstajām spējām — ja tava valoda trūka, paskaties vēlreiz.</string>
-    <string name="apptour53__designs_eyebrow">Divi jauni izskati</string>
-    <string name="apptour53__designs_title">Aurora un Lattice</string>
-    <string name="apptour53__designs_body">Divi jauni peldošās pogas noformējumi, dzīvi, nevis zīmēti: gaisma, kas kustas lodes iekšpusē, un lode no punktiem, kas pati savienojas, viļņojas līdzi tavai balsij un apstrādes laikā griežas. Abi seko tavai akcenta krāsai.</string>
-    <string name="apptour53__prediction_eyebrow">Mazāk taustiņsitienu</string>
-    <string name="apptour53__prediction_title">Nākamais vārds, pirms tu to uzraksti</string>
-    <string name="apptour53__prediction_body">Ieteikumu josla tagad piedāvā to, kas parasti seko, — mācoties no tā, kā raksti tu. Un jebkuru vārdu var pievienot vārdnīcai ar ilgu pieskārienu, lai tavi vārdi un žargons vairs netiktu laboti.</string>
-    <string name="apptour53__ownserver_eyebrow">Tavs paša serveris</string>
-    <string name="apptour53__ownserver_title">Pašmitināts, tagad arī tiešraidē</string>
-    <string name="apptour53__ownserver_body">Tavs serveris var uzņemties arī tiešraides atšifrēšanu, ja runā OpenAI realtime protokolu. Un ja tam priekšā ir mašīna, kas guļ, Dictate to var pamodināt laikus, lai pirmais pieprasījums negaidītu tās startu.</string>
-    <string name="apptour53__outro_eyebrow">Tā ir 5.3</string>
-    <string name="apptour53__outro_title">Veiksmīgu diktēšanu</string>
-    <string name="apptour53__outro_body">Un vēl daudz sīkumu: katram pakalpojumu sniedzējam ir savs logotips, ieraksta indikators var būt nekustīgs, pulsējošs vai balsij atsaucīgs, uzvednes izvade var blakus paturēt sākotnējo atšifrējumu, un rindkopas vairs nelūzt aiz saīsinājumiem. Katru ekskursiju vari pārskatīt sadaļā Iestatījumi › Par.</string>
 
     <string name="apptour60__cta_try">Izmēģināt</string>
     <string name="apptour60__art_minutes">minūtes</string>
@@ -2342,7 +2280,43 @@
     <string name="apptour65__outro_eyebrow">Tā ir 6.5</string>
     <string name="apptour65__outro_title">Stabilāk, lai kur tu diktētu</string>
     <string name="apptour65__outro_body">Fluid Speech Pro darbojas bez savienojuma, rezerve iesaistās, kad tavs serveris nav pieejams, un viss pārējais joprojām notiek tā, kā tu to iestatīji — sava atslēga, savs serveris vai modelis ierīcē. Visas pamācības atkal atrodamas sadaļā Iestatījumi › Par.</string>
-    <string name="changelog__v5_0_0">• JAUNS: Vilkšanas rakstīšana — velc pār taustiņiem, lai rakstītu veselus vārdus, ar valodu vārdnīcām, kas tiek lejupielādētas pēc pieprasījuma. 👆\n• JAUNS: Vārdu ieteikumi un automātiskā labošana — drukas kļūdas tiek labotas automātiski, un ierakstītais vārds paliek viena pieskāriena attālumā. ✨\n• JAUNS: Reāllaika transkripcija — vēro, kā vārdi parādās, kamēr runā, ar OpenAI, Deepgram, Soniox, AssemblyAI un ElevenLabs. ⚡\n• JAUNS: Vēl trīs transkripcijas pakalpojumi — ElevenLabs Scribe, Deepgram un AssemblyAI. ☁️\n• JAUNS: Klasiskais diktēšanas izkārtojums — Dictate 3 balss ekrāns bez tastatūras ir atpakaļ, fiksēts vai viena vilkuma attālumā. 🎙️\n• JAUNS: Kopienas uzvednu bibliotēka — pārlūko un kopīgo pārformulēšanas uzvednes. 📚\n• JAUNS: Diktēšanas statistika ar atskaites punktiem. 📊\n• JAUNS: Bezsaistes modelis NVIDIA Parakeet, kā arī klusuma filtrs, kas izlaiž tukšos ierakstus. 📴\n• Vēl: stabilāka peldošā poga, spriešanas piepūles vadība, taktilā atsauce, jauna E-Reader tēma un desmitiem labojumu. 🛠️</string>
+    <!-- 6.6 -->
+    <string name="apptour66__intro_eyebrow">Dictate 6.6</string>
+    <string name="apptour66__intro_title">Tavs diktāts nonāk galā, pat ja pakalpojumu sniedzējs saka nē</string>
+    <string name="apptour66__intro_body">Diktāts, ko tavs pakalpojumu sniedzējs noraida, vairs nepazūd, un automātiskā labošana pamana vairāk drukas kļūdu. Tastatūra izskatās modernāka, un iestatījumi ir sakārtoti.</string>
+    <string name="apptour66__kept_eyebrow">Diktēšana</string>
+    <string name="apptour66__kept_title">Noraidīts diktāts vairs nepazūd</string>
+    <string name="apptour66__kept_body">Ja pakalpojumu sniedzējs noraida diktātu, jo sasniegts ierobežojums, atslēga netiek pieņemta vai kredīts ir iztērēts, to tagad pārņem rezerve. Ja rezerves nav, „Mēģināt vēlreiz“ to pašu ierakstu nosūta no jauna. Rezervi izvēlies sadaļā MI pakalpojumu sniedzēji › Transkribēšana.</string>
+    <string name="apptour66__look_eyebrow">Izskats un sajūta</string>
+    <string name="apptour66__look_title">Modernāka tastatūra, sakārtotāki iestatījumi</string>
+    <string name="apptour66__look_body">Emocijzīmju, starpliktuves, vēstures un uzvedņu paneļi tagad ir vienotā stilā, un izskati Dictate Glass un Dictate Glass Clear maigi mirdz tavā akcenta krāsā. Iestatījumos Dictate lapa ir sakārtota diktēšanas norises secībā, un katrai rindai ir ikona.</string>
+    <string name="apptour66__typing_eyebrow">Rakstīšana</string>
+    <string name="apptour66__typing_title">Automātiskā labošana pamana vairāk drukas kļūdu</string>
+    <string name="apptour66__typing_body">Ja trāpi blakus esošajam taustiņam, tas tagad tiek atpazīts kā pārrakstīšanās, tāpēc izlabots tiek daudz vairāk. Vārdi ar apostrofu tiek atrasti arī tad, ja tajos ir drukas kļūda, un ar Shift vari ieteikumiem mainīt lielos un mazos burtus, pirms kādu izvēlies. Ja tiek labots par daudz, izvēlies saudzīgāku iestatījumu sadaļā Rakstīšana › Automātiskās labošanas stiprums.</string>
+    <string name="apptour66__more_title">Viss pārējais versijā 6.6</string>
+    <string name="apptour66__more_dictation_indicator">Jauns izskats ierakstīšanas laikā: pulsējošs punkts un laiks joslas vidū. Vilnis un punkts, kas seko tavai balsij, joprojām ir sadaļā Dictate › Ierakstīšana.</string>
+    <string name="apptour66__more_dictation_long">Ar Dictate kopīgotie ieraksti un video tiek transkribēti pilnībā, pat ja tie ilgst vairākas stundas. Ja kāda daļa neizdodas, „Mēģināt vēlreiz“ nosūta tikai trūkstošo.</string>
+    <string name="apptour66__more_dictation_headset">Ja Bluetooth austiņas klusē, ierakstīšanu pārņem paša telefona mikrofons.</string>
+    <string name="apptour66__more_dictation_switch">Jauna papildu poga peldošajai pogai: ierakstīšanas laikā pārslēdzies starp telefona un austiņu mikrofonu.</string>
+    <string name="apptour66__more_dictation_edges">Īss pirmais vārds pirms pauzes vairs netiek nogriezts, un ierīces reāllaika modeļi uzraksta arī teikuma beigas.</string>
+    <string name="apptour66__more_dictation_longform">Ja kāda gara diktāta daļa nenonāk galā, viss ieraksts paliek vēsturē.</string>
+    <string name="apptour66__more_dictation_awake">Ekrāns neizslēdzas arī tad, ja Dictate kā balss ievadi izsauc cita lietotne.</string>
+    <string name="apptour66__more_models">Modeļi</string>
+    <string name="apptour66__more_models_cohere">Jauns ierīces modelis: Cohere Transcribe 2 Nano (517 MB) angļu, vācu, franču, spāņu, itāļu, portugāļu, nīderlandiešu, japāņu, korejiešu un vjetnamiešu valodai. Lejupielādē to ierīces modeļu sarakstā.</string>
+    <string name="apptour66__more_models_openrouter">Izmantojot OpenRouter, Cohere Transcribe 2 izlaiž pildvārdus, piemēram, „ēē“.</string>
+    <string name="apptour66__more_models_quiet">Fluid Speech Pro un Parakeet Ultra tagad saprot klusus ierakstus, no kuriem agrāk teksts neiznāca.</string>
+    <string name="apptour66__more_prompts_notext">Uzvedne, kas nosūtīta bez teksta, to arī pasaka, nevis vaino modeli.</string>
+    <string name="apptour66__more_prompts_web">Uzvednes arī tīmekļa redaktoros pārformulē visu tekstu.</string>
+    <string name="apptour66__more_typing_classic">Ar „Klasiskais izkārtojums, velciet, lai atvērtu tastatūru“ tastatūras taustiņš tagad atver paša Dictate tastatūru. Turi to, lai redzētu pārējo tastatūru sarakstu.</string>
+    <string name="apptour66__more_typing_french">Franču valodā runā lietotas formas, piemēram, „j’irai“ un „t’inquiète“, atgūst apostrofu.</string>
+    <string name="apptour66__more_typing_glide">Slīdošā rakstīšana vairs nepazaudē garu kustību beigas un pēc telefona pagriešanas atkal atpazīst tavus vārdus.</string>
+    <string name="apptour66__more_typing_popup">Turēta taustiņa papildu rakstzīmes parādās ātrāk.</string>
+    <string name="apptour66__more_typing_actions">Darbību izvēlnē uzreiz redzams vairāk, un „Mainīt darbības secību“ tagad ir arī sadaļā Viedjosla.</string>
+    <string name="apptour66__more_settings">Iestatījumi</string>
+    <string name="apptour66__more_settings_search">Meklēšana atrod iestatījumus tajā valodā, kurā tie tiek rādīti.</string>
+    <string name="apptour66__outro_eyebrow">Tā ir 6.6</string>
+    <string name="apptour66__outro_title">Tas, ko saki, nonāk galā</string>
+    <string name="apptour66__outro_body">Daudzas no šīm izmaiņām radušās no jūsu ziņojumiem — paldies par tiem. Viss joprojām darbojas tā, kā tu to iestatīji: sava atslēga, savs serveris vai modelis ierīcē. Pamācības atkal atrodamas sadaļā Iestatījumi › Par.</string>
     <string name="media__tab__gifs">GIF</string>
     <string name="prefs__media__gif__title">GIF</string>
     <string name="prefs__media__gif_enabled">Ieslēgt GIF meklēšanu</string>
@@ -2407,8 +2381,8 @@
     <string name="dictate__cloud_row_summary_none">Pirkt diktēšanas kredītu — bez API atslēgas</string>
     <string name="dictate__cloud_row_summary_balance">Atlikušas {minutes} minūtes kredīta</string>
     <string name="dictate__cloud_intro_title">Diktēšana bez API atslēgas</string>
-    <string name="dictate__cloud_intro_body">Nopērciet diktēšanas kredītu tepat lietotnē. Nav vajadzīgs konts pie MI pakalpojuma sniedzēja, nav vajadzīga API atslēga, nav abonementa. Kredīts nezaudē derīgumu un tiek tērēts tikai tad, kad to patiešām lietojat: minūte diktēšanas maksā minūti, pārformulēšana aptuveni divas sekundes.</string>
-    <string name="dictate__cloud_intro_alternative">Tas ir pilnīgi brīvprātīgi. Dictate tikpat labi darbojas ar jūsu paša atslēgu pie izvēlēta pakalpojuma sniedzēja — vairāki ir bez maksas — un tad jūs paturat savu kontu un maksājat tieši sniedzējam pēc viņa cenām.</string>
+    <string name="dictate__cloud_intro_body">Nopērciet kredītu šeit un diktējiet uzreiz: bez konta, bez API atslēgas, bez abonementa. Tas nezaudē derīgumu. Diktēšanas minūte maksā minūti, pārformulēšana aptuveni 7 sekundes.</string>
+    <string name="dictate__cloud_intro_alternative">Tikpat labi darbojas jūsu pašu atslēga pie pakalpojuma sniedzēja. Vairāki ir bez maksas.</string>
     <string name="dictate__cloud_use_own_provider_btn">Labāk savs pakalpojuma sniedzējs</string>
     <string name="dictate__cloud_balance_label">Atlikušais kredīts</string>
     <string name="dictate__cloud_balance_minutes">{minutes} min</string>
@@ -2442,7 +2416,7 @@
     <string name="dictate__cloud_delete_dialog_cancel">Paturēt kontu</string>
     <string name="dictate__cloud_notice_dismiss">Labi</string>
     <string name="dictate__cloud_recovery_title">Atkopšanas kods</string>
-    <string name="dictate__cloud_recovery_explain">Pierakstiet šo kodu. Pēc pārinstalēšanas Google neatjauno iztērēto kredītu, tāpēc šis kods ir vienīgais veids, kā pārnest atlikušās minūtes uz jaunu tālruni. Tas arī ļauj izmantot to pašu kredītu otrā ierīcē.</string>
+    <string name="dictate__cloud_recovery_explain">Pierakstiet šo kodu. Tikai ar to atgūsiet kredītu pēc pārinstalēšanas vai jaunā tālrunī. Tas der arī otrā ierīcē.</string>
     <string name="dictate__cloud_recovery_copy">Kopēt atkopšanas kodu</string>
     <string name="dictate__cloud_recovery_copied">Atkopšanas kods nokopēts</string>
     <string name="dictate__cloud_recovery_restore_btn">Atjaunot kredītu</string>
@@ -2459,9 +2433,9 @@
     <string name="dictate__cloud_devices_never_used">Vēl nav lietota</string>
     <string name="dictate__cloud_recovery_error">Serveris nav sasniedzams. Pārbaudiet savienojumu un mēģiniet vēlreiz.</string>
     <string name="dictate__cloud_limits_title">Ko Dictate Cloud nedara</string>
-    <string name="dictate__cloud_limits_body">Tiešā atšifrēšana runas laikā ar kredītu nav pieejama — minūte maksā apmēram četras reizes vairāk, un ierīcē esošais dzinējs to paveic bezsaistē un bez maksas. MI modeli un cik ilgi tas domā nosaka serveris, tāpēc modeļa izvēle, domāšanas apjoms un pašu galapunkti paliek izslēgti. Viss pārējais nemainās: uzvednes, vēsture, peldošā poga, garā diktēšana un pulkstenis.</string>
+    <string name="dictate__cloud_limits_body">Šeit nav tiešraides teksta runas laikā; ierīces dzinējs to dara bez maksas. MI modelis un tā spriešanas apjoms ir nemainīgi. Viss pārējais darbojas kā parasti.</string>
     <string name="dictate__cloud_privacy_title">Kas tiek glabāts</string>
-    <string name="dictate__cloud_privacy_body">Jūsu ieraksti un teksti tiek tikai pārsūtīti un nekad netiek rakstīti diskā. Tiek glabāti vienīgi skaitļi: kurš konts, kad, cik ilgi un vai izdevās. Aiz kredīta konta nav ne vārda, ne e-pasta adreses, ne Google konta — tikai nejaušs identifikators.</string>
+    <string name="dictate__cloud_privacy_body">Jūsu ieraksti un teksti tiek tikai pārsūtīti un nekad netiek saglabāti. Tiek glabāts, kad diktējāt, cik ilgi un vai izdevās, ar nejaušu identifikatoru bez vārda, e-pasta un Google konta.</string>
     <string name="dictate__cloud_other_way_title">Jūsu pakalpojuma sniedzējs paliek pieejams</string>
     <string name="dictate__cloud_other_way_body">Jebkurā brīdī varat pāriet uz savu API atslēgu un atgriezties atpakaļ. Jūsu kredīts paliek turpat.</string>
     <string name="dictate__error_out_of_credit">Kredīts iztērēts</string>
@@ -2496,7 +2470,7 @@
     <string name="prefs__media__sticker_thumbnail_size">Uzlīmju izmērs</string>
     <string name="prefs__media__sticker_history_recent_max_size">Saglabājamo nesen lietoto uzlīmju skaits</string>
     <string name="prefs__media__sticker_confirm_before_insert">Apstiprināt pirms nosūtīšanas</string>
-    <string name="prefs__media__sticker_confirm_before_insert__summary">Pieskarieties uzlīmei vienreiz, lai to atlasītu, un vēlreiz, lai nosūtītu. Ātrs dubultskāriens nosūta uzreiz</string>
+    <string name="prefs__media__sticker_confirm_before_insert__summary">Pirmais pieskāriens atlasa uzlīmi, otrais to nosūta</string>
     <string name="prefs__media__sticker_pinned_reset">Notīrīt izlases uzlīmes</string>
     <string name="prefs__media__sticker_history_reset">Notīrīt nesen lietotās uzlīmes</string>
     <string name="sticker__title">Uzlīmes</string>

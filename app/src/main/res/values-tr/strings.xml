@@ -116,7 +116,7 @@
     <string name="quick_actions_editor__subheader_sticky_action">Sabit eylem ({n})</string>
     <string name="quick_actions_editor__subheader_dynamic_actions">Dinamik eylemler ({n})</string>
     <string name="quick_actions_editor__subheader_hidden_actions">Gizli eylemler ({n})</string>
-    <string name="select_subtype_panel__header">Alt türü seçin</string>
+    <string name="select_subtype_panel__header">Dil seçin</string>
     <!-- Incognito mode strings -->
     <string name="incognito_mode__toast_after_enabled">Gizli mod şimdi etkin\n\nBu mod aktifken {app_name} girdilerinizden kelime öğrenmeyecektir</string>
     <string name="incognito_mode__toast_after_disabled">Gizli mod şimdi varsayılan olarak devre dışı</string>
@@ -126,7 +126,22 @@
     <string name="settings__help" comment="General label for help buttons in Settings">Yardım</string>
     <string name="settings__default" comment="General string which is used when a preference has the default value set">Varsayılan</string>
     <string name="settings__system_default" comment="General string which is used when a preference has the system default value set">Sistem varsayılanı</string>
-    <string name="settings__home__title" comment="Title of the Home screen">{app_name} Uygulamasına Hoş Geldiniz</string>
+    <string name="settings__home__group_dictation">Dikte</string>
+    <string name="settings__home__group_keyboard">Klavyeniz</string>
+    <string name="settings__home__group_tools">Araçlar</string>
+    <string name="settings__home__group_app">Uygulama</string>
+    <string name="settings__home__dictate_summary">Sağlayıcılar, diller, kayıt, yeniden yazma</string>
+    <string name="settings__home__theme_summary">Renkler, açık ve koyu mod</string>
+    <string name="settings__home__keyboard_summary">Boyut, sayı satırı, sesler ve titreşim</string>
+    <string name="settings__home__smartbar_summary">Tuşların üstündeki çubuk</string>
+    <string name="settings__home__typing_summary">Otomatik düzeltme, öneriler, sözlükler</string>
+    <string name="settings__home__gestures_summary">Kaydırarak yazma ve hareketler</string>
+    <string name="settings__home__clipboard_summary">Geçmiş, öneriler, temizleme</string>
+    <string name="settings__home__media_summary">Son kullanılanlar, GIF arama, çıkartma klasörü</string>
+    <string name="settings__home__translation_summary">Çevrimdışı çeviri için diller</string>
+    <string name="settings__home__addons_summary">Tema ve dil paketi içe aktarma</string>
+    <string name="settings__home__other_summary">Uygulama dili, yedekleme, fiziksel klavye</string>
+    <string name="settings__home__help_summary">Resimli kılavuz, çevrimiçi</string>
     <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Dictate Keyboard is not enabled in the system">{app_name} sistemde etkin değil ve bu nedenle giriş yöntemi seçicisinde bir giriş yöntemi olarak kullanılamayacak. Bu sorunu çözmek için buraya tıklayın.</string>
     <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Dictate Keyboard is not selected as the default keyboard">{app_name} varsayılan giriş yöntemi olarak seçilmemiş. Bu sorunu çözmek için buraya tıklayın.</string>
     <string name="dictate__settings_unreadable_card">Ayarlarınız okunamadı, bu yüzden Dictate varsayılan ayarlarla başladı. Geri getirmek için buraya dokunun.</string>
@@ -152,14 +167,15 @@
     <string name="settings__search__keywords__floating_side_buttons">geri al iptal duraklat devam vazgeç mikrofon kulaklık bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Diller &amp; Düzenler</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">Dil adlarını şu dilde göster</string>
-    <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Klavye etiketlerini alt tür dilinde göster</string>
-    <string name="settings__localization__group_subtypes__label" comment="Label of subtypes group">Alt türler</string>
-    <string name="settings__localization__subtype_add_title" comment="Title of subtype dialog when adding a new subtype">Alt tür ekle</string>
+    <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Tuş etiketleri klavyenin dilinde</string>
+    <string name="settings__localization__group_subtypes__label" comment="Label of subtypes group">Klavye dilleri</string>
+    <string name="settings__localization__group_options__label">Diğer seçenekler</string>
+    <string name="settings__localization__subtype_add_title" comment="Title of subtype dialog when adding a new subtype">Dil ekle</string>
     <string name="settings__localization__language_pack_title" comment="Title of the language pack manager screen for managing installed and custom language packs">Yüklü dil paketlerini yönet</string>
     <string name="settings__localization__language_pack_summary" comment="Summary of preference item for adding a new language pack">Bir giriş yöntemi ekleyen uzantılar: Çince pinyin ve şekil tabanlı yöntemler.</string>
     <string name="settings__localization__subtype_download_title">Dil verileri</string>
     <string name="settings__localization__subtype_download_message">{language_name} eklemek {size} kelime listesi ve bağlam verisi indirir. Öneriler ve otomatik düzeltme bunlara ihtiyaç duyar. İndirme hemen başlar ve mobil veri kullanabilir.</string>
-    <string name="settings__localization__subtype_edit_title" comment="Title of subtype dialog when editing an existing subtype">Alt türü düzenle</string>
+    <string name="settings__localization__subtype_edit_title" comment="Title of subtype dialog when editing an existing subtype">Dili düzenle</string>
     <string name="settings__localization__subtype_locale" comment="Label for locale dropdown in subtype dialog">Birincil dil</string>
     <string name="settings__localization__subtype_popup_mapping" comment="Label for popup mapping dropdown in subtype screen">Açılır pencere eşlemesi</string>
     <string name="settings__localization__subtype_characters_layout" comment="Label for layout dropdown in subtype dialog">Karakter düzeni</string>
@@ -178,22 +194,22 @@
     <string name="settings__localization__subtype_search_locale_not_found" comment="Subtype search language not found">\"{search_term}\" ile eşleşen bir dil bulunamadı.</string>
     <string name="settings__localization__subtype_select_placeholder" comment="Subtype dialog select value placeholder (&amp;#8210; is a hyphen character)">&#8210; seçin &#8210;</string>
     <string name="settings__localization__subtype_summary" comment="Subtype summary">{characters_name} / {symbols_name} / {currency_set_name}</string>
-    <string name="settings__localization__suggested_subtype_presets" comment="Suggested presets title">Önerilen alt tür ön ayarları</string>
-    <string name="settings__localization__suggested_subtype_presets_none_found" comment="Suggested presets none found">Önerilen ön ayar bulunamadı. Tüm alt tür ön ayarlarını görüntülemek için aşağıdaki düğmeyi kullanın.</string>
-    <string name="settings__localization__subtype_presets" comment="Subtype presets dialog title">Alt tür ön ayarları</string>
+    <string name="settings__localization__suggested_subtype_presets" comment="Suggested presets title">Önerilen diller</string>
+    <string name="settings__localization__suggested_subtype_presets_none_found" comment="Suggested presets none found">Öneri yok. Aşağıdaki düğme tüm dilleri gösterir.</string>
+    <string name="settings__localization__subtype_presets" comment="Subtype presets dialog title">Tüm diller</string>
     <string name="settings__localization__subtype_presets_view_all" comment="View all presets button">Tümünü göster</string>
-    <string name="settings__localization__subtype_no_subtypes_configured_warning" comment="Warning message that no subtype has been defined">Herhangi bir alt tür yapılandırmamışsınız gibi görünüyor. Yedek olarak İngilizce/QWERTY alt türü kullanılacaktır!</string>
-    <string name="settings__localization__subtype_error_already_exists" comment="Error message shown in subtype dialog when a subtype to add already exists">Bu alt tür zaten mevcut!</string>
+    <string name="settings__localization__subtype_no_subtypes_configured_warning" comment="Warning message that no subtype has been defined">Henüz bir dil eklemediniz. O zamana kadar İngilizce (QWERTY) yazarsınız.</string>
+    <string name="settings__localization__subtype_error_already_exists" comment="Error message shown in subtype dialog when a subtype to add already exists">Bu dil aynı düzenle zaten var.</string>
     <string name="settings__localization__subtype_error_fields_no_value" comment="Error message shown in subtype editor if at least one field is set to '- select -' (means no value specified)">En az bir alan için değer seçilmemiş. Lütfen alan(lar) için bir değer seçin.</string>
     <string name="settings__localization__subtype_error_layout_not_installed" comment="Error message shown in subtype list when a layout is not installed, where %s will be replaced by the layout ID">{layout_id} (yüklü değil)</string>
     <string name="settings__localization__subtype_missing_language_pack_title">Sözlük gerekli</string>
     <string name="settings__localization__subtype_missing_language_pack_message">Bu giriş yöntemi, yazdıklarınızı karakterlere dönüştürmek için indirilebilir bir tabloya ihtiyaç duyar. Yüklenene kadar tuşlar çalışır ama hiçbir şey dönüştürülmez.</string>
     <string name="settings__localization__subtype_language_pack_auto_title">Tablo kendiliğinden iniyor</string>
-    <string name="settings__localization__subtype_language_pack_auto_message">Bu giriş yöntemi, yazdıklarınızı yaklaşık 3 MB\'lık bir tabloyla karakterlere dönüştürür. Tablo, bu alt türü kaydettikten hemen sonra bir kez indirilir.</string>
+    <string name="settings__localization__subtype_language_pack_auto_message">Bu giriş yöntemi, yazdıklarınızı yaklaşık 3 MB’lık bir tabloyla karakterlere dönüştürür. Tablo, kaydettikten hemen sonra bir kez indirilir.</string>
     <string name="settings__localization__subtype_missing_language_pack_action">Sözlük indir</string>
     <string name="settings__localization__group_layouts__label" comment="Label of layouts group">Düzenler</string>
     <string name="settings__localization__subtype_delete_confirmation_title" comment="Title of the subtype delete confirmation dialog">Silme Onayı</string>
-    <string name="settings__localization__subtype_delete_confirmation_warning" comment="Warning message in the confirmation dialog to confirm the user's intent to delete">Bu alt türü silmek istediğinizden emin misiniz?</string>
+    <string name="settings__localization__subtype_delete_confirmation_warning" comment="Warning message in the confirmation dialog to confirm the user's intent to delete">Bu klavye dili kaldırılsın mı?</string>
     <string name="settings__theme__title" comment="Title of the Theme screen">Tema</string>
     <string name="pref__theme__high_contrast__label" comment="Label of the switch that turns on the measured high-contrast theme pair">Yüksek kontrast</string>
     <string name="pref__theme__high_contrast__summary" comment="Summary of the high-contrast switch. 7:1 is the WCAG AAA contrast ratio for body text; keep the ratio as digits.">Çerçeveli tuşlar, her etiket 7:1 ölçüldü. Gündüz ve geceyi ayarlar.</string>
@@ -335,12 +351,12 @@
     <string name="snygg__rule_element__smartbar_candidate_clip_text">Akıllı Çubuk aday klip metni</string>
     <string name="snygg__rule_element__smartbar_candidate_clip_dismiss">Akıllı çubuk pano önerisini kapatma düğmesi</string>
     <string name="snygg__rule_element__smartbar_candidate_spacer">Akıllı Çubuk aday ayırıcı</string>
-    <string name="snygg__rule_element__subtype_panel">Alt tür paneli</string>
-    <string name="snygg__rule_element__subtype_panel_header">Alt tür panel başlığı</string>
-    <string name="snygg__rule_element__subtype_panel_list">Alt tür panel listesi</string>
-    <string name="snygg__rule_element__subtype_panel_list_item">Alt tür panel liste ögesi</string>
-    <string name="snygg__rule_element__subtype_panel_list_item_icon_leading">Alt tür panel liste ögesi simgesi (başta)</string>
-    <string name="snygg__rule_element__subtype_panel_list_item_text">Alt tür panel liste ögesi metni</string>
+    <string name="snygg__rule_element__subtype_panel">Dil seçimi</string>
+    <string name="snygg__rule_element__subtype_panel_header">Dil seçimi: başlık</string>
+    <string name="snygg__rule_element__subtype_panel_list">Dil seçimi: liste</string>
+    <string name="snygg__rule_element__subtype_panel_list_item">Dil seçimi: öğe</string>
+    <string name="snygg__rule_element__subtype_panel_list_item_icon_leading">Dil seçimi: öğenin önündeki simge</string>
+    <string name="snygg__rule_element__subtype_panel_list_item_text">Dil seçimi: öğe metni</string>
     <string name="snygg__rule_selector__pressed">Basılı</string>
     <string name="snygg__rule_selector__focus">Odaklanmış</string>
     <string name="snygg__rule_selector__hover">Üzerinde</string>
@@ -352,6 +368,7 @@
     <string name="snygg__property_name__content_scale">İçerik ölçeği</string>
     <string name="snygg__property_name__border_color">Kenarlık rengi</string>
     <string name="snygg__property_name__border_style">Kenarlık stili</string>
+    <string name="snygg__property_name__background_glow">Arka plan ışıması</string>
     <string name="snygg__property_name__background_sheen">Arka plan parlaklığı</string>
     <string name="snygg__property_name__border_sheen">Kenar parlaklığı</string>
     <string name="snygg__property_name__border_width">Kenarlık genişliği</string>
@@ -444,6 +461,7 @@
     <string name="pref__input_feedback__any_feat_gesture_swipe__summary" comment="Preference summary">ör. dil değiştirme kaydırması, kaydırarak yazma</string>
     <string name="pref__input_feedback__any_feat_gesture_moving_swipe__summary" comment="Preference summary">ör. imleç kontrolü kaydırması</string>
     <string name="settings__keyboard__title" comment="Title of Keyboard preferences screen">Klavye</string>
+    <string name="pref__keyboard__group_keys__label">Tuşlar</string>
     <string name="pref__keyboard__number_row__label" comment="Preference title">Sayı satırı</string>
     <string name="pref__keyboard__number_row__summary" comment="Preference summary">Karakter düzeninin üzerinde bir sayı satırı göster</string>
     <string name="pref__keyboard__hinted_number_row_mode__label" comment="Preference title">İpuçlu sayı satırı</string>
@@ -503,8 +521,6 @@
     <string name="pref__smartbar__flip_toggles__summary" comment="Preference summary">Eylem satırı geçişlerini çevirir</string>
     <string name="pref__smartbar__selection_metrics__label" comment="Preference title, keep short">Seçim sayacı</string>
     <string name="pref__smartbar__selection_metrics__summary" comment="Preference summary, keep short (one line)">Seçilen kelime ve karakter sayısı</string>
-    <string name="pref__smartbar__shared_actions_auto_expand_collapse__label" comment="Preference title">Otomatik genişlet/daralt</string>
-    <string name="pref__smartbar__shared_actions_auto_expand_collapse__summary" comment="Preference summary">Paylaşılan eylem satırını mevcut duruma göre otomatik genişletir/daraltır</string>
     <string name="pref__smartbar__extended_actions_placement__label" comment="Preference title">Eylem satırı yerleşimi</string>
     <string name="settings__smartbar__second_actions__title" comment="Title of the Smartbar second actions screen">İkincil eylemler</string>
     <string name="settings__smartbar__second_actions__summary" comment="Preference summary">İkincil bir eylemi çalıştırmak için bir Smartbar düğmesini basılı tutun</string>
@@ -523,9 +539,9 @@
     <string name="pref__correction__title" comment="Preference group title">Düzeltmeler</string>
     <string name="pref__correction__auto_capitalization__label" comment="Preference title">Otomatik büyük harf</string>
     <string name="pref__correction__auto_capitalization__summary" comment="Preference summary">Mevcut giriş bağlamına göre kelimeleri büyük harfle yaz</string>
-    <string name="pref__correction__auto_space_punctuation__label" comment="Preference title">Noktalama işaretlerinden sonra otomatik boşluk</string>
+    <string name="pref__correction__auto_space_punctuation__label" comment="Preference title">Noktalamadan sonra otomatik boşluk</string>
     <string name="pref__correction__auto_space_punctuation__summary" comment="Preference summary">Bir noktalama işaretinden sonra otomatik olarak boşluk ekler</string>
-    <string name="pref__correction__tighten_punctuation_spacing__label" comment="Preference title">Noktalama işaretlerinden önceki boşluğu sil</string>
+    <string name="pref__correction__tighten_punctuation_spacing__label" comment="Preference title">Noktalamadan önceki boşluğu sil</string>
     <string name="pref__correction__tighten_punctuation_spacing__summary" comment="Preference summary">Bir . , ? ! işaretinden önce yazılan boşluğu kaldırır</string>
     <string name="pref__correction__remember_caps_lock_state__label" comment="Preference title">Caps lock durumunu hatırla</string>
     <string name="pref__correction__remember_caps_lock_state__summary" comment="Preference summary">Başka bir metin alanına geçerken caps lock açık kalır</string>
@@ -547,16 +563,19 @@
     <string name="pref__spelling__use_udm_entries__label" comment="Label of Use user dictionary entries pref">Kullanıcı sözlüğü girdilerini kullan</string>
     <string name="pref__spelling__use_udm_entries__summary" comment="Summary of Use user dictionary entries pref">Kullanıcı sözlüklerindeki girdileri ara</string>
     <string name="settings__dictionary__title" comment="Title of the User dictionaries screen">Kullanıcı Sözlükleri</string>
-    <string name="pref__dictionary__enable_system_user_dictionary__label" comment="Preference title">Kullanıcı sözlüğünü etkinleştir</string>
-    <string name="pref__dictionary__enable_system_user_dictionary__summary" comment="Preference summary">Kullanıcı sözlüğünde saklanan kelimeleri öner</string>
-    <string name="pref__dictionary__manage_system_user_dictionary__label" comment="Preference title">Sistem kullanıcı sözlüğünü yönet</string>
-    <string name="pref__dictionary__manage_system_user_dictionary__summary" comment="Preference summary">Sistem kullanıcı sözlüğü için girdiler ekle, görüntüle ve kaldır</string>
-    <string name="pref__dictionary__enable_internal_user_dictionary__label" comment="Preference title">Dahili kullanıcı sözlüğünü etkinleştir</string>
-    <string name="pref__dictionary__enable_internal_user_dictionary__summary" comment="Preference summary">Dahili kullanıcı sözlüğünde saklanan kelimeleri öner</string>
-    <string name="pref__dictionary__manage_floris_user_dictionary__label" comment="Preference title">Dahili kullanıcı sözlüğünü yönet</string>
-    <string name="pref__dictionary__manage_floris_user_dictionary__summary" comment="Preference summary">Dahili kullanıcı sözlüğü için girdiler ekle, görüntüle ve kaldır</string>
-    <string name="settings__udm__title_floris" comment="Title of the User Dictionary Manager activity for internal">Dahili Kullanıcı Sözlüğü</string>
-    <string name="settings__udm__title_system" comment="Title of the User Dictionary Manager activity for system">Sistem Kullanıcı Sözlüğü</string>
+    <string name="settings__dictionary__summary">Kendi sözcükleriniz ve öğrenilenler</string>
+    <string name="settings__dictionary__group_dictate">Dictate içinde</string>
+    <string name="settings__dictionary__group_android">Android içinde</string>
+    <string name="pref__dictionary__enable_system_user_dictionary__label" comment="Preference title">Android sözlüğünü kullan</string>
+    <string name="pref__dictionary__enable_system_user_dictionary__summary" comment="Preference summary">Diğer klavyelerin de kullandığı sözcükleri önerir</string>
+    <string name="pref__dictionary__manage_system_user_dictionary__label" comment="Preference title">Android sözlüğünü düzenle</string>
+    <string name="pref__dictionary__manage_system_user_dictionary__summary" comment="Preference summary">Sözcükleri görüntüle, ekle ve kaldır</string>
+    <string name="pref__dictionary__enable_internal_user_dictionary__label" comment="Preference title">Dictate sözlüğünü kullan</string>
+    <string name="pref__dictionary__enable_internal_user_dictionary__summary" comment="Preference summary">Eklediğiniz sözcükleri önerir</string>
+    <string name="pref__dictionary__manage_floris_user_dictionary__label" comment="Preference title">Dictate sözlüğünü düzenle</string>
+    <string name="pref__dictionary__manage_floris_user_dictionary__summary" comment="Preference summary">Sözcükleri görüntüle, ekle ve kaldır</string>
+    <string name="settings__udm__title_floris" comment="Title of the User Dictionary Manager activity for internal">Dictate sözlüğü</string>
+    <string name="settings__udm__title_system" comment="Title of the User Dictionary Manager activity for system">Android sözlüğü</string>
     <string name="settings__udm__no_words_in_dictionary" comment="String to show if no words are present in the dictionary">Bu kullanıcı sözlüğü herhangi bir kelime içermiyor.</string>
     <string name="settings__udm__word_summary_freq" comment="Summary label for a word entry. The decimal placeholder inserts the frequency for the word it summarizes.">Sıklık: {freq}</string>
     <string name="settings__udm__word_summary_freq_shortcut" comment="Summary label for a word entry. The first placeholder inserts the frequency for the word it summarizes, the second placeholder the shortcut defined.">Sıklık: {freq} | Kısayol: {shortcut}</string>
@@ -629,7 +648,6 @@
     <string name="pref__other__clear_cache__summary">Geçici dosyalar: {size}</string>
     <string name="pref__other__clear_cache__confirm">Temizle</string>
     <string name="pref__other__clear_cache__message">Uygulamanın yeniden oluşturabileceği geçici dosyaları siler: yazıya dökülmekte olan paylaşılmış bir dosya, indirilen GIF\'ler ve çıkartmalar, çözümlenmiş görseller. Dikte geçmişiniz, kayıtlarınız, ayarlarınız ve sözlükleriniz etkilenmez. Şu anda süren bir kayıt veya yazıya dökme kesilebilir.</string>
-    <string name="pref__other__show_app_icon__summary_atleast_q" comment="Summary of Show app icon preference in Other for Android 10+">Sistem kısıtlamaları nedeniyle Android 10+ üzerinde her zaman etkindir</string>
     <!-- About UI strings -->
     <string name="about__title" comment="Title of About activity">Hakkında</string>
     <string name="about__app_icon_content_description" comment="Content description of app icon in About">{app_name} uygulama simgesi</string>
@@ -655,23 +673,68 @@
     <string name="about__third_party_licenses__title" comment="Preference title">Üçüncü taraf lisansları</string>
     <string name="about__third_party_licenses__summary" comment="Preference summary">Bu uygulamada yer alan üçüncü taraf kütüphanelerin lisansları</string>
     <!-- Setup UI strings -->
-    <string name="setup__title" comment="Title of Setup">Hoş geldiniz!</string>
-    <string name="setup__intro_message" comment="Short intro message welcoming new users">{app_name} kullandığınız için teşekkürler! Bu hızlı kurulum, cihazınızda {app_name} kullanmak için gerekli adımlarda size rehberlik eder.</string>
+    <string name="setup__choose__text">Hepsi her uygulamada çalışır ve istediğiniz zaman değiştirebilirsiniz.</string>
+    <string name="setup__choose__phone_body">Ücretsiz ve hesapsız, sesiniz de telefonunuzdan çıkmaz. Metinleri yeniden ifade etmek yalnızca çevrimiçi çalışır. Bir kez indirilir: {model}</string>
+    <string name="setup__choose__phone_weak">{language}: burada çevrimiçi hizmetler belirgin biçimde daha doğru.</string>
+    <string name="setup__choose__cloud_body">Çevrimiçi, hesap ve anahtar gerekmez. Dikte dakikalarını Google Play üzerinden satın alırsınız ve süreleri hiç dolmaz. Doğrudan bir sağlayıcıya gitmekten biraz daha pahalı.</string>
+    <string name="setup__choose__own_body">Çevrimiçi; Groq, OpenAI, Google ve diğerlerinden bir anahtarla. Sağlayıcıya doğrudan ödersiniz, Groq günlük bir sınıra kadar ücretsizdir. Yaklaşık iki dakika sürer.</string>
+    <string name="setup__try__other_way_btn">Başka bir yol seç</string>
+    <string name="setup__local__language">Konuşulan dil</string>
+    <string name="setup__welcome__title">Yazmak yerine konuşun</string>
+    <string name="setup__welcome__text">Dictate, her uygulamada sesinizi metne dönüştürür: internet olmadan doğrudan telefonunuzda ya da çevrimiçi bir hizmetle. Birazdan seçeceksiniz.</string>
+    <string name="setup__welcome__btn">Başlayalım</string>
+    <string name="setup__welcome__mic_blocked">Android artık mikrofonu sormuyor. Uygulama ayarlarında “İzinler” seçeneğine dokunun ve oradan izin verin.</string>
+    <string name="setup__welcome__without_mic_btn">Mikrofonsuz devam et</string>
+    <string name="setup__try__title">Deneyin</string>
+    <string name="setup__try__downloading_text">Konuşma modeli yolda. Ardından ilk cümlenizi dikte edebilirsiniz.</string>
+    <string name="setup__try__meanwhile_btn">Bu arada klavyeyi ayarla</string>
+    <string name="setup__try__costs_data">Bu bağlantı veri paketinizi kullanabilir.</string>
+    <string name="setup__try__offline">İnternet bağlantısı yok. Yalnızca indirme için bir kez gerekir, dikte için gerekmez.</string>
+    <string name="setup__try__no_space">Yeterli boş alan yok: modelin {size} alana ihtiyacı var.</string>
+    <string name="setup__try__other_model_btn">Başka bir dil veya model</string>
+    <string name="setup__try__say_text">Mikrofona dokunun ve bunu yüksek sesle okuyun ya da istediğinizi söyleyin:</string>
+    <string name="setup__try__sample">Merhaba! Bu, yazmadan oluşturduğum ilk metin.</string>
+    <string name="setup__try__listening">Dinliyorum. Bitirince tekrar dokunun.</string>
+    <string name="setup__try__nothing_heard">Hiçbir şey duyulmadı. Tekrar deneyin:</string>
+    <string name="setup__try__failed">Bu olmadı. Tekrar deneyin:</string>
+    <string name="setup__try__success_text">İlk dikteniz!</string>
+    <string name="setup__try__continue_btn">Devam</string>
+    <string name="setup__try__again_btn">Bir kez daha</string>
+    <string name="setup__try__skip_btn">Atla</string>
+    <string name="setup__enable_ime__text">Açılan listede “{keyboard}” seçeneğini açın. “{voice_input}” kapalı kalabilir. Android ardından her klavyede olduğu gibi bir uyarı gösterir.</string>
+    <string name="setup__enable_ime__only_button_btn">Klavyem kalsın, yalnızca kayan düğmeyi kullan</string>
+    <string name="setup__online__intro">Bu seçeneklerde kaydınız internetteki bir hizmete gönderilir. Bunlar çoğu zaman telefonunuzdaki modelden daha doğrudur ve çoğu metinlerinizi yeniden de ifade edebilir.</string>
+    <string name="setup__finish__almost_title">Neredeyse bitti</string>
+    <string name="setup__finish__try_text">Hemen burada deneyin: alana, ardından klavyedeki mikrofona dokunun.</string>
+    <string name="setup__finish__field_hint">Bir şey dikte edin veya yazın</string>
+    <string name="setup__finish__downloading_text">Konuşma modeli hâlâ iniyor. Dictate’i şimdiden kullanabilirsiniz; dikte, model gelir gelmez çalışır.</string>
+    <string name="setup__finish__missing_text">Dictate’te henüz konuşma tanıma yok, bu yüzden mikrofonu bir şey yazamaz.</string>
+    <string name="setup__finish__missing_btn">Konuşma tanımayı ayarla</string>
+    <string name="setup__finish__notifications_note">Ardından Android bildirimleri sorar. Dictate, bir model indirirken ve kayan düğme kayıt yaparken bildirim gösterir.</string>
+    <string name="setup__finish__options_title">İsterseniz daha fazlası</string>
+    <string name="setup__finish__model_title">Daha doğru bir konuşma modeli</string>
+    <string name="setup__finish__model_body">Bu da telefonunuzda ve sürekli ücret olmadan çalışır, ama indirme daha büyüktür: {model}</string>
+    <string name="setup__finish__online_title">Çevrimiçi konuşma tanıma</string>
+    <string name="setup__finish__online_body">Çoğu zaman daha doğrudur ve metinlerinizi yeniden ifade edebilir. Ücretlidir veya günlük sınırı vardır.</string>
+    <string name="rewording_setup__title">Yeniden ifade etmeyi ayarla</string>
+    <string name="rewording_setup__intro">Bir komuta dokunduğunuzda yapay zekâ metninizi düzeltir, çevirir veya yeniden ifade eder. Bunun için çevrimiçi bir hizmet gerekir.</string>
+    <string name="rewording_setup__dictation_stays">Dikte telefonunuzda kalır. Yalnızca yeniden ifade ettirdiğiniz metin gönderilir.</string>
+    <string name="rewording_setup__cloud_body">Hesap ve anahtar gerekmez. Kontörü Google Play üzerinden satın alırsınız ve süresi hiç dolmaz. Doğrudan bir sağlayıcıya gitmekten biraz daha pahalı.</string>
+    <string name="rewording_setup__server_body">Kendi çalıştırdığınız bir yapay zekâ modeli, örneğin Ollama ile, ya da OpenAI uyumlu herhangi bir uç nokta.</string>
+    <string name="rewording_setup__recommended"><b>Groq</b>’u öneriyoruz — hızlıdır ve günlük sınıra kadar ücretsizdir.</string>
+    <string name="rewording_setup__hide_text">Gerekmiyor mu? Ayarlarda “Yeniden ifade etme (yapay zekâ)” altından istediğiniz zaman yeniden açabilirsiniz.</string>
+    <string name="rewording_setup__hide_btn">Yeniden ifade etmeyi gizle</string>
+    <string name="rewording_setup__ready_title">Yeniden ifade etme hazır</string>
+    <string name="rewording_setup__ready_text">Bir şey yazın, ardından klavyedeki bir komuta dokunun.</string>
     <string name="setup__footer__privacy_policy" comment="Privacy policy label for URL">Gizlilik politikası</string>
     <string name="setup__footer__repository" comment="Repository label for URL">Depo</string>
     <string name="setup__enable_ime__title">{app_name} uygulamasını etkinleştirin</string>
-    <string name="setup__enable_ime__description">Android, kullanabilmeniz için her özel klavyenin ayrı ayrı etkinleştirilmesini gerektirir. Sistem <i>Dil ve Giriş</i> Ayarlarını açın, orada \"{app_name}\" öğesini etkinleştirin.</string>
     <string name="setup__enable_ime__open_settings_btn">Sistem Ayarlarını Aç</string>
     <string name="setup__select_ime__title">{app_name} uygulamasını seçin</string>
     <string name="setup__select_ime__description">{app_name} artık sisteminizde etkin. Aktif olarak kullanmak için giriş seçici diyaloğunda seçerek {app_name} uygulamasına geçin!</string>
     <string name="setup__select_ime__switch_keyboard_btn">Klavyeyi Değiştir</string>
-    <string name="setup__grant_notification_permission__title">Bildirimlere izin ver</string>
-    <string name="setup__grant_notification_permission__description">Android 13’ten itibaren uygulamalar bildirim göstermeden önce izin istemelidir. Dictate Keyboard, kayan düğme kayıt yaparken, bir konuşma modeli indirilirken ve saatiniz telefon üzerinden dikte ederken bir bildirim gösterir; uygulama çökerse bir kilitlenme raporu açar. Bunu istediğiniz zaman sistem ayarlarından değiştirebilirsiniz.</string>
-    <string name="setup__grant_notification_permission__btn">İzin Ver</string>
-    <string name="setup__finish_up__title">Bitir</string>
-    <string name="setup__finish_up__description_p1">{app_name} sistemde etkin ve özelleştirilmeye hazır.</string>
-    <string name="setup__finish_up__description_p2">Herhangi bir sorun, hata, çökme ile karşılaşırsanız veya sadece bir öneride bulunmak isterseniz, hakkında ekranından proje deposuna göz atın!</string>
-    <string name="setup__finish_up__finish_btn">Özelleştirmeye Başla</string>
+    <string name="setup__finish_up__title">Her şey hazır!</string>
+    <string name="setup__finish_up__finish_btn">Dictate’i kullanmaya başla</string>
     <!-- Physical keyboard -->
     <string name="physical_keyboard__title">Fiziksel klavye</string>
     <string name="physical_keyboard__system_settings__title">Fiziksel klavye ayarları</string>
@@ -689,10 +752,10 @@
     <string name="backup_and_restore__back_up__files">Nelerin yedekleneceğini seç</string>
     <string name="backup_and_restore__back_up__files_jetpref_datastore">Tercihler</string>
     <string name="backup_and_restore__back_up__files_provider_credentials">API anahtarları ve şifreler</string>
-    <string name="backup_and_restore__back_up__credentials_warning">Bu arşiv API anahtarlarınızı ve şifrelerinizi düz metin olarak, Dictate Cloud bakiyenizle birlikte içerir — onu alan herkes sizin hesabınıza dikte edebilir. Başkasına vermeyin; verdiyseniz sağlayıcınızdaki anahtarı değiştirin. Aşağıda işaretli olan her şey onunla birlikte gider, dikte geçmişiniz ve panonuz da dahil.</string>
-    <string name="backup_and_restore__back_up__credentials_excluded_note">Bu arşivde API anahtarı, şifre veya Dictate Cloud bakiyesi yok, bu yüzden paylaşılabilir; ama sizinkileri de geri yüklemez. Aşağıda işaretli olan her şey hâlâ içindedir, dikte geçmişiniz ve panonuz da dahil.</string>
-    <string name="backup_and_restore__back_up__personal_content_note">Bu arşivde API anahtarı ve şifre yok, ama aşağıda işaretli olan her şey var: saklanan kayıtlarla birlikte dikte geçmişiniz, panonuz, istemleriniz ve klavyenin sizden öğrendiği kelimeler.</string>
-    <string name="backup_and_restore__back_up__encrypted_note">Bu arşiv şifrenizle şifrelenir ve aşağıda işaretli olan her şey yalnızca bu şifreyle geri yüklenebilir. Şifreyi unutursanız bu yedeği kimse geri yükleyemez, siz bile.</string>
+    <string name="backup_and_restore__back_up__credentials_warning">Bu arşiv API anahtarlarınızı, şifrelerinizi ve Dictate Cloud kontörünüzü düz metin olarak içerir. Onu alan herkes sizin hesabınıza dikte edebilir. Başkasına vermeyin.</string>
+    <string name="backup_and_restore__back_up__credentials_excluded_note">Bu arşiv API anahtarı, şifre veya Dictate Cloud kontörü içermez, ancak aşağıda işaretli olan her şeyi içerir.</string>
+    <string name="backup_and_restore__back_up__personal_content_note">Bu arşiv API anahtarı veya şifre içermez, ancak kişisel içerik barındırır: aşağıda işaretli olan her şey.</string>
+    <string name="backup_and_restore__back_up__encrypted_note">Bu arşiv şifrenizle korunuyor. Şifreyi unutursanız yedeği hiç kimse geri yükleyemez, siz de.</string>
     <string name="backup_and_restore__back_up__password">Şifre koruması</string>
     <string name="backup_and_restore__back_up__password_enabled">Şifreyle koru</string>
     <string name="backup_and_restore__back_up__password_too_short">En az {count} karakter</string>
@@ -778,6 +841,8 @@
     <string name="pref__clipboard__sync_from_system_clipboard__label">Sistem panosundan senkronize et</string>
     <string name="pref__clipboard__sync_to_system_clipboard__label">Sistem panosuna senkronize et</string>
     <string name="pref__clipboard__group_clipboard_suggestion__label">Pano önerileri</string>
+    <string name="pref__clipboard__group_copy_paste__label">Kopyalama ve yapıştırma</string>
+    <string name="pref__clipboard__group_internal__label">Dictate’in kendi panosu</string>
     <string name="pref__clipboard__suggestion_enabled__label" comment="Preference title">Pano içeriği önerileri</string>
     <string name="pref__clipboard__trim_on_copy__label" comment="Preference title, keep short">Kopyalarken kırp</string>
     <string name="pref__clipboard__trim_on_copy__summary" comment="Preference summary, keep short (one line)">Baştaki ve sondaki boşlukları ve satır sonlarını siler</string>
@@ -1102,7 +1167,7 @@
     <string name="enum__space_bar_mode__current_language" comment="Enum value label">Mevcut dil</string>
     <string name="enum__space_bar_mode__space_bar_key" comment="Enum value label">␣</string>
     <string name="enum__spelling_language_mode__use_system_languages" comment="Enum value label">Sistem dillerini kullan</string>
-    <string name="enum__spelling_language_mode__use_keyboard_subtypes" comment="Enum value label">Klavye alt türlerini kullan</string>
+    <string name="enum__spelling_language_mode__use_keyboard_subtypes" comment="Enum value label">Klavye dillerini kullan</string>
     <string name="enum__swipe_action__no_action" comment="Enum value label">Eylem yok</string>
     <string name="enum__swipe_action__cycle_to_previous_keyboard_mode" comment="Enum value label">Önceki klavye moduna geç</string>
     <string name="enum__swipe_action__cycle_to_next_keyboard_mode" comment="Enum value label">Sonraki klavye moduna geç</string>
@@ -1130,8 +1195,8 @@
     <string name="enum__swipe_action__select_words_precisely" comment="Enum value label">Kelimeleri hassas bir şekilde seç</string>
     <string name="enum__swipe_action__show_input_method_picker" comment="Enum value label">Giriş yöntemi seçiciyi göster</string>
     <string name="enum__swipe_action__switch_to_prev_keyboard" comment="Enum value label">Önceki klavyeye geç</string>
-    <string name="enum__swipe_action__switch_to_prev_subtype" comment="Enum value label">Önceki alt türe geç</string>
-    <string name="enum__swipe_action__switch_to_next_subtype" comment="Enum value label">Sonraki alt türe geç</string>
+    <string name="enum__swipe_action__switch_to_prev_subtype" comment="Enum value label">Önceki dile geç</string>
+    <string name="enum__swipe_action__switch_to_next_subtype" comment="Enum value label">Sonraki dile geç</string>
     <string name="enum__swipe_action__toggle_smartbar_visibility" comment="Enum value label">Akıllı Çubuk görünürlüğünü değiştir</string>
     <string name="enum__theme_mode__always_day" comment="Enum value label">Her zaman gündüz</string>
     <string name="enum__theme_mode__always_night" comment="Enum value label">Her zaman gece</string>
@@ -1192,15 +1257,7 @@
     <string name="about__feedback__email">contact@devemperor.net</string>
     <string name="about__feedback__subject">Dictate Feedback</string>
     <string name="setup__provider__title">Dictate\'in nasıl yazıya dökeceğini seçin</string>
-    <string name="setup__provider__choose_intro">Dictate, konuşmanızı bir yapay zekâ hizmetiyle metne dönüştürür. Çoğu kişiye yukarıdaki iki yoldan biri uyar — hiç bulut hizmeti kullanmak istemiyorsanız aşağıda iki yol daha var.</string>
-    <string name="setup__provider__choice_cloud_title">Uygulamada kontör satın alın</string>
-    <string name="setup__provider__choice_cloud_body">Dictate Cloud: hiçbir yerde hesap yok, API anahtarı yok. Dikte dakikalarını Google Play üzerinden satın alırsınız ve süreleri hiç dolmaz. Rahat yol — ve doğrudan bir sağlayıcıya gitmekten biraz daha pahalı.</string>
-    <string name="setup__provider__choice_cloud_btn">Kontör paketlerini göster</string>
     <string name="setup__provider__choice_own_title">Kendi yapay zekâ sağlayıcınızı kullanın</string>
-    <string name="setup__provider__choice_own_body">Seçtiğiniz sağlayıcıda bir anahtar oluşturun — Groq günde sınırlı sayıda dikte için ücretsiz. Kendi hesabınızı korur ve sağlayıcıya doğrudan kendi fiyatlarından ödersiniz. Yaklaşık iki dakika sürer.</string>
-    <string name="setup__provider__choice_own_btn">Kendi anahtarımı kur</string>
-    <string name="setup__provider__back_to_choice">Tüm seçeneklere geri dön</string>
-    <string name="setup__provider__more_ways">Hiç bulut hizmeti istemiyor musunuz?</string>
     <string name="setup__provider__choice_local_title">Cihazınızda, çevrimdışı</string>
     <string name="setup__provider__choice_local_body">Bir konuşma modelini bir kez indirin. Hesap yok, ücret yok ve hiçbir ses telefonunuzdan çıkmaz.</string>
     <string name="setup__provider__choice_server_title">Kendi sunucunuz</string>
@@ -1211,7 +1268,6 @@
     <string name="setup__provider__local_download_btn">Modeli indir</string>
     <string name="setup__provider__local_use_btn">Bu modeli kullan</string>
     <string name="setup__provider__local_all_models">Tüm modelleri göster</string>
-    <string name="setup__provider__intro">Dictate, çevrimiçi bir yapay zekâ hizmetinin yardımıyla konuşmanızı metne dönüştürür. Bunu kullanmak için böyle bir hizmete ait kendi kişisel anahtarınıza ihtiyacınız vardır.</string>
     <string name="setup__provider__what_is_key">API anahtarı, Dictate\'in hizmeti sizin adınıza kullanmasını sağlayan kişisel bir parola gibidir. Oluşturmak ücretsizdir ve yaklaşık iki dakika sürer.</string>
     <string name="setup__provider__recommended"><b>Groq</b>\'u öneriyoruz — hızlıdır ve günde sınırlı sayıda dikte için ücretsizdir.</string>
     <string name="setup__provider__steps_groq">1. Groq\'u açmak için aşağıdaki düğmeye dokunun.\n2. Google ile veya e-posta adresinizle oturum açın.\n3. “Create API Key”e dokunun, herhangi bir ad verin ve onaylayın.\n4. Anahtarı kopyalayın (“gsk_” ile başlar).\n5. Buraya geri dönün ve aşağıdaki “API anahtarını yapıştır”a dokunun.</string>
@@ -1226,7 +1282,6 @@
     <string name="setup__provider__skip_btn">Daha sonra ayarla</string>
     <string name="setup__provider__other_provider">Farklı bir yapay zekâ sağlayıcısı kullan</string>
     <string name="setup__provider__other_provider_hint">Gelişmiş: Groq yerine başka bir hizmet seçin. Bu sağlayıcıdan bir API anahtarına ihtiyacınız olacak.</string>
-    <string name="setup__finish_up__add_key_hint">İpucu: Henüz bir yapay zekâ anahtarı eklemediniz. Dikte etmeye başlamak için Ayarlar → Dictate → Yapay zekâ sağlayıcıları bölümünden istediğiniz zaman bir tane ekleyebilirsiniz.</string>
     <string name="crash_dialog__bug_report_template">Çökme raporu</string>
     <string name="enum__swipe_action__toggle_compact_layout">Kompakt düzeni aç/kapat</string>
     <string name="unit__hours__symbol">{v} sa</string>
@@ -1244,7 +1299,8 @@
     <string name="dictate__overlay_notification_working">Yazıya dökülüyor…</string>
     <string name="dictate__floating_button_title">Kayan düğme</string>
     <string name="dictate__floating_button_enable_title">Kayan dikte düğmesi</string>
-    <string name="dictate__floating_button_enable_summary">Başka bir klavye etkin olsa bile herhangi bir uygulamaya dikte etmek için kayan bir düğme göster.</string>
+    <string name="dictate__floating_button_enable_summary">Her uygulamada, her klavyeyle dikte etmek için kayan bir düğme.</string>
+    <string name="dictate__floating_button_off_hint">Ne zaman görüneceğini ve nasıl görüneceğini seçmek için açın.</string>
     <string name="dictate__floating_button_permission_group">Kurulum</string>
     <string name="dictate__floating_button_service_title">Erişilebilirlik hizmeti</string>
     <string name="dictate__floating_button_service_enabled">Etkin · sistem ayarlarını açmak için dokunun</string>
@@ -1310,17 +1366,24 @@
     <string name="dictate__longform_incomplete">Bir kısmı yazıya dökülmedi</string>
     <string name="dictate__longform_incomplete_in_history">Metin eksik, kayıt Geçmiş’te</string>
     <string name="dictate__providers_summary_both">Yazıya dökme: {transcription} · Yeniden ifade: {rewording}</string>
-    <string name="dictate__remember_last_dictation_summary">Son diktenizi saklar; böylece yüzen düğme geri alabilir, klasik düzen yeniden ekleyebilir.</string>
+    <string name="dictate__remember_last_dictation_summary">Geri alabilmeniz veya yeniden ekleyebilmeniz için</string>
+    <string name="dictate__group_speech">Konuşma tanıma</string>
+    <string name="dictate__group_text">Metniniz</string>
+    <string name="dictate__group_where">Nerede dikte edersiniz</string>
+    <string name="dictate__group_dictations">Dikteleriniz</string>
+    <string name="dictate__recording_group_start">Dikte etme</string>
+    <string name="dictate__recording_group_mic">Mikrofon</string>
+    <string name="dictate__recording_group_during">Kayıt sırasında</string>
+    <string name="dictate__recording_group_prepare">Yazıya dökmeden önce</string>
+    <string name="dictate__output_group_insert">Ekleme</string>
+    <string name="dictate__output_group_text">Cümleler ve paragraflar</string>
+    <string name="dictate__output_group_after">Dikteden sonra</string>
     <string name="dictate__remember_last_dictation_title">Son dikteyi hatırla</string>
-    <string name="changelog__v4_2_0">• YENİ: kayan dikte düğmesi — başka bir klavye etkin olsa bile herhangi bir uygulamaya doğrudan dikte edin. Üç stilden birini seçin (Hap, Halka, Küre), konuşurken canlı dalga biçimini izleyin, kenara yapışmayla istediğiniz yere sürükleyin, rengini ve boyutunu ayarlayın ve yeniden ifade etmek için basılı tutun. Ayarlar ▸ Dictate ▸ Kayan düğme bölümünden açın.\n• YENİ: Google Gemini — transkripsiyon ve yeniden ifade için kendi AI Studio API anahtarını kullan.\n• İstemler artık varsayılan olarak tuşların üzerinde sabit bir sırada görünür.\n• Tarayıcılar ve diğer klavyeler dahil uygulamalar arası daha güvenilir metin ekleme.</string>
     <string name="setup__floating_button__btn">Kayan düğmeyi ayarla</string>
     <string name="setup__nav_back">Geri</string>
     <string name="setup__nav_next">İleri</string>
-    <string name="setup__floating_button__title">Her yerde dikte et (isteğe bağlı)</string>
     <string name="setup__floating_button__intro">Kayan düğme, herhangi bir uygulamanın üzerine küçük bir dikte balonu yerleştirir; böylece klavye değiştirmeden herhangi bir metin alanına konuşabilirsin.</string>
     <string name="setup__floating_button__accessibility_note">Bunun için {app_name}, Android’in erişilebilirlik ayarlarını kullanır — balon bu sayede diğer uygulamaların üzerinde görünüp yazıya dökülen metni senin için ekleyebilir. Sonraki ekran, etkinleştirme konusunda sana yol gösterir.</string>
-    <string name="setup__floating_button__optional_note">Bu tamamen isteğe bağlı — {app_name} uygulamasını yalnızca tam bir klavye olarak kullanmak istiyorsan atla. Bunu istediğin zaman ayarlardan kurabilirsin.</string>
-    <string name="setup__floating_button__skip_btn">Atla — klavyeyi kullanacağım</string>
     <string name="dictate__floating_button_badge_new">Yeni</string>
     <string name="dictate__panel_title">Yapay zekâ komutları</string>
     <string name="dictate__panel_no_prompts">Henüz komut yok. Dictate ayarlarındaki Yeniden ifade etme bölümünden birkaç tane ekleyin.</string>
@@ -1352,6 +1415,8 @@
     <string name="dictate__error_live_prompt_without_text_detail">Canlı komutta söylediğiniz şey metin değil, talimattır. Önce üzerinde çalışacağı metni seçin veya dikte etmek için mikrofon düğmesini kullanın.</string>
     <string name="dictate__error_rewording_default_model">%1$s, %2$s sağlayıcısının yerleşik varsayılan modelidir, senin seçtiğin değil. Yapay zekâ sağlayıcıları bölümünden bir yeniden ifade modeli seç.</string>
     <string name="dictate__notice_rewording_failed">Yeniden ifade etme başarısız – ham metin eklendi</string>
+    <string name="dictate__rewording_needs_online">Yeniden ifade için çevrimiçi hizmet gerekir</string>
+    <string name="dictate__action_set_up">Ayarla</string>
     <string name="dictate__error_overlay_insert_clipboard">Bu uygulama metni kabul etmedi. Metin panoda — alana uzun basıp yapıştırın.</string>
     <string name="dictate__error_invalid_api_key">API anahtarınızı kontrol edin</string>
     <string name="dictate__error_quota_exceeded">Kota veya sınıra ulaşıldı</string>
@@ -1761,17 +1826,9 @@
     <string name="dictate__import_only_first">Yalnızca ilk dosya yazıya dökülür – {count} dosya daha atlandı.</string>
     <string name="dictate__setup_description">Mikrofonla dikte etmeye başlayabilmek için yapay zekâ sağlayıcınızı ve API anahtarınızı ayarlayın.</string>
     <string name="dictate__setup_configure_btn">Dictate\'i yapılandır</string>
-    <string name="setup__grant_mic_permission__title">Mikrofon erişimi</string>
     <string name="setup__grant_mic_permission__description">Dictate, sesinizi yazıya dökmek üzere kaydetmek için mikrofon erişimine ihtiyaç duyar.</string>
     <string name="setup__grant_mic_permission__btn">Mikrofon iznini ver</string>
-    <string name="changelog__dialog_title">Yenilikler</string>
-    <string name="changelog__view_all">Tüm değişiklikleri görüntüle</string>
-    <string name="changelog__intro">Dictate güncellendi. İşte yenilikler:</string>
-    <string name="changelog__version_header">Sürüm {version}</string>
     <string name="changelog__donate">Dictate\'ten memnun musunuz? Geliştirmeyi desteklemek için buraya dokunun ♥</string>
-    <string name="changelog__current">• Yepyeni bir klavye: Dictate artık, ses panelini açan özel bir mikrofon tuşuna sahip, tam donanımlı çok dilli bir düzen klavyesi olarak geliyor.\n• Kendi yapay zekânızı getirin: OpenAI uyumlu herhangi bir sağlayıcı seçin ve API anahtarınızı Ayarlar → Dictate altında girin.\n• Seçtiğiniz modelle desteklenen akıllı biçimlendirme ve yeniden ifade etme.\n• Önceki Dictate uygulamasındaki ayarlarınız otomatik olarak içe aktarılır.</string>
-    <string name="changelog__v4_1_0">• Yeni: doğrudan klavyeden emoji arayın.\n• Yeni transkripsiyon sağlayıcısı: Soniox.\n• Son dikte ettiğinizi yeniden ekleyin ve klavye kapandığında kesilen kayıtları geri getirin.\n• İstem çubuğu artık canlı olarak yenileniyor: düzenlemek için bir isteme uzun basın.\n• Yapay zekâ sağlayıcıları ekranı artık hem etkin transkripsiyon hem de yeniden ifade sağlayıcınızı gösteriyor.\n• Daha büyük, daha kolay dokunulan kayıt düğmesi.\n• Düzeltmeler: bir destek bildirimi bazı dillerde takılıp çubuğu kapatabiliyordu; istemler, klavye veya tema seçiliyken yedekleme artık başarısız olmuyor; kaydedilen API anahtarları güncellemede korunuyor.</string>
-    <string name="changelog__v4_1_1">• Düzeltme: vurgu rengi bazı cihazlarda yeşil görünebiliyordu; tuşlar ve düğmeler yeniden Dictate mavisinde.</string>
     <!-- Dictate on-device (offline) models -->
     <string name="dictate__local_models_header">Cihazınızda çalışır — ses gönderilmez. Başlamak için bir model indirin.</string>
     <string name="dictate__local_models_live_header">Canlı (akış)</string>
@@ -1808,7 +1865,7 @@
     <string name="backup_and_restore__back_up__files_dictate_prompts">Kaydedilen yeniden ifade istemleri</string>
     <string name="dictate__floating_button_undo_failed">Geri alınamadı — metin değişmiş olabilir.</string>
     <string name="dictate__floating_button_copy_to_clipboard_title">Her dikteyi panoya kopyala</string>
-    <string name="dictate__floating_button_copy_to_clipboard_summary_on">Her dikte panoya da kopyalanır; böylece ekleme başarısız olursa metni elle yapıştırabilirsin. Bazı telefonlarda pano bildirimi gösterebilir.</string>
+    <string name="dictate__floating_button_copy_to_clipboard_summary_on">Ekleme başarısız olursa diye bir kopya tutar. Bazı telefonlar bildirim gösterir.</string>
     <string name="dictate__floating_button_copy_to_clipboard_summary_off">Dikteler yalnızca eklenir, panoya kopyalanmaz.</string>
     <string name="dictate__floating_button_menu_group">Basılı tutma menüsü</string>
     <string name="dictate__floating_button_menu_settings_title">Dictate ayarları</string>
@@ -1840,7 +1897,7 @@
     <string name="dictate__mappings_opt_substring">Herhangi bir yerde</string>
     <string name="dictate__mappings_opt_wholeword">Tam kelime</string>
     <string name="dictate__mappings_title">Özel eşlemeler</string>
-    <string name="dictate__mappings_wholeword_summary">Yalnızca tek başına duran kelimeleri değiştir, daha uzun kelimelerin içindeki eşleşmeleri değil.</string>
+    <string name="dictate__mappings_wholeword_summary">Yalnızca tek başına duran kelimeleri değiştirir, kelime içlerini değil.</string>
     <string name="dictate__mappings_wholeword_title">Yalnızca tam kelime</string>
     <string name="dictate__wear_standalone_summary">API anahtarını saate gönder; telefon yokken de dikte edebilsin.</string>
     <string name="dictate__wear_tether_notif_channel_name">Saatten dikte</string>
@@ -1863,12 +1920,11 @@
     <string name="dictate__wear_install_title">Dictate\'i saatinize yükleyin</string>
     <string name="dictate__wear_install_summary">Play Store\'u açar — eşleşmiş Wear OS 3+ saatte saatinizi hedef olarak seçin.</string>
     <string name="dictate__wear_auto_rewording_title">Saat diktelerini otomatik yeniden ifade et</string>
-    <string name="dictate__wear_auto_rewording_summary">Saat diktelerini telefondaki gibi yeniden ifade et.</string>
+    <string name="dictate__wear_auto_rewording_summary">Telefondaki gibi.</string>
     <string name="quick_action__system_prev_input_method">Klavye değiştir</string>
     <string name="quick_action__system_prev_input_method__tooltip">Önceki klavyene geri dön</string>
     <string name="quick_action__system_input_method_picker">Klavye seç</string>
     <string name="quick_action__system_input_method_picker__tooltip">Sistem klavye seçiciyi aç</string>
-    <string name="changelog__v4_3_0">• YENİ: Cihaz üzerinde yazıya dökme — tamamen çevrimdışı dikte edin. İnternet gerekmez ve hiçbir şey telefonunuzdan çıkmaz. Ayarlar ▸ Dictate ▸ Sağlayıcılar bölümünden bir kez konuşma modeli indirin. 📴\n• YENİ: Wear OS klavyesi — doğrudan saatinizden, telefonunuz üzerinden veya bağımsız olarak dikte edin. ⌚\n• YENİ: Bul ve değiştir kuralları — her yazıya dökmede tekrarlayan kelimeleri, adları veya ifadeleri otomatik düzeltin. Ayarlar ▸ Dictate ▸ Özel eşlemeler bölümünden ayarlayın. 🔁\n• YENİ: Tek çağrı modu — yetenekli tek bir yapay zekâ modeli, tek bir istekte yazıya döker ve biçimlendirir; daha hızlı ve genellikle daha ucuz. Her sağlayıcı için açabilirsiniz. ⚡\n• YENİ: Önceki klavyeye dönmek veya sistem klavye seçiciyi açmak için Smartbar eylemleri. ⌨️\n• Klavyenin vurgu rengi artık Ayarlar ▸ Tema bölümünde seçtiğiniz rengi izliyor. 🎨\n• Kayan dikte düğmesine isteğe bağlı geri al düğmesi eklendi. ↩️\n• Çeşitli düzeltmeler ve kararlılık iyileştirmeleri. 🛠️</string>
     <string name="dictate__audio_source_title">Ses giriş kaynağı</string>
     <string name="dictate__audio_source_default">Varsayılan mikrofon</string>
     <string name="dictate__audio_source_default_summary">Telefonun yerleşik ses işlemesiyle standart mikrofon</string>
@@ -1887,6 +1943,7 @@
     <string name="dictate__history_hold_for_original">orijinal için basılı tutun</string>
     <string name="dictate__history_menu_summary">Geçmiş dikteleri yeniden oynatın, tekrar ekleyin ve yönetin</string>
     <string name="dictate__history_empty">Henüz dikte yok — son dikteleriniz burada görünecek.</string>
+    <string name="dictate__history_search_no_results">Bunu içeren bir dikte yok</string>
     <string name="dictate__history_enable_title">Geçmişi tut</string>
     <string name="dictate__history_enable_summary">Daha sonra yeniden eklemek veya incelemek için dikteleri kaydet.</string>
     <string name="dictate__history_audio_title">Sesi tut</string>
@@ -2032,129 +2089,7 @@
     <string name="apptour__start">Başlayalım</string>
     <string name="apptour__done">Bitti</string>
     <string name="apptour__badge_highlight">★ Öne çıkan</string>
-    <string name="apptour__intro_eyebrow">Version 5.0</string>
-    <string name="apptour__intro_title">Kısa bir tur</string>
-    <string name="apptour__intro_body">İşte Dictate 5.0’daki yenilikler — öne çıkanlar bir dakikadan kısa sürede. Doğrudan o ayara gitmek için herhangi bir sayfada «Dene»ye dokun.</string>
-    <string name="apptour__glide_eyebrow">Klavye</string>
-    <string name="apptour__glide_title">Kaydırarak yaz</string>
-    <string name="apptour__glide_body">Parmağını tuştan tuşa kaydır, Dictate bu izi bütün kelimelere dönüştürsün. Her dil, istendiğinde indirilen kendi sözlüğünü getirir — Hareketler altından etkinleştir.</string>
-    <string name="apptour__glide_cta">Kaydırarak yazmayı ayarla</string>
-    <string name="apptour__suggestions_eyebrow">Klavye</string>
-    <string name="apptour__suggestions_title">Otomatik düzeltme ve öneriler</string>
-    <string name="apptour__suggestions_body">Sen yazarken Dictate uygun kelimeler önerir ve yazım hatalarını sessizce düzeltir. Gerçekten yazdığın kelime öneri çubuğunda kalır, böylece tek dokunuş her düzeltmeyi geri alır.</string>
-    <string name="apptour__suggestions_cta">Önerileri ayarla</string>
-    <string name="apptour__realtime_eyebrow">Transkripsiyon</string>
-    <string name="apptour__realtime_title">Gerçek zamanlı transkripsiyon</string>
-    <string name="apptour__realtime_body">Kaydın bitmesini beklemeden, sen daha konuşurken kelimelerinin canlı olarak belirmesini izle. OpenAI, Deepgram, Soniox, AssemblyAI ve ElevenLabs ile çalışır.</string>
-    <string name="apptour__realtime_cta">Gerçek zamanlıyı etkinleştir</string>
-    <string name="apptour__providers_eyebrow">Transkripsiyon</string>
-    <string name="apptour__providers_title">Üç yeni bulut sağlayıcı</string>
-    <string name="apptour__providers_body">ElevenLabs Scribe, Deepgram ve AssemblyAI transkripsiyon seçeneklerine katılıyor — diline, doğruluğuna, hızına ve bütçene en uygun olanı seç.</string>
-    <string name="apptour__providers_cta">Bir sağlayıcı seç</string>
-    <string name="apptour__legacy_eyebrow">Bir klasik geri döndü</string>
-    <string name="apptour__legacy_title">Klasik dikte düzeni</string>
-    <string name="apptour__legacy_body">Tuşlar yerine sesi mi tercih edersin? Dictate 3’teki klavyesiz ekran geri döndü — onu varsayılanın yap ya da tam klavyeden tek kaydırma uzakta tut.</string>
-    <string name="apptour__legacy_cta">Bir düzen seç</string>
-    <string name="apptour__library_eyebrow">Topluluk</string>
-    <string name="apptour__library_title">İstem kütüphanesi</string>
-    <string name="apptour__library_body">Toplulukça paylaşılan yeniden ifade komutlarına göz at ve tek dokunuşla kur — ya da kendi komutlarını başkaları kullansın diye yayımla.</string>
-    <string name="apptour__library_cta">Kütüphaneyi aç</string>
-    <string name="apptour__stats_eyebrow">İçgörüler</string>
-    <string name="apptour__stats_title">Dikte istatistikleriniz</string>
-    <string name="apptour__stats_body">Zaman içinde ne kadar dikte ettiğini ve yazdığını takip et, kilometre taşlarına ulaş ve ana ekranda hızlı bir özet gör.</string>
-    <string name="apptour__stats_cta">İstatistikleri gör</string>
-    <string name="apptour__offline_eyebrow">Bulut yok</string>
-    <string name="apptour__offline_title">Çevrimdışı transkripsiyon</string>
-    <string name="apptour__offline_body">NVIDIA Parakeet modelini tamamen telefonunda çalıştır — internet yok, hiçbir şey cihazdan çıkmaz. Bir sessizlik filtresi de boş kayıtları atlar, böylece asla başıboş metin almazsın.</string>
-    <string name="apptour__offline_cta">Çevrimdışı modeli edin</string>
-    <string name="apptour__outro_eyebrow">Ve dahası</string>
-    <string name="apptour__outro_title">Her yerde ince işçilik</string>
-    <string name="apptour__outro_body">Kaputun altında dahası var: daha kararlı bir yüzen düğme, yeniden ifade için bir akıl yürütme çabası denetimi, dokunsal geri bildirim, yeni bir E-Reader teması ve düzinelerce düzeltme.</string>
-    <string name="apptour51__cta_try">Dene</string>
     <string name="apptour51__continue_to">{version} sürümüne devam et</string>
-    <string name="apptour51__intro_eyebrow">Sürüm 5.1</string>
-    <string name="apptour51__intro_title">5.1’deki yenilikler</string>
-    <string name="apptour51__intro_body">Dictate, 5.0’dan bu yana çok gelişti. İşte 5.1’in öne çıkanları — doğrudan o özelliğe atlamak için herhangi bir sayfada «Dene»ye dokun.</string>
-    <string name="apptour51__history_eyebrow">Transkripsiyon</string>
-    <string name="apptour51__history_title">Transkripsiyon geçmişi</string>
-    <string name="apptour51__history_body">Artık her dikte, aranabilir bir geçmişte saklanır. Geçmiş herhangi bir metni tek dokunuşla yeniden ekle, orijinal sesi yeniden çal, yeniden transkribe et ya da en çok kullandıklarını sabitle. Özel bir ekran, ses kayıtlarının ne kadar saklanacağı dahil her şeyi yönetmeni sağlar.</string>
-    <string name="apptour51__longform_eyebrow">Transkripsiyon</string>
-    <string name="apptour51__longform_title">Uzun dikte</string>
-    <string name="apptour51__longform_body">İstediğin kadar konuş. Uzun kayıtlar otomatik olarak parçalara bölünür ve sen devam ederken arka planda transkribe edilir; böylece metnini daha erken alırsın ve asla bir uzunluk sınırına takılmazsın. Bir parçayı kendin kes ya da Dictate’in doğal duraklamaları algılamasına izin ver.</string>
-    <string name="apptour51__gif_eyebrow">Klavye</string>
-    <string name="apptour51__gif_title">GIF arama</string>
-    <string name="apptour51__gif_body">Dictate’ten hiç çıkmadan GIF bul ve gönder. GIF panelini aç, istediğin her şeyi ara ve doğrudan sohbetine bırak — tam buraya yerleştirilmiş, Gboard tarzı hızlı bir seçici.</string>
-    <string name="apptour51__classic_eyebrow">Klasik düzen</string>
-    <string name="apptour51__classic_title">Klasik düzen, yenilendi</string>
-    <string name="apptour51__classic_body">Klavyesiz dikte ekranı büyük bir güncelleme aldı: sürükle bırak ile oluşturduğun serbestçe düzenlenebilir bir eylem satırı, uzun kayıt denetimleri, bir ya da iki istem satırı, her zaman erişilebilir bir geri silme tuşu, Enter tuşunda bir karakter açılır menüsü ve tek elle daha kolay kullanım için isteğe bağlı ikinci bir «klavye değiştir» düğmesi.</string>
-    <string name="apptour51__search_eyebrow">Ayarlar</string>
-    <string name="apptour51__search_title">Ayarlarda ara</string>
-    <string name="apptour51__search_body">Bir seçeneğin nerede olduğunu hatırlamıyor musun? Sadece onu ara. Yeni ayar araması, herhangi bir ayarı adına göre bulur, doğrudan ona atlar ve satırı kısaca vurgular — artık menüleri karıştırmak yok.</string>
-    <string name="apptour51__models_eyebrow">Modeller ve sağlayıcılar</string>
-    <string name="apptour51__models_title">Almanca çevrimdışı model ve Claude</string>
-    <string name="apptour51__models_body">Konuşmanın işlenişine iki ekleme: telefonunda tamamen çevrimdışı transkribe eden, Almancaya özelleşmiş bir cihaz üstü model (primeline’ın Parakeet German’ı) ve diktelerini yeniden ifade edip biçimlendirmek için yeni bir sağlayıcı olarak katılan Anthropic’in Claude’u.</string>
-    <string name="apptour51__more_eyebrow">Ve dahası</string>
-    <string name="apptour51__more_title">Çok daha fazla iyileştirme</string>
-    <string name="apptour51__more_body">Birçok küçük yükseltme de var: ayarlardan etkin transkripsiyon dilini seç, durdurma düğmesi artık çalışan bir isteği gerçekten iptal eder, API anahtarları için bir göster/gizle geçişi ve diller arası otomatik düzeltme olmadan çok dilli yazım — ayrıca klasik düzen, sayı tuş takımı ve ötesinde birçok düzeltme.</string>
-    <string name="apptour51__outro_eyebrow">İşte 5.1</string>
-    <string name="apptour51__outro_title">Güncellemenin keyfini çıkar</string>
-    <string name="apptour51__outro_body">Dictate’i kullandığın için teşekkürler! Her gün işine yarıyorsa, küçük bir bağış projeyi ayakta tutar. Bu turların herhangi birine istediğin zaman Ayarlar › Hakkında altından yeniden göz atabilirsin.</string>
-    <string name="apptour52__cta_try">Dene</string>
-    <string name="apptour52__intro_eyebrow">Dictate 5.2</string>
-    <string name="apptour52__intro_title">Her yerde dikte et</string>
-    <string name="apptour52__intro_body">Bu sürüm Dictate\'i kendi klavyesinin ötesine taşıyor: telefonunun sesli girişi olarak, her yerden sesli komutlar için ve uzun diktelerini düzenlemek için. İşte yenilikler.</string>
-    <string name="apptour52__voiceinput_eyebrow">Sistem geneli sesli giriş</string>
-    <string name="apptour52__voiceinput_title">Her klavyeden Dictate</string>
-    <string name="apptour52__voiceinput_body">Dictate artık sistem sesli girişi olarak kaydoluyor: diğer klavyelerin ve uygulamaların mikrofon tuşu Dictate üzerinden yazıya döküyor — kendi sağlayıcın, kendi istemlerin ve kendi yerel modellerinle. Klavye listende „Dictate sesli giriş“i etkinleştir ve sesli giriş yöntemi olarak seç. (Gboard mikrofonunu Google\'a sabitler — sistem ayarına uyan bir klavye kullan.)</string>
-    <string name="apptour52__liveprompt_eyebrow">Serbest sesli komut</string>
-    <string name="apptour52__liveprompt_title">Yapay zekâya ne yapacağını söyle — her yerde</string>
-    <string name="apptour52__liveprompt_body">Menüyü açmak için yüzen düğmeyi basılı tut, „Live prompt“a dokun ve ne istediğini söyle: „yarınki toplantı için kibar bir ret yaz“, „yukarıdaki metni İspanyolcaya çevir“. Seçili metin bağlam olur; seçim yoksa yapay zekâ sıfırdan yazar.</string>
-    <string name="apptour52__ondevice_eyebrow">İstediğinde çevrimdışı</string>
-    <string name="apptour52__ondevice_title">Yerel model için gönder\'e basılı tut</string>
-    <string name="apptour52__ondevice_body">Bir dikte cihazda mı kalsın? Kayıt sırasında gönder düğmesini basılı tut; buluta değil, indirdiğin modele yazdırılır — sağlayıcı değiştirmeden. Artık sağlayıcı listesinin en üstünde olan yerel model penceresinden açılır.</string>
-    <string name="apptour52__trim_eyebrow">Daha hızlı, daha ucuz</string>
-    <string name="apptour52__trim_title">Uzun duraklamalar kırpılır</string>
-    <string name="apptour52__trim_body">Cümlenin ortasında düşündün mü? Birkaç saniyeden uzun sessizlikler gönderilmeden önce kesiliyor — söylenen her kelime kalıyor, yalnızca ölü zaman gidiyor. Daha kısa yükleme, daha az bekleme ve daha az maliyet demek.</string>
-    <string name="apptour52__paragraphs_eyebrow">Okunur uzun dikteler</string>
-    <string name="apptour52__paragraphs_title">Otomatik paragraflar</string>
-    <string name="apptour52__paragraphs_body">Uzun dikteler artık tek bir metin duvarı olarak gelmiyor. Bir kelime sayısı belirle, Dictate bir sonraki cümle sonunda yeni paragrafa geçsin — belirlenimci ve yalnızca düz metinlerde, yapay zekâ ile biçimlendirilmiş metinde asla.</string>
-    <string name="apptour52__smartturn_eyebrow">Daha akıllı uzun mod</string>
-    <string name="apptour52__smartturn_title">Biten düşüncelerde keser</string>
-    <string name="apptour52__smartturn_body">Uzun dikte artık her duraklamada kesmek yerine, bir düşünceyi gerçekten bitirdiğini anlamak için yerel Smart Turn v3 modelini kullanabilir. İsteğe bağlı ve gerektiğinde indirilir.</string>
-    <string name="apptour52__orb_eyebrow">Yeni görünüm</string>
-    <string name="apptour52__orb_title">Bulut küresi</string>
-    <string name="apptour52__orb_body">Yüzen düğme için dördüncü tema: sesinle büyüyüp dönen yumuşak bir bulut, her aşamayı gösterir — dinliyor, düşünüyor, bitti. Yüzen düğme ayarlarından seçilir.</string>
-    <string name="apptour52__outro_eyebrow">İşte 5.2</string>
-    <string name="apptour52__outro_title">İyi dikteler</string>
-    <string name="apptour52__outro_body">Ayrıca kapak altında bir sürü şey: ekran dikte boyunca açık kalıyor, yerel modeller boştayken belleği bırakıyor, saatteki dikteler bağlantı kopmalarını atlatıyor ve Almanca otomatik düzeltme artık umlautları biliyor. Tüm turları Ayarlar › Hakkında altında yeniden izleyebilirsin.</string>
-    <string name="apptour53__cta_try">Dene</string>
-    <string name="apptour53__intro_eyebrow">Dictate 5.3</string>
-    <string name="apptour53__intro_title">Basılı tut, konuş, tamam</string>
-    <string name="apptour53__intro_body">Bu sürüm en çok yaptığın iki şeyle ilgili: telefonunla konuşmak ve onda yazmak. İkisi de hızlandı, ikisi de yolundan daha iyi çekiliyor.</string>
-    <string name="apptour53__pushtotalk_eyebrow">Bas konuş</string>
-    <string name="apptour53__pushtotalk_title">Mikrofonu basılı tut, bırakınca gitsin</string>
-    <string name="apptour53__pushtotalk_body">Sesli mesaj gibi: mikrofon tuşunu basılı tut ve konuş, bırak ve gönderilsin. Kaydı atmak için sola kaydır, elini serbest bırakmak için yukarı sürükleyip kilitle. Kısa dokunuş her zamanki gibi çalışıyor. Dictate ayarlarından açılır.</string>
-    <string name="apptour53__autocorrect_eyebrow">Yeniden yazılan düzeltme</string>
-    <string name="apptour53__autocorrect_title">Yazım hatanı değil, parmağını okuyor</string>
-    <string name="apptour53__autocorrect_body">Düzeltmeler artık bitmiş kelimeden tahmin etmek yerine, tuşlara gerçekte nereye dokunduğundan yola çıkıyor ve olası kelimeleri sen yazarken tarıyor. Test kümemizde başarı %88\'den %98\'e çıktı — fark en çok hızlı ve özensiz yazarken görülüyor.</string>
-    <string name="apptour53__offline_eyebrow">Çevrimdışı, canlı</string>
-    <string name="apptour53__offline_title">Sen konuşurken kelimeler beliriyor — bağlantı olmadan</string>
-    <string name="apptour53__offline_body">Cihaz üstündeki modeller artık yalnızca bitince değil, sen konuşurken de yazıya döküyor; on dilde. Ayrıca iki yeni model geldi: Canary İngilizce, Almanca, Fransızca ve İspanyolca\'yı üçte bir yerde kapsıyor, GigaAM ise Rusça\'da uzmanlaşmış.</string>
-    <string name="apptour53__languages_eyebrow">45 dil daha</string>
-    <string name="apptour53__languages_title">Hırvatça, Bengalce, Svahili ve 42 dil daha</string>
-    <string name="apptour53__languages_body">Dil listesindeki boşlukların, sağlayıcıların gerçekte desteklediğiyle bir ilgisi yoktu. Artık gerçekten yapabildiklerine göre kuruluyor — dilin eksikse bir daha bak.</string>
-    <string name="apptour53__designs_eyebrow">İki yeni görünüm</string>
-    <string name="apptour53__designs_title">Aurora ve Lattice</string>
-    <string name="apptour53__designs_body">Kayan düğme için iki yeni tasarım; çizilmiş değil, canlı: bir kürenin içinde hareket eden ışık ve noktalardan oluşan bir küre — kendi kendine bağlanıyor, sesinle dalgalanıyor, çalışırken dönüyor. İkisi de vurgu rengini izliyor.</string>
-    <string name="apptour53__prediction_eyebrow">Daha az tuş</string>
-    <string name="apptour53__prediction_title">Sen yazmadan önce, sonraki kelime</string>
-    <string name="apptour53__prediction_body">Öneri çubuğu artık genelde sırada ne geldiğini sunuyor — senin yazışından öğrenerek. Ve herhangi bir kelimeyi uzun basarak sözlüğüne ekleyebilirsin; isimlerin ve jargonun artık düzeltilmesin.</string>
-    <string name="apptour53__ownserver_eyebrow">Kendi sunucun</string>
-    <string name="apptour53__ownserver_title">Kendi barındırdığın sunucu, artık canlı da</string>
-    <string name="apptour53__ownserver_body">Kendi sunucun da canlı yazıya dökmeyi üstlenebilir — OpenAI\'ın realtime protokolünü konuşuyorsa. Önünde uyuyan bir makine varsa, Dictate onu erkenden uyandırabilir; böylece ilk istek açılışı beklemez.</string>
-    <string name="apptour53__outro_eyebrow">İşte 5.3</string>
-    <string name="apptour53__outro_title">İyi dikteler</string>
-    <string name="apptour53__outro_body">Ayrıca bir sürü küçük şey: her sağlayıcı kendi logosunu taşıyor, kayıt göstergesi sabit, nabız gibi ya da sese tepkili olabiliyor, komut çıktısı orijinal metni yanında tutabiliyor ve paragraflar kısaltmalardan sonra artık bölünmüyor. Tüm turları Ayarlar › Hakkında altında yeniden izleyebilirsin.</string>
 
     <string name="apptour60__cta_try">Deneyin</string>
     <string name="apptour60__art_minutes">dakika</string>
@@ -2375,7 +2310,43 @@
     <string name="apptour65__outro_eyebrow">İşte 6.5</string>
     <string name="apptour65__outro_title">Nerede dikte edersen et, daha sağlam</string>
     <string name="apptour65__outro_body">Fluid Speech Pro bağlantı olmadan çalışıyor, sunucun ortada yokken yedek devreye giriyor ve geri kalan her şey de hâlâ senin kurduğun gibi işliyor — kendi anahtarın, kendi sunucun ya da cihazdaki bir model. Tüm turları yeniden Ayarlar › Hakkında altında bulabilirsin.</string>
-    <string name="changelog__v5_0_0">• YENİ: Kaydırarak yazma — tam kelimeler yazmak için tuşların üzerinde kaydırın, istek üzerine indirilen dile özel sözlüklerle. 👆\n• YENİ: Kelime önerileri ve otomatik düzeltme — yazım hataları otomatik düzeltilir ve yazdığınız kelime bir dokunuş uzağınızda kalır. ✨\n• YENİ: Gerçek zamanlı transkripsiyon — konuşurken kelimelerinizin belirişini izleyin; OpenAI, Deepgram, Soniox, AssemblyAI ve ElevenLabs ile. ⚡\n• YENİ: Üç transkripsiyon sağlayıcısı daha — ElevenLabs Scribe, Deepgram ve AssemblyAI. ☁️\n• YENİ: Klasik dikte düzeni — Dictate 3’ün klavyesiz ses ekranı geri döndü, sabit ya da yalnızca bir kaydırma uzakta. 🎙️\n• YENİ: Topluluk istem kütüphanesi — yeniden ifade istemlerine göz atın ve paylaşın. 📚\n• YENİ: Kilometre taşlarıyla dikte istatistikleri. 📊\n• YENİ: Çevrimdışı model NVIDIA Parakeet, ayrıca boş kayıtları atlayan bir sessizlik filtresi. 📴\n• Dahası: daha kararlı bir kayan düğme, akıl yürütme çabası denetimi, dokunsal geri bildirim, yeni bir E-Reader teması ve onlarca düzeltme. 🛠️</string>
+    <!-- 6.6 -->
+    <string name="apptour66__intro_eyebrow">Dictate 6.6</string>
+    <string name="apptour66__intro_title">Sağlayıcı hayır dese bile dikten yerine ulaşıyor</string>
+    <string name="apptour66__intro_body">Sağlayıcının geri çevirdiği bir dikte artık kaybolmuyor ve otomatik düzeltme daha çok yazım hatası yakalıyor. Klavye daha modern görünüyor, ayarlar da derlenip toparlandı.</string>
+    <string name="apptour66__kept_eyebrow">Dikte</string>
+    <string name="apptour66__kept_title">Reddedilen bir dikte artık kaybolmuyor</string>
+    <string name="apptour66__kept_body">Sınıra ulaşıldığı, anahtar reddedildiği ya da kontör bittiği için sağlayıcın bir dikteyi geri çevirirse artık yedeğin devralıyor. Yedek yoksa “Tekrar dene” aynı kaydı bir kez daha gönderiyor. Yedeği Yapay zekâ sağlayıcıları › Yazıya dökme altında seçiyorsun.</string>
+    <string name="apptour66__look_eyebrow">Görünüm ve his</string>
+    <string name="apptour66__look_title">Daha modern bir klavye, daha düzenli ayarlar</string>
+    <string name="apptour66__look_body">Emoji, pano, geçmiş ve komut panelleri artık aynı görünümü paylaşıyor; Dictate Glass ve Dictate Glass Clear temaları da vurgu renginle hafifçe parlıyor. Ayarlarda Dictate sayfası bir diktenin akışına göre sıralı ve her satırın bir simgesi var.</string>
+    <string name="apptour66__typing_eyebrow">Yazma</string>
+    <string name="apptour66__typing_title">Otomatik düzeltme daha çok yazım hatanı yakalıyor</string>
+    <string name="apptour66__typing_body">Yanlışlıkla yandaki tuşa dokunduğun artık anlaşılıyor, böylece çok daha fazla hata düzeltiliyor. Kesme işaretli kelimeler de yazım hatasına rağmen bulunuyor; Shift ise sen birini seçmeden önce önerileri büyük ya da küçük harfe çeviriyor. Sana fazla düzeltiyorsa Yazma › Otomatik düzeltme gücü altında daha yumuşak bir ayar seç.</string>
+    <string name="apptour66__more_title">6.6’daki diğer her şey</string>
+    <string name="apptour66__more_dictation_indicator">Kayıt sırasında yeni görünüm: nabız gibi atan bir nokta, süre de çubuğun ortasında. Sesini izleyen dalga ve nokta hâlâ Dictate › Kayıt altında.</string>
+    <string name="apptour66__more_dictation_long">Dictate ile paylaştığın kayıtlar ve videolar, saatlerce sürse bile eksiksiz yazıya dökülüyor. Bir parça başarısız olursa “Tekrar dene” yalnızca eksik olanı gönderiyor.</string>
+    <string name="apptour66__more_dictation_headset">Bir Bluetooth kulaklıktan ses gelmezse telefonun kendi mikrofonu devralıyor.</string>
+    <string name="apptour66__more_dictation_switch">Kayan düğme için yeni bir ek düğme: kayıt sırasında telefonun ve kulaklığın mikrofonu arasında geçiş yap.</string>
+    <string name="apptour66__more_dictation_edges">Duraklamadan önceki kısa bir ilk kelime artık kesilmiyor, cihaz üstü canlı modeller de cümlenin sonunu yazıyor.</string>
+    <string name="apptour66__more_dictation_longform">Uzun bir diktenin bir parçası yazıya dökülemezse kaydın tamamı geçmişte kalıyor.</string>
+    <string name="apptour66__more_dictation_awake">Başka bir uygulama Dictate’i sesli giriş olarak çağırdığında da ekran açık kalıyor.</string>
+    <string name="apptour66__more_models">Modeller</string>
+    <string name="apptour66__more_models_cohere">Yeni cihaz üstü model: İngilizce, Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce, Felemenkçe, Japonca, Korece ve Vietnamca için Cohere Transcribe 2 Nano (517 MB). Cihazdaki modeller listesinden indir.</string>
+    <string name="apptour66__more_models_openrouter">OpenRouter üzerinden Cohere Transcribe 2, “ııı”ları yazıya geçirmiyor.</string>
+    <string name="apptour66__more_models_quiet">Fluid Speech Pro ve Parakeet Ultra, eskiden boş dönen kısık sesli kayıtları artık anlıyor.</string>
+    <string name="apptour66__more_prompts_notext">Metin olmadan gönderilen bir komut, modeli suçlamak yerine bunu söylüyor.</string>
+    <string name="apptour66__more_prompts_web">Komutlar web düzenleyicilerinde de metnin tamamını yeniden ifade ediyor.</string>
+    <string name="apptour66__more_typing_classic">“Klasik düzen, klavye için kaydır” seçiliyken klavye tuşu artık Dictate’in kendi klavyesini açıyor. Diğer klavyelerinin listesi için basılı tut.</string>
+    <string name="apptour66__more_typing_french">Fransızcada “j’irai” ve “t’inquiète” gibi konuşma dilindeki biçimler kesme işaretini geri alıyor.</string>
+    <string name="apptour66__more_typing_glide">Kaydırarak yazma, uzun kaydırmaların sonunu artık kaçırmıyor ve telefonu çevirdikten sonra kelimelerini yeniden tanıyor.</string>
+    <string name="apptour66__more_typing_popup">Basılı tutulan bir tuşun ek karakterleri daha hızlı görünüyor.</string>
+    <string name="apptour66__more_typing_actions">Eylem menüsü bir bakışta daha fazlasını gösteriyor ve “Eylemleri yeniden sırala” artık Akıllı Çubuk ayarlarında da var.</string>
+    <string name="apptour66__more_settings">Ayarlar</string>
+    <string name="apptour66__more_settings_search">Arama, ayarları gösterildikleri dilde buluyor.</string>
+    <string name="apptour66__outro_eyebrow">İşte 6.6</string>
+    <string name="apptour66__outro_title">Söylediğin yerine ulaşıyor</string>
+    <string name="apptour66__outro_body">Bu değişikliklerin birçoğu sizden gelen bildirimler sayesinde oldu, teşekkürler. Her şey hâlâ senin kurduğun gibi işliyor: kendi anahtarın, kendi sunucun ya da cihazdaki bir model. Turları yeniden Ayarlar › Hakkında altında bulabilirsin.</string>
     <string name="media__tab__gifs">GIFs</string>
     <string name="prefs__media__gif__title">GIFs</string>
     <string name="prefs__media__gif_enabled">GIF aramayı etkinleştir</string>
@@ -2440,8 +2411,8 @@
     <string name="dictate__cloud_row_summary_none">Dikte kontörü satın alın — API anahtarı gerekmez</string>
     <string name="dictate__cloud_row_summary_balance">{minutes} dakika kontör kaldı</string>
     <string name="dictate__cloud_intro_title">API anahtarı olmadan dikte</string>
-    <string name="dictate__cloud_intro_body">Dikte kontörünü doğrudan burada, uygulamada satın alın. Yapay zekâ sağlayıcısında hesap yok, API anahtarı yok, abonelik yok. Kontörün süresi dolmaz ve yalnızca gerçekten kullandığınızda harcanır: bir dakika dikte bir dakikaya, bir yeniden ifade yaklaşık iki saniyeye mal olur.</string>
-    <string name="dictate__cloud_intro_alternative">Bu tamamen isteğe bağlı. Dictate, seçtiğiniz bir sağlayıcıdaki kendi anahtarınızla da aynı derecede iyi çalışır — birkaçı ücretsizdir — ve o zaman kendi hesabınızı korur, sağlayıcıya doğrudan kendi fiyatlarından ödersiniz.</string>
+    <string name="dictate__cloud_intro_body">Buradan kontör alın ve hemen dikte edin: hesap yok, API anahtarı yok, abonelik yok. Süresi dolmaz. Bir dakika dikte bir dakika, bir yeniden yazma yaklaşık 7 saniye harcar.</string>
+    <string name="dictate__cloud_intro_alternative">Bir sağlayıcıdaki kendi anahtarınızla da aynı şekilde çalışır. Birkaçı ücretsizdir.</string>
     <string name="dictate__cloud_use_own_provider_btn">Kendi sağlayıcımı kullanayım</string>
     <string name="dictate__cloud_balance_label">Kalan kontör</string>
     <string name="dictate__cloud_balance_minutes">{minutes} dk</string>
@@ -2475,7 +2446,7 @@
     <string name="dictate__cloud_delete_dialog_cancel">Hesabı koru</string>
     <string name="dictate__cloud_notice_dismiss">Tamam</string>
     <string name="dictate__cloud_recovery_title">Kurtarma kodu</string>
-    <string name="dictate__cloud_recovery_explain">Bu kodu bir yere yazın. Google, yeniden kurulumdan sonra harcanmış kontörü geri getirmez; kalan dakikalarınızı yeni bir telefona taşımanın tek yolu bu koddur. Aynı kontörü ikinci bir cihazda kullanmanızı da sağlar.</string>
+    <string name="dictate__cloud_recovery_explain">Bu kodu bir yere yazın. Yeniden kurulumdan sonra veya yeni bir telefonda kontörünüzü yalnızca bununla geri alırsınız. İkinci bir cihazda da geçerlidir.</string>
     <string name="dictate__cloud_recovery_copy">Kurtarma kodunu kopyala</string>
     <string name="dictate__cloud_recovery_copied">Kurtarma kodu kopyalandı</string>
     <string name="dictate__cloud_recovery_restore_btn">Kontörü geri yükle</string>
@@ -2492,9 +2463,9 @@
     <string name="dictate__cloud_devices_never_used">Henüz kullanılmadı</string>
     <string name="dictate__cloud_recovery_error">Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.</string>
     <string name="dictate__cloud_limits_title">Dictate Cloud\'un yapmadıkları</string>
-    <string name="dictate__cloud_limits_body">Siz konuşurken canlı yazıya dökme kontörle yoktur — dakika başına yaklaşık dört katı tutar ve cihaz üzerindeki motor bunu çevrimdışı ve ücretsiz yapar. Yapay zekâ modelini ve ne kadar düşüneceğini sunucu belirler, bu yüzden model seçimi, akıl yürütme düzeyi ve kendi uç noktalarınız kapalı kalır. Geri kalan her şey aynı: istemler, geçmiş, yüzen düğme, uzun dikte ve saat.</string>
+    <string name="dictate__cloud_limits_body">Burada siz konuşurken canlı metin yoktur; cihazdaki tanıma bunu ücretsiz yapar. Yapay zekâ modeli ve düşünme düzeyi sabittir. Geri kalan her şey her zamanki gibi çalışır.</string>
     <string name="dictate__cloud_privacy_title">Neler saklanıyor</string>
-    <string name="dictate__cloud_privacy_body">Kayıtlarınız ve metinleriniz doğrudan iletilir, hiçbir zaman diske yazılmaz. Yalnızca sayılar saklanır: hangi hesap, ne zaman, ne kadar süre ve işe yarayıp yaramadığı. Bir kontör hesabının arkasında ad, e-posta veya Google hesabı yoktur — yalnızca rastgele bir kimlik.</string>
+    <string name="dictate__cloud_privacy_body">Kayıtlarınız ve metinleriniz yalnızca iletilir, asla saklanmaz. Ne zaman, ne kadar süre dikte ettiğiniz ve başarılı olup olmadığı, ad, e-posta veya Google hesabı olmadan rastgele bir kimlikle saklanır.</string>
     <string name="dictate__cloud_other_way_title">Kendi sağlayıcınız açık kalır</string>
     <string name="dictate__cloud_other_way_body">İstediğiniz zaman kendi API anahtarınıza geçebilir, sonra geri dönebilirsiniz. Kontörünüz olduğu yerde kalır.</string>
     <string name="dictate__error_out_of_credit">Kontör bitti</string>
@@ -2529,7 +2500,7 @@
     <string name="prefs__media__sticker_thumbnail_size">Çıkartma boyutu</string>
     <string name="prefs__media__sticker_history_recent_max_size">Saklanacak son kullanılan çıkartma sayısı</string>
     <string name="prefs__media__sticker_confirm_before_insert">Göndermeden önce onayla</string>
-    <string name="prefs__media__sticker_confirm_before_insert__summary">Çıkartmaya bir kez dokunarak seçin, tekrar dokunarak gönderin. Hızlı çift dokunuş hemen gönderir</string>
+    <string name="prefs__media__sticker_confirm_before_insert__summary">İlk dokunuş çıkartmayı seçer, ikincisi gönderir</string>
     <string name="prefs__media__sticker_pinned_reset">Favori çıkartmaları temizle</string>
     <string name="prefs__media__sticker_history_reset">Son kullanılan çıkartmaları temizle</string>
     <string name="sticker__title">Çıkartmalar</string>

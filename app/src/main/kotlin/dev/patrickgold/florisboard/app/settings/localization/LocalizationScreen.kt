@@ -18,9 +18,15 @@ package dev.patrickgold.florisboard.app.settings.localization
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
@@ -59,7 +65,7 @@ import dev.patrickgold.jetpref.datastore.ui.PreferenceGroup
 import dev.patrickgold.jetpref.datastore.ui.SwitchPreference
 import dev.patrickgold.jetpref.material.ui.JetPrefAlertDialog
 import kotlinx.serialization.json.Json
-import org.florisboard.lib.compose.FlorisWarningCard
+import org.florisboard.lib.compose.FlorisInfoCard
 import org.florisboard.lib.compose.florisDialogScroll
 import org.florisboard.lib.compose.stringRes
 
@@ -77,7 +83,7 @@ internal val SubtypeSaver = Saver<MutableState<Subtype?>, String>(
 fun LocalizationScreen() = FlorisScreen {
     title = stringRes(R.string.settings__localization__title)
     previewFieldVisible = true
-    iconSpaceReserved = false
+    iconSpaceReserved = true
 
     val navController = LocalNavController.current
     val context = LocalContext.current
@@ -104,29 +110,12 @@ fun LocalizationScreen() = FlorisScreen {
     }
 
     content {
-        ListPreference(
-            prefs.localization.displayLanguageNamesIn,
-            modifier = Modifier.settingsSearchAnchor("settings__localization__display_language_names_in__label"),
-            title = stringRes(R.string.settings__localization__display_language_names_in__label),
-            entries = enumDisplayEntriesOf(DisplayLanguageNamesIn::class),
-        )
-        SwitchPreference(
-            prefs.localization.displayKeyboardLabelsInSubtypeLanguage,
-            modifier = Modifier.settingsSearchAnchor("settings__localization__display_keyboard_labels_in_subtype_language"),
-            title = stringRes(R.string.settings__localization__display_keyboard_labels_in_subtype_language),
-        )
-        Preference(
-            modifier = Modifier.settingsSearchAnchor("settings__localization__language_pack_title"),
-            title = stringRes(R.string.settings__localization__language_pack_title),
-            summary = stringRes(R.string.settings__localization__language_pack_summary),
-            onClick = {
-                navController.navigate(Routes.Settings.LanguagePackManager(LanguagePackManagerScreenAction.MANAGE))
-            },
-        )
+        // The languages first: they are what people open this page for.
         PreferenceGroup(title = stringRes(R.string.settings__localization__group_subtypes__label)) {
             val subtypes by subtypeManager.subtypesFlow.collectAsState()
             if (subtypes.isEmpty()) {
-                FlorisWarningCard(
+                // Nothing is wrong here: the keyboard works, in English.
+                FlorisInfoCard(
                     modifier = Modifier.padding(all = 8.dp),
                     text = stringRes(R.string.settings__localization__subtype_no_subtypes_configured_warning),
                 )
@@ -183,6 +172,7 @@ fun LocalizationScreen() = FlorisScreen {
                         "$glideIcon " + stringRes(R.string.settings__localization__subtype_status_words) +
                         "   $contextIcon " + stringRes(R.string.settings__localization__subtype_status_context)
                     Preference(
+                        icon = Icons.Default.Language,
                         title = when (displayLanguageNamesIn) {
                             DisplayLanguageNamesIn.SYSTEM_LOCALE -> subtype.primaryLocale.displayName()
                             DisplayLanguageNamesIn.NATIVE_LOCALE -> subtype.primaryLocale.displayName(subtype.primaryLocale)
@@ -202,6 +192,32 @@ fun LocalizationScreen() = FlorisScreen {
                 }
             }
         }
+        PreferenceGroup(title = stringRes(R.string.settings__localization__group_options__label)) {
+            SwitchPreference(
+                prefs.localization.displayKeyboardLabelsInSubtypeLanguage,
+                icon = Icons.Default.Keyboard,
+                modifier = Modifier.settingsSearchAnchor("settings__localization__display_keyboard_labels_in_subtype_language"),
+                title = stringRes(R.string.settings__localization__display_keyboard_labels_in_subtype_language),
+            )
+            ListPreference(
+                prefs.localization.displayLanguageNamesIn,
+                icon = Icons.Default.Translate,
+                modifier = Modifier.settingsSearchAnchor("settings__localization__display_language_names_in__label"),
+                title = stringRes(R.string.settings__localization__display_language_names_in__label),
+                entries = enumDisplayEntriesOf(DisplayLanguageNamesIn::class),
+            )
+            Preference(
+                icon = Icons.Default.Extension,
+                modifier = Modifier.settingsSearchAnchor("settings__localization__language_pack_title"),
+                title = stringRes(R.string.settings__localization__language_pack_title),
+                summary = stringRes(R.string.settings__localization__language_pack_summary),
+                onClick = {
+                    navController.navigate(Routes.Settings.LanguagePackManager(LanguagePackManagerScreenAction.MANAGE))
+                },
+            )
+        }
+        // The last row can be scrolled clear of the "Add language" button, which floats over the page.
+        Spacer(Modifier.height(88.dp))
     }
 
     DeleteSubtypeConfirmationDialog(

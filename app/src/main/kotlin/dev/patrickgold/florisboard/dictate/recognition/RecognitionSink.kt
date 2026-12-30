@@ -32,7 +32,7 @@ class RecognitionSink : DictationSink {
 
     override fun fullText(): String = ""
 
-    override fun selectAll() = Unit
+    override suspend fun selectWholeField(): String? = null
 
     // The calling app owns its field and joins our result into it itself.
     override fun textBeforeCursor(length: Int): String? = null
@@ -40,8 +40,6 @@ class RecognitionSink : DictationSink {
     override fun textAfterCursor(length: Int): String? = null
 
     override fun performEnter(): Boolean = true
-
-    override fun deleteLastText(text: String): Boolean = false
 
     override fun setDictationPreview(newText: String, prevText: String) {
         RecognitionBridge.deliverPartial(newText)

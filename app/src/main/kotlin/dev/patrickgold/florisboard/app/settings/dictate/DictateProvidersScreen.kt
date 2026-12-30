@@ -149,13 +149,19 @@ import org.florisboard.lib.kotlin.curlyFormat
  *
  * Two of the four ways out of the provider step already have a screen here — a server of the user's own
  * and the full on-device model list — and rebuilding either inside the wizard would mean a second editor
- * to keep working. A flag rather than a route argument, for the same reason [DictateCloud.openedFromSetup]
+ * to keep working. A flag rather than a route argument, for the same reason [DictateCloud.openedFrom]
  * is one: the route is also a deep link, and a deep link carrying an onboarding flag would be a way to
  * reach a half-state from outside the app.
  */
 object ProviderSetupHandoff {
     /** Provider id whose editor to open, [ADD_CUSTOM] for a fresh endpoint, or null for nothing. */
     var openEditorFor: String? = null
+
+    /**
+     * The request comes from the page that sets rewording up on its own: what is saved is for rewording and
+     * leaves dictation where it is, and closing the editor goes back to that page.
+     */
+    var forRewording: Boolean = false
 
     /** Sentinel for [openEditorFor]: mint a new custom endpoint instead of editing an existing provider. */
     const val ADD_CUSTOM = "+add-custom"
@@ -192,6 +198,11 @@ fun DictateProvidersScreen() = FlorisScreen {
             ProviderListing.transcriptionChoices(accounts, selectedId = "", isInstalled).map { it.first },
         )
 
+        // Someone who dictates offline never chose a rewording provider: the default has no key and is not theirs.
+        val rewordingSetUp = remember(activeRewordingId, activeTranscriptionId, accounts) {
+            isRewordingSetUp(activeRewordingId, activeTranscriptionId, accounts)
+        }
+
         // The provider currently being edited in the dialog (null = closed).
         var editingId by remember { mutableStateOf<String?>(null) }
         // Set when the editor was opened by the setup wizard to *create* an endpoint. Someone who adds a
@@ -204,6 +215,8 @@ fun DictateProvidersScreen() = FlorisScreen {
         // a second model — quietly, on a screen they may not look at again — so then it only happens while
         // nothing else can transcribe (see [LocalModelActivation]).
         var localFromSetup by remember { mutableStateOf(false) }
+        // Set when the page that sets up rewording on its own sent the user here, see [ProviderSetupHandoff].
+        var forRewording by remember { mutableStateOf(false) }
 
         fun writeKeyring(updated: ProviderAccounts) {
             scope.launch { prefs.dictate.providerAccounts.set(updated) }
@@ -223,7 +236,9 @@ fun DictateProvidersScreen() = FlorisScreen {
                     localFromSetup = target == ProviderRegistry.LOCAL.id
                 }
             }
+            forRewording = ProviderSetupHandoff.forRewording
             ProviderSetupHandoff.openEditorFor = null
+            ProviderSetupHandoff.forRewording = false
         }
 
         // All custom endpoints stored in the keyring (built-ins are taken from the registry).
@@ -249,20 +264,26 @@ fun DictateProvidersScreen() = FlorisScreen {
             // trailing info "i" on this row (same pattern as the Punctuation/Style prompt info).
             RewordingProviderPreference(
                 entries = buildList {
+                    val selected = activeRewordingId.takeIf { rewordingSetUp }.orEmpty()
                     ProviderRegistry.presets
                         .filter { it.capabilities.chat }
-                        .filter { ProviderListing.isPickable(it, accounts, activeRewordingId, isInstalled) }
+                        .filter { ProviderListing.isPickable(it, accounts, selected, isInstalled) }
                         .forEach { add(it.id to it.displayName) }
                     customAccounts.forEach { add(it.providerId to ProviderListing.customLabel(it)) }
                 },
                 showInfo = accounts.getOrEmpty(activeTranscriptionId).transcriptionViaChat,
+                setUp = rewordingSetUp,
             )
         }
 
         PreferenceGroup(title = stringRes(R.string.dictate__providers_manage_group)) {
             val keySet = stringRes(R.string.dictate__providers_status_key_set)
             val noKey = stringRes(R.string.dictate__providers_status_no_key)
-            val activeIds = setOfNotNull(activeTranscriptionId, activeRewordingId, effectiveFallbackId)
+            val activeIds = setOfNotNull(
+                activeTranscriptionId,
+                activeRewordingId.takeIf { rewordingSetUp },
+                effectiveFallbackId,
+            )
 
             // The user's own providers only, with on-device and Dictate Cloud always among them (see
             // [ProviderListing.isListed]); the other presets wait behind "Add a provider" at the end.
@@ -273,7 +294,14 @@ fun DictateProvidersScreen() = FlorisScreen {
                 .sortedByDescending { it.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE }
             fun roles(id: String): (@Composable () -> Unit)? =
                 if (id in activeIds) {
-                    { ActiveRoleIcons(id, activeTranscriptionId, activeRewordingId, effectiveFallbackId) }
+                    {
+                        ActiveRoleIcons(
+                            id,
+                            activeTranscriptionId,
+                            activeRewordingId.takeIf { rewordingSetUp }.orEmpty(),
+                            effectiveFallbackId,
+                        )
+                    }
                 } else {
                     null
                 }
@@ -375,9 +403,21 @@ fun DictateProvidersScreen() = FlorisScreen {
                     editingId = null
                     activateOnSave = false
                     localFromSetup = false
+                    if (forRewording) navController.popBackStack()
                 },
                 onSave = { updated, makeActive ->
                     val keyring = accounts.put(updated)
+                    // In the order written: leaving the screen ends its coroutines, so that comes last.
+                    if (forRewording) {
+                        scope.launch {
+                            prefs.dictate.providerAccounts.set(keyring)
+                            DictateLegacyMigrator.moveTranscriptionOffUnsupportedAccounts(keyring)
+                            prefs.dictate.rewordingProviderId.set(id)
+                            navController.popBackStack()
+                        }
+                        editingId = null
+                        return@ProviderEditorDialog
+                    }
                     writeKeyring(keyring)
                     // Moved to a region without speech-to-text, it cannot stay the transcription provider.
                     scope.launch { DictateLegacyMigrator.moveTranscriptionOffUnsupportedAccounts(keyring) }
@@ -429,7 +469,7 @@ fun DictateProvidersScreen() = FlorisScreen {
 
 
 @Composable
-private fun RewordingProviderPreference(entries: List<Pair<String, String>>, showInfo: Boolean) {
+private fun RewordingProviderPreference(entries: List<Pair<String, String>>, showInfo: Boolean, setUp: Boolean) {
     val prefs by FlorisPreferenceStore
     val navController = LocalNavController.current
     val scope = rememberCoroutineScope()
@@ -441,7 +481,11 @@ private fun RewordingProviderPreference(entries: List<Pair<String, String>>, sho
         icon = Icons.Default.SmartToy,
         modifier = Modifier.settingsSearchAnchor("dictate__providers_active_rewording"),
         title = stringRes(R.string.dictate__providers_active_rewording),
-        summary = entries.firstOrNull { it.first == selectedId }?.second ?: selectedId,
+        summary = if (setUp) {
+            entries.firstOrNull { it.first == selectedId }?.second ?: selectedId
+        } else {
+            stringRes(R.string.dictate__providers_status_unconfigured)
+        },
         // Trailing info "i" (only while single-call is active), mirroring the Punctuation/Style prompt.
         trailing = if (showInfo) {
             {
@@ -459,13 +503,14 @@ private fun RewordingProviderPreference(entries: List<Pair<String, String>>, sho
     )
 
     if (open) {
-        var sel by remember { mutableStateOf(selectedId) }
+        // Nothing is ticked while the default nobody set up is all there is.
+        var sel by remember { mutableStateOf(if (setUp) selectedId else "") }
         JetPrefAlertDialog(
             title = stringRes(R.string.dictate__providers_active_rewording),
             confirmLabel = stringRes(R.string.action__ok),
             dismissLabel = stringRes(R.string.action__cancel),
             onConfirm = {
-                scope.launch { prefs.dictate.rewordingProviderId.set(sel) }
+                if (sel.isNotEmpty()) scope.launch { prefs.dictate.rewordingProviderId.set(sel) }
                 open = false
             },
             onDismiss = { open = false },
@@ -1442,6 +1487,8 @@ private fun ProviderCheckSection(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    // For the verdict, which has to speak the language of the dialog around it.
+    val textContext = resourcesContext()
     val prefs by FlorisPreferenceStore
     // The check in flight: true for the transcription test, false for the connection test, null for none.
     var running by remember { mutableStateOf<Boolean?>(null) }
@@ -1464,7 +1511,7 @@ private fun ProviderCheckSection(
 
     fun startCheck(transcription: Boolean, check: suspend (OpenAiCompatibleClient) -> ConnectionCheck) {
         if (needsKey) {
-            result = CheckOutcome(false, context.stringRes(R.string.dictate__providers_check_no_key), null)
+            result = CheckOutcome(false, textContext.stringRes(R.string.dictate__providers_check_no_key), null)
             return
         }
         running = transcription
@@ -1482,9 +1529,9 @@ private fun ProviderCheckSection(
                     trustUserCerts = trustUserCerts,
                     clientCertAlias = clientCertAlias,
                 )
-                checkOutcome(context, check(client))
+                checkOutcome(textContext, check(client))
             } catch (e: Exception) {
-                failureOutcome(context, e, transcription)
+                failureOutcome(textContext, e, transcription)
             } finally {
                 running = null
             }

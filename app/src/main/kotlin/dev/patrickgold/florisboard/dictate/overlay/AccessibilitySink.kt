@@ -11,6 +11,8 @@
 package dev.patrickgold.florisboard.dictate.overlay
 
 import dev.patrickgold.florisboard.dictate.DictationSink
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * [DictationSink] backed by [DictateAccessibilityService]. Used by the floating dictation button
@@ -26,18 +28,14 @@ class AccessibilitySink : DictationSink {
 
     override fun fullText(): String = DictateAccessibilityService.fullText()
 
-    override fun selectAll() {
-        DictateAccessibilityService.selectAll()
-    }
+    override suspend fun selectWholeField(): String? =
+        withContext(Dispatchers.IO) { DictateAccessibilityService.selectWholeField() }
 
     override fun textBeforeCursor(length: Int): String? = DictateAccessibilityService.textBeforeCursor(length)
 
     override fun textAfterCursor(length: Int): String? = DictateAccessibilityService.textAfterCursor(length)
 
     override fun performEnter(): Boolean = DictateAccessibilityService.performEnter()
-
-    override fun deleteLastText(text: String): Boolean =
-        DictateAccessibilityService.deleteLastText(text)
 
     // Real-time overlay preview (#128): the service tracks what it injected and applies a throttled minimal
     // diff (so live streaming into another app doesn't flood the accessibility channel). It keeps its own

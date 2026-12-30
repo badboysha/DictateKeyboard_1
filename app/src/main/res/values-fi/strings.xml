@@ -33,7 +33,6 @@
     <string name="settings__help" comment="General label for help buttons in Settings">Ohje</string>
     <string name="settings__default" comment="General string which is used when a preference has the default value set">Oletus</string>
     <string name="settings__system_default" comment="General string which is used when a preference has the system default value set">Järjestelmän oletus</string>
-    <string name="settings__home__title" comment="Title of the Home screen">Tervetuloa {app_name}iin</string>
     <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Dictate Keyboard is not enabled in the system">{app_name}ia ei ole otettu järjestelmäasetuksissa käyttöön eikä sen vuoksi ole valittavissa syöttötavaksi. Klikkaa tästä ratkaistaksesi ongelman.</string>
     <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Dictate Keyboard is not selected as the default keyboard">{app_name}ia ei ole valittu oletussyöttötavaksi. Klikkaa tästä ratkaistaksesi ongelman.</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Kielet &amp; ulkoasut</string>
@@ -264,12 +263,9 @@
     <string name="about__third_party_licenses__title" comment="Preference title">Kolmannen osapuolen lisenssit</string>
     <string name="about__third_party_licenses__summary" comment="Preference summary">Sovelluksen käyttämien kolmannen osapuolen kirjastojen lisenssit</string>
     <!-- Setup UI strings -->
-    <string name="setup__title" comment="Title of Setup">Tervetuloa!</string>
-    <string name="setup__intro_message" comment="Short intro message welcoming new users">Kiitos kun käytät sovellusta {app_name}! Tämä pika-asennus ohjaa sinut ottamaan sovelluksen {app_name} käyttöön laitteellasi.</string>
     <string name="setup__footer__privacy_policy" comment="Privacy policy label for URL">Tietosuojakäytäntö</string>
     <string name="setup__footer__repository" comment="Repository label for URL">Tietovarasto</string>
     <string name="setup__enable_ime__title">Ota käyttöön {app_name}</string>
-    <string name="setup__enable_ime__description">Android vaatii, että jokainen näppäimistö on otettu erikseen käyttöön järjestelmäasetuksissa. Avaa Järjestelmän <i>Kielet ja syöttötapa</i>-asetukset ja ota käyttöön \"{app_name}\".</string>
     <string name="setup__enable_ime__open_settings_btn">Avaa järjestelmän asetukset</string>
     <string name="setup__select_ime__title">Valitse {app_name}</string>
     <string name="setup__select_ime__switch_keyboard_btn">Vaihda näppäimistöä</string>

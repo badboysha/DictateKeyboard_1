@@ -12,6 +12,8 @@ package dev.patrickgold.florisboard.ime.nlp.latin
 
 import java.io.File
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -47,6 +49,7 @@ class FrenchElisionEvalTest {
         const val DICT = "tools/glide-dict/dist/fr.json"
         const val TABLE = "tools/glide-dict/dist/fr_bigrams_150k.txt"
         const val HELD_OUT = "tools/glide-dict/dist/fr_trigrams_100k.txt"
+        const val SPOKEN = "app/src/main/assets/ime/dict/fr_elisions.txt"
 
         /** Word lists standing in for names and foreign vocabulary the French dictionary cannot hold. */
         val FOREIGN = listOf("es", "it", "pt", "ca", "nl")
@@ -107,7 +110,7 @@ class FrenchElisionEvalTest {
                 canonical[k] = word
             }
         }
-        val corpus = ElisionEvidence.parse(table.readText()) { fold(it) }
+        val corpus = ElisionEvidence.parse(table.readText()) { fold(it) }.withSpoken(repoFile(SPOKEN)!!.readText())
 
         // The same two routes [LatinLanguageProvider.suggest] assembles, in the same order.
         fun forms(word: String): LinkedHashMap<String, String> {
@@ -128,10 +131,63 @@ class FrenchElisionEvalTest {
             return out
         }
 
-        fun replacement(word: String): String? {
+        // Spelling by spelling, as the word list has them, for the words that are listed themselves (#536).
+        val listed = EvalKeyboard.parseDict(dict.readText())
+        val spellings = listed.keys.groupBy { fold(it) }
+        val pairs = NgramIndex.parse(table.readText()) { key(it) }
+
+        // [previous] is the word in front, null at the start of a sentence.
+        fun replacement(word: String, previous: String? = null): String? {
             val candidates = forms(word)
             val only = candidates.keys.singleOrNull() ?: return null
-            return if (ElisionEvidence.mayReplace(corpus, key(word), only)) candidates.getValue(only) else null
+            if (!ElisionEvidence.mayReplace(corpus, key(word), only)) return null
+            val replaced = LatinLanguageProvider.elisionOutweighs(
+                corpus, only, freq[only.substringAfterLast('\'')] ?: 0, word,
+                spellings[fold(word)].orEmpty().map { it to listed.getValue(it) }, sentenceStart = previous == null,
+            ) || previous != null && ElisionEvidence.calledFor(
+                    elided = pairs.countOf("${key(previous)} $only"),
+                    bare = pairs.countOf("${key(previous)} ${key(word)}"),
+                )
+            return if (replaced) candidates.getValue(only) else null
+        }
+
+        // Every word of the list the news would have rewritten (#536): the ones people mean stay, the ones
+        // that are slips of the subtitles still turn.
+        val rewritten = listed.keys.filter { word ->
+            word.length >= 3 && word.all { it.isLetter() } && replacement(word, previous = null) != null
+        }
+        println()
+        println("words of the list replaced without a word in front: $rewritten")
+        for (word in listOf(
+            "larme", "laide", "délire", "laid", "naît", "lus", "lavait", "lavez", "lavent", "dorés", "Dali", "Lars",
+        )) {
+            assertTrue(word !in rewritten, "$word must stay")
+        }
+        for (word in listOf("sil", "jetais", "javais", "Jaime")) {
+            assertTrue(word in rewritten, "$word must become an elision")
+        }
+        assertEquals("l'aide", replacement("laide", previous = "de")?.replace('’', '\''))
+        assertEquals("s'en", replacement("sen", previous = "il")?.replace('’', '\''))
+        for (previous in listOf("très", "est", "une", "belle", "et")) {
+            assertNull(replacement("laide", previous), "$previous laide")
+        }
+        assertNull(replacement("larme", previous = "une"))
+        assertNull(replacement("Jaime", previous = "avec"), "the name, written as one in a sentence")
+
+        // What the news does not print, from the subtitles: restored where the letters are no word…
+        for ((typed, meant) in listOf(
+            "tinquiete" to "t'inquiète", "tinquiète" to "t'inquiète", "jirai" to "j'irai", "tetais" to "t'étais",
+            "mappelle" to "m'appelle", "ten" to "t'en", "tavais" to "t'avais", "mas" to "m'as",
+        )) {
+            assertEquals(meant, replacement(typed)?.replace('’', '\''), typed)
+        }
+        // …only offered where they are one, and never from a misspelling the subtitles are full of.
+        for ((typed, offer) in listOf("tas" to "t'as", "tes" to "t'es")) {
+            assertNull(replacement(typed), typed)
+            assertEquals(listOf(offer), forms(typed).values.toList(), typed)
+        }
+        for (typed in listOf("til", "telle", "ton", "test", "tôt", "lait", "mets", "son")) {
+            assertEquals(emptyList(), forms(typed).values.toList(), typed)
         }
 
         var restored = 0L

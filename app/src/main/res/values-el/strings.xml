@@ -32,7 +32,6 @@
     <string name="settings__help" comment="General label for help buttons in Settings">Βοήθεια</string>
     <string name="settings__default" comment="General string which is used when a preference has the default value set">Προεπιλογή</string>
     <string name="settings__system_default" comment="General string which is used when a preference has the system default value set">Προεπιλογή συστήματος</string>
-    <string name="settings__home__title" comment="Title of the Home screen">Καλώς ήλθατε στο {app_name}</string>
     <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Dictate Keyboard is not enabled in the system">Το {app_name} δεν είναι ενεργοποιημένο στο σύστημα και συνεπώς δε θα είναι διαθέσιμο ως μέθοδος εισαγωγής στον επιλογέα εισαγωγής. Πατήστε εδώ για να επιλύσετε αυτό το πρόβλημα.</string>
     <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Dictate Keyboard is not selected as the default keyboard">Το {app_name} δεν έχει επιλεχθεί ως η προεπιλεγμένη μέθοδος εισαγωγής. Πατήστε εδώ για να επιλύσετε αυτό το πρόβλημα.</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Γλώσσες &amp; Διατάξεις</string>
@@ -206,19 +205,14 @@
     <string name="about__third_party_licenses__title" comment="Preference title">Άδειες χρήσης τρίτων</string>
     <string name="about__third_party_licenses__summary" comment="Preference summary">Άδειες χρήσης βιβλιοθηκών τρίτων που έχουν συμπεριληφθεί σε αυτήν την εφαρμογή</string>
     <!-- Setup UI strings -->
-    <string name="setup__title" comment="Title of Setup">Καλώς ήλθατε!</string>
-    <string name="setup__intro_message" comment="Short intro message welcoming new users">Ευχαριστώ που χρησιμοποιείτε το {app_name}! Αυτή η σύντομη αρχική ρύθμιση θα σας καθοδηγήσει στα απαιτούμενα βήματα για να χρησιμοποιήσετε το {app_name} στη συσκευή σας.</string>
     <string name="setup__footer__privacy_policy" comment="Privacy policy label for URL">Πολιτική απορρήτου</string>
     <string name="setup__footer__repository" comment="Repository label for URL">Αποθετήριο</string>
     <string name="setup__enable_ime__title">Ενεργοποίηση {app_name}</string>
-    <string name="setup__enable_ime__description">Το Android απαιτεί κάθε ειδικό πληκτρολόγιο να ενεργοποιείται χειροκίνητα πριν τη χρήση. Ανοίξτε τις Ρυθμίσεις Συστήματος <i>Γλώσσα &amp; Εισαγωγή</i>, κι εκεί ενεργοποιήστε το \"{app_name}\".</string>
     <string name="setup__enable_ime__open_settings_btn">Άνοιγμα Ρυθμίσεων Συστήματος</string>
     <string name="setup__select_ime__title">Επιλέξτε {app_name}</string>
     <string name="setup__select_ime__description">Το {app_name} είναι τώρα ενεργοποιημένο στο σύστημά σας. Για να το χρησιμοποιήσετε ενεργά, κάντε εναλλαγή στο {app_name} επιλέγοντάς το στο διάλογο επιλογέα εισαγωγής!</string>
     <string name="setup__select_ime__switch_keyboard_btn">Εναλλαγή Πληκτρολογίου</string>
     <string name="setup__finish_up__title">Ολοκλήρωση</string>
-    <string name="setup__finish_up__description_p1">{app_name} είναι τώρα ενεργοποιημένο στο σύστημα και έτοιμο να προσαρμοστεί από εσάς.</string>
-    <string name="setup__finish_up__description_p2">Εάν αντιμετωπίσετε τυχόν θέματα, προβλήματα, σφάλματα ή απλώς θέλετε να κάνετε μία πρόταση, ρίξτε μία ματιά στο αποθετήριο από το πεδίο σχετικά με!</string>
     <string name="setup__finish_up__finish_btn">Ξεκινήστε την προσαρμογή</string>
     <!-- Physical keyboard -->
     <!-- Back up & Restore -->

@@ -85,16 +85,108 @@ class ElisionEvidenceTest {
     }
 
     @Test
-    fun `an unseen spelling counts as one sighting, not as none`() {
-        val sparse = ElisionEvidence.parse("l'or est\t${ElisionEvidence.DOMINANCE - 1}\n") { fr(it) }
-        assertFalse(ElisionEvidence.mayReplace(sparse, key("lor"), key("l'or")))
-        val enough = ElisionEvidence.parse("l'or est\t${ElisionEvidence.DOMINANCE}\n") { fr(it) }
-        assertTrue(ElisionEvidence.mayReplace(enough, key("lor"), key("l'or")))
+    fun `a spelling nobody wrote is no obstacle, one that was written once in a while is`() {
+        // 12 is the rarest pair the shipped table holds.
+        val rare = ElisionEvidence.parse("l'or est\t12\n") { fr(it) }
+        assertTrue(ElisionEvidence.mayReplace(rare, key("lor"), key("l'or")))
+        val sometimes = ElisionEvidence.parse("l'or est\t${ElisionEvidence.DOMINANCE - 1}\nlor est\t1\n") { fr(it) }
+        assertFalse(ElisionEvidence.mayReplace(sometimes, key("lor"), key("l'or")))
     }
 
     @Test
     fun `nothing is replaced when the corpus is missing`() {
         assertFalse(ElisionEvidence.mayReplace(emptyMap(), key("cest"), key("c'est")))
+    }
+
+    // --- a typed spelling that is a word itself (#536) -------------------------------------------
+
+    // Half of all `aide` in this corpus stands behind an l', as in the real one; `était` mostly stands alone.
+    private val news = ElisionEvidence.parse(
+        """
+        |l'aide de	300
+        |l’aide aux	200
+        |une aide	500
+        |qu'il était	900
+        |j'étais là	100
+        """.trimMargin(),
+    ) { fr(it) }
+
+    @Test
+    fun `the half behind the apostrophe is counted with and without a first half`() {
+        assertEquals(0.5, news.shares["l'aide"])
+        assertEquals(1.0, news.shares["qu'il"])
+        assertEquals(setOf("l'aide", "qu'il", "j'etais"), news.shares.keys)
+    }
+
+    @Test
+    fun `the subtitles fill in what the news does not print`() {
+        val both = news.withSpoken("t'es\t3559\t3010\t10298\nt'inquiete\t362\t0\t594\nnot a row\nx'y\t1\t2\n")
+        assertEquals(news.keys + setOf("t'es", "tes", "t'inquiete", "tinquiete"), both.keys)
+        assertEquals(news["l'aide"], both["l'aide"])
+        assertTrue(ElisionEvidence.isAttested(both, key("t'inquiète")))
+        assertTrue(ElisionEvidence.mayReplace(both, key("tinquiete"), key("t'inquiète")))
+        // Offered beside tes, never instead of it.
+        assertFalse(ElisionEvidence.mayReplace(both, key("tes"), key("t'es")))
+    }
+
+    @Test
+    fun `an elision is as common as its share of its second half`() {
+        assertEquals(210.0 - 8, ElisionEvidence.frequency(news, key("l'aide"), 210)!!, 0.1)
+        assertEquals(200.0, ElisionEvidence.frequency(news, key("qu'il"), 200)!!, 0.0)
+        assertEquals(null, ElisionEvidence.frequency(news, key("m'aide"), 210))
+    }
+
+    @Test
+    fun `a word people say stays although the news never print it`() {
+        // laide is nowhere in the table, so the ratio alone lets l'aide replace it: 500 to nothing.
+        assertTrue(ElisionEvidence.mayReplace(news, key("laide"), key("l'aide")))
+        // The subtitles know better: fr.json has aide at 210 and laide at 167.
+        assertFalse(ElisionEvidence.outweighsWord(news, key("l'aide"), halfFreq = 210, wordFreq = 167))
+    }
+
+    @Test
+    fun `a spelling that is itself a slip of the subtitles gives way`() {
+        assertTrue(ElisionEvidence.outweighsWord(news, key("j'étais"), halfFreq = 221, wordFreq = 152))
+    }
+
+    @Test
+    fun `an elision the table does not know outweighs nothing`() {
+        assertFalse(ElisionEvidence.outweighsWord(news, key("m'aide"), halfFreq = 255, wordFreq = 128))
+        assertFalse(ElisionEvidence.outweighsWord(ElisionEvidence.Table.EMPTY, key("l'aide"), 255, 128))
+    }
+
+    @Test
+    fun `the word in front calls for the elision only when the corpus is sure`() {
+        val enough = ElisionEvidence.MIN_AFTER_PREVIOUS.toLong()
+        assertTrue(ElisionEvidence.calledFor(elided = enough, bare = 0))
+        assertFalse(ElisionEvidence.calledFor(elided = enough - 1, bare = 0))
+        assertFalse(ElisionEvidence.calledFor(elided = enough, bare = enough / ElisionEvidence.DOMINANCE + 1))
+    }
+
+    @Test
+    fun `a typed word stands for itself and for the spelling that only lacks accents`() {
+        // The list's word is so common here that it keeps its place wherever it is what was typed.
+        fun gives(word: String, vararg forms: String, start: Boolean = false) = LatinLanguageProvider
+            .elisionOutweighs(news, key("l'aide"), 210, word, forms.map { it to 200 }, start)
+        assertFalse(gives("larme", "larme"))
+        assertFalse(gives("Larme", "larme", start = true))
+        assertFalse(gives("delire", "délire", "déliré"))
+        // The accent of jétais can only be the one of j'étais; the list's jetais has none.
+        assertTrue(gives("jétais", "jetais"))
+        assertTrue(gives("tinquiete"), "no word of the list at all")
+    }
+
+    @Test
+    fun `a name has less of a claim where nobody wrote it as one`() {
+        // l'aide stands at 202 here, so a name at 165 is 25 times rarer, like Jaime beside j'aime.
+        fun gives(word: String, freq: Int, start: Boolean) = LatinLanguageProvider
+            .elisionOutweighs(news, key("l'aide"), 210, word, listOf("Jaime" to freq), start)
+        assertTrue(gives("jaime", 165, start = false))
+        assertTrue(gives("Jaime", 165, start = true))
+        assertFalse(gives("Jaime", 165, start = false))
+        // Dali beside d'Ali: too close to call, however it was written.
+        for (start in listOf(true, false)) assertFalse(gives("dali", 185, start))
+        assertFalse(gives("Dali", 185, start = true))
     }
 
     // --- the splits the rule is asked about ------------------------------------------------------

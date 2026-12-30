@@ -47,7 +47,6 @@ import androidx.navigation.compose.rememberNavController
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.apptheme.FlorisAppTheme
 import dev.patrickgold.florisboard.app.ext.ExtensionImportScreenType
-import dev.patrickgold.florisboard.app.setup.NotificationPermissionState
 import dev.patrickgold.florisboard.appContext
 import dev.patrickgold.florisboard.cacheManager
 import dev.patrickgold.florisboard.lib.FlorisLocale
@@ -79,6 +78,19 @@ val LocalNavController = staticCompositionLocalOf<NavController> {
 }
 
 class FlorisAppActivity : ComponentActivity() {
+    companion object {
+        /**
+         * Opens the page that sets rewording up on top of the page that is open here, instead of in its place. For a
+         * prompt tapped in a field of this app, such as the one on the last page of the setup.
+         */
+        const val EXTRA_REWORDING_SETUP_ON_TOP = "dictate.rewordingSetupOnTop"
+
+        /** Whether this app is what the user is looking at. The keyboard and the floating button lie over it. */
+        @Volatile
+        var isInFront = false
+            private set
+    }
+
     private val prefs by FlorisPreferenceStore
     private val appContext by appContext()
     private val cacheManager by cacheManager()
@@ -118,13 +130,6 @@ class FlorisAppActivity : ComponentActivity() {
         val isModelLoaded = AtomicBoolean(false)
         appContext.preferenceStoreLoaded.collectIn(lifecycleScope) { loaded ->
             if (!loaded || isModelLoaded.getAndSet(true)) return@collectIn
-            // Check if android 13+ is running and the NotificationPermission is not set
-            if (AndroidVersion.ATLEAST_API33_T &&
-                prefs.internal.notificationPermissionState.get() == NotificationPermissionState.NOT_SET
-            ) {
-                // update pref value to show the setup screen again
-                prefs.internal.isImeSetUp.set(false)
-            }
             AppVersionUtils.updateVersionOnInstallAndLastUse(this, prefs)
             setContent {
                 ProvideLocalizedResources(
@@ -140,12 +145,20 @@ class FlorisAppActivity : ComponentActivity() {
                     }
                 }
             }
-            onNewIntent(intent)
+            // Only once: after a rotation, or coming back from the browser to a process that was gone, the page is
+            // restored with everything on it, and following the link again would throw that away.
+            if (savedInstanceState == null) onNewIntent(intent)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        isInFront = true
     }
 
     override fun onPause() {
         super.onPause()
+        isInFront = false
 
         // App icon visibility control was restricted in Android 10.
         // See https://developer.android.com/reference/android/content/pm/LauncherApps#getActivityList(java.lang.String,%20android.os.UserHandle)
@@ -226,21 +239,15 @@ class FlorisAppActivity : ComponentActivity() {
                     )
                     PreviewKeyboardField(previewFieldController)
                 }
-                // Show the "What's new" surface once after an update (only when setup is complete, so
-                // it never competes with the onboarding flow). For the 5.0 milestone this is the
-                // full-screen tour; for other updates it stays the compact changelog dialog. The tour
-                // and dialog are mutually exclusive per update so they never both appear.
+                // Show the "What's new" tour once after an update (only when setup is complete, so it never
+                // competes with the onboarding flow).
                 if (isImeSetUp) {
                     val whatsNewContext = LocalContext.current
-                    // Every "What's new" tour the user hasn't seen yet (e.g. 4.x → 5.1 gets both 5.0 and
-                    // 5.1); empty means fall back to the compact changelog dialog for this update.
+                    // Every tour the user hasn't seen yet (e.g. 6.3 → 6.5 gets both 6.4 and 6.5).
                     val autoQueue = remember {
                         AppVersionUtils.pendingTourVersions(
                             whatsNewContext, prefs, WHATS_NEW_TOURS.map { it.version },
                         )
-                    }
-                    if (autoQueue.isEmpty()) {
-                        ChangelogDialog()
                     }
                     // Always composed so Settings › About can re-open any tour; only auto-shows when queued.
                     WhatsNewTour(autoQueue = autoQueue)
@@ -251,7 +258,9 @@ class FlorisAppActivity : ComponentActivity() {
         LaunchedEffect(intentToBeHandled) {
             val intent = intentToBeHandled
             if (intent != null) {
-                if (intent.action == Intent.ACTION_VIEW && intent.categories?.contains(Intent.CATEGORY_BROWSABLE) == true) {
+                if (intent.getBooleanExtra(EXTRA_REWORDING_SETUP_ON_TOP, false)) {
+                    navController.navigate(Routes.Settings.DictateRewordingSetup) { launchSingleTop = true }
+                } else if (intent.action == Intent.ACTION_VIEW && intent.categories?.contains(Intent.CATEGORY_BROWSABLE) == true) {
                     navController.handleDeepLink(intent)
                 } else {
                     val data = if (intent.action == Intent.ACTION_VIEW) {

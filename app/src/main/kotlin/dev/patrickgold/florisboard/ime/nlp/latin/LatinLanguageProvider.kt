@@ -51,6 +51,7 @@ import org.florisboard.lib.android.readText
 import org.florisboard.lib.kotlin.guardedByLock
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.ln
+import kotlin.math.roundToInt
 
 class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProvider, LearningProvider {
     companion object {
@@ -88,6 +89,9 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         // block in [suggest] and [ElisionEvidence] for why French alone needs it.
         private const val ELISION_LANG = "fr"
 
+        // The frequency of the rarest words a word list holds.
+        private const val LISTED_MIN_FREQ = 128
+
         // Every word that can stand before an elided vowel in French. Only these: the elision is a closed
         // class, so a list is the whole rule and a wrong entry cannot invent a prefix that does not exist.
         // Longest first, so `quelqu'un` is split there rather than at the `qu` inside it.
@@ -119,19 +123,46 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         }
 
         /**
-         * The [attested] French elisions ([ElisionEvidence]) whose second half the word list knows, with the
-         * spelling to show and the frequency of that second half.
+         * Whether speech uses the elision [elisionKey] so much more than every word of the list that [word] can
+         * stand for that it was most likely meant ([ElisionEvidence.outweighsWord]). [forms] are the list's words
+         * with the letters of [word] and how common each is, [halfFreq] is the same for the elision's second half.
+         *
+         * [word] can stand for itself, or for one that lacks only accents (`delire`). Not for one that would lose
+         * an accent, so `jétais` is not the `jetais` of the list. A name written small, or with the capital every
+         * word gets at a [sentenceStart], has less of a claim: `jaime` is hardly ever somebody called Jaime.
+         */
+        internal fun elisionOutweighs(
+            table: ElisionEvidence.Table, elisionKey: String, halfFreq: Int,
+            word: String, forms: List<Pair<String, Int>>, sentenceStart: Boolean,
+        ): Boolean = forms.all { (form, freq) ->
+            val capitalSaysName = word.first().isUpperCase() && !sentenceStart
+            val times = if (form.first().isUpperCase() && !capitalSaysName) {
+                ElisionEvidence.NAME_DOMINANCE
+            } else {
+                ElisionEvidence.WORD_DOMINANCE
+            }
+            !AccentRestoration.keepsTypedAccents(word, form) ||
+                ElisionEvidence.outweighsWord(table, elisionKey, halfFreq, freq, times)
+        }
+
+        /**
+         * The French elisions of [table] ([ElisionEvidence]) whose second half the word list knows, with the
+         * spelling to show and how common they are. Not as common as that half: *es* is said far more often than
+         * *t'es*, which would otherwise be read out of a typo in *tes*.
          */
         internal fun frenchElisionForms(
-            attested: Set<String>,
+            table: ElisionEvidence.Table,
             freq: Map<String, Int>,
             canonical: Map<String, String>,
-        ): List<ApostropheForms.Extra> = attested.mapNotNull { key ->
+        ): List<ApostropheForms.Extra> = table.keys.mapNotNull { key ->
             val at = key.indexOf('\'')
             if (at <= 0 || key.substring(0, at) !in FRENCH_ELISION_PREFIXES) return@mapNotNull null
             val suffix = key.substring(at + 1)
             val shown = canonical[suffix] ?: return@mapNotNull null
-            ApostropheForms.Extra(key, key.substring(0, at + 1) + shown, freq[suffix] ?: 0)
+            val common = ElisionEvidence.frequency(table, key, freq[suffix] ?: 0) ?: return@mapNotNull null
+            ApostropheForms.Extra(
+                key, key.substring(0, at + 1) + shown, common.roundToInt().coerceAtLeast(LISTED_MIN_FREQ),
+            )
         }
 
         // Bigram context model (Tier 2): weight on ln(bigram-count+1) added to a candidate that commonly
@@ -516,9 +547,9 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
      * Together rather than in two caches because the file is 2.4 MB and reading it twice to answer two
      * questions about the same sentences would be the only cost either of them has.
      */
-    private class Bigrams(val index: NgramIndex, val elisions: Map<String, Int>) {
+    private class Bigrams(val index: NgramIndex, val elisions: ElisionEvidence.Table) {
         companion object {
-            val EMPTY = Bigrams(NgramIndex.EMPTY, emptyMap())
+            val EMPTY = Bigrams(NgramIndex.EMPTY, ElisionEvidence.Table.EMPTY)
         }
     }
 
@@ -531,10 +562,12 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
                 Bigrams(
                     index = text?.let { runCatching { NgramIndex.parse(it, fold) }.getOrNull() } ?: NgramIndex.EMPTY,
                     elisions = if (lang != ELISION_LANG || text == null) {
-                        emptyMap()
+                        ElisionEvidence.Table.EMPTY
                     } else {
-                        runCatching { ElisionEvidence.parse(text) { key -> DictFold.foldKey(lang, key) } }
-                            .getOrDefault(emptyMap())
+                        runCatching {
+                            ElisionEvidence.parse(text) { key -> DictFold.foldKey(lang, key) }
+                                .withSpoken(appContext.assets.readText("ime/dict/${lang}_elisions.txt"))
+                        }.getOrDefault(ElisionEvidence.Table.EMPTY)
                     },
                 ).also { cache[lang] = it }
             }
@@ -544,7 +577,8 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
     private suspend fun bigramsFor(subtype: Subtype): NgramIndex = bigramDataFor(subtype).index
 
     /**
-     * How often each apostrophe form and its apostrophe-less spelling appear in [subtype]'s corpus.
+     * How often each apostrophe form and its apostrophe-less spelling appear in [subtype]'s corpus, and for
+     * the elisions only heard in speech in the bundled `fr_elisions.txt` ([ElisionEvidence.Table.withSpoken]).
      *
      * Empty for every language but French, and empty for French too when the bigram file never arrived —
      * it is a best-effort download ([GlideDictionaryManager.ensureDownloaded]). Both cases leave the
@@ -554,8 +588,36 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
      * the bigram file is otherwise only read once there is a word of context — no other language should
      * start paying for its 2.4 MB one word earlier than it used to.
      */
-    private suspend fun elisionsFor(subtype: Subtype): Map<String, Int> =
-        if (dictLangFor(subtype) != ELISION_LANG) emptyMap() else bigramDataFor(subtype).elisions
+    private suspend fun elisionsFor(subtype: Subtype): ElisionEvidence.Table =
+        if (dictLangFor(subtype) != ELISION_LANG) ElisionEvidence.Table.EMPTY else bigramDataFor(subtype).elisions
+
+    /**
+     * Whether the French [word] may turn into the elision [elisionKey] on Space ([ElisionEvidence]): the
+     * corpus has to be lopsided enough, and where [word] is itself a word of the list (`larme`, `laide`,
+     * `délire`) it stays unless speech hardly ever means it or the word in front calls for the elision
+     * (issue #536). What the user has made their own spelling always stays.
+     */
+    private suspend fun elisionMayReplace(
+        word: String, elisionKey: String, content: EditorContent, subtype: Subtype, index: LowerIndex,
+    ): Boolean {
+        val table = elisionsFor(subtype)
+        val key = index.fold(word)
+        if (!ElisionEvidence.mayReplace(table, ElisionEvidence.key(key), elisionKey)) return false
+        if (isUsersOwnSpelling(word, subtype)) return false
+        val previous = previousWordOf(content, index)
+        val data = wordDataFor(subtype)
+        val forms = index.formsOf(key).map { it to (data[it] ?: 0) }
+        val halfFreq = index.freq[elisionKey.substringAfterLast('\'')] ?: 0
+        if (elisionOutweighs(table, elisionKey, halfFreq, word, forms, sentenceStart = previous == null)) return true
+        if (previous == null) return false
+        val bigrams = bigramsFor(subtype)
+        // The corpus writes ' and ’ side by side, in either word.
+        fun after(second: String): Long =
+            setOf(previous, previous.replace('\'', '’')).sumOf { first ->
+                setOf(second, second.replace('\'', '’')).sumOf { bigrams.countOf("$first $it") }
+            }
+        return ElisionEvidence.calledFor(elided = after(elisionKey), bare = after(key))
+    }
 
     private suspend fun trigramsFor(subtype: Subtype): NgramIndex {
         val lang = dictLangFor(subtype) ?: return NgramIndex.EMPTY
@@ -783,7 +845,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
         val elisions = elisionsFor(subtype)
         return apostropheFormsByLang.withLock { cache ->
             cache.getOrPut(lang) {
-                ApostropheForms.build(index.freq, frenchElisionForms(elisions.keys, index.freq, index.canonical))
+                ApostropheForms.build(index.freq, frenchElisionForms(elisions, index.freq, index.canonical))
             }
         }
     }
@@ -1763,8 +1825,7 @@ class LatinLanguageProvider(context: Context) : SpellingProvider, SuggestionProv
             // ([ElisionEvidence.DOMINANCE]). Every other language stays tap-only, because "ill", "well" and
             // "its" are exactly as common as the contractions they would be rewritten into.
             val autoCommitKey = forms.keys.singleOrNull()?.takeIf {
-                autoCorrectOn && index.lang == ELISION_LANG &&
-                    ElisionEvidence.mayReplace(corpus, ElisionEvidence.key(index.fold(word)), it)
+                autoCorrectOn && index.lang == ELISION_LANG && elisionMayReplace(word, it, content, subtype, index)
             }
             if (rebuilt || autoCommitKey != null) {
                 // Keep the typed spelling tappable and left-most, so an elision can be refused before it is

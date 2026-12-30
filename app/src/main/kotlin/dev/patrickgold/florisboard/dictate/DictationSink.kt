@@ -45,22 +45,12 @@ interface DictationSink {
      */
     fun fullText(): String
 
-    /** Selects the whole field so a subsequent [commitText] replaces its content. */
-    fun selectAll()
-
     /**
      * Selects the whole field and returns all of its text: what a prompt with nothing selected rewords,
      * and what the result then replaces. Null when the field is empty or cannot be read in full — a part
      * of the field taken for the whole of it would have the rest deleted by the commit (issue #473).
-     *
-     * The default suits sinks whose [fullText] is the whole field: the overlay, which refuses a field it
-     * cannot prove (issue #314), and the keyboard's own fields, held whole in memory.
      */
-    suspend fun selectWholeField(): String? {
-        val whole = fullText().takeIf { it.isNotBlank() } ?: return null
-        selectAll()
-        return whole
-    }
+    suspend fun selectWholeField(): String?
 
     /**
      * Up to [length] characters in front of the cursor (in front of the selection, when there is one),
@@ -83,13 +73,6 @@ interface DictationSink {
      * *ask* the field, and an app that implements no editor action simply refuses (issue #278).
      */
     fun performEnter(): Boolean
-
-    /**
-     * Removes the last inserted [text] from the field again (undo, issue #133). Only deletes when the
-     * text immediately before the cursor still matches [text], so the user's own edits are never eaten.
-     * Returns true when the field accepted the removal.
-     */
-    fun deleteLastText(text: String): Boolean
 
     /**
      * Live real-time dictation preview (issue #128): reflect [newText] (the growing transcript) in the
@@ -122,6 +105,12 @@ interface DictationSink {
      * preview text of their own in a field answer true.
      */
     fun holdsPreview(prevText: String): Boolean = true
+
+    /**
+     * Whether the field can carry a live preview at all: one that never shows its text, like a terminal's,
+     * cannot (issue #525). The dictation then waits for [commitDictationFinal].
+     */
+    fun canShowPreview(): Boolean = true
 }
 
 /**
@@ -157,20 +146,17 @@ class ImeDictationSink(context: Context) : DictationSink {
     override fun fullText(): String =
         field()?.let { keyboardManager.fieldText(it)?.text.orEmpty() } ?: editorInstance.activeContent.text
 
-    override fun selectAll() {
-        field()?.let { field ->
-            keyboardManager.fieldText(field)?.let { keyboardManager.setFieldText(field, it.selectAll()) }
-            return
-        }
-        editorInstance.performClipboardSelectAll()
-    }
-
     /**
      * An app's field is read back from the app once it has selected everything; see
-     * [dev.patrickgold.florisboard.ime.editor.EditorInstance.selectAllAndRead].
+     * [dev.patrickgold.florisboard.ime.editor.EditorInstance.selectAllAndRead]. The keyboard's own fields are
+     * held whole in memory.
      */
-    override suspend fun selectWholeField(): String? =
-        if (field() != null) super.selectWholeField() else editorInstance.selectAllAndRead()
+    override suspend fun selectWholeField(): String? {
+        val field = field() ?: return editorInstance.selectAllAndRead()
+        val current = keyboardManager.fieldText(field)?.takeIf { it.text.isNotBlank() } ?: return null
+        keyboardManager.setFieldText(field, current.selectAll())
+        return current.text
+    }
 
     override fun textBeforeCursor(length: Int): String? {
         field()?.let { field ->
@@ -195,22 +181,6 @@ class ImeDictationSink(context: Context) : DictationSink {
         // newline, …) rather than committing a literal "\n". A key event is delivered unconditionally,
         // so unlike the overlay there is nothing here that can refuse it.
         keyboardManager.inputEventDispatcher.sendDownUp(EnterKeyData)
-        return true
-    }
-
-    override fun deleteLastText(text: String): Boolean {
-        if (text.isEmpty()) return false
-        field()?.let { field ->
-            val current = keyboardManager.fieldText(field) ?: return false
-            if (!current.text.substring(0, current.cursor).endsWith(text)) return false
-            keyboardManager.setFieldText(field, current.replaceBeforeCursor(text.length, ""))
-            return true
-        }
-        // Only undo when the characters right before the cursor are exactly what we inserted.
-        if (!editorInstance.activeContent.textBeforeSelection.endsWith(text)) return false
-        val keyboardManager by appContext.keyboardManager()
-        // Reuse the keyboard's own delete handling (one backspace per character).
-        repeat(text.length) { keyboardManager.inputEventDispatcher.sendDownUp(TextKeyData.DELETE) }
         return true
     }
 
@@ -263,6 +233,8 @@ class ImeDictationSink(context: Context) : DictationSink {
             PreviewSurface.AppFresh -> true
         }
     }
+
+    override fun canShowPreview(): Boolean = field() != null || editorInstance.activeFieldShowsItsText()
 
     /**
      * The app's field read back from the editor: the whole preview has to be there, character for

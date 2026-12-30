@@ -164,14 +164,14 @@ data class LocalModelSpec(
      */
     val supersededBy: String? = null,
     /**
-     * Whether very quiet audio is raised to a normal level before this model hears it
+     * Whether quiet audio is raised to a normal level before this model hears it
      * ([RecognizerInput.raiseQuiet]): the whole recording before the VAD cuts it, and each piece again.
      *
-     * A measured fact per model, not a general cure: Cohere Transcribe invents text on recordings that peak
-     * below about 2 % of full scale and reads them correctly once raised. The transducers fall silent on
-     * the same files instead, and what a gain would do to them has not been measured, so they keep their
-     * input exactly as recorded. Raising before the cut matters too: the VAD finds too little speech in a
-     * whisper-quiet recording, and on FLEURS cut that way English went from 13,1 to 7,7 % WER.
+     * A measured fact per model, not a general cure. Cohere Transcribe invents text on a very quiet
+     * recording, and the big Parakeets, all four of one architecture, return none, which a user meets as "No
+     * speech detected" for something they clearly said. The small FastConformers read quiet audio as it is, and
+     * Whisper brings its own scaling. Raising before the cut matters too: the VAD finds too little speech in a
+     * whisper-quiet recording, and on FLEURS cut that way English went from 13,1 to 7,7 % WER with Cohere.
      */
     val raisesQuietAudio: Boolean = false,
     /**
@@ -203,12 +203,26 @@ data class LocalModelSpec(
         get() = files.any { it.destName == LocalTranscriptionProvider.VAD }
 
     /**
-     * False for a model that has to be *told* which language it is hearing: Canary and Cohere Transcribe,
-     * which is why they are the models kept out of [LocalModelCatalog.onboardingPicks].
+     * False for a model that has to be *told* which language it is hearing: Canary and Cohere Transcribe. The
+     * setup wizard makes the language it picked one of them for the active one.
      */
     val detectsLanguage: Boolean
         get() = kind != LocalModelKind.CANARY && kind != LocalModelKind.COHERE_TRANSCRIBE
+
+    /** Whether [languages] has [language], a code from the app's own list, where Javanese is Whisper's `jw`. */
+    fun speaks(language: String): Boolean {
+        val code = language.substringBefore('-')
+        return code in languages || code == "jw" && "jv" in languages
+    }
 }
+
+/** What the setup wizard offers for one language; see [LocalModelCatalog.forSetup]. */
+data class SetupModels(
+    /** The model a first dictation starts with, then a bigger and better one where there is one. */
+    val picks: List<LocalModelSpec>,
+    /** Nothing in the catalog reads this language well, which the wizard says before anything is downloaded. */
+    val weak: Boolean = false,
+)
 
 /**
  * The fixed catalog of on-device models offered for download: one-shot recognizers (Whisper, NeMo
@@ -418,6 +432,7 @@ object LocalModelCatalog {
         punctuates = true,
         credit = Credits.MOONDREAM,
         kind = LocalModelKind.NEMO_TRANSDUCER,
+        raisesQuietAudio = true,
         files = listOf(
             LocalModelFile("$REL/parakeet-ultra-encoder.int8.onnx", LocalTranscriptionProvider.ENCODER, 652_184_240, "9f7435fa791c00b7b596cfd98878dbc0006e1059e7fc1b1884331d6828611ef6"),
             LocalModelFile("$REL/parakeet-ultra-decoder.int8.onnx", LocalTranscriptionProvider.DECODER, 11_845_274, "1fab98fe6c12aded87d2da66272cc9e148d0a0044ce3850a12fe56302ec4a922"),
@@ -468,6 +483,7 @@ object LocalModelCatalog {
         punctuates = true,
         credit = Credits.FLUIDVOICE,
         kind = LocalModelKind.NEMO_TRANSDUCER,
+        raisesQuietAudio = true,
         files = listOf(
             LocalModelFile("$REL/fluid-speech-pro-encoder.int8.onnx", LocalTranscriptionProvider.ENCODER, 674_000_326, "fe24c491cea76d0ebc51895677366bf302a5175c4210c397788da91790681878"),
             LocalModelFile("$REL/fluid-speech-pro-decoder.int8.onnx", LocalTranscriptionProvider.DECODER, 47_234_001, "d13b4731d9c85f95cdd7a19bf1ccd1c9ed287a9f5830cdb365cd1db8ca699687"),
@@ -511,8 +527,8 @@ object LocalModelCatalog {
      * dictation on the emulator) once the VAD had trimmed the silence around it.
      *
      * **It has to be told its language**, like [CANARY_180M_FLASH]: this runtime offers it no detection. So
-     * it gets Canary's rule (an unset or unsupported input language becomes English) and stays out of the
-     * setup wizard's picks, where the input language is still on auto-detect.
+     * it gets Canary's rule: an unset or unsupported input language becomes English. The setup wizard, which
+     * offers it where nothing else reads a language as well, therefore sets the input language with it.
      *
      * **Quiet audio is raised first** ([raisesQuietAudio]). On recordings peaking below about 2 % of full
      * scale this port wrote "I'm a man of my mind." over and over, or "!!!!", where Cohere's own hosted Nano
@@ -592,6 +608,7 @@ object LocalModelCatalog {
         punctuates = true,
         credit = Credits.nvidia("https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3"),
         kind = LocalModelKind.NEMO_TRANSDUCER,
+        raisesQuietAudio = true,
         files = listOf(
             LocalModelFile("$REL/parakeet-tdt-0.6b-v3-encoder.int8.onnx", LocalTranscriptionProvider.ENCODER, 652_184_281, "acfc2b4456377e15d04f0243af540b7fe7c992f8d898d751cf134c3a55fd2247"),
             LocalModelFile("$REL/parakeet-tdt-0.6b-v3-decoder.int8.onnx", LocalTranscriptionProvider.DECODER, 11_845_275, "179e50c43d1a9de79c8a24149a2f9bac6eb5981823f2a2ed88d655b24248db4e"),
@@ -685,6 +702,7 @@ object LocalModelCatalog {
         punctuates = true,
         credit = Credits.PRIMELINE,
         kind = LocalModelKind.NEMO_TRANSDUCER,
+        raisesQuietAudio = true,
         files = listOf(
             LocalModelFile("$REL/parakeet-primeline-de-encoder.int8.onnx", LocalTranscriptionProvider.ENCODER, 652_282_409, "4ce2447d5d996f1ea369c68cd8c1a8372c5e2b4c5784c9dc9c706b5e42ddc85e"),
             LocalModelFile("$REL/parakeet-primeline-de-decoder.int8.onnx", LocalTranscriptionProvider.DECODER, 11_845_274, "ebcae1f7cf869507c1c77932e607df5f8d650b67897b41fbdcb3aea09fc39c4d"),
@@ -1119,44 +1137,65 @@ object LocalModelCatalog {
     )
 
     /**
-     * The two models the setup wizard offers for [language] (issue #273): the one that fits, and the
-     * bigger one for anyone willing to trade storage for accuracy. Everything else stays one tap away
-     * behind "show all models" — a first-run screen that lists two dozen downloads is not a choice, it
-     * is an obstacle.
+     * What the setup wizard offers for [language] (issue #273): the model a first dictation starts with and,
+     * where one reads the language better still, that one as well. Everything else stays one tap away behind
+     * "show all models" — a first-run screen that lists two dozen downloads is not a choice, it is an obstacle.
      *
-     * [language] is a plain ISO code (`de`, `zh`); region and script are ignored.
+     * [language] is a [dev.patrickgold.florisboard.dictate.DictateLanguages] code; region and script are ignored.
      *
-     * **Canary is deliberately absent**, although for English, German, French and Spanish it is the best
-     * accuracy-per-megabyte in the catalog. It is *told* its language rather than detecting it
-     * (`LocalTranscriptionProvider.canaryLanguage`), and during setup the input language is still on
-     * auto-detect — so it would be handed "en" and would transcribe German as English. Every model
-     * offered here either detects its own language (Whisper, SenseVoice) or is language-agnostic while
-     * decoding (the transducers). **Cohere Transcribe 2 Nano is absent for the same reason** (#511), although
-     * it reads Korean and Japanese better than SenseVoice: it would be handed English too.
+     * **Where the choice comes from** (2026-12-28): the candidates read the same 100 FLEURS dev recordings per
+     * language in the vendored sherpa-onnx 1.13.3, quiet ones raised where the entry says so. Word errors in
+     * percent, for the first pick, the second, and Whisper Base, which every language without a specialist used
+     * to be given:
+     *
+     * |    | first | Fluid | Whisper Base |
+     * |----|-------|-------|--------------|
+     * | es | Kroko 5.8  | 3.3  | 12.7 |
+     * | fr | Kroko 10.8 | 4.3  | 29.0 |
+     * | it | Kroko 5.3  | 2.5  | 22.1 |
+     * | pt | Kroko 7.8  | 3.6  |      |
+     * | nl | Kroko 12.0 | 7.5  |      |
+     * | sv | Kroko 12.1 | 12.2 |      |
+     * | tr | Kroko 13.7 |      |      |
+     * | pl, uk, cs | Fluid 6.7, 6.7, 8.8 | | 30.6 (pl) |
+     *
+     * - A **Kroko** model streams, but works on a finished recording just as well, so the setup does not switch
+     *   real-time transcription on for it.
+     * - **Fluid** is the only pick for the other languages of its list, large as it is: Whisper Small makes about two
+     *   to four times its mistakes in the languages above that both read.
+     * - **Dolphin** is for the languages whose letters sherpa's Whisper loses. Small wrote 88 % of the Hindi words
+     *   wrong, whole consonants missing, and did the same to a sentence each in Bengali, Tamil, Thai and Burmese,
+     *   all of which Dolphin got nearly right at a third of the size. In Arabic, Indonesian and their relatives
+     *   it is the other way round (31 against 48, 23 against 28).
+     * - **Cohere** reads Vietnamese at 5.8, where Dolphin manages 25, and Japanese and Korean better than
+     *   SenseVoice (#511).
+     *
+     * [SetupModels.weak] marks what gets a fifth of the words wrong or more, by these numbers or by published
+     * ones where nothing was measured.
      */
-    fun onboardingPicks(language: String): List<LocalModelSpec> =
+    fun forSetup(language: String): SetupModels =
         when (language.lowercase().substringBefore('-').substringBefore('_')) {
-            // SenseVoice was trained for these; Whisper only ever treated them as languages number
-            // seventy-something. Its fallback is the multilingual Whisper, not the English one.
-            "zh", "yue", "ja", "ko" -> listOf(SENSE_VOICE_SMALL, WHISPER_SMALL)
-            // v4 since #503: a quarter fewer mistakes in Russian than v3 and English besides. v3 and v2 stay
-            // in the catalog for everyone who already has them, but there is no reason to hand them to anyone new.
-            "ru" -> listOf(GIGAAM_V4_RU_EN, WHISPER_SMALL)
-            // Until #406 the German offer was Whisper Base or 670 MB, and the specialized model was the
-            // expensive one. FastConformer is specialized *and* the cheaper of the two, so the shape of
-            // this pair finally matches every other language: the one that fits, then the bigger one.
-            //
-            // The bigger one is multilingual rather than the German [PARAKEET_PRIMELINE_DE] since #414:
-            // on 200 FLEURS dev files [PARAKEET_ULTRA] read German at 5,23 % WER against primeline's
-            // 6,57 %, at the same 670 MB and the same speed, and it covers the other 24 languages
-            // besides — which matters for the many people who dictate in more than one. primeline stays
-            // in the picker for anyone who wants it: that measurement is read speech, and its own claim
-            // rests on Tuda-De, so it is enough to choose a default with and not enough to retire a
-            // specialist. Since #481 the multilingual offer is [FLUID_SPEECH_PRO], which makes a fifth
-            // fewer mistakes in German than Ultra for 60 MB more and barely more time on a phone.
-            "de" -> listOf(FASTCONFORMER_DE, FLUID_SPEECH_PRO)
-            "en" -> listOf(PARAKEET_TDT_110M_EN, WHISPER_SMALL_EN)
-            else -> listOf(WHISPER_BASE, WHISPER_SMALL)
+            "en" -> SetupModels(listOf(PARAKEET_TDT_110M_EN, FLUID_SPEECH_PRO))
+            "de" -> SetupModels(listOf(FASTCONFORMER_DE, FLUID_SPEECH_PRO))
+            "es" -> SetupModels(listOf(KROKO_ES, FLUID_SPEECH_PRO))
+            "fr" -> SetupModels(listOf(KROKO_FR, FLUID_SPEECH_PRO))
+            "it" -> SetupModels(listOf(KROKO_IT, FLUID_SPEECH_PRO))
+            "pt" -> SetupModels(listOf(KROKO_PT, FLUID_SPEECH_PRO))
+            "nl" -> SetupModels(listOf(KROKO_NL, FLUID_SPEECH_PRO))
+            "sv" -> SetupModels(listOf(KROKO_SV))
+            "tr" -> SetupModels(listOf(KROKO_TR))
+            "he" -> SetupModels(listOf(KROKO_HE))
+            "ru" -> SetupModels(listOf(GIGAAM_V4_RU_EN))
+            "zh", "yue" -> SetupModels(listOf(SENSE_VOICE_SMALL))
+            "ja", "ko" -> SetupModels(listOf(SENSE_VOICE_SMALL, COHERE_TRANSCRIBE_2_NANO))
+            "vi" -> SetupModels(listOf(COHERE_TRANSCRIBE_2_NANO))
+            "bg", "cs", "da", "et", "fi", "hr", "hu", "lt", "mt", "pl", "ro", "sk", "uk" ->
+                SetupModels(listOf(FLUID_SPEECH_PRO))
+            "el", "lv", "sl" -> SetupModels(listOf(FLUID_SPEECH_PRO), weak = true)
+            "ba", "bn", "fa", "gu", "hi", "jw", "kk", "km", "lo", "mn", "mr", "my", "ne", "pa", "ps", "si", "su", "ta",
+            "te", "tg", "th", "ur", "uz",
+            -> SetupModels(listOf(DOLPHIN_BASE), weak = true)
+            else -> SetupModels(listOf(WHISPER_SMALL), weak = true)
         }
 
     /**

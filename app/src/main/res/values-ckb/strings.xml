@@ -99,7 +99,6 @@
     <string name="settings__help" comment="General label for help buttons in Settings">یارمەتی</string>
     <string name="settings__default" comment="General string which is used when a preference has the default value set">بنەڕەتی</string>
     <string name="settings__system_default" comment="General string which is used when a preference has the system default value set">بەپێی سیستەم</string>
-    <string name="settings__home__title" comment="Title of the Home screen">بەخێربێی بۆ {app_name}</string>
     <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Dictate Keyboard is not enabled in the system">تەختەکلیلی {app_name} هێشتا چالاک نەکراوە لە ڕێکخستنەکانی سیستەمدا، پێویستە چالاکی بکەیت بۆ بەکارهێنان پەنجەبنێ بێرەدا.</string>
     <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Dictate Keyboard is not selected as the default keyboard">تەختەکلیلی {app_name} چالاککراوە لە ڕێکخستنەکانی سیستەمدا بەڵام هەڵنەبژێردراوە بۆ بەکارهێنان وەک تەختەکلیلی سەرەکی، پێویستە دیاریبکەیت بۆ بەکارهێنان پەنجەبنێ بێرەدا بۆ هەڵبژاردن.</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">زمان و شێوازەکان</string>
@@ -401,19 +400,14 @@
     <string name="about__third_party_licenses__title" comment="Preference title">مۆڵەتی سەرچاوە-دەرەکییەکان</string>
     <string name="about__third_party_licenses__summary" comment="Preference summary">مۆڵەتی ئەو سەرچاوە-دەرەکییانەی کە لە بەرنامەکەدا بەکارهاتووە</string>
     <!-- Setup UI strings -->
-    <string name="setup__title" comment="Title of Setup">بەخێربێیت!</string>
-    <string name="setup__intro_message" comment="Short intro message welcoming new users">سوپاس بۆ بەکارهێنانی {app_name}! ئەم فێرکارییە یارمەتیت دەدات بۆ چالاککردن و ڕێکخستنی {app_name} لەسەر مۆبایلەکەت.</string>
     <string name="setup__footer__privacy_policy" comment="Privacy policy label for URL">تایبەتمەندێتی ڕامیاری</string>
     <string name="setup__footer__repository" comment="Repository label for URL">کۆگا</string>
     <string name="setup__enable_ime__title">چالاککردنی {app_name}</string>
-    <string name="setup__enable_ime__description">پێویستە  \"{app_name}\"  چالاک بکەیت لە ڕێکخستنەکانی مۆبایلەکەتدا، تا بتوانی پێی بنوسی و بەکاری بهێنیت.</string>
     <string name="setup__enable_ime__open_settings_btn">چالاککردنی تەختەکلیل</string>
     <string name="setup__select_ime__title">هەڵبژاردنی {app_name}</string>
     <string name="setup__select_ime__description">{app_name} ئێستا چالاککراوە لەسەر مۆبایلەکەت، بەڵام هەڵنەبژێردراوە بۆ بەکارهێنان پێویستە {app_name} بکەیتە سەرەکی بۆ ئەوەی بتوانی پێی بنوسیت!</string>
     <string name="setup__select_ime__switch_keyboard_btn">هەڵبژاردنی تەختەکلیل</string>
     <string name="setup__finish_up__title">تەواو</string>
-    <string name="setup__finish_up__description_p1">{app_name} ئێستا چالاکە بۆ بەکارهێنان و نووسین لەسەر مۆبایلەکەت.</string>
-    <string name="setup__finish_up__description_p2">لەکاتی بوونی هەر پرسیار و سەرنج و پێشنیارێک ئەتوانن سەردانی بەشی تایبەتی یارمەتیدان بکەن!</string>
     <string name="setup__finish_up__finish_btn">ڕێکخستنەکانی تەختەکلیل</string>
     <!-- Physical keyboard -->
     <!-- Back up & Restore -->

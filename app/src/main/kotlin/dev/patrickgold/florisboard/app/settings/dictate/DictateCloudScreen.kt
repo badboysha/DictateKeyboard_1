@@ -50,12 +50,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,6 +81,7 @@ import dev.patrickgold.florisboard.dictate.provider.ProviderRegistry
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.launch
+import org.florisboard.lib.compose.FlorisTonalButton
 import org.florisboard.lib.compose.stringRes
 import java.text.DateFormat
 import java.util.Date
@@ -105,11 +108,19 @@ fun DictateCloudScreen() = FlorisScreen {
         val navController = LocalNavController.current
         val scope = rememberCoroutineScope()
 
+        // Saved, so that turning the phone does not make a screen opened from a setup one opened from the
+        // settings, and put back as the screen closes, so that the next visit starts from what it is.
+        val openedFrom = rememberSaveable { DictateCloud.openedFrom }
+        DisposableEffect(openedFrom) {
+            DictateCloud.openedFrom = openedFrom
+            onDispose { DictateCloud.openedFrom = DictateCloud.OpenedFrom.SETTINGS }
+        }
+
         // Where "use my own provider" leads depends on how this screen was reached: back into the
-        // setup step it was opened from, or into the provider settings. Sending someone mid-setup to
+        // setup page it was opened from, or into the provider settings. Sending someone mid-setup to
         // a settings screen strands them — they then have to find their own way back and skip the
         // step they were in the middle of.
-        val backToOwnProvider: () -> Unit = if (DictateCloud.openedFromSetup) {
+        val backToOwnProvider: () -> Unit = if (openedFrom != DictateCloud.OpenedFrom.SETTINGS) {
             {
                 DictateCloud.ownKeyRequested.value = true
                 navController.popBackStack()
@@ -253,10 +264,10 @@ fun DictateCloudScreen() = FlorisScreen {
 
             Spacer(Modifier.height(16.dp))
             SectionTitle(stringRes(R.string.dictate__cloud_recovery_title))
-            Spacer(Modifier.height(4.dp))
-            BodyText(stringRes(R.string.dictate__cloud_recovery_explain))
-
+            // Only with a code to write down: without credit the page asked for "this code" and showed none.
             if (account.walletRecoveryCode.isNotBlank()) {
+                Spacer(Modifier.height(4.dp))
+                BodyText(stringRes(R.string.dictate__cloud_recovery_explain))
                 Spacer(Modifier.height(8.dp))
                 RecoveryCodeCard(code = account.walletRecoveryCode, context = context)
             }
@@ -547,12 +558,17 @@ private fun IntroCard(onOwnProvider: () -> Unit) {
             BodyText(stringRes(R.string.dictate__cloud_intro_body))
             Spacer(Modifier.height(8.dp))
             BodyText(stringRes(R.string.dictate__cloud_intro_alternative))
-            TextButton(onClick = onOwnProvider) {
-                Icon(Icons.Default.Key, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(8.dp))
-                Text(stringRes(R.string.dictate__cloud_use_own_provider_btn))
-            }
+            OwnProviderButton(onOwnProvider)
         }
+    }
+}
+
+@Composable
+private fun OwnProviderButton(onClick: () -> Unit) {
+    OutlinedButton(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), onClick = onClick) {
+        Icon(Icons.Default.Key, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.size(8.dp))
+        Text(stringRes(R.string.dictate__cloud_use_own_provider_btn))
     }
 }
 
@@ -757,9 +773,7 @@ private fun OtherWayCard(onOwnProvider: () -> Unit) {
             }
             Spacer(Modifier.height(6.dp))
             BodyText(stringRes(R.string.dictate__cloud_other_way_body))
-            TextButton(onClick = onOwnProvider) {
-                Text(stringRes(R.string.dictate__cloud_use_own_provider_btn))
-            }
+            OwnProviderButton(onOwnProvider)
         }
     }
 }
@@ -796,9 +810,12 @@ private fun DeviceRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        TextButton(enabled = enabled, onClick = onSignOut) {
-            Text(stringRes(R.string.dictate__cloud_devices_sign_out))
-        }
+        FlorisTonalButton(
+            onClick = onSignOut,
+            modifier = Modifier.padding(start = 8.dp),
+            text = stringRes(R.string.dictate__cloud_devices_sign_out),
+            enabled = enabled,
+        )
     }
 }
 

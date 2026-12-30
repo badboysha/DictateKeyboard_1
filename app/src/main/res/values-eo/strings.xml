@@ -109,7 +109,6 @@
     <string name="settings__help" comment="General label for help buttons in Settings">Helpo</string>
     <string name="settings__default" comment="General string which is used when a preference has the default value set">Defaŭlta</string>
     <string name="settings__system_default" comment="General string which is used when a preference has the system default value set">Sistema defaŭlta</string>
-    <string name="settings__home__title" comment="Title of the Home screen">Bonvenon al {app_name}</string>
     <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Dictate Keyboard is not enabled in the system">{app_name} estas ne ebligita en la sistemo kaj sekve estos ne disponebla kiel enigmetodo en la elektilo. Klaku ĉi tie por solvi la problemon.</string>
     <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Dictate Keyboard is not selected as the default keyboard">{app_name} ne estas elektita kiel la implicita enigmetodo. Klaku ĉi tie por solvi la problemon.</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Lingvoj &amp; Aranĝoj</string>
@@ -264,8 +263,6 @@
     <string name="pref__smartbar__group_layout_specific__label" comment="Preference group title">Aranĝo-specifaj opcioj</string>
     <string name="pref__smartbar__flip_toggles__label" comment="Preference title">Inversigi baskulajn butonojn</string>
     <string name="pref__smartbar__flip_toggles__summary" comment="Preference summary">Inversigi baskulojn de la aga vico</string>
-    <string name="pref__smartbar__shared_actions_auto_expand_collapse__label" comment="Preference title">Aŭtomate etendi/maletendi</string>
-    <string name="pref__smartbar__shared_actions_auto_expand_collapse__summary" comment="Preference summary">Aŭtomate etendi/maletendi la kunan agan vicon laŭ nuna stato</string>
     <string name="pref__smartbar__extended_actions_placement__label" comment="Preference title">Pozicio de la aga vico</string>
     <!-- Typing strings -->
     <string name="settings__typing__title" comment="Title of Typing screen">Tajpado</string>
@@ -349,7 +346,6 @@
     </string>
     <string name="pref__other__settings_language__label" comment="Label of Settings language preference in Other">Agordojn lingvo</string>
     <string name="pref__other__show_app_icon__label" comment="Label of Show app icon preference in Other">Montri aplikaĵon ikonon en aplikaĵolanĉilo</string>
-    <string name="pref__other__show_app_icon__summary_atleast_q" comment="Summary of Show app icon preference in Other for Android 10+">Ĉiam ŝaltata en Android 10+ pro sistemaj restriktoj</string>
     <!-- About UI strings -->
     <string name="about__title" comment="Title of About activity">Pri</string>
     <string name="about__app_icon_content_description" comment="Content description of app icon in About">Aplikaĵo bildeto de {app_name}</string>
@@ -371,12 +367,10 @@
     <string name="about__third_party_licenses__title" comment="Preference title">Tria-partaj permesiloj</string>
     <string name="about__third_party_licenses__summary" comment="Preference summary">Permesiloj de la tria-partaj bibliotekoj enhavata en tiu ĉi apo</string>
     <!-- Setup UI strings -->
-    <string name="setup__title" comment="Title of Setup">Bonvenon!</string>
     <string name="setup__footer__privacy_policy" comment="Privacy policy label for URL">Privateca politiko</string>
     <string name="setup__footer__repository" comment="Repository label for URL">Deponejo</string>
     <string name="setup__enable_ime__open_settings_btn">Malfermi sistemajn agordojn</string>
     <string name="setup__select_ime__switch_keyboard_btn">Ŝanĝi klavaron</string>
-    <string name="setup__grant_notification_permission__btn">Permesi</string>
     <string name="setup__finish_up__title">Plenumi</string>
     <string name="setup__finish_up__finish_btn">Komenci agordi</string>
     <!-- Physical keyboard -->

@@ -112,7 +112,7 @@
     <string name="quick_actions_editor__subheader_sticky_action">Plakactie ({n})</string>
     <string name="quick_actions_editor__subheader_dynamic_actions">Dynamische acties ({n})</string>
     <string name="quick_actions_editor__subheader_hidden_actions">Verborgen acties ({n})</string>
-    <string name="select_subtype_panel__header">Selecteer subtype</string>
+    <string name="select_subtype_panel__header">Taal kiezen</string>
     <!-- Incognito mode strings -->
     <string name="incognito_mode__toast_after_enabled">De incognitomodus is nu ingeschakeld\n\n{app_name} leert geen woorden van uw invoer terwijl deze modus actief is</string>
     <string name="incognito_mode__toast_after_disabled">Incognito modus is nu standaard uitgeschakeld</string>
@@ -122,7 +122,22 @@
     <string name="settings__help" comment="General label for help buttons in Settings">Hulp</string>
     <string name="settings__default" comment="General string which is used when a preference has the default value set">Standaard</string>
     <string name="settings__system_default" comment="General string which is used when a preference has the system default value set">Systeemstandaard</string>
-    <string name="settings__home__title" comment="Title of the Home screen">Welkom bij {app_name}</string>
+    <string name="settings__home__group_dictation">Dicteren</string>
+    <string name="settings__home__group_keyboard">Je toetsenbord</string>
+    <string name="settings__home__group_tools">Hulpmiddelen</string>
+    <string name="settings__home__group_app">App</string>
+    <string name="settings__home__dictate_summary">Aanbieders, talen, opname, herformuleren</string>
+    <string name="settings__home__theme_summary">Kleuren, lichte en donkere modus</string>
+    <string name="settings__home__keyboard_summary">Grootte, cijferrij, geluid en trillen</string>
+    <string name="settings__home__smartbar_summary">De balk boven de toetsen</string>
+    <string name="settings__home__typing_summary">Autocorrectie, suggesties, woordenboeken</string>
+    <string name="settings__home__gestures_summary">Vegend typen en veeggebaren</string>
+    <string name="settings__home__clipboard_summary">Geschiedenis, suggesties, opruimen</string>
+    <string name="settings__home__media_summary">Laatst gebruikt, GIF’s zoeken, stickermap</string>
+    <string name="settings__home__translation_summary">Talen om offline te vertalen</string>
+    <string name="settings__home__addons_summary">Thema’s en taalpakketten importeren</string>
+    <string name="settings__home__other_summary">App-taal, back-up, fysiek toetsenbord</string>
+    <string name="settings__home__help_summary">De handleiding met afbeeldingen, online</string>
     <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Dictate Keyboard is not enabled in the system">{app_name} is niet ingeschakeld in het systeem en zal dus niet beschikbaar zijn als een invoermethode in de invoermethode-kiezer. Klik hier om dit probleem op te lossen.</string>
     <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Dictate Keyboard is not selected as the default keyboard">{app_name} is niet geselecteerd als de standaard invoermethode. Klik hier om dit probleem op te lossen.</string>
     <string name="dictate__settings_unreadable_card">Je instellingen konden niet worden gelezen, dus Dictate is gestart met de standaardwaarden. Tik hier om ze terug te halen.</string>
@@ -148,14 +163,15 @@
     <string name="settings__search__keywords__floating_side_buttons">ongedaan annuleren pauze pauzeren hervatten microfoon headset bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">Talen &amp; Indelingen</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">Taalnamen weergeven in</string>
-    <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Toetsenbordlabels weergeven in subtypetaal</string>
-    <string name="settings__localization__group_subtypes__label" comment="Label of subtypes group">Indelingen</string>
-    <string name="settings__localization__subtype_add_title" comment="Title of subtype dialog when adding a new subtype">Indeling toevoegen</string>
+    <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">Toetslabels in de taal van het toetsenbord</string>
+    <string name="settings__localization__group_subtypes__label" comment="Label of subtypes group">Toetsenbordtalen</string>
+    <string name="settings__localization__group_options__label">Meer opties</string>
+    <string name="settings__localization__subtype_add_title" comment="Title of subtype dialog when adding a new subtype">Taal toevoegen</string>
     <string name="settings__localization__language_pack_title" comment="Title of the language pack manager screen for managing installed and custom language packs">Geïnstalleerde taalpakketten beheren</string>
     <string name="settings__localization__language_pack_summary" comment="Summary of preference item for adding a new language pack">Extensies die een invoermethode toevoegen: Chinees pinyin en de vormgebaseerde methoden.</string>
     <string name="settings__localization__subtype_download_title">Taalgegevens</string>
     <string name="settings__localization__subtype_download_message">{language_name} toevoegen downloadt {size} aan woordenlijsten en contextgegevens. Suggesties en autocorrectie hebben ze nodig. De download start meteen en kan mobiele data gebruiken.</string>
-    <string name="settings__localization__subtype_edit_title" comment="Title of subtype dialog when editing an existing subtype">Indeling bewerken</string>
+    <string name="settings__localization__subtype_edit_title" comment="Title of subtype dialog when editing an existing subtype">Taal bewerken</string>
     <string name="settings__localization__subtype_locale" comment="Label for locale dropdown in subtype dialog">Voorkeurstaal</string>
     <string name="settings__localization__subtype_popup_mapping" comment="Label for popup mapping dropdown in subtype screen">Popup-indeling</string>
     <string name="settings__localization__subtype_characters_layout" comment="Label for layout dropdown in subtype dialog">Tekenlayout</string>
@@ -174,22 +190,22 @@
     <string name="settings__localization__subtype_search_locale_not_found" comment="Subtype search language not found">Geen taal gevonden voor \"{search_term}\".</string>
     <string name="settings__localization__subtype_select_placeholder" comment="Subtype dialog select value placeholder (&amp;#8210; is a hyphen character)">- Kiezen -</string>
     <string name="settings__localization__subtype_summary" comment="Subtype summary">{characters_name} /{symbols_name} /{currency_set_name}</string>
-    <string name="settings__localization__suggested_subtype_presets" comment="Suggested presets title">Aanbevolen voorinstellingen voor indelingen</string>
-    <string name="settings__localization__suggested_subtype_presets_none_found" comment="Suggested presets none found">Geen aanbevolen voorinstellingen beschikbaar. Druk op de onderstaande knop om alle voorinstellingen te tonen.</string>
-    <string name="settings__localization__subtype_presets" comment="Subtype presets dialog title">Voorinstellingen bij indeling</string>
+    <string name="settings__localization__suggested_subtype_presets" comment="Suggested presets title">Voorgestelde talen</string>
+    <string name="settings__localization__suggested_subtype_presets_none_found" comment="Suggested presets none found">Geen suggesties. De knop hieronder toont alle talen.</string>
+    <string name="settings__localization__subtype_presets" comment="Subtype presets dialog title">Alle talen</string>
     <string name="settings__localization__subtype_presets_view_all" comment="View all presets button">Alles weergeven</string>
-    <string name="settings__localization__subtype_no_subtypes_configured_warning" comment="Warning message that no subtype has been defined">Het lijkt erop dat je geen indelingen hebt geconfigureerd. Als terugval wordt de indeling Engels /QWERTY gebruikt!</string>
-    <string name="settings__localization__subtype_error_already_exists" comment="Error message shown in subtype dialog when a subtype to add already exists">Deze indeling bestaat al!</string>
+    <string name="settings__localization__subtype_no_subtypes_configured_warning" comment="Warning message that no subtype has been defined">Je hebt nog geen taal toegevoegd. Tot die tijd typ je in het Engels (QWERTY).</string>
+    <string name="settings__localization__subtype_error_already_exists" comment="Error message shown in subtype dialog when a subtype to add already exists">Deze taal is er al met dezelfde indeling.</string>
     <string name="settings__localization__subtype_error_fields_no_value" comment="Error message shown in subtype editor if at least one field is set to '- select -' (means no value specified)">Één of meer velden zijn nog niet ingevuld. Kies een optie voor deze velden.</string>
     <string name="settings__localization__subtype_error_layout_not_installed" comment="Error message shown in subtype list when a layout is not installed, where %s will be replaced by the layout ID">{layout_id} (niet geïnstalleerd)</string>
     <string name="settings__localization__subtype_missing_language_pack_title">Woordenboek vereist</string>
     <string name="settings__localization__subtype_missing_language_pack_message">Deze invoermethode heeft een downloadbare tabel nodig om wat je typt in tekens om te zetten. Totdat die is geïnstalleerd, werken de toetsen wel, maar wordt er niets omgezet.</string>
     <string name="settings__localization__subtype_language_pack_auto_title">Tabel wordt vanzelf opgehaald</string>
-    <string name="settings__localization__subtype_language_pack_auto_message">Deze invoermethode zet wat je typt om in tekens met een tabel van ongeveer 3 MB. Die wordt één keer opgehaald, meteen nadat je dit subtype opslaat.</string>
+    <string name="settings__localization__subtype_language_pack_auto_message">Deze invoermethode zet wat je typt om in tekens met een tabel van ongeveer 3 MB. Die wordt één keer opgehaald, meteen na het opslaan.</string>
     <string name="settings__localization__subtype_missing_language_pack_action">Woordenboek downloaden</string>
     <string name="settings__localization__group_layouts__label" comment="Label of layouts group">Indelingen</string>
     <string name="settings__localization__subtype_delete_confirmation_title" comment="Title of the subtype delete confirmation dialog">Bevestiging verwijderen</string>
-    <string name="settings__localization__subtype_delete_confirmation_warning" comment="Warning message in the confirmation dialog to confirm the user's intent to delete">Weet je zeker dat je deze indeling wilt verwijderen?</string>
+    <string name="settings__localization__subtype_delete_confirmation_warning" comment="Warning message in the confirmation dialog to confirm the user's intent to delete">Deze toetsenbordtaal verwijderen?</string>
     <string name="settings__theme__title" comment="Title of the Theme screen">Thema</string>
     <string name="pref__theme__high_contrast__label" comment="Label of the switch that turns on the measured high-contrast theme pair">Hoog contrast</string>
     <string name="pref__theme__high_contrast__summary" comment="Summary of the high-contrast switch. 7:1 is the WCAG AAA contrast ratio for body text; keep the ratio as digits.">Omlijnde toetsen, elk label gemeten op 7:1. Stelt dag en nacht in.</string>
@@ -278,6 +294,12 @@
     <string name="snygg__rule_element__smartbar_candidate_clip">Smartbar kandidaat clip</string>
     <string name="snygg__rule_element__smartbar_candidate_clip_dismiss">Sluitknop van klembordsuggestie in de smartbar</string>
     <string name="snygg__rule_element__smartbar_candidate_spacer">Smartbar kandidaat spacer</string>
+    <string name="snygg__rule_element__subtype_panel">Taalkeuze</string>
+    <string name="snygg__rule_element__subtype_panel_header">Taalkeuze: koptekst</string>
+    <string name="snygg__rule_element__subtype_panel_list">Taalkeuze: lijst</string>
+    <string name="snygg__rule_element__subtype_panel_list_item">Taalkeuze: item</string>
+    <string name="snygg__rule_element__subtype_panel_list_item_icon_leading">Taalkeuze: pictogram vóór het item</string>
+    <string name="snygg__rule_element__subtype_panel_list_item_text">Taalkeuze: tekst van het item</string>
     <string name="snygg__rule_selector__pressed">ingedrukt</string>
     <string name="snygg__rule_selector__focus">Gefocust</string>
     <string name="snygg__rule_selector__hover">Zweven</string>
@@ -289,6 +311,7 @@
     <string name="snygg__property_name__content_scale">Inhoudsschaal</string>
     <string name="snygg__property_name__border_color">Rand kleur</string>
     <string name="snygg__property_name__border_style">Randstijl</string>
+    <string name="snygg__property_name__background_glow">Achtergrondgloed</string>
     <string name="snygg__property_name__background_sheen">Achtergrondglans</string>
     <string name="snygg__property_name__border_sheen">Randglans</string>
     <string name="snygg__property_name__border_width">Grensbreedte</string>
@@ -363,7 +386,7 @@
     <string name="pref__input_feedback__haptic_vibration_duration__label" comment="Preference title">Trillingsduur</string>
     <string name="pref__input_feedback__haptic_vibration_strength__label" comment="Preference title">Trilsterkte</string>
     <string name="pref__input_feedback__haptic_vibration_strength__summary_no_vibrator" comment="Preference summary">Deze functie vereist een hardwarevibrator, die op dit apparaat lijkt te ontbreken</string>
-    <string name="pref__input_feedback__haptic_vibration_strength__summary_no_amplitude_ctrl" comment="Preference summary">Deze functie vereist hardwarematige besturing van de trillingssterkte, en wordt niet ondersteund door uw apparaat</string>
+    <string name="pref__input_feedback__haptic_vibration_strength__summary_no_amplitude_ctrl" comment="Preference summary">Dit apparaat kan de sterkte van de trilling niet regelen</string>
     <string name="pref__input_feedback__haptic_feat_key_press__label" comment="Preference title">Trillen bij toetsaanslag</string>
     <string name="pref__input_feedback__haptic_feat_key_long_press__label" comment="Preference title">Trilling voor langdurige toetsaanslag</string>
     <string name="pref__input_feedback__haptic_feat_key_repeated_action__label" comment="Preference title">Trilling voor herhaalde toetsaanslagen</string>
@@ -375,6 +398,7 @@
     <string name="pref__input_feedback__any_feat_gesture_swipe__summary" comment="Preference summary">bijv. vegen om van taal te wisselen, veegtypen</string>
     <string name="pref__input_feedback__any_feat_gesture_moving_swipe__summary" comment="Preference summary">bijv. gebaar voor cursorbediening</string>
     <string name="settings__keyboard__title" comment="Title of Keyboard preferences screen">Toetsenbord</string>
+    <string name="pref__keyboard__group_keys__label">Toetsen</string>
     <string name="pref__keyboard__number_row__label" comment="Preference title">Nummerrij</string>
     <string name="pref__keyboard__number_row__summary" comment="Preference summary">Toon nummerrij boven de alfabettoetsen</string>
     <string name="pref__keyboard__hinted_number_row_mode__label" comment="Preference title">nummer op de achterkant</string>
@@ -434,8 +458,6 @@
     <string name="pref__smartbar__flip_toggles__summary" comment="Preference summary">Wisselt actierij schakelt</string>
     <string name="pref__smartbar__selection_metrics__label" comment="Preference title, keep short">Selectieteller</string>
     <string name="pref__smartbar__selection_metrics__summary" comment="Preference summary, keep short (one line)">Woorden en tekens van de selectie</string>
-    <string name="pref__smartbar__shared_actions_auto_expand_collapse__label" comment="Preference title">Automatisch uitvouwen/samenvouwen</string>
-    <string name="pref__smartbar__shared_actions_auto_expand_collapse__summary" comment="Preference summary">De gedeelde actierij wordt automatisch uitgevouwen/samengevouwen op basis van de huidige status</string>
     <string name="pref__smartbar__extended_actions_placement__label" comment="Preference title">Plaatsing van actierij</string>
     <string name="settings__smartbar__second_actions__title" comment="Title of the Smartbar second actions screen">Tweede acties</string>
     <string name="settings__smartbar__second_actions__summary" comment="Preference summary">Houd een Smartbar-knop ingedrukt om een tweede actie uit te voeren</string>
@@ -475,19 +497,22 @@
     <string name="pref__spelling__language_mode__label" comment="Label of Language mode pref">Talen</string>
     <string name="pref__spelling__use_contacts__label" comment="Label of Use contact list pref">Gebruik namen van contacten</string>
     <string name="pref__spelling__use_contacts__summary" comment="Summary of Use contact list pref">Namen opzoeken in je contactenlijst</string>
-    <string name="pref__spelling__use_udm_entries__label" comment="Label of Use user dictionary entries pref">Gebruik gebruikerswoordenboekvermeldingen</string>
+    <string name="pref__spelling__use_udm_entries__label" comment="Label of Use user dictionary entries pref">Gebruikerswoordenboek gebruiken</string>
     <string name="pref__spelling__use_udm_entries__summary" comment="Summary of Use user dictionary entries pref">Items uit de gebruikerswoordenboeken opzoeken</string>
     <string name="settings__dictionary__title" comment="Title of the User dictionaries screen">Gebruikerswoordenboeken</string>
-    <string name="pref__dictionary__enable_system_user_dictionary__label" comment="Preference title">Activeer het persoonlijke woordenboek van het systeem</string>
-    <string name="pref__dictionary__enable_system_user_dictionary__summary" comment="Preference summary">Stel woorden voor uit het persoonlijke woordenboek van het systeem</string>
-    <string name="pref__dictionary__manage_system_user_dictionary__label" comment="Preference title">Beheer persoonlijke woordenboek van het systeem</string>
-    <string name="pref__dictionary__manage_system_user_dictionary__summary" comment="Preference summary">Voeg toe, bekijk of verwijder woorden uit het persoonlijke woordenboek van het systeem</string>
-    <string name="pref__dictionary__enable_internal_user_dictionary__label" comment="Preference title">Schakel intern persoonlijke woordenboek in</string>
-    <string name="pref__dictionary__enable_internal_user_dictionary__summary" comment="Preference summary">Stel woorden voor uit het interne persoonlijke woordenboek</string>
-    <string name="pref__dictionary__manage_floris_user_dictionary__label" comment="Preference title">Beheer interne persoonlijke woordenboek</string>
-    <string name="pref__dictionary__manage_floris_user_dictionary__summary" comment="Preference summary">Voeg toe, bekijk of verwijder woorden uit het interne persoonlijke woordenboek</string>
-    <string name="settings__udm__title_floris" comment="Title of the User Dictionary Manager activity for internal">Intern persoonlijk woordenboek</string>
-    <string name="settings__udm__title_system" comment="Title of the User Dictionary Manager activity for system">Persoonlijk woordenboek van het systeem</string>
+    <string name="settings__dictionary__summary">Je eigen en geleerde woorden</string>
+    <string name="settings__dictionary__group_dictate">In Dictate</string>
+    <string name="settings__dictionary__group_android">In Android</string>
+    <string name="pref__dictionary__enable_system_user_dictionary__label" comment="Preference title">Woordenboek van Android gebruiken</string>
+    <string name="pref__dictionary__enable_system_user_dictionary__summary" comment="Preference summary">Stelt de woorden voor die andere toetsenborden ook kennen</string>
+    <string name="pref__dictionary__manage_system_user_dictionary__label" comment="Preference title">Woordenboek van Android bewerken</string>
+    <string name="pref__dictionary__manage_system_user_dictionary__summary" comment="Preference summary">Woorden bekijken, toevoegen en verwijderen</string>
+    <string name="pref__dictionary__enable_internal_user_dictionary__label" comment="Preference title">Woordenboek van Dictate gebruiken</string>
+    <string name="pref__dictionary__enable_internal_user_dictionary__summary" comment="Preference summary">Stelt de woorden voor die je hebt toegevoegd</string>
+    <string name="pref__dictionary__manage_floris_user_dictionary__label" comment="Preference title">Woordenboek van Dictate bewerken</string>
+    <string name="pref__dictionary__manage_floris_user_dictionary__summary" comment="Preference summary">Woorden bekijken, toevoegen en verwijderen</string>
+    <string name="settings__udm__title_floris" comment="Title of the User Dictionary Manager activity for internal">Woordenboek van Dictate</string>
+    <string name="settings__udm__title_system" comment="Title of the User Dictionary Manager activity for system">Woordenboek van Android</string>
     <string name="settings__udm__no_words_in_dictionary" comment="String to show if no words are present in the dictionary">Dit gebruikerswoordenboek bevat geen woorden.</string>
     <string name="settings__udm__word_summary_freq" comment="Summary label for a word entry. The decimal placeholder inserts the frequency for the word it summarizes.">Frequentie: {freq}</string>
     <string name="settings__udm__word_summary_freq_shortcut" comment="Summary label for a word entry. The first placeholder inserts the frequency for the word it summarizes, the second placeholder the shortcut defined.">Frequentie: {freq} | Snelkoppeling: {snelkoppeling}</string>
@@ -540,7 +565,7 @@
     <string name="pref__gestures__space_bar_swipe_right__label" comment="Preference title">Naar rechts vegen op de spatiebalk</string>
     <string name="pref__gestures__space_bar_long_press__label" comment="Preference title">Spatiebalk lang indrukken</string>
     <string name="pref__gestures__momentary_layer__label" comment="Preference title, keep short">Ingedrukt houden om een laag te openen</string>
-    <string name="pref__gestures__momentary_layer__summary" comment="Preference summary, keep short (one line)">Houd ?123 vast, schuif naar een teken en laat los — het wordt ingevoegd en de letters zijn terug</string>
+    <string name="pref__gestures__momentary_layer__summary" comment="Preference summary, keep short (one line)">Houd ?123 vast, schuif naar een teken, laat los: daarna zijn de letters terug</string>
     <string name="pref__gestures__delete_key_swipe_left__label" comment="Preference title">Naar links vegen op de verwijdertoets</string>
     <string name="pref__gestures__delete_key_long_press__label" comment="Preference title">Verwijdertoets lang indrukken</string>
     <string name="pref__gestures__swipe_velocity_threshold__label" comment="Preference title">Drempelwaarde voor veegsnelheid</string>
@@ -560,7 +585,6 @@
     <string name="pref__other__clear_cache__summary">Tijdelijke bestanden: {size}</string>
     <string name="pref__other__clear_cache__confirm">Wissen</string>
     <string name="pref__other__clear_cache__message">Verwijdert tijdelijke bestanden die de app opnieuw kan maken: een gedeeld bestand dat wordt getranscribeerd, gedownloade GIF\'s en stickers, gedecodeerde afbeeldingen. Je dicteergeschiedenis, opnamen, instellingen en woordenboeken blijven ongemoeid. Een lopende opname of transcriptie kan worden onderbroken.</string>
-    <string name="pref__other__show_app_icon__summary_atleast_q" comment="Summary of Show app icon preference in Other for Android 10+">Altijd ingeschakeld op Android 10+ vanwege systeembeperkingen</string>
     <!-- About UI strings -->
     <string name="about__title" comment="Title of About activity">Over</string>
     <string name="about__app_icon_content_description" comment="Content description of app icon in About">App-pictogram van {app_name}</string>
@@ -586,23 +610,68 @@
     <string name="about__third_party_licenses__title" comment="Preference title">Licenties van derden</string>
     <string name="about__third_party_licenses__summary" comment="Preference summary">Licenties van de bibliotheken van derden die in deze app zijn opgenomen</string>
     <!-- Setup UI strings -->
-    <string name="setup__title" comment="Title of Setup">Welkom!</string>
-    <string name="setup__intro_message" comment="Short intro message welcoming new users">Bedankt voor het gebruik van {app_name}! Deze snelle installatie leidt u door de vereiste stappen om {app_name} op uw apparaat te gebruiken.</string>
+    <string name="setup__choose__text">Ze werken allemaal in elke app, en je kunt altijd wisselen.</string>
+    <string name="setup__choose__phone_body">Gratis en zonder account, en je stem blijft op de telefoon. Teksten herformuleren werkt alleen online. Eenmalige download: {model}</string>
+    <string name="setup__choose__phone_weak">{language}: hier zijn onlinediensten duidelijk nauwkeuriger.</string>
+    <string name="setup__choose__cloud_body">Online, zonder account of sleutel. Je koopt dicteerminuten via Google Play en ze verlopen nooit. Iets duurder dan rechtstreeks naar een aanbieder gaan.</string>
+    <string name="setup__choose__own_body">Online, met een sleutel van Groq, OpenAI, Google en andere. Je betaalt de aanbieder rechtstreeks, en Groq is gratis tot een daglimiet. Duurt zo\'n twee minuten.</string>
+    <string name="setup__try__other_way_btn">Een andere manier kiezen</string>
+    <string name="setup__local__language">Gesproken taal</string>
+    <string name="setup__welcome__title">Spreken in plaats van typen</string>
+    <string name="setup__welcome__text">Dictate maakt van je stem tekst, in elke app: op je telefoon zelf zonder internet, of met een onlinedienst. Je kiest dat zo meteen.</string>
+    <string name="setup__welcome__btn">Aan de slag</string>
+    <string name="setup__welcome__mic_blocked">Android vraagt niet meer naar de microfoon. Tik in de app-instellingen op ‘Rechten’ en sta hem daar toe.</string>
+    <string name="setup__welcome__without_mic_btn">Doorgaan zonder microfoon</string>
+    <string name="setup__try__title">Probeer het uit</string>
+    <string name="setup__try__downloading_text">Het spraakmodel is onderweg. Daarna kun je je eerste zin dicteren.</string>
+    <string name="setup__try__meanwhile_btn">Ondertussen het toetsenbord instellen</string>
+    <string name="setup__try__costs_data">Deze verbinding kan je databundel verbruiken.</string>
+    <string name="setup__try__offline">Geen internetverbinding. Die is maar één keer nodig voor de download, niet om te dicteren.</string>
+    <string name="setup__try__no_space">Niet genoeg vrije opslag: het model heeft {size} nodig.</string>
+    <string name="setup__try__other_model_btn">Andere taal of ander model</string>
+    <string name="setup__try__say_text">Tik op de microfoon en lees dit hardop voor, of zeg wat je wilt:</string>
+    <string name="setup__try__sample">Hallo! Dit is mijn eerste tekst zonder typen.</string>
+    <string name="setup__try__listening">Ik luister. Tik nog een keer als je klaar bent.</string>
+    <string name="setup__try__nothing_heard">Er was niets te horen. Probeer het opnieuw:</string>
+    <string name="setup__try__failed">Dat is niet gelukt. Probeer het opnieuw:</string>
+    <string name="setup__try__success_text">Je eerste dictaat!</string>
+    <string name="setup__try__continue_btn">Doorgaan</string>
+    <string name="setup__try__again_btn">Nog een keer</string>
+    <string name="setup__try__skip_btn">Overslaan</string>
+    <string name="setup__enable_ime__text">Zet in de lijst die opent ‘{keyboard}’ aan. ‘{voice_input}’ mag uit blijven. Android toont dan een waarschuwing, zoals bij elk toetsenbord.</string>
+    <string name="setup__enable_ime__only_button_btn">Mijn toetsenbord houden, alleen de zwevende knop gebruiken</string>
+    <string name="setup__online__intro">Hiermee gaat je opname naar een dienst op internet. Die zijn vaak nauwkeuriger dan het model op je telefoon, en de meeste kunnen je teksten ook herformuleren.</string>
+    <string name="setup__finish__almost_title">Bijna klaar</string>
+    <string name="setup__finish__try_text">Probeer het meteen hier: tik op het veld en dan op de microfoon van het toetsenbord.</string>
+    <string name="setup__finish__field_hint">Dicteer of typ iets</string>
+    <string name="setup__finish__downloading_text">Het spraakmodel wordt nog gedownload. Je kunt Dictate al gebruiken, en dicteren werkt zodra het model er is.</string>
+    <string name="setup__finish__missing_text">Dictate heeft nog geen spraakherkenning, dus de microfoon kan nog niets schrijven.</string>
+    <string name="setup__finish__missing_btn">Spraakherkenning instellen</string>
+    <string name="setup__finish__notifications_note">Daarna vraagt Android naar meldingen. Dictate toont er een terwijl het een model downloadt en terwijl de zwevende knop opneemt.</string>
+    <string name="setup__finish__options_title">Meer, als je wilt</string>
+    <string name="setup__finish__model_title">Een nauwkeuriger spraakmodel</string>
+    <string name="setup__finish__model_body">Ook op je telefoon en zonder doorlopende kosten, maar een grotere download: {model}</string>
+    <string name="setup__finish__online_title">Spraakherkenning online</string>
+    <string name="setup__finish__online_body">Vaak nauwkeuriger, en kan je teksten herformuleren. Kost geld of heeft een daglimiet.</string>
+    <string name="rewording_setup__title">Herformuleren instellen</string>
+    <string name="rewording_setup__intro">Een AI verbetert, vertaalt of herformuleert je tekst als je op een prompt tikt. Daar is een onlinedienst voor nodig.</string>
+    <string name="rewording_setup__dictation_stays">Dicteren blijft op je telefoon. Alleen de tekst die je laat herformuleren, wordt verstuurd.</string>
+    <string name="rewording_setup__cloud_body">Zonder account of sleutel. Je koopt tegoed via Google Play en het verloopt nooit. Iets duurder dan rechtstreeks naar een aanbieder gaan.</string>
+    <string name="rewording_setup__server_body">Een AI-model dat je zelf draait, bijvoorbeeld met Ollama, of elk OpenAI-compatibel endpoint.</string>
+    <string name="rewording_setup__recommended">We raden <b>Groq</b> aan: snel, en gratis tot een daglimiet.</string>
+    <string name="rewording_setup__hide_text">Niet nodig? Je kunt het altijd weer inschakelen in de instellingen, onder ‘Herformulering (AI)’.</string>
+    <string name="rewording_setup__hide_btn">Herformuleren verbergen</string>
+    <string name="rewording_setup__ready_title">Herformuleren is klaar voor gebruik</string>
+    <string name="rewording_setup__ready_text">Schrijf iets en tik dan op een prompt op het toetsenbord.</string>
     <string name="setup__footer__privacy_policy" comment="Privacy policy label for URL">Privacybeleid</string>
     <string name="setup__footer__repository" comment="Repository label for URL">Opslagplaats</string>
     <string name="setup__enable_ime__title">{app_name} inschakelen</string>
-    <string name="setup__enable_ime__description">Android vereist dat elk aangepast toetsenbord afzonderlijk is ingeschakeld voordat u het kunt gebruiken. Open het systeem<i> Taal</i> Instellingen, activeer daar \"{app_name}\".</string>
     <string name="setup__enable_ime__open_settings_btn">Systeeminstellingen openen</string>
     <string name="setup__select_ime__title">Selecteer {app_name}</string>
     <string name="setup__select_ime__description">{app_name} is nu ingeschakeld in uw systeem. Om het actief te gebruiken, schakel over naar {app_name} door het te selecteren in het invoerkeuzedialoogvenster!</string>
     <string name="setup__select_ime__switch_keyboard_btn">Van toetsenbord wisselen</string>
-    <string name="setup__grant_notification_permission__title">Meldingen toestaan</string>
-    <string name="setup__grant_notification_permission__description">Vanaf Android 13 moeten apps vragen voordat ze meldingen tonen. Dictate Keyboard toont er een terwijl de zwevende knop opneemt, terwijl een spraakmodel wordt gedownload en terwijl je horloge via de telefoon dicteert, en opent een crashrapport als de app crasht. Je kunt dit altijd wijzigen in de systeeminstellingen.</string>
-    <string name="setup__grant_notification_permission__btn">Toestemming verlenen</string>
-    <string name="setup__finish_up__title">Afronden</string>
-    <string name="setup__finish_up__description_p1">{app_name} is nu ingeschakeld in het systeem en kan door jou worden aangepast.</string>
-    <string name="setup__finish_up__description_p2">Als je problemen, bugs, crashes tegenkomt of gewoon een suggestie wilt doen, bekijk dan de projectrepository vanaf het about-scherm!</string>
-    <string name="setup__finish_up__finish_btn">Begin met aanpassen</string>
+    <string name="setup__finish_up__title">Alles is klaar!</string>
+    <string name="setup__finish_up__finish_btn">Dictate gebruiken</string>
     <!-- Physical keyboard -->
     <string name="physical_keyboard__title">Fysiek toetsenbord</string>
     <string name="physical_keyboard__system_settings__title">Instellingen fysiek toetsenbord</string>
@@ -619,10 +688,10 @@
     <string name="backup_and_restore__back_up__files">Selecteer waarvan u een back-up wilt maken</string>
     <string name="backup_and_restore__back_up__files_jetpref_datastore">Voorkeuren</string>
     <string name="backup_and_restore__back_up__files_provider_credentials">API-sleutels en wachtwoorden</string>
-    <string name="backup_and_restore__back_up__credentials_warning">Dit archief bevat je API-sleutels en wachtwoorden in leesbare tekst, plus je Dictate Cloud-krediet: wie het krijgt, kan op jouw kosten dicteren. Geef het niet door, en als je dat al hebt gedaan, wijzig dan de sleutel bij je aanbieder. Al het andere dat hieronder is aangevinkt gaat mee, ook je transcriptiegeschiedenis en je klembord.</string>
-    <string name="backup_and_restore__back_up__credentials_excluded_note">Dit archief bevat geen API-sleutels, wachtwoorden of Dictate Cloud-krediet, dus je kunt het doorgeven, maar het zet die van jou ook niet terug. Al het andere dat hieronder is aangevinkt zit er nog in, ook je transcriptiegeschiedenis en je klembord.</string>
-    <string name="backup_and_restore__back_up__personal_content_note">Dit archief bevat geen API-sleutels of wachtwoorden, maar wel alles wat hieronder is aangevinkt: je transcriptiegeschiedenis met bewaarde opnames, je klembord, je prompts en de woorden die het toetsenbord van je heeft geleerd.</string>
-    <string name="backup_and_restore__back_up__encrypted_note">Dit archief is versleuteld met je wachtwoord, en alles wat hieronder is aangevinkt kan alleen daarmee worden hersteld. Vergeet je het wachtwoord, dan kan niemand deze back-up herstellen – ook jij niet.</string>
+    <string name="backup_and_restore__back_up__credentials_warning">Dit archief bevat je API-sleutels, wachtwoorden en Dictate Cloud-tegoed in leesbare tekst. Wie het krijgt, kan op jouw kosten dicteren. Geef het niet door.</string>
+    <string name="backup_and_restore__back_up__credentials_excluded_note">Dit archief bevat geen API-sleutels, wachtwoorden of Dictate Cloud-tegoed, maar wel alles wat hieronder is aangevinkt.</string>
+    <string name="backup_and_restore__back_up__personal_content_note">Dit archief bevat geen API-sleutels of wachtwoorden, maar wel persoonlijke inhoud: alles wat hieronder is aangevinkt.</string>
+    <string name="backup_and_restore__back_up__encrypted_note">Dit archief is versleuteld met je wachtwoord. Vergeet je dat, dan kan niemand de back-up terugzetten, ook jij niet.</string>
     <string name="backup_and_restore__back_up__password">Wachtwoordbeveiliging</string>
     <string name="backup_and_restore__back_up__password_enabled">Versleutelen met een wachtwoord</string>
     <string name="backup_and_restore__back_up__password_too_short">Minstens {count} tekens</string>
@@ -706,6 +775,8 @@
     <string name="pref__clipboard__sync_from_system_clipboard__label">Synchroniseer met systeemklembord</string>
     <string name="pref__clipboard__sync_to_system_clipboard__label">Synchroniseer met systeemklembord</string>
     <string name="pref__clipboard__group_clipboard_suggestion__label">Suggesties voor de klembord</string>
+    <string name="pref__clipboard__group_copy_paste__label">Kopiëren en plakken</string>
+    <string name="pref__clipboard__group_internal__label">Eigen klembord van Dictate</string>
     <string name="pref__clipboard__suggestion_enabled__label" comment="Preference title">Suggesties voor de klembordinhoud</string>
     <string name="pref__clipboard__trim_on_copy__label" comment="Preference title, keep short">Bijsnijden bij kopiëren</string>
     <string name="pref__clipboard__trim_on_copy__summary" comment="Preference summary, keep short (one line)">Verwijdert spaties en regeleinden aan de uiteinden</string>
@@ -724,7 +795,7 @@
     <string name="pref__clipboard__limit_history_size__label">Beperk geschiedenisgrootte</string>
     <string name="pref__clipboard__max_history_size__label">Maximale grootte geschiedenis</string>
     <string name="pref__clipboard__history_hide_on_paste__label">Geschiedenis verbergen bij plakken</string>
-    <string name="pref__clipboard__history_hide_on_next_text_field__label">Geschiedenis verbergen bij volgende tekstveld</string>
+    <string name="pref__clipboard__history_hide_on_next_text_field__label">Verberg geschiedenis bij nieuw veld</string>
     <string name="pref__clipboard__clear_primary_clip_affects_history_if_unpinned__label">Clip wissen beïnvloedt geschiedenis</string>
     <string name="pref__clipboard__clear_primary_clip_affects_history_if_unpinned__summary">Het wissen van de clip verwijdert het ook uit de geschiedenis, indien niet vastgepind</string>
     <string name="send_to_clipboard__unknown_error">Een onbekende fout is opgetreden. Probeer het alstublieft opnieuw!</string>
@@ -856,6 +927,7 @@
     <string name="ext__check_updates__title">Controleren op Updates</string>
     <!-- Action strings -->
     <string name="action__add">Toevoegen</string>
+    <string name="action__done">Klaar</string>
     <string name="action__apply">Van toepassing zijn</string>
     <string name="action__back_up">Back-up</string>
     <string name="action__cancel">Annuleren</string>
@@ -1022,7 +1094,7 @@
     <string name="enum__space_bar_mode__current_language" comment="Enum value label">Huidige taal</string>
     <string name="enum__space_bar_mode__space_bar_key" comment="Enum value label">␣</string>
     <string name="enum__spelling_language_mode__use_system_languages" comment="Enum value label">Systeemtalen gebruiken</string>
-    <string name="enum__spelling_language_mode__use_keyboard_subtypes" comment="Enum value label">Toetsenbordindeling gebruiken</string>
+    <string name="enum__spelling_language_mode__use_keyboard_subtypes" comment="Enum value label">Toetsenbordtalen gebruiken</string>
     <string name="enum__swipe_action__no_action" comment="Enum value label">Geen actie</string>
     <string name="enum__swipe_action__cycle_to_previous_keyboard_mode" comment="Enum value label">Naar de vorige toetsenbordmodus draaien</string>
     <string name="enum__swipe_action__cycle_to_next_keyboard_mode" comment="Enum value label">Naar de volgende toetsenbordmodus draaien</string>
@@ -1050,8 +1122,8 @@
     <string name="enum__swipe_action__select_words_precisely" comment="Enum value label">Selecteer woorden nauwkeurig</string>
     <string name="enum__swipe_action__show_input_method_picker" comment="Enum value label">Invoermethodekiezer weergeven</string>
     <string name="enum__swipe_action__switch_to_prev_keyboard" comment="Enum value label">Overschakelen naar het vorige toetsenbord</string>
-    <string name="enum__swipe_action__switch_to_prev_subtype" comment="Enum value label">Naar vorige indeling schakelen</string>
-    <string name="enum__swipe_action__switch_to_next_subtype" comment="Enum value label">Naar volgende indeling schakelen</string>
+    <string name="enum__swipe_action__switch_to_prev_subtype" comment="Enum value label">Naar vorige taal schakelen</string>
+    <string name="enum__swipe_action__switch_to_next_subtype" comment="Enum value label">Naar volgende taal schakelen</string>
     <string name="enum__swipe_action__toggle_smartbar_visibility" comment="Enum value label">Slimme Balk weergeven</string>
     <string name="enum__theme_mode__always_day" comment="Enum value label">Altijd dag</string>
     <string name="enum__theme_mode__always_night" comment="Enum value label">Altijd nacht</string>
@@ -1112,15 +1184,7 @@
     <string name="about__feedback__email">contact@devemperor.net</string>
     <string name="about__feedback__subject">Dictate Feedback</string>
     <string name="setup__provider__title">Kies hoe Dictate transcribeert</string>
-    <string name="setup__provider__choose_intro">Dictate zet je spraak om in tekst met een AI-dienst. Voor de meeste mensen voldoet een van deze twee manieren — en wil je helemaal geen clouddienst gebruiken, dan staan er hieronder nog twee.</string>
-    <string name="setup__provider__choice_cloud_title">Tegoed kopen in de app</string>
-    <string name="setup__provider__choice_cloud_body">Dictate Cloud: nergens een account, geen API-sleutel. Je koopt dicteerminuten via Google Play en ze verlopen nooit. De makkelijke weg — en wat duurder dan rechtstreeks naar een aanbieder gaan.</string>
-    <string name="setup__provider__choice_cloud_btn">Tegoedpakketten tonen</string>
     <string name="setup__provider__choice_own_title">Je eigen AI-aanbieder gebruiken</string>
-    <string name="setup__provider__choice_own_body">Maak een sleutel aan bij een aanbieder naar keuze — Groq is gratis voor een beperkt aantal dictaten per dag. Je houdt je eigen account en betaalt de aanbieder rechtstreeks tegen diens prijzen. Duurt zo\'n twee minuten.</string>
-    <string name="setup__provider__choice_own_btn">Mijn eigen sleutel instellen</string>
-    <string name="setup__provider__back_to_choice">Terug naar alle mogelijkheden</string>
-    <string name="setup__provider__more_ways">Liever helemaal zonder clouddienst?</string>
     <string name="setup__provider__choice_local_title">Op je toestel, offline</string>
     <string name="setup__provider__choice_local_body">Download één keer een spraakmodel. Geen account, geen kosten, en er verlaat geen audio je telefoon.</string>
     <string name="setup__provider__choice_server_title">Je eigen server</string>
@@ -1131,7 +1195,6 @@
     <string name="setup__provider__local_download_btn">Model downloaden</string>
     <string name="setup__provider__local_use_btn">Dit model gebruiken</string>
     <string name="setup__provider__local_all_models">Alle modellen tonen</string>
-    <string name="setup__provider__intro">Dictate zet je spraak om in tekst met behulp van een online AI-dienst. Om het te gebruiken heb je je eigen persoonlijke sleutel voor zo\'n dienst nodig.</string>
     <string name="setup__provider__what_is_key">Een API-sleutel is als een persoonlijk wachtwoord waarmee Dictate de dienst voor je kan gebruiken. Er een aanmaken is gratis en duurt ongeveer twee minuten.</string>
     <string name="setup__provider__recommended">We raden <b>Groq</b> aan: snel, en gratis voor een beperkt aantal dictaten per dag.</string>
     <string name="setup__provider__steps_groq">1. Tik op de knop hieronder om Groq te openen.\n2. Meld je aan met Google of je e-mailadres.\n3. Tik op «Create API Key», geef hem een willekeurige naam en bevestig.\n4. Kopieer de sleutel (begint met «gsk_»).\n5. Kom hier terug en tik hieronder op «API-sleutel plakken».</string>
@@ -1146,7 +1209,6 @@
     <string name="setup__provider__skip_btn">Later instellen</string>
     <string name="setup__provider__other_provider">Een andere AI-aanbieder gebruiken</string>
     <string name="setup__provider__other_provider_hint">Geavanceerd: kies een andere dienst dan Groq. Je hebt een API-sleutel van die aanbieder nodig.</string>
-    <string name="setup__finish_up__add_key_hint">Tip: je hebt nog geen AI-sleutel toegevoegd. Voeg er op elk moment een toe via Instellingen → Dictate → AI-aanbieders om te beginnen met dicteren.</string>
     <string name="crash_dialog__bug_report_template">Crashrapport</string>
     <string name="enum__swipe_action__toggle_compact_layout">Compacte lay-out in-/uitschakelen</string>
     <string name="unit__hours__symbol">{v} u</string>
@@ -1164,7 +1226,8 @@
     <string name="dictate__overlay_notification_working">Bezig met transcriberen…</string>
     <string name="dictate__floating_button_title">Zwevende knop</string>
     <string name="dictate__floating_button_enable_title">Zwevende dicteerknop</string>
-    <string name="dictate__floating_button_enable_summary">Toon een zwevende knop om in elke app te dicteren, zelfs wanneer een ander toetsenbord actief is.</string>
+    <string name="dictate__floating_button_enable_summary">Een zwevende knop om in elke app te dicteren, met elk toetsenbord.</string>
+    <string name="dictate__floating_button_off_hint">Zet hem aan om te kiezen wanneer hij verschijnt en hoe hij eruitziet.</string>
     <string name="dictate__floating_button_permission_group">Instellen</string>
     <string name="dictate__floating_button_service_title">Toegankelijkheidsservice</string>
     <string name="dictate__floating_button_service_enabled">Ingeschakeld · tik om systeeminstellingen te openen</string>
@@ -1230,17 +1293,24 @@
     <string name="dictate__longform_incomplete">Een deel is niet getranscribeerd</string>
     <string name="dictate__longform_incomplete_in_history">Tekst onvolledig, opname staat in Geschiedenis</string>
     <string name="dictate__providers_summary_both">Transcriptie: {transcription} · Herformulering: {rewording}</string>
-    <string name="dictate__remember_last_dictation_summary">Bewaart je laatste dictaat zodat de zwevende knop het ongedaan kan maken en de klassieke lay-out het opnieuw kan invoegen.</string>
+    <string name="dictate__remember_last_dictation_summary">Zodat je het ongedaan kunt maken of opnieuw kunt invoegen</string>
+    <string name="dictate__group_speech">Spraakherkenning</string>
+    <string name="dictate__group_text">Je tekst</string>
+    <string name="dictate__group_where">Waar je dicteert</string>
+    <string name="dictate__group_dictations">Je dictaten</string>
+    <string name="dictate__recording_group_start">Dicteren</string>
+    <string name="dictate__recording_group_mic">Microfoon</string>
+    <string name="dictate__recording_group_during">Tijdens de opname</string>
+    <string name="dictate__recording_group_prepare">Vóór het transcriberen</string>
+    <string name="dictate__output_group_insert">Invoegen</string>
+    <string name="dictate__output_group_text">Zinnen en alinea’s</string>
+    <string name="dictate__output_group_after">Na het dicteren</string>
     <string name="dictate__remember_last_dictation_title">Laatste dictaat onthouden</string>
-    <string name="changelog__v4_2_0">• NIEUW: zwevende dicteerknop — dicteer rechtstreeks in elke app, zelfs met een ander toetsenbord actief. Kies uit drie stijlen (Pil, Ring, Bol), zie een live golfvorm terwijl je praat, sleep hem overal heen met randmagnetisme, stel kleur en grootte in en houd ingedrukt om te herformuleren. Schakel hem in via Instellingen ▸ Dictate ▸ Zwevende knop.\n• NIEUW: Google Gemini — gebruik je eigen AI Studio-API-sleutel voor transcriptie en herformuleren.\n• Prompts verschijnen nu standaard in een vaste rij boven de toetsen.\n• Betrouwbaardere tekstinvoer in apps, inclusief browsers en andere toetsenborden.</string>
     <string name="setup__floating_button__btn">Zwevende knop instellen</string>
     <string name="setup__nav_back">Terug</string>
     <string name="setup__nav_next">Volgende</string>
-    <string name="setup__floating_button__title">Overal dicteren (optioneel)</string>
     <string name="setup__floating_button__intro">De zwevende knop plaatst een kleine dicteerbel over elke app, zodat je in elk tekstveld kunt spreken zonder van toetsenbord te wisselen.</string>
     <string name="setup__floating_button__accessibility_note">Hiervoor gebruikt {app_name} de toegankelijkheidsinstellingen van Android — zo kan de bel over andere apps verschijnen en de getranscribeerde tekst voor je invoegen. Het volgende scherm helpt je bij het inschakelen.</string>
-    <string name="setup__floating_button__optional_note">Dit is volledig optioneel — sla het over als je {app_name} gewoon als volledig toetsenbord wilt gebruiken. Je kunt het later altijd instellen in de instellingen.</string>
-    <string name="setup__floating_button__skip_btn">Overslaan — ik gebruik het toetsenbord</string>
     <string name="dictate__floating_button_badge_new">Nieuw</string>
     <string name="dictate__panel_title">AI-prompts</string>
     <string name="dictate__panel_no_prompts">Nog geen prompts. Voeg er enkele toe in de Dictate-instellingen onder «Herformulering».</string>
@@ -1272,6 +1342,8 @@
     <string name="dictate__error_live_prompt_without_text_detail">Bij de live-instructie is wat je zegt de instructie, niet de tekst. Selecteer eerst de tekst waarmee die moet werken, of dicteer met de microfoonknop.</string>
     <string name="dictate__error_rewording_default_model">%1$s is het ingebouwde standaardmodel van %2$s, niet een model dat je hebt gekozen. Kies een herformuleermodel bij AI-providers.</string>
     <string name="dictate__notice_rewording_failed">Herformulering mislukt – onbewerkte tekst ingevoegd</string>
+    <string name="dictate__rewording_needs_online">Herformuleren heeft een onlinedienst nodig</string>
+    <string name="dictate__action_set_up">Instellen</string>
     <string name="dictate__error_overlay_insert_clipboard">Deze app accepteerde de tekst niet. Hij staat op het klembord — houd het veld ingedrukt en plak.</string>
     <string name="dictate__error_invalid_api_key">Controleer je API-sleutel</string>
     <string name="dictate__error_quota_exceeded">Quotum of limiet bereikt</string>
@@ -1429,7 +1501,7 @@
     <string name="dictate__keep_screen_awake_summary">Voorkomen dat het scherm uitgaat tijdens het opnemen</string>
     <string name="dictate__push_to_talk_title">Ingedrukt houden om op te nemen</string>
     <string name="dictate__push_to_talk_summary">Houd de microfoon ingedrukt, laat los om te verzenden</string>
-    <string name="dictate__push_to_talk_summary_off">Uit — de microfoon ingedrukt houden transcribeert in plaats daarvan een audiobestand</string>
+    <string name="dictate__push_to_talk_summary_off">Uit — de microfoon ingedrukt houden transcribeert een audiobestand</string>
     <string name="dictate__push_to_talk_slide_cancel">Veeg om te annuleren</string>
     <string name="dictate__recording_animation_title">Opname-indicator</string>
     <string name="dictate__recording_animation_static_label">Geen animatie</string>
@@ -1681,17 +1753,9 @@
     <string name="dictate__import_only_first">Alleen het eerste bestand wordt getranscribeerd – {count} andere zijn overgeslagen.</string>
     <string name="dictate__setup_description">Stel je AI-aanbieder en API-sleutel in zodat je met de microfoon kunt dicteren.</string>
     <string name="dictate__setup_configure_btn">Dictate instellen</string>
-    <string name="setup__grant_mic_permission__title">Microfoontoegang</string>
     <string name="setup__grant_mic_permission__description">Dictate heeft toegang tot de microfoon nodig om je stem op te nemen voor transcriptie.</string>
     <string name="setup__grant_mic_permission__btn">Microfoontoestemming verlenen</string>
-    <string name="changelog__dialog_title">Wat is er nieuw</string>
-    <string name="changelog__view_all">Alle wijzigingen bekijken</string>
-    <string name="changelog__intro">Dictate is bijgewerkt. Dit is er nieuw:</string>
-    <string name="changelog__version_header">Versie {version}</string>
     <string name="changelog__donate">Vind je Dictate leuk? Tik hier om de ontwikkeling te steunen ♥</string>
-    <string name="changelog__current">• Gloednieuw toetsenbord: Dictate is nu een volwaardig meertalig lay-outtoetsenbord met een eigen microfoontoets die het spraakpaneel opent.\n• Gebruik je eigen AI: kies een willekeurige OpenAI-compatibele aanbieder en voer je API-sleutel in via Instellingen → Dictate.\n• Slimme opmaak en herformulering met het model van jouw keuze.\n• Je instellingen van de vorige Dictate-app worden automatisch geïmporteerd.</string>
-    <string name="changelog__v4_1_0">• Nieuw: zoek emoji\'s rechtstreeks vanaf het toetsenbord.\n• Nieuwe transcriptieprovider: Soniox.\n• Voeg je laatste dictaat opnieuw in en herstel opnames die werden onderbroken toen het toetsenbord sloot.\n• De promptbalk wordt nu live bijgewerkt: houd een prompt ingedrukt om die te bewerken.\n• Het scherm met AI-providers toont nu zowel je actieve transcriptie- als herformuleringsprovider.\n• Grotere opnameknop die makkelijker te raken is.\n• Oplossingen: een ondersteuningsmelding kon blijven hangen en de balk blokkeren in sommige talen; back-up mislukt niet meer wanneer prompts, toetsenbord of thema zijn geselecteerd; opgeslagen API-sleutels blijven behouden bij het updaten.</string>
-    <string name="changelog__v4_1_1">• Oplossing: de accentkleur kon op sommige apparaten groen lijken; toetsen en knoppen zijn weer Dictate-blauw.</string>
     <!-- Dictate on-device (offline) models -->
     <string name="dictate__local_models_header">Draait op je apparaat — er wordt geen audio verzonden. Download een model om te beginnen.</string>
     <string name="dictate__local_models_live_header">Live (streaming)</string>
@@ -1728,14 +1792,14 @@
     <string name="backup_and_restore__back_up__files_dictate_prompts">Opgeslagen herformuleerprompts</string>
     <string name="dictate__floating_button_undo_failed">Ongedaan maken mislukt — de tekst is mogelijk gewijzigd.</string>
     <string name="dictate__floating_button_copy_to_clipboard_title">Elk dictaat naar klembord kopiëren</string>
-    <string name="dictate__floating_button_copy_to_clipboard_summary_on">Elk dictaat wordt ook naar het klembord gekopieerd, zodat je het handmatig kunt plakken als invoegen mislukt. Kan op sommige telefoons een klembordmelding tonen.</string>
+    <string name="dictate__floating_button_copy_to_clipboard_summary_on">Bewaart een kopie voor als invoegen mislukt. Sommige telefoons tonen een melding.</string>
     <string name="dictate__floating_button_copy_to_clipboard_summary_off">Dictaten worden alleen ingevoegd, niet naar het klembord gekopieerd.</string>
     <string name="dictate__floating_button_menu_group">Menu bij ingedrukt houden</string>
     <string name="dictate__floating_button_menu_settings_title">Dictate-instellingen</string>
     <string name="dictate__floating_button_side_buttons_title">Extra knoppen</string>
     <string name="dictate__mappings_add">Toewijzing toevoegen</string>
     <string name="dictate__mappings_editor_title">Toewijzing</string>
-    <string name="dictate__mappings_empty_summary">Voeg een regel toe om woorden of zinnen in elk transcript automatisch te vervangen — exact, zonder AI-tokens.</string>
+    <string name="dictate__mappings_empty_summary">Voeg een regel toe die woorden in elk transcript vervangt: exact, zonder AI-tokens.</string>
     <string name="dictate__mappings_empty_title">Nog geen toewijzingen</string>
     <string name="dictate__mappings_entry_summary">Zoek-en-vervangregels toegepast op het transcript</string>
     <string name="dictate__mappings_field_from">Vervang</string>
@@ -1769,7 +1833,7 @@
     <string name="emoji__search__hint">Emoji zoeken</string>
     <string name="emoji__row__open_panel">Alle emoji openen</string>
     <string name="emoji__search__no_results">Geen overeenkomende emoji</string>
-    <string name="pref__suggestion__api30_inline_suggestions_enabled__label">Suggesties voor automatisch invullen van systeem</string>
+    <string name="pref__suggestion__api30_inline_suggestions_enabled__label">Automatisch invullen van systeem</string>
     <string name="pref__suggestion__block_possibly_offensive__summary">Voorkomt dat mogelijk aanstootgevende woorden worden voorgesteld terwijl je typt</string>
     <string name="quick_action__dictate_reinsert">Geschiedenis</string>
     <string name="quick_action__dictate_reinsert__tooltip">Open je dicteergeschiedenis</string>
@@ -1782,13 +1846,12 @@
     <string name="dictate__wear_summary">Opties voor dicteren vanaf een gekoppeld horloge</string>
     <string name="dictate__wear_install_title">Dictate op je horloge installeren</string>
     <string name="dictate__wear_install_summary">Opent de Play Store — kies op een gekoppeld Wear OS 3+-horloge je horloge als doel.</string>
-    <string name="dictate__wear_auto_rewording_title">Horlogedictaten automatisch herformuleren</string>
-    <string name="dictate__wear_auto_rewording_summary">Herformuleer dictaten vanaf het horloge, net als op de telefoon.</string>
+    <string name="dictate__wear_auto_rewording_title">Horlogedictaten herformuleren</string>
+    <string name="dictate__wear_auto_rewording_summary">Net als op de telefoon.</string>
     <string name="quick_action__system_prev_input_method">Toetsenbord wisselen</string>
     <string name="quick_action__system_prev_input_method__tooltip">Terug naar je vorige toetsenbord</string>
     <string name="quick_action__system_input_method_picker">Toetsenbord kiezen</string>
     <string name="quick_action__system_input_method_picker__tooltip">De toetsenbordkiezer van het systeem openen</string>
-    <string name="changelog__v4_3_0">• NIEUW: Transcriptie op het apparaat — dicteer volledig offline. Geen internet nodig en niets verlaat je telefoon. Download eenmalig een spraakmodel via Instellingen ▸ Dictate ▸ Providers. 📴\n• NIEUW: Wear OS-toetsenbord — dicteer rechtstreeks vanaf je horloge, via je telefoon of zelfstandig. ⌚\n• NIEUW: Zoek- en vervangregels — corrigeer automatisch terugkerende woorden, namen of zinnen in elke transcriptie. Stel ze in via Instellingen ▸ Dictate ▸ Aangepaste toewijzingen. 🔁\n• NIEUW: Modus met één aanroep — één capabel AI-model transcribeert en formatteert in één verzoek, sneller en vaak goedkoper. Schakel het per provider in. ⚡\n• NIEUW: Smartbar-acties om terug te gaan naar je vorige toetsenbord of de toetsenbordkiezer van het systeem te openen. ⌨️\n• De accentkleur van het toetsenbord volgt nu de kleur die je kiest in Instellingen ▸ Thema. 🎨\n• Een optionele ongedaan-maken-knop toegevoegd aan de zwevende dicteerknop. ↩️\n• Diverse fixes en stabiliteitsverbeteringen. 🛠️</string>
     <string name="dictate__audio_source_title">Audio-invoerbron</string>
     <string name="dictate__audio_source_default">Standaardmicrofoon</string>
     <string name="dictate__audio_source_default_summary">Standaardmicrofoon, met de ingebouwde audioverwerking van de telefoon</string>
@@ -1797,7 +1860,7 @@
     <string name="dictate__audio_source_unprocessed">Onverwerkt (ruw)</string>
     <string name="dictate__audio_source_unprocessed_summary">Helemaal geen verwerking; valt terug op Spraakherkenning als je telefoon het niet ondersteunt</string>
     <string name="dictate__trust_user_certs_title">Gebruikerscertificaten vertrouwen</string>
-    <string name="dictate__trust_user_certs_summary">Vertrouw CA-certificaten die je hebt geïnstalleerd, voor zelf-gehoste eindpunten achter een privé-CA.</string>
+    <string name="dictate__trust_user_certs_summary">Voor eigen servers met een privé-CA: accepteert je geïnstalleerde certificaten.</string>
     <string name="dictate__client_cert_title">Clientcertificaat</string>
     <string name="dictate__stats_title">Statistieken</string>
     <string name="dictate__stats_menu_summary">Woorden, bespaarde tijd, reeks en meer</string>
@@ -1807,6 +1870,7 @@
     <string name="dictate__history_hold_for_original">houd ingedrukt voor origineel</string>
     <string name="dictate__history_menu_summary">Vorige dictaten afspelen, opnieuw invoegen en beheren</string>
     <string name="dictate__history_empty">Nog geen dictaten — je recente dictaten verschijnen hier.</string>
+    <string name="dictate__history_search_no_results">Geen dictaat bevat dat</string>
     <string name="dictate__history_enable_title">Geschiedenis bijhouden</string>
     <string name="dictate__history_enable_summary">Dictaten vastleggen om ze later opnieuw in te voegen of te bekijken.</string>
     <string name="dictate__history_audio_title">Audio bewaren</string>
@@ -1952,129 +2016,7 @@
     <string name="apptour__start">Aan de slag</string>
     <string name="apptour__done">Klaar</string>
     <string name="apptour__badge_highlight">★ Uitgelicht</string>
-    <string name="apptour__intro_eyebrow">Version 5.0</string>
-    <string name="apptour__intro_title">Een korte rondleiding</string>
-    <string name="apptour__intro_body">Dit is nieuw in Dictate 5.0 — de hoogtepunten in minder dan een minuut. Tik op elke pagina op ‘Uitproberen’ om meteen naar die instelling te springen.</string>
-    <string name="apptour__glide_eyebrow">Toetsenbord</string>
-    <string name="apptour__glide_title">Veeg om te typen</string>
-    <string name="apptour__glide_body">Veeg met je vinger van toets naar toets en Dictate maakt van het pad hele woorden. Elke taal heeft een eigen woordenboek dat op verzoek wordt gedownload — zet het aan bij Gebaren.</string>
-    <string name="apptour__glide_cta">Veegtypen instellen</string>
-    <string name="apptour__suggestions_eyebrow">Toetsenbord</string>
-    <string name="apptour__suggestions_title">Autocorrectie &amp; suggesties</string>
-    <string name="apptour__suggestions_body">Terwijl je typt, stelt Dictate passende woorden voor en corrigeert het typfouten ongemerkt. Het woord dat je echt typte blijft in de suggestiebalk staan, zodat één tik elke correctie ongedaan maakt.</string>
-    <string name="apptour__suggestions_cta">Suggesties aanpassen</string>
-    <string name="apptour__realtime_eyebrow">Transcriptie</string>
-    <string name="apptour__realtime_title">Realtime transcriptie</string>
-    <string name="apptour__realtime_body">Zie je woorden live verschijnen terwijl je nog praat, zonder te wachten tot de opname klaar is. Werkt met OpenAI, Deepgram, Soniox, AssemblyAI en ElevenLabs.</string>
-    <string name="apptour__realtime_cta">Realtime inschakelen</string>
-    <string name="apptour__providers_eyebrow">Transcriptie</string>
-    <string name="apptour__providers_title">Drie nieuwe cloudaanbieders</string>
-    <string name="apptour__providers_body">ElevenLabs Scribe, Deepgram en AssemblyAI komen erbij als transcriptiediensten — kies degene die het beste past bij je taal, nauwkeurigheid, snelheid en budget.</string>
-    <string name="apptour__providers_cta">Kies een aanbieder</string>
-    <string name="apptour__legacy_eyebrow">Een klassieker keert terug</string>
-    <string name="apptour__legacy_title">Klassieke dicteerindeling</string>
-    <string name="apptour__legacy_body">Liever spreken dan typen? Het toetsenbordloze scherm uit Dictate 3 is terug — maak het je standaard of houd het op één veeg afstand van het volledige toetsenbord.</string>
-    <string name="apptour__legacy_cta">Kies een indeling</string>
-    <string name="apptour__library_eyebrow">Community</string>
-    <string name="apptour__library_title">Promptbibliotheek</string>
-    <string name="apptour__library_body">Blader door herformuleringsprompts die de community deelt en installeer ze met één tik — of publiceer je eigen prompts voor anderen.</string>
-    <string name="apptour__library_cta">Bibliotheek openen</string>
-    <string name="apptour__stats_eyebrow">Inzichten</string>
-    <string name="apptour__stats_title">Je dicteerstatistieken</string>
-    <string name="apptour__stats_body">Houd bij hoeveel je in de loop van de tijd hebt gedicteerd en getypt, bereik mijlpalen en zie een korte samenvatting op het startscherm.</string>
-    <string name="apptour__stats_cta">Statistieken bekijken</string>
-    <string name="apptour__offline_eyebrow">Geen cloud</string>
-    <string name="apptour__offline_title">Offline transcriberen</string>
-    <string name="apptour__offline_body">Draai het NVIDIA Parakeet-model volledig op je telefoon — geen internet, niets verlaat het apparaat. Een stiltefilter slaat ook lege opnames over, zodat je nooit losse tekst krijgt.</string>
-    <string name="apptour__offline_cta">Het offline-model ophalen</string>
-    <string name="apptour__outro_eyebrow">En meer</string>
-    <string name="apptour__outro_title">Overal verfijnd</string>
-    <string name="apptour__outro_body">Meer onder de motorkap: een stabielere zwevende knop, een instelling voor de redeneerinspanning bij herformuleren, haptische feedback, een nieuw E-Reader-thema en tientallen verbeteringen.</string>
-    <string name="apptour51__cta_try">Uitproberen</string>
     <string name="apptour51__continue_to">Doorgaan naar {version}</string>
-    <string name="apptour51__intro_eyebrow">Version 5.1</string>
-    <string name="apptour51__intro_title">Wat is er nieuw in 5.1</string>
-    <string name="apptour51__intro_body">Dictate is sinds 5.0 flink gegroeid. Dit zijn de hoogtepunten van 5.1 — tik op elke pagina op ‘Uitproberen’ om meteen naar die functie te springen.</string>
-    <string name="apptour51__history_eyebrow">Transcriptie</string>
-    <string name="apptour51__history_title">Transcriptiegeschiedenis</string>
-    <string name="apptour51__history_body">Elk dictaat wordt nu bewaard in een doorzoekbare geschiedenis. Voeg elke eerdere transcriptie met één tik opnieuw in, speel de originele audio af, transcribeer opnieuw of zet degene vast die je het vaakst hergebruikt. Op een apart scherm beheer je alles, inclusief hoelang audio-opnames bewaard blijven.</string>
-    <string name="apptour51__longform_eyebrow">Transcriptie</string>
-    <string name="apptour51__longform_title">Langdurig dicteren</string>
-    <string name="apptour51__longform_body">Praat zo lang als je wilt. Lange opnames worden automatisch in segmenten gesplitst en op de achtergrond getranscribeerd terwijl je doorgaat, zodat je je tekst sneller krijgt en nooit tegen een lengtelimiet aanloopt. Knip zelf een segment af, of laat Dictate natuurlijke pauzes herkennen.</string>
-    <string name="apptour51__gif_eyebrow">Toetsenbord</string>
-    <string name="apptour51__gif_title">GIF-zoeken</string>
-    <string name="apptour51__gif_body">Vind en verstuur GIFs zonder Dictate ooit te verlaten. Open het GIF-paneel, zoek naar van alles en plaats het meteen in je chat — een snelle kiezer in Gboard-stijl, direct ingebouwd.</string>
-    <string name="apptour51__classic_eyebrow">Klassieke indeling</string>
-    <string name="apptour51__classic_title">Klassieke indeling, vernieuwd</string>
-    <string name="apptour51__classic_body">Het toetsenbordloze dicteerscherm kreeg een flinke upgrade: een vrij in te delen actiebalk die je met slepen en neerzetten samenstelt, bediening voor langdurige opnames, één of twee promptrijen, een altijd beschikbare backspace, een tekenpop-up op de Enter-toets en een optionele tweede knop ‘toetsenbord wisselen’ voor eenvoudiger bediening met één hand.</string>
-    <string name="apptour51__search_eyebrow">Instellingen</string>
-    <string name="apptour51__search_title">Doorzoek de instellingen</string>
-    <string name="apptour51__search_body">Weet je niet meer waar een optie staat? Zoek er gewoon naar. De nieuwe instellingenzoekfunctie vindt elke instelling op naam, springt er meteen naartoe en markeert de rij kort — geen gespit meer door menu\'s.</string>
-    <string name="apptour51__models_eyebrow">Modellen &amp; aanbieders</string>
-    <string name="apptour51__models_title">Duits offline-model &amp; Claude</string>
-    <string name="apptour51__models_body">Twee toevoegingen voor hoe je spraak wordt verwerkt: een op Duits gespecialiseerd model op het apparaat zelf (Parakeet German van primeline) dat volledig offline op je telefoon transcribeert, en Claude van Anthropic komt erbij als nieuwe provider om je dictaten te herformuleren en op te maken.</string>
-    <string name="apptour51__more_eyebrow">En meer</string>
-    <string name="apptour51__more_title">Nog veel meer verbeteringen</string>
-    <string name="apptour51__more_body">Ook talloze kleinere verbeteringen: kies de actieve transcriptietaal in de instellingen, de stopknop annuleert nu echt een lopend verzoek, een schakelaar om API-sleutels te tonen/verbergen en meertalig typen zonder autocorrectie tussen talen — plus vele oplossingen in de klassieke indeling, het numerieke toetsenblok en daarbuiten.</string>
-    <string name="apptour51__outro_eyebrow">Dat is 5.1</string>
-    <string name="apptour51__outro_title">Veel plezier met de update</string>
-    <string name="apptour51__outro_body">Bedankt dat je Dictate gebruikt! Als het je elke dag helpt, houdt een kleine donatie het project draaiende. Je kunt al deze rondleidingen altijd opnieuw bekijken via Instellingen › Over.</string>
-    <string name="apptour52__cta_try">Proberen</string>
-    <string name="apptour52__intro_eyebrow">Dictate 5.2</string>
-    <string name="apptour52__intro_title">Overal dicteren</string>
-    <string name="apptour52__intro_body">Deze versie tilt Dictate voorbij het eigen toetsenbord: als spraakinvoer van je telefoon, voor gesproken opdrachten vanaf elke plek en om lange dictaten netjes op te maken. Dit is nieuw.</string>
-    <string name="apptour52__voiceinput_eyebrow">Spraakinvoer van het systeem</string>
-    <string name="apptour52__voiceinput_title">Dictate vanuit elk toetsenbord</string>
-    <string name="apptour52__voiceinput_body">Dictate meldt zich nu aan als systeemspraakinvoer: de microfoontoets van andere toetsenborden en apps transcribeert via Dictate — met jouw provider, jouw prompts en jouw lokale modellen. Zet „Dictate spraakinvoer” aan in je toetsenbordlijst en kies het als spraakinvoermethode. (Gboard houdt zijn microfoon aan Google gekoppeld: gebruik een toetsenbord dat de systeeminstelling respecteert.)</string>
-    <string name="apptour52__liveprompt_eyebrow">Vrije spraakopdracht</string>
-    <string name="apptour52__liveprompt_title">Zeg de AI wat te doen — overal</string>
-    <string name="apptour52__liveprompt_body">Houd de zwevende knop ingedrukt om het menu te openen, tik op „Live prompt” en zeg gewoon wat je wilt: „schrijf een beleefde afzegging voor de afspraak morgen”, „vertaal de tekst hierboven naar het Spaans”. Geselecteerde tekst dient als context; zonder selectie schrijft de AI vanaf nul.</string>
-    <string name="apptour52__ondevice_eyebrow">Offline op verzoek</string>
-    <string name="apptour52__ondevice_title">Houd verzenden vast voor het lokale model</string>
-    <string name="apptour52__ondevice_body">Moet één dictaat op je toestel blijven? Houd tijdens het opnemen de verzendknop ingedrukt: dan transcribeert je gedownloade model in plaats van de cloud, zonder van provider te wisselen. Aan te zetten in het venster voor het lokale model, dat nu bovenaan de providerlijst staat.</string>
-    <string name="apptour52__trim_eyebrow">Sneller en goedkoper</string>
-    <string name="apptour52__trim_title">Lange pauzes worden weggeknipt</string>
-    <string name="apptour52__trim_body">Even nadenken midden in een zin? Stiltes van meer dan een paar seconden worden vóór het verzenden weggeknipt — elk gesproken woord blijft, alleen de dode tijd verdwijnt. Kortere uploads betekenen minder wachten en lagere kosten.</string>
-    <string name="apptour52__paragraphs_eyebrow">Leesbare lange dictaten</string>
-    <string name="apptour52__paragraphs_title">Automatische alinea\'s</string>
-    <string name="apptour52__paragraphs_body">Lange dictaten komen niet meer als één muur tekst binnen. Stel een aantal woorden in en Dictate begint bij het volgende zinseinde een nieuwe alinea — deterministisch en alleen bij kale transcripties, nooit bij door AI opgemaakte tekst.</string>
-    <string name="apptour52__smartturn_eyebrow">Slimmer long-form</string>
-    <string name="apptour52__smartturn_title">Knipt bij afgeronde gedachten</string>
-    <string name="apptour52__smartturn_body">Long-form dicteren kan nu het lokale Smart Turn v3-model gebruiken om te bepalen wanneer je een gedachte echt hebt afgerond, in plaats van bij elke pauze te knippen. Optioneel en op verzoek gedownload.</string>
-    <string name="apptour52__orb_eyebrow">Nieuwe look</string>
-    <string name="apptour52__orb_title">De wolk-orb</string>
-    <string name="apptour52__orb_body">Een vierde skin voor de zwevende knop: een zachte wolk die met je stem groeit en wervelt en elke fase toont — luisteren, denken, klaar. Te kiezen in de instellingen van de zwevende knop.</string>
-    <string name="apptour52__outro_eyebrow">Dat is 5.2</string>
-    <string name="apptour52__outro_title">Veel dicteerplezier</string>
-    <string name="apptour52__outro_body">En veel onder de motorkap: het scherm blijft het hele dictaat aan, lokale modellen geven hun geheugen vrij bij inactiviteit, horloge-dictaten overleven verbindingsonderbrekingen en de Duitse autocorrectie kent nu umlauten. Elke rondleiding is terug te vinden onder Instellingen › Over.</string>
-    <string name="apptour53__cta_try">Uitproberen</string>
-    <string name="apptour53__intro_eyebrow">Dictate 5.3</string>
-    <string name="apptour53__intro_title">Vasthouden, praten, klaar</string>
-    <string name="apptour53__intro_body">Deze versie gaat over de twee dingen die je het vaakst doet: tegen je telefoon praten en erop typen. Allebei sneller, en allebei beter in je niet voor de voeten lopen.</string>
-    <string name="apptour53__pushtotalk_eyebrow">Indrukken om te praten</string>
-    <string name="apptour53__pushtotalk_title">Houd de microfoon vast, laat los om te versturen</string>
-    <string name="apptour53__pushtotalk_body">Als een spraakbericht: houd de microfoontoets vast en praat, laat los en het gaat weg. Veeg naar links om de opname weg te gooien, of sleep omhoog om hem vast te zetten en je hand vrij te hebben. Een korte tik werkt nog gewoon zoals altijd. Aan te zetten in de Dictate-instellingen.</string>
-    <string name="apptour53__autocorrect_eyebrow">Autocorrectie opnieuw gebouwd</string>
-    <string name="apptour53__autocorrect_title">Ze leest je vingers, niet je typefouten</string>
-    <string name="apptour53__autocorrect_body">Correcties komen nu voort uit waar je de toetsen echt raakte, met een zoektocht door de waarschijnlijke woorden terwijl je typt, in plaats van te gokken op het afgemaakte woord. Op onze testset ging het van 88 % naar 98 % goed — het verschil merk je vooral bij snel en slordig typen.</string>
-    <string name="apptour53__offline_eyebrow">Offline, live</string>
-    <string name="apptour53__offline_title">Woorden verschijnen terwijl je praat — zonder verbinding</string>
-    <string name="apptour53__offline_body">Modellen op je toestel transcriberen nu al terwijl je praat, niet pas aan het eind, in tien talen. En er kwamen twee modellen bij: Canary dekt Engels, Duits, Frans en Spaans in een derde van de ruimte, en GigaAM is gespecialiseerd in Russisch.</string>
-    <string name="apptour53__languages_eyebrow">45 talen erbij</string>
-    <string name="apptour53__languages_title">Kroatisch, Bengaals, Swahili en 42 andere</string>
-    <string name="apptour53__languages_body">De talenlijst had gaten die niets te maken hadden met wat de aanbieders werkelijk ondersteunen. Ze is nu gebouwd op wat ze echt kunnen — als jouw taal ontbrak, kijk nog eens.</string>
-    <string name="apptour53__designs_eyebrow">Twee nieuwe looks</string>
-    <string name="apptour53__designs_title">Aurora en Lattice</string>
-    <string name="apptour53__designs_body">Twee nieuwe ontwerpen voor de zwevende knop, levend in plaats van getekend: licht dat in een bol beweegt, en een bol van punten die zich verbindt, met je stem golft en draait terwijl hij werkt. Beide volgen je accentkleur.</string>
-    <string name="apptour53__prediction_eyebrow">Minder aanslagen</string>
-    <string name="apptour53__prediction_title">Het volgende woord, voordat je het typt</string>
-    <string name="apptour53__prediction_body">De suggestiebalk biedt nu wat er meestal volgt, geleerd van hoe jij schrijft. En elk woord kun je met een lange druk aan je woordenboek toevoegen, zodat je namen en jargon niet langer worden weggecorrigeerd.</string>
-    <string name="apptour53__ownserver_eyebrow">Je eigen server</string>
-    <string name="apptour53__ownserver_title">Zelfgehost, nu ook live</string>
-    <string name="apptour53__ownserver_body">Een eigen server kan nu ook live transcriberen, als hij het realtimeprotocol van OpenAI spreekt. En staat er een machine achter die slaapt, dan kan Dictate die vroeg wekken zodat het eerste verzoek niet op het opstarten hoeft te wachten.</string>
-    <string name="apptour53__outro_eyebrow">Dat was 5.3</string>
-    <string name="apptour53__outro_title">Veel dicteerplezier</string>
-    <string name="apptour53__outro_body">Plus een hoop kleinere dingen: elke aanbieder draagt zijn eigen logo, de opname-indicator kan stil, pulserend of stemreactief zijn, de promptuitvoer kan de originele transcriptie ernaast houden, en alinea\'s breken niet meer na afkortingen. Elke rondleiding is terug te vinden onder Instellingen › Over.</string>
 
     <string name="apptour60__cta_try">Uitproberen</string>
     <string name="apptour60__art_minutes">minuten</string>
@@ -2295,7 +2237,43 @@
     <string name="apptour65__outro_eyebrow">Dat is 6.5</string>
     <string name="apptour65__outro_title">Betrouwbaarder, waar je ook dicteert</string>
     <string name="apptour65__outro_body">Fluid Speech Pro werkt zonder verbinding, de terugval springt bij als je server onbereikbaar is, en al het andere werkt nog steeds zoals jij het hebt ingesteld — je eigen sleutel, je eigen server of een model op het toestel. Alle rondleidingen vind je terug onder Instellingen › Over.</string>
-    <string name="changelog__v5_0_0">• NIEUW: Veegtypen — veeg over de toetsen om hele woorden te typen, met woordenboeken per taal die op aanvraag worden gedownload. 👆\n• NIEUW: Woordsuggesties &amp; autocorrectie — typfouten worden automatisch hersteld en het woord dat je typte blijft één tik verwijderd. ✨\n• NIEUW: Realtime transcriptie — zie je woorden verschijnen terwijl je praat, met OpenAI, Deepgram, Soniox, AssemblyAI en ElevenLabs. ⚡\n• NIEUW: Drie extra transcriptieaanbieders — ElevenLabs Scribe, Deepgram en AssemblyAI. ☁️\n• NIEUW: Klassieke dicteerindeling — het toetsenbordloze spraakscherm uit Dictate 3 is terug, vastgezet of gewoon één veeg weg. 🎙️\n• NIEUW: Community-promptbibliotheek — blader door en deel herformuleringsprompts. 📚\n• NIEUW: Dicteerstatistieken met mijlpalen. 📊\n• NIEUW: Offline-model NVIDIA Parakeet, plus een stiltefilter dat lege opnames overslaat. 📴\n• Meer: een stabielere zwevende knop, instelbare redeneerinspanning, haptische feedback, een nieuw E-Reader-thema en tientallen oplossingen. 🛠️</string>
+    <!-- 6.6 -->
+    <string name="apptour66__intro_eyebrow">Dictate 6.6</string>
+    <string name="apptour66__intro_title">Je dictaat komt aan, ook als de aanbieder nee zegt</string>
+    <string name="apptour66__intro_body">Een dictaat dat je aanbieder weigert, gaat niet meer verloren, en autocorrectie vangt meer typefouten op. Het toetsenbord ziet er moderner uit en de instellingen zijn opgeruimd.</string>
+    <string name="apptour66__kept_eyebrow">Dicteren</string>
+    <string name="apptour66__kept_title">Een geweigerd dictaat gaat niet meer verloren</string>
+    <string name="apptour66__kept_body">Weigert je aanbieder een dictaat, omdat een limiet is bereikt, de sleutel wordt afgewezen of het tegoed op is, dan neemt je terugval het nu over. Zonder terugval stuurt “Opnieuw proberen” dezelfde opname nog een keer. De terugval kies je onder AI-aanbieders › Transcriptie.</string>
+    <string name="apptour66__look_eyebrow">Uiterlijk en bediening</string>
+    <string name="apptour66__look_title">Een moderner toetsenbord, opgeruimde instellingen</string>
+    <string name="apptour66__look_body">De panelen voor emoji, klembord, geschiedenis en prompts delen nu één uiterlijk, en de thema’s Dictate Glass en Dictate Glass Clear gloeien zacht in je accentkleur. In de instellingen volgt de Dictate-pagina het verloop van een dictaat, en elke rij heeft een pictogram.</string>
+    <string name="apptour66__typing_eyebrow">Typen</string>
+    <string name="apptour66__typing_title">Autocorrectie vangt meer van je typefouten op</string>
+    <string name="apptour66__typing_body">Een tik op de toets ernaast wordt nu als zodanig herkend, zodat veel meer missers worden gecorrigeerd. Ook woorden met een apostrof worden ondanks een typefout gevonden, en Shift wisselt de suggesties tussen hoofdletters en kleine letters voordat je er een kiest. Wordt er te veel gecorrigeerd, kies dan een mildere instelling onder Typen › Sterkte van autocorrectie.</string>
+    <string name="apptour66__more_title">Al het andere in 6.6</string>
+    <string name="apptour66__more_dictation_indicator">Nieuw uiterlijk tijdens het opnemen: een pulserende stip, met de tijd in het midden van de balk. De golf en de stip die je stem volgen, vind je nog steeds onder Dictate › Opname.</string>
+    <string name="apptour66__more_dictation_long">Opnamen en video’s die je met Dictate deelt, worden volledig getranscribeerd, ook als ze uren duren. Mislukt een deel, dan stuurt “Opnieuw proberen” alleen wat ontbreekt.</string>
+    <string name="apptour66__more_dictation_headset">Blijft een Bluetooth-headset stil, dan neemt de eigen microfoon van de telefoon het over.</string>
+    <string name="apptour66__more_dictation_switch">Nieuwe extra knop voor de zwevende knop: wissel tijdens het opnemen tussen de microfoon van de telefoon en die van de headset.</string>
+    <string name="apptour66__more_dictation_edges">Een kort eerste woord vóór een pauze wordt niet meer afgekapt, en live-modellen op het toestel schrijven ook het einde van je zin.</string>
+    <string name="apptour66__more_dictation_longform">Komt een deel van een lang dictaat niet door, dan blijft de hele opname in de geschiedenis staan.</string>
+    <string name="apptour66__more_dictation_awake">Het scherm blijft ook aan als een andere app Dictate als spraakinvoer oproept.</string>
+    <string name="apptour66__more_models">Modellen</string>
+    <string name="apptour66__more_models_cohere">Nieuw model op het toestel: Cohere Transcribe 2 Nano (517 MB) voor Engels, Duits, Frans, Spaans, Italiaans, Portugees, Nederlands, Japans, Koreaans en Vietnamees. Download het in de lijst met modellen op het toestel.</string>
+    <string name="apptour66__more_models_openrouter">Via OpenRouter laat Cohere Transcribe 2 elke “eh” weg.</string>
+    <string name="apptour66__more_models_quiet">Fluid Speech Pro en Parakeet Ultra verstaan nu zachte opnamen die eerder leeg terugkwamen.</string>
+    <string name="apptour66__more_prompts_notext">Een prompt zonder tekst meldt dat nu, in plaats van het model de schuld te geven.</string>
+    <string name="apptour66__more_prompts_web">Prompts herformuleren ook in webeditors de hele tekst.</string>
+    <string name="apptour66__more_typing_classic">Met “Klassieke indeling, veeg voor toetsenbord” opent de toetsenbordtoets nu het eigen toetsenbord van Dictate. Houd hem ingedrukt voor de lijst met je andere toetsenborden.</string>
+    <string name="apptour66__more_typing_french">In het Frans krijgen gesproken vormen zoals “j’irai” en “t’inquiète” hun apostrof terug.</string>
+    <string name="apptour66__more_typing_glide">Vegend typen mist het einde van lange vegen niet meer en herkent je woorden weer nadat je de telefoon hebt gedraaid.</string>
+    <string name="apptour66__more_typing_popup">De extra tekens van een ingedrukte toets verschijnen sneller.</string>
+    <string name="apptour66__more_typing_actions">Het actiemenu toont meer in één oogopslag, en “Acties opnieuw ordenen” staat nu ook in de instellingen van de Slimme Balk.</string>
+    <string name="apptour66__more_settings">Instellingen</string>
+    <string name="apptour66__more_settings_search">De zoekfunctie vindt instellingen in de taal waarin ze worden getoond.</string>
+    <string name="apptour66__outro_eyebrow">Dat is 6.6</string>
+    <string name="apptour66__outro_title">Wat je zegt, komt aan</string>
+    <string name="apptour66__outro_body">Veel van deze wijzigingen komen uit jullie meldingen, bedankt daarvoor. Alles werkt nog steeds zoals jij het hebt ingesteld: je eigen sleutel, je eigen server of een model op het toestel. De rondleidingen vind je terug onder Instellingen › Over.</string>
     <string name="media__tab__gifs">GIFs</string>
     <string name="prefs__media__gif__title">GIFs</string>
     <string name="prefs__media__gif_enabled">GIF-zoeken inschakelen</string>
@@ -2360,8 +2338,8 @@
     <string name="dictate__cloud_row_summary_none">Dicteertegoed kopen — zonder API-sleutel</string>
     <string name="dictate__cloud_row_summary_balance">Nog {minutes} minuten tegoed</string>
     <string name="dictate__cloud_intro_title">Dicteren zonder API-sleutel</string>
-    <string name="dictate__cloud_intro_body">Koop dicteertegoed direct hier in de app. Geen account bij een AI-aanbieder, geen API-sleutel, geen abonnement. Tegoed verloopt niet en wordt alleen verbruikt als je het echt gebruikt: een minuut dicteren kost een minuut, een herformulering ongeveer twee seconden.</string>
-    <string name="dictate__cloud_intro_alternative">Dit is volledig optioneel. Dictate werkt net zo goed met je eigen sleutel bij een aanbieder naar keuze — meerdere zijn gratis — en dan houd je je eigen account en betaal je de aanbieder rechtstreeks tegen diens prijzen.</string>
+    <string name="dictate__cloud_intro_body">Koop hier tegoed en dicteer meteen: zonder account, zonder API-sleutel, zonder abonnement. Het verloopt niet. Een minuut dicteren kost een minuut, een herformulering ongeveer 7 seconden.</string>
+    <string name="dictate__cloud_intro_alternative">Met je eigen sleutel van een aanbieder werkt het net zo goed. Meerdere zijn gratis.</string>
     <string name="dictate__cloud_use_own_provider_btn">Liever mijn eigen aanbieder</string>
     <string name="dictate__cloud_balance_label">Resterend tegoed</string>
     <string name="dictate__cloud_balance_minutes">{minutes} min</string>
@@ -2395,7 +2373,7 @@
     <string name="dictate__cloud_delete_dialog_cancel">Account behouden</string>
     <string name="dictate__cloud_notice_dismiss">OK</string>
     <string name="dictate__cloud_recovery_title">Herstelcode</string>
-    <string name="dictate__cloud_recovery_explain">Schrijf deze code op. Google zet verbruikt tegoed na een herinstallatie niet terug, dus deze code is de enige manier om je resterende minuten op een nieuwe telefoon te krijgen. Je kunt er ook hetzelfde tegoed op een tweede apparaat mee gebruiken.</string>
+    <string name="dictate__cloud_recovery_explain">Schrijf deze code op. Alleen daarmee krijg je je tegoed terug na een herinstallatie of op een nieuwe telefoon. Hij werkt ook op een tweede apparaat.</string>
     <string name="dictate__cloud_recovery_copy">Herstelcode kopiëren</string>
     <string name="dictate__cloud_recovery_copied">Herstelcode gekopieerd</string>
     <string name="dictate__cloud_recovery_restore_btn">Tegoed herstellen</string>
@@ -2412,9 +2390,9 @@
     <string name="dictate__cloud_devices_never_used">Nog niet gebruikt</string>
     <string name="dictate__cloud_recovery_error">Server niet bereikbaar. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="dictate__cloud_limits_title">Wat Dictate Cloud niet kan</string>
-    <string name="dictate__cloud_limits_body">Live transcriptie terwijl je spreekt is er niet met tegoed — het kost per minuut ongeveer vier keer zoveel, en de motor op het apparaat doet het offline en gratis. Het AI-model en hoe lang het nadenkt bepaalt de server, dus modelkeuze, denkinspanning en eigen endpoints blijven uit. Al het andere is onveranderd: prompts, geschiedenis, de zwevende knop, lange dictaten en het horloge.</string>
+    <string name="dictate__cloud_limits_body">Live tekst terwijl je spreekt is er hier niet; de herkenning op het apparaat doet dat gratis. Het AI-model en de denkinspanning liggen vast. Al het andere werkt zoals je gewend bent.</string>
     <string name="dictate__cloud_privacy_title">Wat er wordt opgeslagen</string>
-    <string name="dictate__cloud_privacy_body">Je opnamen en teksten worden doorgegeven en nooit naar schijf geschreven. Alleen getallen worden bewaard: welk account, wanneer, hoe lang en of het lukte. Achter een tegoedaccount zit geen naam, geen e-mailadres en geen Google-account — alleen een willekeurige aanduiding.</string>
+    <string name="dictate__cloud_privacy_body">Je opnamen en teksten worden alleen doorgegeven en nooit opgeslagen. Bewaard wordt wanneer je dicteerde, hoe lang en of het lukte, onder een willekeurig ID zonder naam, e-mailadres of Google-account.</string>
     <string name="dictate__cloud_other_way_title">Je eigen aanbieder blijft mogelijk</string>
     <string name="dictate__cloud_other_way_body">Je kunt altijd overstappen op je eigen API-sleutel, en weer terug. Je tegoed blijft waar het is.</string>
     <string name="dictate__error_out_of_credit">Tegoed op</string>
@@ -2449,7 +2427,7 @@
     <string name="prefs__media__sticker_thumbnail_size">Stickergrootte</string>
     <string name="prefs__media__sticker_history_recent_max_size">Aantal bewaarde onlangs gebruikte stickers</string>
     <string name="prefs__media__sticker_confirm_before_insert">Bevestigen voor verzenden</string>
-    <string name="prefs__media__sticker_confirm_before_insert__summary">Tik één keer op een sticker om hem te kiezen en nog een keer om hem te versturen. Twee keer snel tikken verstuurt hem meteen</string>
+    <string name="prefs__media__sticker_confirm_before_insert__summary">De eerste tik kiest de sticker, de tweede verstuurt hem</string>
     <string name="prefs__media__sticker_pinned_reset">Favoriete stickers wissen</string>
     <string name="prefs__media__sticker_history_reset">Onlangs gebruikte stickers wissen</string>
     <string name="sticker__title">Stickers</string>

@@ -10,6 +10,8 @@
 
 package dev.patrickgold.florisboard.ime.nlp.latin
 
+import kotlin.math.ln
+
 /**
  * Whether a rebuilt apostrophe form is a word the language actually writes, and whether it may replace
  * what was typed (issue #212, French follow-up).
@@ -51,6 +53,48 @@ package dev.patrickgold.florisboard.ime.nlp.latin
  * den     d'en is  2.2× more common     → offered only
  * ```
  *
+ * ### What the corpus cannot say, and who does (issue #536)
+ *
+ * The corpus is news, and news has no tears, no ugliness and no delirium: `larme`, `laide` and `délire` are
+ * not in the table at all, so nothing stood against `l'arme`, `l'aide` and `d'élire` and every one of them
+ * was rewritten. The word list comes from film subtitles and knows them. So where the typed spelling is a
+ * word of the list, the ratio above is not enough. Either the elision is far more common in speech as well
+ * ([outweighsWord]), which is what tells `javais` and `sil`, slips the subtitles are full of, from `larme`;
+ * or the word in front calls for it ([calledFor]): `de laide` is `de l'aide`, `très laide` is not.
+ *
+ * Measured on everyday sentences (Tatoeba, 2.7 M words without an apostrophe and 267,000 elisions): how many
+ * words of the list were rewritten although they were meant, and which share of the elisions came back when
+ * typed without their apostrophe:
+ *
+ * ```
+ * rule                                          words rewritten   elisions restored
+ * the ratio alone                                           483              77.7 %
+ * words of the list are never replaced                        0              72.5 %
+ * only by [outweighsWord] or [calledFor]                     32              77.0 %
+ * ```
+ *
+ * Film subtitles (OpenSubtitles v1, about the same size) give 335 and 101, and most of the 101 are slips of
+ * the subtitles themselves, put right.
+ *
+ * ### What people say and the news does not print (issue #536)
+ *
+ * Nobody is addressed as "tu" in the news: `t'as`, `t'es`, `t'inquiète` and `j'irai` were neither offered nor
+ * restored, a fifth of the elisions in film subtitles. `ime/dict/fr_elisions.txt` holds the 1,700 the
+ * subtitles have and the news lacks (tools/glide-dict/spoken_elisions.py, [Table.withSpoken]). It only fills
+ * in. Letting it object as well would have cost `s'agissait` and `l'accord`, which the subtitles write
+ * without the apostrophe twice in twenty-five times.
+ *
+ * Measured on subtitles in five parts, each with a table counted from the other four:
+ *
+ * ```
+ * elisions typed without their apostrophe   restored   only offered   nothing
+ * news                                        73.1 %          8.7 %    18.2 %
+ * + subtitles                                 84.8 %          8.6 %     6.6 %
+ * ```
+ *
+ * Two more real words were rewritten in 3.7 M (103 instead of 101). `t'as` and `t'es` stay an offer, because
+ * `tas` and `tes` are words too.
+ *
  * Pure functions with no Android dependency, so the rule is unit-testable without a device — same reason
  * [AutoCommitGate] and [DictFold] live on their own.
  */
@@ -71,11 +115,73 @@ object ElisionEvidence {
      *    24              95.7 %                   0.0008 %  costs 1.5 pp for nothing
      * ```
      *
-     * At 16 the only correctly written words still touched are `dune`, `qua` and `lest`, where the elision
-     * is 400–745× the more common reading; the typed word stays left-most in the strip and one backspace
-     * puts it back (issue #150).
+     * At 16 the only words the news itself writes correctly and still loses are `dune`, `qua` and `lest`,
+     * where the elision is 400–745× the more common reading; the typed word stays left-most in the strip and
+     * one backspace puts it back (issue #150). Words the news never prints are not in this table at all, so
+     * they need the second question ([outweighsWord], [calledFor]).
      */
     const val DOMINANCE = 16
+
+    /**
+     * How many times more often speech has to use the elision than the word it would replace, by the estimate
+     * of [outweighsWord]. The 31 words of `fr.json` this is asked about leave a gap here: `lest`, `sil`,
+     * `lai`, `jetais`, `dune` and `javais` come out at 64 times and more, everything else at 25 and less —
+     * `laide` 20, `lavez` 20, `larme` 4, `délire` and `laid` far below one.
+     */
+    const val WORD_DOMINANCE = 40
+
+    /**
+     * The same for a name that was not clearly written as one. `j'aime` is 25 times as common as Jaime, while
+     * `d'Ali` is 9 times as common as Dalí, 5 times as Dali, and `l'Ars` is nothing beside Lars.
+     */
+    const val NAME_DOMINANCE = 16
+
+    /**
+     * How often the corpus must have seen the elision after the very word in front of it ([calledFor]).
+     *
+     * At 50 `vous lavez` and `je lavais` still turn into `vous l'avez` and `je l'avais`: 69 real words in
+     * Tatoeba instead of 32, for 0.1 percentage points more elisions restored.
+     */
+    const val MIN_AFTER_PREVIOUS = 100
+
+    /**
+     * What one step of the word list's 128..255 scale is worth as a difference of log counts. The scale is
+     * logarithmic (`to_json` in tools/glide-dict/generate.py); the slope was measured against how often the
+     * two collections above use 14,406 of its words.
+     */
+    private const val LOG_COUNT_PER_STEP = 0.087
+
+    /** How often each elision was written, and its spelling without the apostrophe, by lookup [key]. */
+    class Table(
+        private val counts: Map<String, Int>,
+        /** Of all the times the half behind an elision's apostrophe was written, the share that was this elision. */
+        val shares: Map<String, Double>,
+    ) : Map<String, Int> by counts {
+
+        /**
+         * This table with the elisions of `fr_elisions.txt` in it, one per line: the elision, how often it was
+         * seen, how often without its apostrophe, and how often the half behind it. They take the place of
+         * what is here, because the file only holds what the news table has no answer for.
+         */
+        fun withSpoken(text: String): Table {
+            val counts = HashMap(counts)
+            val shares = HashMap(shares)
+            text.lineSequence().forEach { line ->
+                val row = line.split('\t')
+                if (row.size != 4) return@forEach
+                val (seen, bare, half) = row.drop(1).map { it.toIntOrNull() ?: return@forEach }
+                if (half <= 0) return@forEach
+                counts[row[0]] = seen
+                counts[row[0].filterNot { it == '\'' }] = bare
+                shares[row[0]] = seen.toDouble() / half
+            }
+            return Table(counts, shares)
+        }
+
+        companion object {
+            val EMPTY = Table(emptyMap(), emptyMap())
+        }
+    }
 
     /**
      * The lookup key for an already-folded word.
@@ -95,8 +201,8 @@ object ElisionEvidence {
      * in its bigram table and 1,926 of them are reachable here. [fold] is the language's own fold, so the
      * counts are keyed exactly the way [LatinLanguageProvider] looks words up.
      */
-    fun parse(text: String, fold: (String) -> String): Map<String, Int> {
-        if (text.isEmpty()) return emptyMap()
+    fun parse(text: String, fold: (String) -> String): Table {
+        if (text.isEmpty()) return Table.EMPTY
         val all = HashMap<String, Int>(1 shl 14)
         text.lineSequence().forEach { line ->
             val tab = line.indexOf('\t')
@@ -120,7 +226,17 @@ object ElisionEvidence {
             val bare = token.filterNot { it == '\'' }
             all[bare]?.let { kept[bare] = it }
         }
-        return kept
+        val halves = kept.keys.mapNotNullTo(HashSet()) { if ('\'' in it) it.substringAfterLast('\'') else null }
+        val wholes = HashMap<String, Int>(halves.size * 2)
+        for ((token, count) in all) {
+            val half = token.substringAfterLast('\'')
+            if (half in halves) wholes[half] = (wholes[half] ?: 0) + count
+        }
+        val shares = HashMap<String, Double>(kept.size * 2)
+        for ((token, count) in kept) {
+            if ('\'' in token) shares[token] = count.toDouble() / wholes.getValue(token.substringAfterLast('\''))
+        }
+        return Table(kept, shares)
     }
 
     /** Whether [candidateKey] is a form the language is on record as writing. */
@@ -129,12 +245,40 @@ object ElisionEvidence {
     /**
      * Whether [candidateKey] may replace [typedKey] without being asked.
      *
-     * A typed spelling the corpus has never seen counts as one sighting, not as zero: otherwise a single
-     * stray line would be enough to rewrite it, and the elisions worth taking are attested thousands of
-     * times over.
+     * A typed spelling neither source has ever seen is no obstacle, however rare the elision: both tables
+     * leave out what was written fewer than 12 and 5 times, so there are no stray lines in them.
      */
     fun mayReplace(counts: Map<String, Int>, typedKey: String, candidateKey: String): Boolean {
         val elided = counts[candidateKey] ?: return false
-        return elided >= DOMINANCE * maxOf(counts[typedKey] ?: 0, 1)
+        return elided >= DOMINANCE * (counts[typedKey] ?: 0)
     }
+
+    /**
+     * How common the elision [candidateKey] is on the word list's 128..255 scale, or null without evidence.
+     *
+     * The list has no elisions, but it has their second halves, counted with and without a first half in
+     * front, because the subtitles were split at the apostrophe. [halfFreq] is how common that half is, and
+     * the table knows which share of it follows this first half.
+     */
+    fun frequency(table: Table, candidateKey: String, halfFreq: Int): Double? =
+        table.shares[candidateKey]?.let { halfFreq + ln(it) / LOG_COUNT_PER_STEP }
+
+    /**
+     * Whether speech uses the elision [candidateKey] so much more than the word list's own word it would
+     * replace, [wordFreq] common, that the word is most likely a slip itself: [times] as often. [halfFreq] is
+     * what [frequency] asks for.
+     */
+    fun outweighsWord(
+        table: Table, candidateKey: String, halfFreq: Int, wordFreq: Int, times: Int = WORD_DOMINANCE,
+    ): Boolean {
+        val frequency = frequency(table, candidateKey, halfFreq) ?: return false
+        return LOG_COUNT_PER_STEP * (frequency - wordFreq) >= ln(times.toDouble())
+    }
+
+    /**
+     * Whether the word in front calls for the elision: the corpus wrote it there [elided] times and the
+     * spelling without the apostrophe [bare] times.
+     */
+    fun calledFor(elided: Long, bare: Long): Boolean =
+        elided >= MIN_AFTER_PREVIOUS && elided >= DOMINANCE * maxOf(bare, 1L)
 }

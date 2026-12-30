@@ -10,7 +10,6 @@
 
 package dev.patrickgold.florisboard.app.settings.search
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -21,7 +20,9 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SuggestionChip
@@ -39,12 +40,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.LaunchedEffect
+import dev.patrickgold.florisboard.BuildConfig
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.app.LocalNavController
@@ -52,7 +53,11 @@ import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.jetpref.datastore.ui.Preference
 import kotlinx.coroutines.launch
+import org.florisboard.lib.android.AndroidVersion
+import org.florisboard.lib.compose.EmptyState
 import org.florisboard.lib.compose.FlorisIconButton
+import org.florisboard.lib.compose.FlorisTonalButton
+import org.florisboard.lib.compose.resourcesContext
 import org.florisboard.lib.compose.stringRes
 
 /** Title resources shown as quick "Popular" shortcuts when the search box is still empty. */
@@ -64,6 +69,12 @@ internal val POPULAR_TITLES = listOf(
     R.string.settings__typing__title,
     R.string.pref__glide__enabled__label,
 )
+
+/** Rows the settings leave out on this Android version or in this build; a hit on them would lead to nothing. */
+private val HIDDEN_TITLES = buildSet {
+    if (AndroidVersion.ATLEAST_API29_Q) add(R.string.pref__other__show_app_icon__label)
+    if (!BuildConfig.DEBUG) add(R.string.devtools__title)
+}
 
 /**
  * One entry per popular title, in the order of [titles]. A screen is indexed twice — as itself, and as the
@@ -91,7 +102,9 @@ fun SettingsSearchScreen() = FlorisScreen {
     previewFieldVisible = false
 
     val navController = LocalNavController.current
-    val context = LocalContext.current
+    // Not LocalContext, which speaks the system's language: with another language set for the app, the search
+    // found nothing under the names on the screen.
+    val context = resourcesContext()
     val prefs by FlorisPreferenceStore
     val scope = rememberCoroutineScope()
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -134,11 +147,11 @@ fun SettingsSearchScreen() = FlorisScreen {
 
     content {
         val q = query.trim()
-        val results = remember(q) {
+        val results = remember(q, context) {
             if (q.isEmpty()) {
                 emptyList()
             } else {
-                SettingsSearchIndex.entries.filter { e ->
+                SettingsSearchIndex.entries.filter { it.titleRes !in HIDDEN_TITLES }.filter { e ->
                     context.getString(e.titleRes).contains(q, ignoreCase = true) ||
                         context.getString(e.sectionRes).contains(q, ignoreCase = true) ||
                         (e.parentRes != null && context.getString(e.parentRes).contains(q, ignoreCase = true)) ||
@@ -176,13 +189,10 @@ fun SettingsSearchScreen() = FlorisScreen {
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    Text(
+                    FlorisTonalButton(
+                        onClick = { scope.launch { SettingsSearchHistory.clear(prefs) } },
+                        icon = Icons.Default.DeleteSweep,
                         text = stringRes(R.string.settings__search__clear_recent),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .clickable { scope.launch { SettingsSearchHistory.clear(prefs) } }
-                            .padding(vertical = 4.dp),
                     )
                 }
             }
@@ -192,12 +202,7 @@ fun SettingsSearchScreen() = FlorisScreen {
                 ResultRow(entry, onClick = { open(entry) })
             }
         } else if (results.isEmpty()) {
-            Text(
-                text = stringRes(R.string.settings__search__no_results),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(24.dp),
-            )
+            EmptyState(Icons.Default.SearchOff, stringRes(R.string.settings__search__no_results))
         } else {
             // Group results under their top-level section (the breadcrumb root).
             var lastGroup: Int? = null

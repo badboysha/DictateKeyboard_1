@@ -112,7 +112,7 @@
     <string name="quick_actions_editor__subheader_sticky_action">المهام المثبتة ({n})</string>
     <string name="quick_actions_editor__subheader_dynamic_actions">مهام متكيفة ({n})</string>
     <string name="quick_actions_editor__subheader_hidden_actions">مهام مخفية ({n})</string>
-    <string name="select_subtype_panel__header">حدد النوع الفرعي</string>
+    <string name="select_subtype_panel__header">اختر اللغة</string>
     <!-- Incognito mode strings -->
     <string name="incognito_mode__toast_after_enabled">وضع التصفح المتخفي ممكن الآن\n\n{app_name} لن يتعلم الكلمات من مدخلاتك أثناء تنشيط هذا الوضع</string>
     <string name="incognito_mode__toast_after_disabled">الوضع الخاص هو الان معطل افتراضيا</string>
@@ -122,7 +122,22 @@
     <string name="settings__help" comment="General label for help buttons in Settings">مساعدة</string>
     <string name="settings__default" comment="General string which is used when a preference has the default value set">الإفتراضي</string>
     <string name="settings__system_default" comment="General string which is used when a preference has the system default value set">الإعداد الافتراضي</string>
-    <string name="settings__home__title" comment="Title of the Home screen">مرحبا بكم في {app_name}</string>
+    <string name="settings__home__group_dictation">الإملاء</string>
+    <string name="settings__home__group_keyboard">لوحة مفاتيحك</string>
+    <string name="settings__home__group_tools">الأدوات</string>
+    <string name="settings__home__group_app">التطبيق</string>
+    <string name="settings__home__dictate_summary">المزوّدون واللغات والتسجيل وإعادة الصياغة</string>
+    <string name="settings__home__theme_summary">الألوان والوضعان الفاتح والداكن</string>
+    <string name="settings__home__keyboard_summary">الحجم وصف الأرقام والأصوات والاهتزاز</string>
+    <string name="settings__home__smartbar_summary">الشريط الموجود فوق المفاتيح</string>
+    <string name="settings__home__typing_summary">التصحيح التلقائي والاقتراحات والقواميس</string>
+    <string name="settings__home__gestures_summary">الكتابة بالتمرير وإيماءات السحب</string>
+    <string name="settings__home__clipboard_summary">السجل والاقتراحات والتنظيف</string>
+    <string name="settings__home__media_summary">المستخدمة مؤخرًا والبحث عن GIF ومجلد الملصقات</string>
+    <string name="settings__home__translation_summary">لغات للترجمة دون اتصال</string>
+    <string name="settings__home__addons_summary">استيراد السمات وحزم اللغات</string>
+    <string name="settings__home__other_summary">لغة التطبيق والنسخ الاحتياطي ولوحة المفاتيح الفعلية</string>
+    <string name="settings__home__help_summary">الدليل المصوّر عبر الإنترنت</string>
     <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when Dictate Keyboard is not enabled in the system">لم يتم تمكين {app_name} في النظام وبالتالي لن يكون متاحًا كطريقة إدخال في منتقي الإدخال. انقر هنا لحل هذه المشكلة.</string>
     <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when Dictate Keyboard is not selected as the default keyboard">لم يتم تعيين {app_name} كطريقة الإدخال الافتراضية. انقر هنا لحل هذه المشكلة.</string>
     <string name="dictate__settings_unreadable_card">تعذّرت قراءة إعداداتك، لذا بدأ Dictate بالإعدادات الافتراضية. اضغط هنا لاستعادتها.</string>
@@ -148,13 +163,15 @@
     <string name="settings__search__keywords__floating_side_buttons">تراجع إلغاء إيقاف مؤقت استئناف ميكروفون سماعة bluetooth</string>
     <string name="settings__localization__title" comment="Title of languages and Layout screen">اللغات و التخطيطات</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">عرض أسم اللغة المفعلة</string>
-    <string name="settings__localization__group_subtypes__label" comment="Label of subtypes group">أنواع الإدخال الفرعية</string>
-    <string name="settings__localization__subtype_add_title" comment="Title of subtype dialog when adding a new subtype">إضافة نوع فرعي</string>
+    <string name="settings__localization__display_keyboard_labels_in_subtype_language">تسميات المفاتيح بلغة لوحة المفاتيح</string>
+    <string name="settings__localization__group_subtypes__label" comment="Label of subtypes group">لغات لوحة المفاتيح</string>
+    <string name="settings__localization__group_options__label">خيارات أخرى</string>
+    <string name="settings__localization__subtype_add_title" comment="Title of subtype dialog when adding a new subtype">إضافة لغة</string>
     <string name="settings__localization__language_pack_title" comment="Title of the language pack manager screen for managing installed and custom language packs">أدارة حزم اللغات المثبتة</string>
     <string name="settings__localization__language_pack_summary" comment="Summary of preference item for adding a new language pack">إضافات تضيف طريقة إدخال: البينيين الصيني والطرق القائمة على الشكل.</string>
     <string name="settings__localization__subtype_download_title">بيانات اللغة</string>
     <string name="settings__localization__subtype_download_message">تؤدي إضافة {language_name} إلى تنزيل {size} من قوائم الكلمات وبيانات السياق. الاقتراحات والتصحيح التلقائي تحتاج إليها. يبدأ التنزيل فورًا وقد يستخدم بيانات الهاتف.</string>
-    <string name="settings__localization__subtype_edit_title" comment="Title of subtype dialog when editing an existing subtype">تعديل النوع الفرعي</string>
+    <string name="settings__localization__subtype_edit_title" comment="Title of subtype dialog when editing an existing subtype">تعديل اللغة</string>
     <string name="settings__localization__subtype_locale" comment="Label for locale dropdown in subtype dialog">اللغة الأساسية</string>
     <string name="settings__localization__subtype_popup_mapping" comment="Label for popup mapping dropdown in subtype screen">تخصيص المنبثقة</string>
     <string name="settings__localization__subtype_characters_layout" comment="Label for layout dropdown in subtype dialog">تخطيط المحارف</string>
@@ -173,22 +190,22 @@
     <string name="settings__localization__subtype_search_locale_not_found" comment="Subtype search language not found">تعذر العثور على لغة مطابقة\"{search_term}\".</string>
     <string name="settings__localization__subtype_select_placeholder" comment="Subtype dialog select value placeholder (&amp;#8210; is a hyphen character)">&#8210; اختيار &#8210;</string>
     <string name="settings__localization__subtype_summary" comment="Subtype summary">{characters_name} / {symbols_name} / {currency_set_name}</string>
-    <string name="settings__localization__suggested_subtype_presets" comment="Suggested presets title">الإعدادات المسبقة المقترحة للنوع الفرعي</string>
-    <string name="settings__localization__suggested_subtype_presets_none_found" comment="Suggested presets none found">لا توجد إعدادات مسبقة مقترحة متاحة. استخدم الزر أدناه لعرض جميع الإعدادات المسبقة للنوع الفرعي.</string>
-    <string name="settings__localization__subtype_presets" comment="Subtype presets dialog title">الأنواع الفرعية المسبقة</string>
+    <string name="settings__localization__suggested_subtype_presets" comment="Suggested presets title">اللغات المقترحة</string>
+    <string name="settings__localization__suggested_subtype_presets_none_found" comment="Suggested presets none found">لا توجد اقتراحات. يعرض الزر أدناه جميع اللغات.</string>
+    <string name="settings__localization__subtype_presets" comment="Subtype presets dialog title">جميع اللغات</string>
     <string name="settings__localization__subtype_presets_view_all" comment="View all presets button">عرض الكل</string>
-    <string name="settings__localization__subtype_no_subtypes_configured_warning" comment="Warning message that no subtype has been defined">يبدو أنك لم تقم بإختيار أية أنواع إدخال فرعية. كبديل، سيتم استخدام النوع الفرعي English / QWERTY!</string>
-    <string name="settings__localization__subtype_error_already_exists" comment="Error message shown in subtype dialog when a subtype to add already exists">هذا النوع الفرعي موجود مسبقا!</string>
+    <string name="settings__localization__subtype_no_subtypes_configured_warning" comment="Warning message that no subtype has been defined">لم تُضِف أي لغة بعد. حتى ذلك الحين ستكتب بالإنجليزية (QWERTY).</string>
+    <string name="settings__localization__subtype_error_already_exists" comment="Error message shown in subtype dialog when a subtype to add already exists">هذه اللغة موجودة بالفعل بالتخطيط نفسه.</string>
     <string name="settings__localization__subtype_error_fields_no_value" comment="Error message shown in subtype editor if at least one field is set to '- select -' (means no value specified)">حقل واحد على الأقل ليس له قيمة محددة. الرجاء اختيار قيمة للحقل (الحقول).</string>
     <string name="settings__localization__subtype_error_layout_not_installed" comment="Error message shown in subtype list when a layout is not installed, where %s will be replaced by the layout ID">{layout_id} (غير مثبت)</string>
     <string name="settings__localization__subtype_missing_language_pack_title">قاموس مطلوب</string>
     <string name="settings__localization__subtype_missing_language_pack_message">تحتاج طريقة الإدخال هذه إلى جدول قابل للتنزيل لتحويل ما تكتبه إلى أحرف. إلى أن يتم تثبيته، تعمل المفاتيح لكن لا يُحوَّل شيء.</string>
     <string name="settings__localization__subtype_language_pack_auto_title">الجدول يُنزَّل تلقائيًا</string>
-    <string name="settings__localization__subtype_language_pack_auto_message">تحوّل طريقة الإدخال هذه ما تكتبه إلى أحرف باستخدام جدول بحجم 3 ميغابايت تقريبًا. يُنزَّل مرة واحدة، مباشرة بعد حفظ هذا النوع الفرعي.</string>
+    <string name="settings__localization__subtype_language_pack_auto_message">تحوّل طريقة الإدخال هذه ما تكتبه إلى أحرف باستخدام جدول بحجم 3 ميغابايت تقريبًا. يُنزَّل مرة واحدة، بعد الحفظ مباشرة.</string>
     <string name="settings__localization__subtype_missing_language_pack_action">تنزيل القاموس</string>
     <string name="settings__localization__group_layouts__label" comment="Label of layouts group">التخطيطات</string>
     <string name="settings__localization__subtype_delete_confirmation_title" comment="Title of the subtype delete confirmation dialog">تأكيد الحذف</string>
-    <string name="settings__localization__subtype_delete_confirmation_warning" comment="Warning message in the confirmation dialog to confirm the user's intent to delete">هل أنت متيقِّن أنك تريد حذف النوع الفرعي؟</string>
+    <string name="settings__localization__subtype_delete_confirmation_warning" comment="Warning message in the confirmation dialog to confirm the user's intent to delete">هل تريد إزالة هذه اللغة من لوحة المفاتيح؟</string>
     <string name="settings__theme__title" comment="Title of the Theme screen">المظهر</string>
     <string name="pref__theme__high_contrast__label" comment="Label of the switch that turns on the measured high-contrast theme pair">تباين عالٍ</string>
     <string name="pref__theme__high_contrast__summary" comment="Summary of the high-contrast switch. 7:1 is the WCAG AAA contrast ratio for body text; keep the ratio as digits.">مفاتيح محدَّدة بإطار، وكل نص مقاس بنسبة 7:1. يضبط النهار والليل.</string>
@@ -264,6 +281,12 @@
     <string name="snygg__rule_element__smartbar_candidate_clip">مرشح مقطع الشريط الذكي</string>
     <string name="snygg__rule_element__smartbar_candidate_clip_dismiss">زر تجاهل مقترح الحافظة في الشريط الذكي</string>
     <string name="snygg__rule_element__smartbar_candidate_spacer">مرشح فاصل الشريط الذكي</string>
+    <string name="snygg__rule_element__subtype_panel">اختيار اللغة</string>
+    <string name="snygg__rule_element__subtype_panel_header">اختيار اللغة: العنوان</string>
+    <string name="snygg__rule_element__subtype_panel_list">اختيار اللغة: القائمة</string>
+    <string name="snygg__rule_element__subtype_panel_list_item">اختيار اللغة: العنصر</string>
+    <string name="snygg__rule_element__subtype_panel_list_item_icon_leading">اختيار اللغة: الأيقونة قبل العنصر</string>
+    <string name="snygg__rule_element__subtype_panel_list_item_text">اختيار اللغة: نص العنصر</string>
     <string name="snygg__rule_selector__pressed">مضغوط</string>
     <string name="snygg__rule_selector__focus">تركيز</string>
     <string name="snygg__rule_selector__disabled">معطّل</string>
@@ -335,6 +358,7 @@
     <string name="pref__input_feedback__any_feat_gesture_swipe__summary" comment="Preference summary">على سبيل المثال السحب لتبديل اللغة، الكتابة بالسحب</string>
     <string name="pref__input_feedback__any_feat_gesture_moving_swipe__summary" comment="Preference summary">على سبيل المثال ايماءة السحب</string>
     <string name="settings__keyboard__title" comment="Title of Keyboard preferences screen">لوحة المفاتيح</string>
+    <string name="pref__keyboard__group_keys__label">المفاتيح</string>
     <string name="pref__keyboard__number_row__label" comment="Preference title">صف الأعداد</string>
     <string name="pref__keyboard__number_row__summary" comment="Preference summary">إظهار صف الأعداد فوق تخطيط الحروف</string>
     <string name="pref__keyboard__hinted_number_row_mode__label" comment="Preference title">تلميحات صف الأعداد</string>
@@ -394,8 +418,6 @@
     <string name="pref__smartbar__flip_toggles__summary" comment="Preference summary">زر تبديل صف المهام</string>
     <string name="pref__smartbar__selection_metrics__label" comment="Preference title, keep short">عدّاد التحديد</string>
     <string name="pref__smartbar__selection_metrics__summary" comment="Preference summary, keep short (one line)">عدد الكلمات والأحرف المحددة</string>
-    <string name="pref__smartbar__shared_actions_auto_expand_collapse__label" comment="Preference title">توسيع/طي تلقائي</string>
-    <string name="pref__smartbar__shared_actions_auto_expand_collapse__summary" comment="Preference summary">توسيع/طي صف الإجراء المشترك تلقائيا استنادا إلى الحالة الحالية</string>
     <string name="pref__smartbar__extended_actions_placement__label" comment="Preference title">مبدل إجراءات المهام</string>
     <string name="settings__smartbar__second_actions__title" comment="Title of the Smartbar second actions screen">الإجراءات الثانية</string>
     <string name="settings__smartbar__second_actions__summary" comment="Preference summary">اضغط مطولاً على زر في Smartbar لتنفيذ إجراء ثانٍ</string>
@@ -438,16 +460,19 @@
     <string name="pref__spelling__use_udm_entries__label" comment="Label of Use user dictionary entries pref">استخدم إدخالات قاموس المستخدم</string>
     <string name="pref__spelling__use_udm_entries__summary" comment="Summary of Use user dictionary entries pref">النظر إلى المدخلات من قاموس المستخدم</string>
     <string name="settings__dictionary__title" comment="Title of the User dictionaries screen">قاموس المستخدم</string>
-    <string name="pref__dictionary__enable_system_user_dictionary__label" comment="Preference title">تفعيل قاموس مستخدم النظام</string>
-    <string name="pref__dictionary__enable_system_user_dictionary__summary" comment="Preference summary">اقترح كلمات مخزنة في قاموس مستخدم النظام</string>
-    <string name="pref__dictionary__manage_system_user_dictionary__label" comment="Preference title">إدارة قاموس مستخدم النظام</string>
-    <string name="pref__dictionary__manage_system_user_dictionary__summary" comment="Preference summary">إضافة وعرض وإزالة الإدخالات لقاموس مستخدم النظام</string>
-    <string name="pref__dictionary__enable_internal_user_dictionary__label" comment="Preference title">تفعيل القاموس الداخلي للمستخدم</string>
-    <string name="pref__dictionary__enable_internal_user_dictionary__summary" comment="Preference summary">اقترح كلمات مخزنة في القاموس الداخلي للمستخدم</string>
-    <string name="pref__dictionary__manage_floris_user_dictionary__label" comment="Preference title">إدارة قاموس الداخلي للمستخدم</string>
-    <string name="pref__dictionary__manage_floris_user_dictionary__summary" comment="Preference summary">إضافة وعرض وإزالة الإدخالات لقاموس المستخدم الداخلي</string>
-    <string name="settings__udm__title_floris" comment="Title of the User Dictionary Manager activity for internal">القاموس الداخلي للمستخدم</string>
-    <string name="settings__udm__title_system" comment="Title of the User Dictionary Manager activity for system">قاموس مستخدم النظام</string>
+    <string name="settings__dictionary__summary">كلماتك والكلمات المتعلَّمة</string>
+    <string name="settings__dictionary__group_dictate">في Dictate</string>
+    <string name="settings__dictionary__group_android">في Android</string>
+    <string name="pref__dictionary__enable_system_user_dictionary__label" comment="Preference title">استخدام قاموس Android</string>
+    <string name="pref__dictionary__enable_system_user_dictionary__summary" comment="Preference summary">يقترح الكلمات التي تستخدمها لوحات المفاتيح الأخرى أيضًا</string>
+    <string name="pref__dictionary__manage_system_user_dictionary__label" comment="Preference title">تعديل قاموس Android</string>
+    <string name="pref__dictionary__manage_system_user_dictionary__summary" comment="Preference summary">عرض الكلمات وإضافتها وإزالتها</string>
+    <string name="pref__dictionary__enable_internal_user_dictionary__label" comment="Preference title">استخدام قاموس Dictate</string>
+    <string name="pref__dictionary__enable_internal_user_dictionary__summary" comment="Preference summary">يقترح الكلمات التي أضفتها</string>
+    <string name="pref__dictionary__manage_floris_user_dictionary__label" comment="Preference title">تعديل قاموس Dictate</string>
+    <string name="pref__dictionary__manage_floris_user_dictionary__summary" comment="Preference summary">عرض الكلمات وإضافتها وإزالتها</string>
+    <string name="settings__udm__title_floris" comment="Title of the User Dictionary Manager activity for internal">قاموس Dictate</string>
+    <string name="settings__udm__title_system" comment="Title of the User Dictionary Manager activity for system">قاموس Android</string>
     <string name="settings__udm__no_words_in_dictionary" comment="String to show if no words are present in the dictionary">ملف القاموس هذا لا يحتوي على اي كلمات.</string>
     <string name="settings__udm__word_summary_freq" comment="Summary label for a word entry. The decimal placeholder inserts the frequency for the word it summarizes.">التكرار: {freq}</string>
     <string name="settings__udm__word_summary_freq_shortcut" comment="Summary label for a word entry. The first placeholder inserts the frequency for the word it summarizes, the second placeholder the shortcut defined.">التردد: {freq} | الإختصار: {shortcut}</string>
@@ -519,7 +544,6 @@
     <string name="pref__other__clear_cache__summary">الملفات المؤقتة: {size}</string>
     <string name="pref__other__clear_cache__confirm">مسح</string>
     <string name="pref__other__clear_cache__message">يحذف الملفات المؤقتة التي يمكن للتطبيق إنشاؤها مجددًا: ملف تجري تفريغه، وصور GIF وملصقات تم تنزيلها، وصور مفكوكة. لا يمس هذا سجل الإملاء ولا التسجيلات ولا الإعدادات ولا القواميس. قد يتوقف تسجيل أو تفريغ يعمل الآن.</string>
-    <string name="pref__other__show_app_icon__summary_atleast_q" comment="Summary of Show app icon preference in Other for Android 10+">ممكّن دائمًا على اندرويد 10+ فما فوق بسبب قيود النظام</string>
     <!-- About UI strings -->
     <string name="about__title" comment="Title of About activity">حول التطبيق</string>
     <string name="about__app_icon_content_description" comment="Content description of app icon in About">أيقونة التطبيق {app_name}</string>
@@ -545,23 +569,68 @@
     <string name="about__third_party_licenses__title" comment="Preference title">تراخيص الأطراف الثالثة</string>
     <string name="about__third_party_licenses__summary" comment="Preference summary">تراخيص مكتبات الطرف الثالث المدرجة في هذا التطبيق</string>
     <!-- Setup UI strings -->
-    <string name="setup__title" comment="Title of Setup">مرحباً!</string>
-    <string name="setup__intro_message" comment="Short intro message welcoming new users">شكرًا لاستخدامك {app_name}! سيرشدك هذا الإعداد السريع خلال الخطوات المطلوبة لاستخدام {app_name} على جهازك.</string>
+    <string name="setup__choose__text">كلها تعمل في كل تطبيق، ويمكنك التبديل في أي وقت.</string>
+    <string name="setup__choose__phone_body">مجاني وبلا حساب، وصوتك لا يغادر هاتفك. إعادة صياغة النصوص تعمل عبر الإنترنت فقط. يُنزَّل مرة واحدة: {model}</string>
+    <string name="setup__choose__phone_weak">{language}: الخدمات عبر الإنترنت أدقّ هنا بوضوح.</string>
+    <string name="setup__choose__cloud_body">عبر الإنترنت، بلا حساب ولا مفتاح. تشتري دقائق الإملاء عبر Google Play ولا تنتهي صلاحيتها أبدًا. أغلى قليلًا من التوجّه إلى مزوّد مباشرة.</string>
+    <string name="setup__choose__own_body">عبر الإنترنت، بمفتاح من Groq أو OpenAI أو Google أو غيرها. تدفع للمزوّد مباشرة، وGroq مجاني حتى حدّ يومي. يستغرق نحو دقيقتين.</string>
+    <string name="setup__try__other_way_btn">اختيار طريقة أخرى</string>
+    <string name="setup__local__language">لغة الكلام</string>
+    <string name="setup__welcome__title">تحدّث بدلًا من الكتابة</string>
+    <string name="setup__welcome__text">يحوّل Dictate صوتك إلى نص في كل تطبيق: على هاتفك مباشرة بلا إنترنت، أو عبر خدمة على الإنترنت. ستختار ذلك بعد لحظات.</string>
+    <string name="setup__welcome__btn">لنبدأ</string>
+    <string name="setup__welcome__mic_blocked">لم يعد Android يسأل عن الميكروفون. اضغط على «الأذونات» في إعدادات التطبيق واسمح به هناك.</string>
+    <string name="setup__welcome__without_mic_btn">المتابعة بدون ميكروفون</string>
+    <string name="setup__try__title">جرّبه الآن</string>
+    <string name="setup__try__downloading_text">نموذج التعرّف على الكلام في الطريق. بعدها يمكنك إملاء جملتك الأولى.</string>
+    <string name="setup__try__meanwhile_btn">إعداد لوحة المفاتيح في هذه الأثناء</string>
+    <string name="setup__try__costs_data">قد يستهلك هذا الاتصال باقة بياناتك.</string>
+    <string name="setup__try__offline">لا يوجد اتصال بالإنترنت. تحتاج إليه مرة واحدة للتنزيل، وليس للإملاء.</string>
+    <string name="setup__try__no_space">لا توجد مساحة كافية: يحتاج النموذج إلى {size}.</string>
+    <string name="setup__try__other_model_btn">لغة أخرى أو نموذج آخر</string>
+    <string name="setup__try__say_text">اضغط على الميكروفون واقرأ هذا بصوت عالٍ، أو قل ما تشاء:</string>
+    <string name="setup__try__sample">مرحبًا! هذا أول نص لي بدون كتابة.</string>
+    <string name="setup__try__listening">أستمع إليك. اضغط مرة أخرى عندما تنتهي.</string>
+    <string name="setup__try__nothing_heard">لم يُسمع شيء. حاول مرة أخرى:</string>
+    <string name="setup__try__failed">لم ينجح ذلك. حاول مرة أخرى:</string>
+    <string name="setup__try__success_text">أول إملاء لك!</string>
+    <string name="setup__try__continue_btn">متابعة</string>
+    <string name="setup__try__again_btn">مرة أخرى</string>
+    <string name="setup__try__skip_btn">تخطٍ</string>
+    <string name="setup__enable_ime__text">في القائمة التي تُفتح، فعّل «{keyboard}». يمكن أن يبقى «{voice_input}» متوقفًا. بعدها يعرض Android تحذيرًا، كما يفعل مع كل لوحة مفاتيح.</string>
+    <string name="setup__enable_ime__only_button_btn">الاحتفاظ بلوحة مفاتيحي واستخدام الزر العائم فقط</string>
+    <string name="setup__online__intro">مع هذه الخيارات يُرسل تسجيلك إلى خدمة على الإنترنت. غالبًا ما تكون أدق من النموذج الموجود على هاتفك، ويمكن لمعظمها أيضًا إعادة صياغة نصوصك.</string>
+    <string name="setup__finish__almost_title">أوشكت على الانتهاء</string>
+    <string name="setup__finish__try_text">جرّبه هنا مباشرة: اضغط على الحقل، ثم على الميكروفون في لوحة المفاتيح.</string>
+    <string name="setup__finish__field_hint">أملِ شيئًا أو اكتبه</string>
+    <string name="setup__finish__downloading_text">لا يزال نموذج التعرّف على الكلام قيد التنزيل. يمكنك استخدام Dictate من الآن، وسيعمل الإملاء فور وصول النموذج.</string>
+    <string name="setup__finish__missing_text">ليس لدى Dictate تعرّف على الكلام بعد، لذلك لا يستطيع ميكروفونه كتابة أي شيء.</string>
+    <string name="setup__finish__missing_btn">إعداد التعرّف على الكلام</string>
+    <string name="setup__finish__notifications_note">بعد ذلك يسأل Android عن الإشعارات. يعرض Dictate إشعارًا أثناء تنزيل نموذج وأثناء التسجيل بالزر العائم.</string>
+    <string name="setup__finish__options_title">المزيد، إن أردت</string>
+    <string name="setup__finish__model_title">نموذج أدق للتعرّف على الكلام</string>
+    <string name="setup__finish__model_body">على هاتفك أيضًا وبلا تكاليف مستمرة، لكن التنزيل أكبر: {model}</string>
+    <string name="setup__finish__online_title">التعرّف على الكلام عبر الإنترنت</string>
+    <string name="setup__finish__online_body">غالبًا أدق، ويمكنه إعادة صياغة نصوصك. مدفوع أو له حد يومي.</string>
+    <string name="rewording_setup__title">إعداد إعادة الصياغة</string>
+    <string name="rewording_setup__intro">يصحّح الذكاء الاصطناعي نصك أو يترجمه أو يعيد صياغته عندما تنقر على مطالبة. وهذا يحتاج إلى خدمة عبر الإنترنت.</string>
+    <string name="rewording_setup__dictation_stays">يبقى الإملاء على هاتفك. لا يُرسل إلا النص الذي تعيد صياغته.</string>
+    <string name="rewording_setup__cloud_body">بلا حساب ولا مفتاح. تشتري رصيدًا عبر Google Play ولا تنتهي صلاحيته أبدًا. أغلى قليلًا من التوجّه إلى مزوّد مباشرة.</string>
+    <string name="rewording_setup__server_body">نموذج ذكاء اصطناعي تشغّله بنفسك، مثلًا باستخدام Ollama، أو أي نقطة نهاية متوافقة مع OpenAI.</string>
+    <string name="rewording_setup__recommended">نوصي بـ <b>Groq</b> — فهو سريع، ومجاني حتى حد يومي.</string>
+    <string name="rewording_setup__hide_text">لا تحتاج إليها؟ يمكنك تفعيلها مجددًا في أي وقت من الإعدادات، تحت «إعادة الصياغة (ذكاء اصطناعي)».</string>
+    <string name="rewording_setup__hide_btn">إخفاء إعادة الصياغة</string>
+    <string name="rewording_setup__ready_title">إعادة الصياغة جاهزة</string>
+    <string name="rewording_setup__ready_text">اكتب شيئًا، ثم انقر على مطالبة في لوحة المفاتيح.</string>
     <string name="setup__footer__privacy_policy" comment="Privacy policy label for URL">سياسة الخصوصية</string>
     <string name="setup__footer__repository" comment="Repository label for URL">المستودع</string>
     <string name="setup__enable_ime__title">تفعيل {app_name}</string>
-    <string name="setup__enable_ime__description">يتطلب نظام Android تمكين كل لوحة مفاتيح مخصصة بشكل منفصل قبل أن تتمكن من استخدامها. افتح النظام <i> اعدادات اللغة و الأدخال </i> وتمكين \"{app_name}\".</string>
     <string name="setup__enable_ime__open_settings_btn">افتح إعدادات النظام</string>
     <string name="setup__select_ime__title">اختيار {app_name}</string>
     <string name="setup__select_ime__description">تم تمكين {app_name} الآن في نظامك. لاستخدامه بشكل دائم ، قم بالتبديل إلى {app_name} عن طريق تحديده في مربع حوار محدد الإدخال!</string>
     <string name="setup__select_ime__switch_keyboard_btn">تبديل لوحة المفاتيح</string>
-    <string name="setup__grant_notification_permission__title">السماح بالإشعارات</string>
-    <string name="setup__grant_notification_permission__description">بدءًا من Android 13، يجب أن تطلب التطبيقات الإذن قبل عرض الإشعارات. يعرض Dictate Keyboard إشعارًا أثناء تسجيل الزر العائم، وأثناء تنزيل نموذج كلام، وأثناء إملاء ساعتك عبر الهاتف، ويفتح تقرير عطل إذا تعطل التطبيق. يمكنك تغيير ذلك في أي وقت من إعدادات النظام.</string>
-    <string name="setup__grant_notification_permission__btn">منح الإذن</string>
-    <string name="setup__finish_up__title">تم انهاء الاعداد</string>
-    <string name="setup__finish_up__description_p1">تم تمكين{app_name} في النظام وجاهز للتخصيص بأسلوبك.</string>
-    <string name="setup__finish_up__description_p2">إذا واجهت أي مشاكل أو أخطاء أو أعطال أو اذا كنت ترغب فقط في تقديم اقتراح ، تحقق من مستودع المشروع من شاشة \"حول التطبيق\"!</string>
-    <string name="setup__finish_up__finish_btn">أبدأ بالتخصيص</string>
+    <string name="setup__finish_up__title">كل شيء جاهز!</string>
+    <string name="setup__finish_up__finish_btn">ابدأ استخدام Dictate</string>
     <!-- Physical keyboard -->
     <string name="physical_keyboard__system_settings__title">إعدادات لوحة المفاتيح الفيزيائية</string>
     <!-- Back up & Restore -->
@@ -574,10 +643,10 @@
     <string name="backup_and_restore__back_up__files">حدد ما يتم نسخه احتياطيا</string>
     <string name="backup_and_restore__back_up__files_jetpref_datastore">تفضيلات</string>
     <string name="backup_and_restore__back_up__files_provider_credentials">مفاتيح API وكلمات المرور</string>
-    <string name="backup_and_restore__back_up__credentials_warning">يحتوي هذا الأرشيف على مفاتيح API وكلمات المرور الخاصة بك بنص واضح، إلى جانب رصيدك في Dictate Cloud — ومن يحصل عليه يمكنه الإملاء على حسابك. لا تُشاركه، وإذا كنت قد شاركته بالفعل فغيِّر المفتاح عند مزوّدك. كل ما هو محدَّد أدناه يرحل معه أيضًا، بما في ذلك سجل النسخ النصي والحافظة.</string>
-    <string name="backup_and_restore__back_up__credentials_excluded_note">لا يحتوي هذا الأرشيف على مفاتيح API أو كلمات مرور أو رصيد Dictate Cloud، فيمكن مشاركته، لكنه لن يستعيد مفاتيحك كذلك. كل ما هو محدَّد أدناه لا يزال فيه، بما في ذلك سجل النسخ النصي والحافظة.</string>
-    <string name="backup_and_restore__back_up__personal_content_note">لا يحتوي هذا الأرشيف على مفاتيح API أو كلمات مرور، لكنه يحتوي على كل ما هو محدَّد أدناه: سجل النسخ النصي مع التسجيلات المحفوظة، والحافظة، ومطالباتك، والكلمات التي تعلّمتها لوحة المفاتيح منك.</string>
-    <string name="backup_and_restore__back_up__encrypted_note">هذا الأرشيف مشفَّر بكلمة المرور الخاصة بك، ولا يمكن استعادة كل ما هو محدَّد أدناه إلا بها. إذا نسيت كلمة المرور، فلن يتمكن أحد من استعادة هذه النسخة الاحتياطية، ولا حتى أنت.</string>
+    <string name="backup_and_restore__back_up__credentials_warning">يحتوي هذا الأرشيف على مفاتيح API وكلمات المرور ورصيد Dictate Cloud بنص واضح. ومن يحصل عليه يمكنه الإملاء على حسابك. لا تُشاركه.</string>
+    <string name="backup_and_restore__back_up__credentials_excluded_note">لا يحتوي هذا الأرشيف على مفاتيح API ولا كلمات مرور ولا رصيد Dictate Cloud، لكنه يحتوي على كل ما هو محدَّد أدناه.</string>
+    <string name="backup_and_restore__back_up__personal_content_note">لا يحتوي هذا الأرشيف على مفاتيح API ولا كلمات مرور، لكنه يحتوي على محتوى شخصي: كل ما هو محدَّد أدناه.</string>
+    <string name="backup_and_restore__back_up__encrypted_note">هذا الأرشيف مشفَّر بكلمة مرورك. إذا نسيتها فلن يستطيع أحد استعادة النسخة الاحتياطية، ولا حتى أنت.</string>
     <string name="backup_and_restore__back_up__password">الحماية بكلمة مرور</string>
     <string name="backup_and_restore__back_up__password_enabled">التشفير بكلمة مرور</string>
     <string name="backup_and_restore__back_up__password_too_short">{count} أحرف على الأقل</string>
@@ -661,6 +730,8 @@
     <string name="pref__clipboard__sync_from_system_clipboard__label">مزامنة حافظة النظام</string>
     <string name="pref__clipboard__sync_to_system_clipboard__label">مزامنة الى حافظة النظام</string>
     <string name="pref__clipboard__group_clipboard_suggestion__label">إقتراحات الحافظة</string>
+    <string name="pref__clipboard__group_copy_paste__label">النسخ واللصق</string>
+    <string name="pref__clipboard__group_internal__label">حافظة Dictate الخاصة</string>
     <string name="pref__clipboard__suggestion_enabled__label" comment="Preference title">إقتراحات محتوى الحافظة</string>
     <string name="pref__clipboard__trim_on_copy__label" comment="Preference title, keep short">اقتصاص عند النسخ</string>
     <string name="pref__clipboard__trim_on_copy__summary" comment="Preference summary, keep short (one line)">إزالة المسافات وفواصل الأسطر من الطرفين</string>
@@ -805,6 +876,7 @@
     <string name="ext__check_updates__title">التحقق من وجود تحديثات</string>
     <!-- Action strings -->
     <string name="action__add">إضافة</string>
+    <string name="action__done">تم</string>
     <string name="action__apply">تطبيق</string>
     <string name="action__back_up">نسخ احتياطي</string>
     <string name="action__cancel">إلغاء</string>
@@ -952,7 +1024,7 @@
     <string name="enum__space_bar_mode__current_language" comment="Enum value label">اللغة الحالية</string>
     <string name="enum__space_bar_mode__space_bar_key" comment="Enum value label">␣</string>
     <string name="enum__spelling_language_mode__use_system_languages" comment="Enum value label">استخدام لغات النظام</string>
-    <string name="enum__spelling_language_mode__use_keyboard_subtypes" comment="Enum value label">استخدم الأنواع الفرعية للوحة المفاتيح</string>
+    <string name="enum__spelling_language_mode__use_keyboard_subtypes" comment="Enum value label">استخدام لغات لوحة المفاتيح</string>
     <string name="enum__swipe_action__no_action" comment="Enum value label">بلا إجراء</string>
     <string name="enum__swipe_action__cycle_to_previous_keyboard_mode" comment="Enum value label">التبديل إلى لوحة المفاتيح السابقة</string>
     <string name="enum__swipe_action__cycle_to_next_keyboard_mode" comment="Enum value label">التبديل الى لوحة المفاتيح التالية</string>
@@ -979,8 +1051,8 @@
     <string name="enum__swipe_action__select_words_precisely" comment="Enum value label">تحديد الكلمات بدقة</string>
     <string name="enum__swipe_action__show_input_method_picker" comment="Enum value label">إظهار مبدل طريقة الإدخال</string>
     <string name="enum__swipe_action__switch_to_prev_keyboard" comment="Enum value label">التبديل إلى لوحة المفاتيح السابقة</string>
-    <string name="enum__swipe_action__switch_to_prev_subtype" comment="Enum value label">التبديل إلى النوع الفرعي السابق</string>
-    <string name="enum__swipe_action__switch_to_next_subtype" comment="Enum value label">التبديل إلى النوع الفرعي التالي</string>
+    <string name="enum__swipe_action__switch_to_prev_subtype" comment="Enum value label">التبديل إلى اللغة السابقة</string>
+    <string name="enum__swipe_action__switch_to_next_subtype" comment="Enum value label">التبديل إلى اللغة التالية</string>
     <string name="enum__swipe_action__toggle_smartbar_visibility" comment="Enum value label">تفعيل رؤية الشريط الذكي</string>
     <string name="enum__theme_mode__always_day" comment="Enum value label">دائما نهاري</string>
     <string name="enum__theme_mode__always_night" comment="Enum value label">دائما ليلي</string>
@@ -1069,15 +1141,7 @@
     <string name="about__feedback__email">contact@devemperor.net</string>
     <string name="about__feedback__subject">Dictate Feedback</string>
     <string name="setup__provider__title">اختر كيف يُفرِّغ Dictate كلامك</string>
-    <string name="setup__provider__choose_intro">يحوِّل Dictate كلامك إلى نص بمساعدة خدمة ذكاء اصطناعي. الطريقتان أعلاه تناسبان معظم الناس — وإذا كنت تفضّل الاستغناء عن الخدمات السحابية تمامًا، فهناك طريقتان إضافيتان بالأسفل.</string>
-    <string name="setup__provider__choice_cloud_title">شراء رصيد داخل التطبيق</string>
-    <string name="setup__provider__choice_cloud_body">Dictate Cloud: لا حساب في أي مكان، ولا مفتاح API. تشتري دقائق الإملاء عبر Google Play ولا تنتهي صلاحيتها أبدًا. الطريق المريح — وأغلى قليلًا من التوجّه إلى مزوّد مباشرة.</string>
-    <string name="setup__provider__choice_cloud_btn">عرض باقات الرصيد</string>
     <string name="setup__provider__choice_own_title">استخدام مزوّد ذكاء اصطناعي خاص بك</string>
-    <string name="setup__provider__choice_own_body">أنشئ مفتاحًا لدى مزوّد تختاره — Groq مجاني لعدد محدود من الإملاءات يوميًا. تحتفظ بحسابك وتدفع للمزوّد مباشرة بأسعاره. يستغرق نحو دقيقتين.</string>
-    <string name="setup__provider__choice_own_btn">إعداد مفتاحي الخاص</string>
-    <string name="setup__provider__back_to_choice">العودة إلى كل الخيارات</string>
-    <string name="setup__provider__more_ways">تفضّل الاستغناء عن الخدمات السحابية؟</string>
     <string name="setup__provider__choice_local_title">على جهازك، دون اتصال</string>
     <string name="setup__provider__choice_local_body">نزّل نموذج تعرّف على الكلام مرة واحدة. بلا حساب، بلا تكاليف، ولا يغادر أي صوت هاتفك.</string>
     <string name="setup__provider__choice_server_title">خادمك الخاص</string>
@@ -1088,7 +1152,6 @@
     <string name="setup__provider__local_download_btn">تنزيل النموذج</string>
     <string name="setup__provider__local_use_btn">استخدام هذا النموذج</string>
     <string name="setup__provider__local_all_models">عرض كل النماذج</string>
-    <string name="setup__provider__intro">يحوّل Dictate كلامك إلى نص بمساعدة خدمة ذكاء اصطناعي عبر الإنترنت. لاستخدامه، تحتاج إلى مفتاحك الشخصي الخاص بهذه الخدمة.</string>
     <string name="setup__provider__what_is_key">مفتاح API يشبه كلمة مرور شخصية تتيح لـ Dictate استخدام الخدمة نيابةً عنك. إنشاؤه مجاني ويستغرق نحو دقيقتين.</string>
     <string name="setup__provider__recommended">نوصي بـ <b>Groq</b> — فهو سريع، ومجاني لعدد محدود من الإملاءات يوميًا.</string>
     <string name="setup__provider__steps_groq">1. انقر الزر أدناه لفتح Groq.\n2. سجّل الدخول بحساب Google أو بعنوان بريدك الإلكتروني.\n3. انقر على ”Create API Key“، وأعطه أي اسم، ثم أكّد.\n4. انسخ المفتاح (يبدأ بـ ”gsk_“).\n5. عُد إلى هنا وانقر على ”لصق مفتاح API“ أدناه.</string>
@@ -1103,7 +1166,6 @@
     <string name="setup__provider__skip_btn">الإعداد لاحقًا</string>
     <string name="setup__provider__other_provider">استخدم مزوّد ذكاء اصطناعي آخر</string>
     <string name="setup__provider__other_provider_hint">متقدّم: اختر خدمة أخرى بدلًا من Groq. ستحتاج إلى مفتاح API من ذلك المزوّد.</string>
-    <string name="setup__finish_up__add_key_hint">نصيحة: لم تُضِف مفتاح ذكاء اصطناعي بعد. أضِف واحدًا في أي وقت من الإعدادات ← Dictate ← مزوّدو الذكاء الاصطناعي لبدء الإملاء.</string>
     <string name="crash_dialog__bug_report_template">تقرير الأعطال</string>
     <string name="enum__swipe_action__toggle_compact_layout">تبديل التخطيط المضغوط</string>
     <string name="unit__hours__symbol">{v} س</string>
@@ -1122,6 +1184,7 @@
     <string name="dictate__floating_button_title">الزر العائم</string>
     <string name="dictate__floating_button_enable_title">زر الإملاء العائم</string>
     <string name="dictate__floating_button_enable_summary">إظهار زر عائم للإملاء في أي تطبيق، حتى عندما تكون لوحة مفاتيح أخرى نشطة.</string>
+    <string name="dictate__floating_button_off_hint">فعِّله لتختار متى يظهر وكيف يبدو.</string>
     <string name="dictate__floating_button_permission_group">الإعداد</string>
     <string name="dictate__floating_button_service_title">خدمة إمكانية الوصول</string>
     <string name="dictate__floating_button_service_enabled">مُفعَّلة · اضغط لفتح إعدادات النظام</string>
@@ -1187,17 +1250,24 @@
     <string name="dictate__longform_incomplete">لم يُحوَّل جزء منه إلى نص</string>
     <string name="dictate__longform_incomplete_in_history">النص غير مكتمل، التسجيل في السجل</string>
     <string name="dictate__providers_summary_both">النسخ: {transcription} · إعادة الصياغة: {rewording}</string>
-    <string name="dictate__remember_last_dictation_summary">يحتفظ بآخر إملاء لك حتى يتمكن الزر العائم من التراجع عنه والتخطيط الكلاسيكي من إدراجه مجددًا.</string>
+    <string name="dictate__remember_last_dictation_summary">لتتمكن من التراجع عنه أو إدراجه مرة أخرى</string>
+    <string name="dictate__group_speech">التعرّف على الكلام</string>
+    <string name="dictate__group_text">نصك</string>
+    <string name="dictate__group_where">أين تُملي</string>
+    <string name="dictate__group_dictations">إملاءاتك</string>
+    <string name="dictate__recording_group_start">الإملاء</string>
+    <string name="dictate__recording_group_mic">الميكروفون</string>
+    <string name="dictate__recording_group_during">أثناء التسجيل</string>
+    <string name="dictate__recording_group_prepare">قبل التفريغ النصي</string>
+    <string name="dictate__output_group_insert">الإدراج</string>
+    <string name="dictate__output_group_text">الجمل والفقرات</string>
+    <string name="dictate__output_group_after">بعد الإملاء</string>
     <string name="dictate__remember_last_dictation_title">تذكّر آخر إملاء</string>
-    <string name="changelog__v4_2_0">• جديد: زر إملاء عائم — أملِ مباشرةً في أي تطبيق، حتى عندما تكون لوحة مفاتيح أخرى نشطة. اختر من بين ثلاثة أنماط (كبسولة، حلقة، كرة)، وشاهد موجة صوتية حية أثناء التحدث، واسحبه إلى أي مكان مع الالتصاق بالحواف، واضبط لونه وحجمه، واضغط مطولاً لإعادة الصياغة. فعّله من الإعدادات ▸ Dictate ▸ الزر العائم.\n• جديد: Google Gemini — استخدم مفتاح API الخاص بك من AI Studio للنسخ وإعادة الصياغة.\n• تظهر المطالبات الآن افتراضيًا في صف ثابت فوق المفاتيح.\n• إدراج نص أكثر موثوقية عبر التطبيقات، بما في ذلك المتصفحات ولوحات المفاتيح الأخرى.</string>
     <string name="setup__floating_button__btn">إعداد الزر العائم</string>
     <string name="setup__nav_back">رجوع</string>
     <string name="setup__nav_next">التالي</string>
-    <string name="setup__floating_button__title">أملِ في أي مكان (اختياري)</string>
     <string name="setup__floating_button__intro">يضع الزر العائم فقاعة إملاء صغيرة فوق أي تطبيق، حتى تتمكن من التحدث في أي حقل نصي دون تبديل لوحة المفاتيح.</string>
     <string name="setup__floating_button__accessibility_note">للقيام بذلك، يستخدم {app_name} إعدادات إمكانية الوصول في أندرويد — وبهذا يمكن للفقاعة الظهور فوق التطبيقات الأخرى وإدراج النص المُفرَّغ نيابةً عنك. تُرشدك الشاشة التالية إلى تفعيلها.</string>
-    <string name="setup__floating_button__optional_note">هذا اختياري تمامًا — تخطَّه إذا كنت تريد استخدام {app_name} كلوحة مفاتيح كاملة فقط. يمكنك دائمًا إعداده لاحقًا من الإعدادات.</string>
-    <string name="setup__floating_button__skip_btn">تخطّي — سأستخدم لوحة المفاتيح</string>
     <string name="dictate__floating_button_badge_new">جديد</string>
     <string name="dictate__panel_title">مطالبات الذكاء الاصطناعي</string>
     <string name="dictate__panel_no_prompts">لا توجد مطالبات بعد. أضِف بعضها في إعدادات Dictate ضمن إعادة الصياغة.</string>
@@ -1229,6 +1299,8 @@
     <string name="dictate__error_live_prompt_without_text_detail">في الأمر الصوتي، ما تقوله هو التعليمة وليس النص. حدّد أولًا النص الذي يجب أن يعمل عليه، أو استخدم زر الميكروفون للإملاء.</string>
     <string name="dictate__error_rewording_default_model">‏%1$s هو النموذج الافتراضي المدمج لدى %2$s، وليس نموذجًا اخترته. اختر نموذج إعادة الصياغة من مزوّدي الذكاء الاصطناعي.</string>
     <string name="dictate__notice_rewording_failed">فشلت إعادة الصياغة – تم إدراج النص الخام</string>
+    <string name="dictate__rewording_needs_online">إعادة الصياغة تحتاج إلى خدمة عبر الإنترنت</string>
+    <string name="dictate__action_set_up">إعداد</string>
     <string name="dictate__error_overlay_insert_clipboard">لم يقبل هذا التطبيق النص. تم نسخه إلى الحافظة — اضغط مطولاً على الحقل والصقه.</string>
     <string name="dictate__error_invalid_api_key">تحقّق من مفتاح API الخاص بك</string>
     <string name="dictate__error_quota_exceeded">تم بلوغ الحصة أو الحد</string>
@@ -1650,17 +1722,9 @@
     <string name="dictate__import_only_first">يتم تفريغ الملف الأول فقط – وتم تجاوز {count} ملفات أخرى.</string>
     <string name="dictate__setup_description">أعِدّ مزوّد الذكاء الاصطناعي ومفتاح API لتتمكّن من بدء الإملاء بالميكروفون.</string>
     <string name="dictate__setup_configure_btn">إعداد Dictate</string>
-    <string name="setup__grant_mic_permission__title">الوصول إلى الميكروفون</string>
     <string name="setup__grant_mic_permission__description">يحتاج Dictate إلى الوصول إلى الميكروفون لتسجيل صوتك من أجل التفريغ النصي.</string>
     <string name="setup__grant_mic_permission__btn">منح إذن الميكروفون</string>
-    <string name="changelog__dialog_title">ما الجديد</string>
-    <string name="changelog__view_all">عرض جميع التغييرات</string>
-    <string name="changelog__intro">تم تحديث Dictate. إليك ما الجديد:</string>
-    <string name="changelog__version_header">الإصدار {version}</string>
     <string name="changelog__donate">هل يعجبك Dictate؟ انقر هنا لدعم التطوير ♥</string>
-    <string name="changelog__current">• لوحة مفاتيح جديدة كليًا: يأتي Dictate الآن كلوحة مفاتيح متعددة اللغات كاملة التخطيط مع مفتاح ميكروفون مخصّص يفتح لوحة الصوت.\n• استخدم ذكاءك الاصطناعي الخاص: اختر أي مزوّد متوافق مع OpenAI وأدخِل مفتاح API الخاص بك ضمن الإعدادات ← Dictate.\n• تنسيق وإعادة صياغة ذكيان بدعم من النموذج الذي تختاره.\n• تُستورَد إعداداتك من تطبيق Dictate السابق تلقائيًا.</string>
-    <string name="changelog__v4_1_0">• جديد: ابحث عن الرموز التعبيرية مباشرة من لوحة المفاتيح.\n• مزوّد تفريغ صوتي جديد: Soniox.\n• أعد إدراج آخر إملاء، واستعد التسجيلات التي انقطعت عند إغلاق لوحة المفاتيح.\n• يتم الآن تحديث شريط المطالبات مباشرةً: اضغط مطوّلاً على مطالبة لتعديلها.\n• تعرض الآن شاشة مزوّدي الذكاء الاصطناعي مزوّد التفريغ الصوتي ومزوّد إعادة الصياغة النشطين معًا.\n• زر تسجيل أكبر وأسهل في الضغط عليه.\n• إصلاحات: كان من الممكن أن يعلق إشعار الدعم ويحجب الشريط في بعض اللغات؛ لم يعد النسخ الاحتياطي يفشل عند تحديد المطالبات أو لوحة المفاتيح أو السمة؛ تُحفظ مفاتيح API المخزّنة عند التحديث.</string>
-    <string name="changelog__v4_1_1">• إصلاح: قد يظهر لون التمييز باللون الأخضر على بعض الأجهزة؛ عادت المفاتيح والأزرار إلى الأزرق الخاص بـ Dictate.</string>
     <!-- Dictate on-device (offline) models -->
     <string name="dictate__local_models_header">يعمل على جهازك — لا يتم إرسال أي صوت. نزّل نموذجًا للبدء.</string>
     <string name="dictate__local_models_live_header">مباشر (بث)</string>
@@ -1701,7 +1765,7 @@
     <string name="backup_and_restore__back_up__files_dictate_prompts">مطالبات إعادة الصياغة المحفوظة</string>
     <string name="dictate__floating_button_undo_failed">تعذّر التراجع — ربما تغيّر النص.</string>
     <string name="dictate__floating_button_copy_to_clipboard_title">نسخ كل إملاء إلى الحافظة</string>
-    <string name="dictate__floating_button_copy_to_clipboard_summary_on">يُنسخ كل إملاء أيضًا إلى الحافظة، حتى تتمكن من لصقه يدويًا إذا فشل الإدراج. قد يُظهر إشعار الحافظة على بعض الهواتف.</string>
+    <string name="dictate__floating_button_copy_to_clipboard_summary_on">تبقى نسخة للصقها إذا فشل الإدراج. قد تعرض بعض الهواتف إشعارًا.</string>
     <string name="dictate__floating_button_copy_to_clipboard_summary_off">يتم إدراج الإملاءات فقط، دون نسخها إلى الحافظة.</string>
     <string name="dictate__floating_button_menu_group">قائمة الضغط المطوّل</string>
     <string name="dictate__floating_button_menu_settings_title">إعدادات Dictate</string>
@@ -1756,12 +1820,11 @@
     <string name="dictate__wear_install_title">تثبيت Dictate على ساعتك</string>
     <string name="dictate__wear_install_summary">يفتح Play Store — على ساعة Wear OS 3+ مقترنة، اختر ساعتك كوجهة.</string>
     <string name="dictate__wear_auto_rewording_title">إعادة صياغة إملاءات الساعة تلقائيًا</string>
-    <string name="dictate__wear_auto_rewording_summary">أعد صياغة الإملاءات من الساعة، كما في الهاتف.</string>
+    <string name="dictate__wear_auto_rewording_summary">تمامًا كما على الهاتف.</string>
     <string name="quick_action__system_prev_input_method">تبديل لوحة المفاتيح</string>
     <string name="quick_action__system_prev_input_method__tooltip">العودة إلى لوحة المفاتيح السابقة</string>
     <string name="quick_action__system_input_method_picker">اختيار لوحة المفاتيح</string>
     <string name="quick_action__system_input_method_picker__tooltip">فتح أداة اختيار لوحة المفاتيح في النظام</string>
-    <string name="changelog__v4_3_0">• جديد: النسخ على الجهاز — أملِ نصك دون اتصال بالكامل. لا حاجة للإنترنت ولا يغادر أي شيء هاتفك. نزّل نموذج كلام مرة واحدة من الإعدادات ▸ Dictate ▸ المزوّدون. 📴\n• جديد: لوحة مفاتيح Wear OS — أملِ مباشرة من ساعتك، عبر هاتفك أو بشكل مستقل. ⌚\n• جديد: قواعد البحث والاستبدال — صحّح تلقائيًا الكلمات أو الأسماء أو العبارات المتكررة في كل نسخة. اضبطها من الإعدادات ▸ Dictate ▸ التعيينات المخصصة. 🔁\n• جديد: وضع الاستدعاء الواحد — يقوم نموذج ذكاء اصطناعي واحد بالنسخ والتنسيق في طلب واحد، أسرع وغالبًا أرخص. فعّله لكل مزوّد. ⚡\n• جديد: إجراءات شريط Smartbar للعودة إلى لوحة المفاتيح السابقة أو فتح أداة اختيار لوحة المفاتيح في النظام. ⌨️\n• لون التمييز للوحة المفاتيح يتبع الآن اللون الذي تختاره من الإعدادات ▸ المظهر. 🎨\n• أُضيف زر تراجع اختياري إلى زر الإملاء العائم. ↩️\n• إصلاحات متنوعة وتحسينات في الاستقرار. 🛠️</string>
     <string name="dictate__audio_source_title">مصدر إدخال الصوت</string>
     <string name="dictate__audio_source_default">الميكروفون الافتراضي</string>
     <string name="dictate__audio_source_default_summary">الميكروفون القياسي مع معالجة الصوت المدمجة في الهاتف</string>
@@ -1780,6 +1843,7 @@
     <string name="dictate__history_hold_for_original">اضغط مطولاً للأصل</string>
     <string name="dictate__history_menu_summary">إعادة تشغيل الإملاءات السابقة وإعادة إدراجها وإدارتها</string>
     <string name="dictate__history_empty">لا توجد إملاءات بعد — ستظهر إملاءاتك الأخيرة هنا.</string>
+    <string name="dictate__history_search_no_results">لا يوجد إملاء يحتوي على ذلك</string>
     <string name="dictate__history_enable_title">الاحتفاظ بسجل</string>
     <string name="dictate__history_enable_summary">سجّل الإملاءات لإعادة إدراجها أو مراجعتها لاحقًا.</string>
     <string name="dictate__history_audio_title">الاحتفاظ بالصوت</string>
@@ -1925,129 +1989,7 @@
     <string name="apptour__start">هيا بنا</string>
     <string name="apptour__done">تم</string>
     <string name="apptour__badge_highlight">★ أبرز الميزات</string>
-    <string name="apptour__intro_eyebrow">Version 5.0</string>
-    <string name="apptour__intro_title">جولة سريعة</string>
-    <string name="apptour__intro_body">إليك ما هو جديد في Dictate 5.0 — أبرز الميزات في أقل من دقيقة. اضغط على «جرّبها» في أي صفحة للانتقال مباشرةً إلى ذلك الإعداد.</string>
-    <string name="apptour__glide_eyebrow">لوحة المفاتيح</string>
-    <string name="apptour__glide_title">اسحب للكتابة</string>
-    <string name="apptour__glide_body">مرِّر إصبعك من مفتاح إلى مفتاح، وسيحوّل Dictate المسار إلى كلمات كاملة. تأتي كل لغة بقاموسها الخاص الذي يُنزَّل عند الحاجة — فعِّله ضمن الإيماءات.</string>
-    <string name="apptour__glide_cta">إعداد الكتابة بالسحب</string>
-    <string name="apptour__suggestions_eyebrow">لوحة المفاتيح</string>
-    <string name="apptour__suggestions_title">التصحيح التلقائي والاقتراحات</string>
-    <string name="apptour__suggestions_body">أثناء كتابتك، يقترح Dictate كلمات مناسبة ويصحّح الأخطاء المطبعية بهدوء. تبقى الكلمة التي كتبتها فعلاً في شريط الاقتراحات، فتُلغى أي تصحيح بضغطة واحدة.</string>
-    <string name="apptour__suggestions_cta">ضبط الاقتراحات</string>
-    <string name="apptour__realtime_eyebrow">النسخ</string>
-    <string name="apptour__realtime_title">النسخ الفوري</string>
-    <string name="apptour__realtime_body">شاهد كلماتك تظهر مباشرةً بينما لا تزال تتحدث، بدلاً من انتظار انتهاء التسجيل. يعمل مع OpenAI وDeepgram وSoniox وAssemblyAI وElevenLabs.</string>
-    <string name="apptour__realtime_cta">تفعيل النسخ الفوري</string>
-    <string name="apptour__providers_eyebrow">النسخ</string>
-    <string name="apptour__providers_title">ثلاثة مزوّدين سحابيين جدد</string>
-    <string name="apptour__providers_body">ينضم ElevenLabs Scribe وDeepgram وAssemblyAI إلى خدمات التفريغ النصي — اختر ما يناسب لغتك ودقتك وسرعتك وميزانيتك أكثر.</string>
-    <string name="apptour__providers_cta">اختر مزوّدًا</string>
-    <string name="apptour__legacy_eyebrow">عودة الكلاسيكية</string>
-    <string name="apptour__legacy_title">تخطيط الإملاء الكلاسيكي</string>
-    <string name="apptour__legacy_body">أتفضّل الصوت على المفاتيح؟ عادت شاشة Dictate 3 الخالية من لوحة المفاتيح — اجعلها الافتراضية، أو أبقِها على بُعد تمريرة واحدة من لوحة المفاتيح الكاملة.</string>
-    <string name="apptour__legacy_cta">اختر تخطيطًا</string>
-    <string name="apptour__library_eyebrow">المجتمع</string>
-    <string name="apptour__library_title">مكتبة الموجّهات</string>
-    <string name="apptour__library_body">تصفَّح مطالبات إعادة الصياغة التي يشاركها المجتمع وثبّتها بضغطة واحدة — أو انشر مطالباتك الخاصة ليستخدمها الآخرون.</string>
-    <string name="apptour__library_cta">افتح المكتبة</string>
-    <string name="apptour__stats_eyebrow">إحصاءات</string>
-    <string name="apptour__stats_title">إحصاءات الإملاء الخاصة بك</string>
-    <string name="apptour__stats_body">تتبَّع مقدار ما أمليته وكتبته بمرور الوقت، وحقِّق إنجازات، واطّلع على ملخص سريع مباشرةً على الشاشة الرئيسية.</string>
-    <string name="apptour__stats_cta">عرض الإحصاءات</string>
-    <string name="apptour__offline_eyebrow">بدون سحابة</string>
-    <string name="apptour__offline_title">النسخ دون اتصال</string>
-    <string name="apptour__offline_body">شغِّل نموذج NVIDIA Parakeet بالكامل على هاتفك — بلا إنترنت، ولا يغادر أي شيء الجهاز. كما يتخطّى مرشِّح الصمت التسجيلات الفارغة، فلا يظهر لك نص عشوائي أبداً.</string>
-    <string name="apptour__offline_cta">احصل على النموذج دون اتصال</string>
-    <string name="apptour__outro_eyebrow">والمزيد</string>
-    <string name="apptour__outro_title">صقل في كل مكان</string>
-    <string name="apptour__outro_body">المزيد وراء الكواليس: زر عائم أكثر ثباتاً، وتحكّم في مقدار التفكير لإعادة الصياغة، وردود لمسية، وسمة E-Reader جديدة، وعشرات الإصلاحات.</string>
-    <string name="apptour51__cta_try">جرّبها</string>
     <string name="apptour51__continue_to">المتابعة إلى {version}</string>
-    <string name="apptour51__intro_eyebrow">Version 5.1</string>
-    <string name="apptour51__intro_title">الجديد في 5.1</string>
-    <string name="apptour51__intro_body">نما Dictate كثيراً منذ 5.0. إليك أبرز ميزات 5.1 — اضغط على «جرّبها» في أي صفحة للانتقال مباشرةً إلى تلك الميزة.</string>
-    <string name="apptour51__history_eyebrow">النسخ</string>
-    <string name="apptour51__history_title">سجل النسخ</string>
-    <string name="apptour51__history_body">يُحفظ الآن كل إملاء في سجل قابل للبحث. أعِد إدراج أي نص سابق بضغطة، أو أعِد تشغيل الصوت الأصلي، أو أعِد نسخه، أو ثبّت ما تستخدمه أكثر. تتيح لك شاشة مخصصة إدارة كل شيء، بما في ذلك مدة الاحتفاظ بالتسجيلات الصوتية.</string>
-    <string name="apptour51__longform_eyebrow">النسخ</string>
-    <string name="apptour51__longform_title">الإملاء الطويل</string>
-    <string name="apptour51__longform_body">تحدّث بالمدة التي تريدها. تُقسَّم التسجيلات الطويلة تلقائياً إلى مقاطع وتُنسخ في الخلفية بينما تتابع، فتحصل على نصك أسرع ولا تصطدم أبداً بحد للمدة. اقطع مقطعاً بنفسك، أو دع Dictate يكتشف الوقفات الطبيعية.</string>
-    <string name="apptour51__gif_eyebrow">لوحة المفاتيح</string>
-    <string name="apptour51__gif_title">البحث عن GIF</string>
-    <string name="apptour51__gif_body">اعثر على صور GIF وأرسلها دون مغادرة Dictate. افتح لوحة GIF، وابحث عن أي شيء، وأدرجه مباشرةً في محادثتك — منتقٍ سريع بأسلوب Gboard مدمج بالكامل.</string>
-    <string name="apptour51__classic_eyebrow">التخطيط الكلاسيكي</string>
-    <string name="apptour51__classic_title">التخطيط الكلاسيكي، مُعاد تصميمه</string>
-    <string name="apptour51__classic_body">حصلت شاشة الإملاء الخالية من لوحة المفاتيح على تحديث كبير: صف إجراءات قابل للترتيب بحرية تبنيه بالسحب والإفلات، وأدوات تحكم بالتسجيل الطويل، وصف أو صفَّي موجّهات، وزر مسافة للخلف متاح دائماً، ونافذة أحرف منبثقة على مفتاح Enter، وزر «تبديل لوحة المفاتيح» ثانٍ اختياري لتسهيل الاستخدام بيد واحدة.</string>
-    <string name="apptour51__search_eyebrow">الإعدادات</string>
-    <string name="apptour51__search_title">ابحث في الإعدادات</string>
-    <string name="apptour51__search_body">لا تتذكر مكان أحد الخيارات؟ ابحث عنه فحسب. يعثر بحث الإعدادات الجديد على أي إعداد بالاسم، وينتقل إليه مباشرةً ويميّز صفه لوهلة — لا مزيد من التنقيب في القوائم.</string>
-    <string name="apptour51__models_eyebrow">النماذج والمزوّدون</string>
-    <string name="apptour51__models_title">نموذج ألماني دون اتصال وClaude</string>
-    <string name="apptour51__models_body">إضافتان لكيفية معالجة كلامك: نموذج على الجهاز متخصص بالألمانية (Parakeet German من primeline) ينسخ بالكامل دون اتصال على هاتفك، وينضم Claude من Anthropic كمزوّد جديد لإعادة صياغة إملاءاتك وتنسيقها.</string>
-    <string name="apptour51__more_eyebrow">والمزيد</string>
-    <string name="apptour51__more_title">تحسينات أخرى كثيرة</string>
-    <string name="apptour51__more_body">الكثير من التحسينات الأصغر أيضاً: اختر لغة النسخ النشطة في الإعدادات، وزر الإيقاف يلغي الآن فعلاً أي طلب جارٍ، ومفتاح إظهار/إخفاء لمفاتيح API، والكتابة متعددة اللغات دون تصحيح تلقائي عبر اللغات — إضافةً إلى إصلاحات كثيرة في التخطيط الكلاسيكي ولوحة الأرقام وغيرها.</string>
-    <string name="apptour51__outro_eyebrow">هذه هي 5.1</string>
-    <string name="apptour51__outro_title">استمتع بالتحديث</string>
-    <string name="apptour51__outro_body">شكراً لاستخدامك Dictate! إن كان يساعدك كل يوم، فإن تبرعاً صغيراً يُبقي المشروع مستمراً. يمكنك إعادة مشاهدة أي من هذه الجولات في أي وقت من الإعدادات › حول.</string>
-    <string name="apptour52__cta_try">جرّبه</string>
-    <string name="apptour52__intro_eyebrow">Dictate 5.2</string>
-    <string name="apptour52__intro_title">أملِ في كل مكان</string>
-    <string name="apptour52__intro_body">يأخذ هذا الإصدار Dictate إلى ما هو أبعد من لوحة مفاتيحه: كإدخال صوتي لهاتفك، ولأوامر منطوقة من أي مكان، ولترتيب الإملاءات الطويلة. إليك الجديد.</string>
-    <string name="apptour52__voiceinput_eyebrow">إدخال صوتي على مستوى النظام</string>
-    <string name="apptour52__voiceinput_title">Dictate من أي لوحة مفاتيح</string>
-    <string name="apptour52__voiceinput_body">يسجّل Dictate الآن كإدخال صوتي للنظام: زر الميكروفون في لوحات المفاتيح والتطبيقات الأخرى يفرّغ عبر Dictate — بمزوّدك وموجّهاتك ونماذجك المحلية. فعّل «إدخال Dictate الصوتي» في قائمة لوحات المفاتيح واخترها كطريقة إدخال صوتي. (يربط Gboard ميكروفونه بجوجل — استخدم لوحة مفاتيح تحترم إعداد النظام.)</string>
-    <string name="apptour52__liveprompt_eyebrow">أمر صوتي حر</string>
-    <string name="apptour52__liveprompt_title">أخبر الذكاء الاصطناعي بما يفعل — أينما كنت</string>
-    <string name="apptour52__liveprompt_body">اضغط مطولاً على الزر العائم لفتح قائمته، ثم انقر «Live prompt» وقل ما تريد: «اكتب اعتذاراً مهذباً عن اجتماع الغد»، «ترجم النص أعلاه إلى الإسبانية». يُستخدم النص المحدد كسياق؛ ومن دون تحديد يكتب الذكاء الاصطناعي من الصفر.</string>
-    <string name="apptour52__ondevice_eyebrow">دون اتصال عند الطلب</string>
-    <string name="apptour52__ondevice_title">اضغط مطولاً على الإرسال للنموذج المحلي</string>
-    <string name="apptour52__ondevice_body">تريد أن تبقى إملاءة على جهازك؟ اضغط مطولاً على زر الإرسال أثناء التسجيل ليفرّغها النموذج الذي نزّلته بدل السحابة، دون تبديل المزوّد. فعّله من نافذة النموذج المحلي، التي صارت الآن في أعلى قائمة المزوّدين.</string>
-    <string name="apptour52__trim_eyebrow">أسرع وأرخص</string>
-    <string name="apptour52__trim_title">يتم قص التوقفات الطويلة</string>
-    <string name="apptour52__trim_body">توقفت للتفكير في منتصف الجملة؟ الصمت الذي يتجاوز بضع ثوانٍ يُقص الآن قبل الإرسال — تبقى كل كلمة منطوقة ويختفي الوقت الميت فقط. رفع أقصر يعني انتظاراً أقل وتكلفة أقل.</string>
-    <string name="apptour52__paragraphs_eyebrow">إملاءات طويلة مقروءة</string>
-    <string name="apptour52__paragraphs_title">فقرات تلقائية</string>
-    <string name="apptour52__paragraphs_body">لم تعد الإملاءات الطويلة تصل ككتلة نص واحدة. حدّد عدد الكلمات وسيبدأ Dictate فقرة جديدة عند نهاية الجملة التالية — بشكل حتمي وللنصوص الخام فقط، ولا يمس النص المنسّق بالذكاء الاصطناعي.</string>
-    <string name="apptour52__smartturn_eyebrow">وضع طويل أذكى</string>
-    <string name="apptour52__smartturn_title">يقطع عند اكتمال الفكرة</string>
-    <string name="apptour52__smartturn_body">يمكن للإملاء الطويل الآن استخدام نموذج Smart Turn v3 المحلي لمعرفة متى أنهيت فكرتك فعلاً، بدل القطع عند كل توقف. اختياري ويُنزَّل عند الحاجة.</string>
-    <string name="apptour52__orb_eyebrow">مظهر جديد</string>
-    <string name="apptour52__orb_title">كرة السحابة</string>
-    <string name="apptour52__orb_body">مظهر رابع للزر العائم: سحابة ناعمة تكبر وتدور مع صوتك وتُظهر كل مرحلة — يستمع، يفكّر، انتهى. اخترها من إعدادات الزر العائم.</string>
-    <string name="apptour52__outro_eyebrow">هذا هو 5.2</string>
-    <string name="apptour52__outro_title">إملاءً ممتعاً</string>
-    <string name="apptour52__outro_body">وأمور كثيرة تحت الغطاء: تبقى الشاشة مضاءة طوال الإملاء، وتحرّر النماذج المحلية ذاكرتها عند الخمول، وتصمد إملاءات الساعة أمام انقطاع الاتصال، وصار التصحيح الألماني يتقن الحركات. يمكنك إعادة مشاهدة أي جولة من الإعدادات › حول.</string>
-    <string name="apptour53__cta_try">جرّبه</string>
-    <string name="apptour53__intro_eyebrow">Dictate 5.3</string>
-    <string name="apptour53__intro_title">اضغط، تكلّم، انتهى</string>
-    <string name="apptour53__intro_body">هذا الإصدار يدور حول أكثر أمرين تفعلهما: التحدّث إلى هاتفك والكتابة عليه. صارا أسرع، وصارا أفضل في الابتعاد عن طريقك.</string>
-    <string name="apptour53__pushtotalk_eyebrow">اضغط لتتكلّم</string>
-    <string name="apptour53__pushtotalk_title">أمسك الميكروفون، وأفلته للإرسال</string>
-    <string name="apptour53__pushtotalk_body">مثل الرسالة الصوتية: أمسك مفتاح الميكروفون وتكلّم، ثم أفلته فيُرسل. اسحب يسارًا للتخلّص من التسجيل، أو اسحب لأعلى لتثبيته وتحرير يدك. النقرة القصيرة تعمل كما كانت دائمًا. يُفعَّل من إعدادات Dictate.</string>
-    <string name="apptour53__autocorrect_eyebrow">تصحيح أُعيد بناؤه</string>
-    <string name="apptour53__autocorrect_title">يقرأ أصابعك لا أخطاءك</string>
-    <string name="apptour53__autocorrect_body">صارت التصحيحات تنطلق من موضع لمسك الفعلي للمفاتيح، مع بحث في الكلمات المرجّحة أثناء الكتابة، بدل التخمين من الكلمة المكتملة. في مجموعة اختبارنا ارتفعت الدقة من ٨٨٪ إلى ٩٨٪ — والفرق يظهر أكثر عند الكتابة السريعة وغير المتقنة.</string>
-    <string name="apptour53__offline_eyebrow">دون اتصال، ومباشرة</string>
-    <string name="apptour53__offline_title">تظهر الكلمات وأنت تتكلّم — دون اتصال</string>
-    <string name="apptour53__offline_body">صارت النماذج على الجهاز تفرّغ الكلام أثناء حديثك لا بعد انتهائه، بعشر لغات. وانضم نموذجان جديدان: Canary يغطّي الإنجليزية والألمانية والفرنسية والإسبانية بثلث المساحة، وGigaAM متخصّص في الروسية.</string>
-    <string name="apptour53__languages_eyebrow">٤٥ لغة إضافية</string>
-    <string name="apptour53__languages_title">الكرواتية والبنغالية والسواحيلية و٤٢ غيرها</string>
-    <string name="apptour53__languages_body">كانت في قائمة اللغات ثغرات لا علاقة لها بما يدعمه المزوّدون فعليًا. صارت القائمة مبنيّة على ما يستطيعونه حقًا — فإن كانت لغتك غائبة، فانظر مرة أخرى.</string>
-    <string name="apptour53__designs_eyebrow">مظهران جديدان</string>
-    <string name="apptour53__designs_title">Aurora وLattice</string>
-    <string name="apptour53__designs_body">تصميمان جديدان للزر العائم، حيّان لا مرسومان: ضوء يتحرّك داخل كرة، وكرة من النقاط تتشابك وحدها وتتموّج مع صوتك وتلتف أثناء العمل. وكلاهما يتبع لون التمييز لديك.</string>
-    <string name="apptour53__prediction_eyebrow">ضغطات أقل</string>
-    <string name="apptour53__prediction_title">الكلمة التالية قبل أن تكتبها</string>
-    <string name="apptour53__prediction_body">صار شريط الاقتراحات يعرض ما يأتي عادةً بعد ذلك، متعلّمًا من طريقتك في الكتابة. وأي كلمة تُضاف إلى قاموسك بضغطة مطوّلة، فتتوقّف أسماؤك ومصطلحاتك عن التصحيح.</string>
-    <string name="apptour53__ownserver_eyebrow">خادمك الخاص</string>
-    <string name="apptour53__ownserver_title">استضافة ذاتية، والآن مباشرة أيضًا</string>
-    <string name="apptour53__ownserver_body">يستطيع خادمك أن يتولّى التفريغ المباشر أيضًا، إن كان يتحدّث بروتوكول realtime من OpenAI. وإن كان أمامه جهاز نائم، فبإمكان Dictate إيقاظه مبكرًا حتى لا ينتظر الطلب الأول إقلاعه.</string>
-    <string name="apptour53__outro_eyebrow">هذه هي 5.3</string>
-    <string name="apptour53__outro_title">إملاءً موفّقًا</string>
-    <string name="apptour53__outro_body">إضافة إلى تفاصيل كثيرة: لكل مزوّد شعاره الخاص، ومؤشّر التسجيل يمكن أن يكون ساكنًا أو نابضًا أو متفاعلًا مع الصوت، ومخرجات المطالبة يمكنها الاحتفاظ بالنص الأصلي بجانبها، والفقرات لم تعد تنقطع بعد الاختصارات. يمكنك إعادة مشاهدة أي جولة من الإعدادات › حول.</string>
 
     <string name="apptour60__cta_try">جرّبه</string>
     <string name="apptour60__art_minutes">دقيقة</string>
@@ -2268,7 +2210,43 @@
     <string name="apptour65__outro_eyebrow">هذه هي 6.5</string>
     <string name="apptour65__outro_title">أكثر ثباتًا، أينما أمليت</string>
     <string name="apptour65__outro_body">يعمل Fluid Speech Pro دون اتصال، ويتدخّل الاحتياطي حين يغيب خادمك، وكل ما عدا ذلك يعمل كما ضبطته — مفتاحك الخاص أو خادمك الخاص أو نموذج على الجهاز. تجد كل الجولات من جديد في الإعدادات › حول التطبيق.</string>
-    <string name="changelog__v5_0_0">• جديد: الكتابة بالسحب — اسحب عبر المفاتيح لكتابة كلمات كاملة، مع قواميس لكل لغة تُنزَّل عند الطلب. 👆\n• جديد: اقتراحات الكلمات والتصحيح التلقائي — تُصحَّح الأخطاء المطبعية تلقائيًا وتبقى الكلمة التي كتبتها على بُعد نقرة واحدة. ✨\n• جديد: النسخ الفوري — شاهد كلماتك تظهر أثناء حديثك، مع OpenAI وDeepgram وSoniox وAssemblyAI وElevenLabs. ⚡\n• جديد: ثلاثة مزوّدي نسخ إضافيين — ElevenLabs Scribe وDeepgram وAssemblyAI. ☁️\n• جديد: تخطيط الإملاء الكلاسيكي — عادت شاشة الصوت بلا لوحة مفاتيح من Dictate 3، مثبتة أو على بُعد سحبة واحدة. 🎙️\n• جديد: مكتبة موجّهات المجتمع — تصفح موجّهات إعادة الصياغة وشاركها. 📚\n• جديد: إحصاءات الإملاء مع محطات إنجاز. 📊\n• جديد: نموذج NVIDIA Parakeet دون اتصال، إضافة إلى مرشّح صمت يتخطى التسجيلات الفارغة. 📴\n• المزيد: زر عائم أكثر ثباتًا، والتحكم في جهد الاستدلال، وردود لمسية، وسمة E-Reader جديدة، وعشرات الإصلاحات. 🛠️</string>
+    <!-- 6.6 -->
+    <string name="apptour66__intro_eyebrow">Dictate 6.6</string>
+    <string name="apptour66__intro_title">إملاؤك يصل، حتى حين يقول المزوّد «لا»</string>
+    <string name="apptour66__intro_body">الإملاء الذي يرفضه مزوّدك لم يعد يضيع، والتصحيح التلقائي يلتقط مزيدًا من أخطاء الكتابة. وصار شكل لوحة المفاتيح أحدث والإعدادات أكثر ترتيبًا.</string>
+    <string name="apptour66__kept_eyebrow">الإملاء</string>
+    <string name="apptour66__kept_title">الإملاء المرفوض لم يعد يضيع</string>
+    <string name="apptour66__kept_body">حين يرفض مزوّدك إملاءً، لأنك بلغت الحد أو لأن المفتاح مرفوض أو لأن الرصيد نفد، يتولاه الآن الاحتياطي. ودون احتياطي، يرسل «أعد المحاولة» التسجيل نفسه مرة أخرى. تختار الاحتياطي في «مزوّدو الذكاء الاصطناعي › التفريغ النصي».</string>
+    <string name="apptour66__look_eyebrow">الشكل والإحساس</string>
+    <string name="apptour66__look_title">لوحة مفاتيح أحدث وإعدادات أكثر ترتيبًا</string>
+    <string name="apptour66__look_body">صار للوحات الرموز التعبيرية والحافظة والسجل والمطالبات شكل واحد، ويتوهّج المظهران Dictate Glass وDictate Glass Clear برفق بلونك المميز. وفي الإعدادات صارت صفحة Dictate مرتّبة حسب خطوات الإملاء، ولكل صف أيقونة.</string>
+    <string name="apptour66__typing_eyebrow">الكتابة</string>
+    <string name="apptour66__typing_title">التصحيح التلقائي يلتقط مزيدًا من أخطائك</string>
+    <string name="apptour66__typing_body">صار النقر على المفتاح المجاور يُفهم على أنه زلّة إصبع، فتُصحَّح أخطاء أكثر بكثير. والكلمات التي فيها فاصلة عليا يُعثر عليها حتى مع خطأ في كتابتها، ويبدّل Shift الاقتراحات بين الأحرف الكبيرة والصغيرة قبل أن تختار أحدها. وإن كان التصحيح أكثر مما تريد، فاختر إعدادًا أخفّ في «الكتابة › قوة التصحيح التلقائي».</string>
+    <string name="apptour66__more_title">كل ما تبقّى في 6.6</string>
+    <string name="apptour66__more_dictation_indicator">شكل جديد أثناء التسجيل: نقطة نابضة، والوقت في منتصف الشريط. وما زالت الموجة والنقطة اللتان تتبعان صوتك متاحتين في «Dictate › التسجيل».</string>
+    <string name="apptour66__more_dictation_long">التسجيلات ومقاطع الفيديو التي تشاركها مع Dictate تُفرَّغ كاملةً، حتى لو امتدت ساعات. وإن فشل جزء منها، فإن «أعد المحاولة» يرسل الناقص فقط.</string>
+    <string name="apptour66__more_dictation_headset">حين تبقى سماعة البلوتوث صامتة، يتولى ميكروفون الهاتف نفسه التسجيل.</string>
+    <string name="apptour66__more_dictation_switch">زر إضافي جديد للزر العائم: بدّل بين ميكروفون الهاتف وميكروفون السماعة أثناء التسجيل.</string>
+    <string name="apptour66__more_dictation_edges">الكلمة الأولى القصيرة التي تليها وقفة لم تعد تُقتطع، والنماذج المباشرة على الجهاز تكتب جملتك حتى نهايتها.</string>
+    <string name="apptour66__more_dictation_longform">حين لا يصل جزء من إملاء طويل، يبقى التسجيل كله في السجل.</string>
+    <string name="apptour66__more_dictation_awake">تبقى الشاشة مضاءة أيضًا حين يستدعي تطبيق آخر Dictate للإدخال الصوتي.</string>
+    <string name="apptour66__more_models">النماذج</string>
+    <string name="apptour66__more_models_cohere">نموذج جديد على الجهاز: Cohere Transcribe 2 Nano (517 MB) للإنجليزية والألمانية والفرنسية والإسبانية والإيطالية والبرتغالية والهولندية واليابانية والكورية والفيتنامية. نزّله من قائمة النماذج على الجهاز.</string>
+    <string name="apptour66__more_models_openrouter">عبر OpenRouter، يُسقط Cohere Transcribe 2 كلمات الحشو مثل «امم».</string>
+    <string name="apptour66__more_models_quiet">صار Fluid Speech Pro وParakeet Ultra يفهمان التسجيلات الخافتة التي كانت تعود فارغة.</string>
+    <string name="apptour66__more_prompts_notext">المطالبة المُرسَلة دون أي نص تخبرك بذلك، بدل أن تلقي اللوم على النموذج.</string>
+    <string name="apptour66__more_prompts_web">تعيد المطالبات صياغة النص كله في محررات الويب أيضًا.</string>
+    <string name="apptour66__more_typing_classic">مع «التخطيط الكلاسيكي، اسحب للوحة المفاتيح»، صار مفتاح لوحة المفاتيح يفتح لوحة Dictate نفسها. اضغط عليه مطوّلًا لتظهر قائمة لوحات المفاتيح الأخرى لديك.</string>
+    <string name="apptour66__more_typing_french">في الفرنسية، تستعيد الصيغ المنطوقة مثل «j’irai» و«t’inquiète» فاصلتها العليا.</string>
+    <string name="apptour66__more_typing_glide">تحتفظ الكتابة بالتمرير بنهاية السحبات الطويلة، وتتعرّف على كلماتك من جديد بعد تدوير الهاتف.</string>
+    <string name="apptour66__more_typing_popup">تظهر الأحرف الإضافية أسرع عند الضغط المطوّل على مفتاح.</string>
+    <string name="apptour66__more_typing_actions">تعرض قائمة المهام المزيد في لمحة واحدة، وصار «إعادة ترتيب المهام» موجودًا في إعدادات الشريط الذكي أيضًا.</string>
+    <string name="apptour66__more_settings">الإعدادات</string>
+    <string name="apptour66__more_settings_search">يجد البحث الإعدادات باللغة التي تُعرض بها.</string>
+    <string name="apptour66__outro_eyebrow">هذه هي 6.6</string>
+    <string name="apptour66__outro_title">ما تقوله يصل</string>
+    <string name="apptour66__outro_body">كثير من هذه التغييرات جاء من بلاغاتكم، فشكرًا لكم عليها. وكل شيء ما زال يعمل كما ضبطته: مفتاحك الخاص أو خادمك الخاص أو نموذج على الجهاز. تجد الجولات من جديد في الإعدادات › حول التطبيق.</string>
     <string name="media__tab__gifs">GIFs</string>
     <string name="prefs__media__gif__title">GIFs</string>
     <string name="prefs__media__gif_enabled">تفعيل البحث عن GIF</string>
@@ -2333,8 +2311,8 @@
     <string name="dictate__cloud_row_summary_none">اشترِ رصيد إملاء — دون مفتاح API</string>
     <string name="dictate__cloud_row_summary_balance">بقي {minutes} دقيقة من الرصيد</string>
     <string name="dictate__cloud_intro_title">الإملاء دون مفتاح API</string>
-    <string name="dictate__cloud_intro_body">اشترِ رصيد الإملاء هنا مباشرة داخل التطبيق. لا حساب لدى مزوّد ذكاء اصطناعي، ولا مفتاح API، ولا اشتراك. الرصيد لا تنتهي صلاحيته ولا يُستهلك إلا عند الاستخدام الفعلي: دقيقة إملاء تكلّف دقيقة، وإعادة الصياغة نحو ثانيتين.</string>
-    <string name="dictate__cloud_intro_alternative">هذا اختياري تمامًا. يعمل Dictate بالكفاءة نفسها بمفتاحك الخاص لدى مزوّد تختاره — وعدد منها مجاني — وعندئذٍ تحتفظ بحسابك وتدفع للمزوّد مباشرة بأسعاره.</string>
+    <string name="dictate__cloud_intro_body">اشترِ الرصيد هنا وابدأ الإملاء فورًا: دون حساب ولا مفتاح API ولا اشتراك. لا تنتهي صلاحيته. دقيقة الإملاء تكلّف دقيقة، وإعادة الصياغة نحو 7 ثوانٍ.</string>
+    <string name="dictate__cloud_intro_alternative">ويعمل بالجودة نفسها بمفتاحك الخاص لدى أحد المزوّدين. وعدد منهم مجاني.</string>
     <string name="dictate__cloud_use_own_provider_btn">أفضّل مزوّدي الخاص</string>
     <string name="dictate__cloud_balance_label">الرصيد المتبقي</string>
     <string name="dictate__cloud_balance_minutes">{minutes} د</string>
@@ -2368,7 +2346,7 @@
     <string name="dictate__cloud_delete_dialog_cancel">الاحتفاظ بالحساب</string>
     <string name="dictate__cloud_notice_dismiss">حسنًا</string>
     <string name="dictate__cloud_recovery_title">رمز الاسترداد</string>
-    <string name="dictate__cloud_recovery_explain">دوِّن هذا الرمز. لا يستعيد Google الرصيد المستهلك بعد إعادة التثبيت، فهذا الرمز هو السبيل الوحيد لنقل دقائقك المتبقية إلى هاتف جديد. كما يتيح لك استخدام الرصيد نفسه على جهاز ثانٍ.</string>
+    <string name="dictate__cloud_recovery_explain">دوِّن هذا الرمز. به وحده تستعيد رصيدك بعد إعادة التثبيت أو على هاتف جديد. وهو صالح أيضًا على جهاز ثانٍ.</string>
     <string name="dictate__cloud_recovery_copy">نسخ رمز الاسترداد</string>
     <string name="dictate__cloud_recovery_copied">تم نسخ رمز الاسترداد</string>
     <string name="dictate__cloud_recovery_restore_btn">استرداد الرصيد</string>
@@ -2385,9 +2363,9 @@
     <string name="dictate__cloud_devices_never_used">لم يُستخدم بعد</string>
     <string name="dictate__cloud_recovery_error">تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مجددًا.</string>
     <string name="dictate__cloud_limits_title">ما لا يفعله Dictate Cloud</string>
-    <string name="dictate__cloud_limits_body">التفريغ المباشر أثناء الكلام غير متاح بالرصيد — فتكلفته للدقيقة نحو أربعة أضعاف، ومحرّك الجهاز يؤدّيه دون اتصال ومجانًا. نموذج الذكاء الاصطناعي ومقدار تفكيره يحدّدهما الخادم، لذا يظلّ اختيار النموذج ومستوى التفكير والعناوين المخصّصة معطَّلين. وكل ما عدا ذلك دون تغيير: التوجيهات، السجل، الزر العائم، الإملاء الطويل، والساعة.</string>
+    <string name="dictate__cloud_limits_body">لا يوجد هنا نص مباشر أثناء الكلام؛ فمحرّك الجهاز يؤدّي ذلك مجانًا. نموذج الذكاء الاصطناعي ومقدار تفكيره ثابتان. وكل ما عدا ذلك يعمل كالمعتاد.</string>
     <string name="dictate__cloud_privacy_title">ما الذي يُخزَّن</string>
-    <string name="dictate__cloud_privacy_body">تُمرَّر تسجيلاتك ونصوصك مباشرة ولا تُكتب على القرص أبدًا. لا يُحفظ سوى أرقام: أي حساب، ومتى، وكم المدة، وهل نجحت العملية. لا يقف خلف حساب الرصيد اسم ولا بريد إلكتروني ولا حساب Google — بل معرّف عشوائي فقط.</string>
+    <string name="dictate__cloud_privacy_body">تُمرَّر تسجيلاتك ونصوصك فقط ولا تُحفظ أبدًا. يُحفظ وقت الإملاء ومدته وهل نجح، تحت معرّف عشوائي دون اسم أو بريد إلكتروني أو حساب Google.</string>
     <string name="dictate__cloud_other_way_title">مزوّدك الخاص يظلّ متاحًا</string>
     <string name="dictate__cloud_other_way_body">يمكنك التبديل إلى مفتاح API الخاص بك في أي وقت، والعودة كذلك. يبقى رصيدك كما هو.</string>
     <string name="dictate__error_out_of_credit">نفد الرصيد</string>

@@ -281,7 +281,7 @@
     <string name="quick_actions_editor__subheader_sticky_action">常駐動作（{n}）</string>
     <string name="quick_actions_editor__subheader_dynamic_actions">動態動作（{n}）</string>
     <string name="quick_actions_editor__subheader_hidden_actions">隱藏的動作（{n}）</string>
-    <string name="select_subtype_panel__header">選擇子類型</string>
+    <string name="select_subtype_panel__header">選擇語言</string>
 
     <!-- Incognito mode strings -->
     <string name="incognito_mode__toast_after_enabled">無痕模式已啟用\n\n在此模式啟用期間，{app_name} 不會從你的輸入中學習詞語</string>
@@ -293,8 +293,23 @@
     <string name="settings__help" comment="General label for help buttons in Settings">說明</string>
     <string name="settings__default" comment="General string which is used when a preference has the default value set">預設</string>
     <string name="settings__system_default" comment="General string which is used when a preference has the system default value set">系統預設</string>
+    <string name="settings__home__group_dictation" comment="Group heading on the settings home page: Dictate, Transcribe a file">語音輸入</string>
+    <string name="settings__home__group_keyboard" comment="Group heading on the settings home page: languages, theme, keyboard, Smartbar, typing, gestures">你的鍵盤</string>
+    <string name="settings__home__group_tools" comment="Group heading on the settings home page: clipboard, emojis, translation, add-ons">工具</string>
+    <string name="settings__home__group_app" comment="Group heading on the settings home page: other, help, about">應用程式</string>
+    <string name="settings__home__dictate_summary" comment="Line under Dictate on the settings home page. Keep these lines short: a few words of what is inside">服務商、語言、錄音、改寫</string>
+    <string name="settings__home__theme_summary" comment="Line under Theme on the settings home page">顏色、淺色與深色模式</string>
+    <string name="settings__home__keyboard_summary" comment="Line under Keyboard on the settings home page">大小、數字列、音效與震動</string>
+    <string name="settings__home__smartbar_summary" comment="Line under Smartbar on the settings home page: says what the Smartbar is">按鍵上方的工具列</string>
+    <string name="settings__home__typing_summary" comment="Line under Typing on the settings home page">自動更正、建議、字典</string>
+    <string name="settings__home__gestures_summary" comment="Line under Gestures on the settings home page">滑行輸入與滑動手勢</string>
+    <string name="settings__home__clipboard_summary" comment="Line under Clipboard on the settings home page">紀錄、建議、清理</string>
+    <string name="settings__home__media_summary" comment="Line under Emojis, GIFs and Stickers on the settings home page">最近使用、GIF 搜尋、貼圖資料夾</string>
+    <string name="settings__home__translation_summary" comment="Line under Translation on the settings home page">用於離線翻譯的語言</string>
+    <string name="settings__home__addons_summary" comment="Line under Addons and Extensions on the settings home page">匯入主題與語言套件</string>
+    <string name="settings__home__other_summary" comment="Line under Other on the settings home page">應用程式語言、備份、實體鍵盤</string>
+    <string name="settings__home__help_summary" comment="Line under Help on the settings home page. It opens the user guide in the browser">線上圖文指南</string>
 
-    <string name="settings__home__title" comment="Title of the Home screen">歡迎使用 {app_name}</string>
     <string name="settings__home__ime_not_enabled" comment="Error message shown in Home fragment when the keyboard is not enabled in the system">{app_name} 尚未在系統中啟用，因此不會出現在輸入法選擇器中。按這裡解決此問題。</string>
     <string name="settings__home__ime_not_selected" comment="Warning message shown in Home fragment when the keyboard is not selected as the default keyboard">{app_name} 尚未設為預設輸入法。按這裡解決此問題。</string>
 
@@ -322,14 +337,15 @@
 
     <string name="settings__localization__title" comment="Title of languages and Layout screen">語言與配置</string>
     <string name="settings__localization__display_language_names_in__label" comment="Label of Display language names in preference">語言名稱的顯示語言</string>
-    <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">鍵盤標籤的顯示子類型語言</string>
-    <string name="settings__localization__group_subtypes__label" comment="Label of subtypes group">子類型</string>
-    <string name="settings__localization__subtype_add_title" comment="Title of subtype dialog when adding a new subtype">新增子類型</string>
+    <string name="settings__localization__display_keyboard_labels_in_subtype_language" comment="Label of Display keyboard labels in subtype language preference">按鍵標籤使用鍵盤的語言</string>
+    <string name="settings__localization__group_subtypes__label" comment="Label of subtypes group">鍵盤語言</string>
+    <string name="settings__localization__group_options__label" comment="Heading of the remaining rows below the list of keyboard languages">更多選項</string>
+    <string name="settings__localization__subtype_add_title" comment="Title of subtype dialog when adding a new subtype">新增語言</string>
     <string name="settings__localization__language_pack_title" comment="Title of the language pack manager screen for managing installed and custom language packs">管理已安裝的語言套件</string>
     <string name="settings__localization__language_pack_summary" comment="Summary of preference item for adding a new language pack">新增輸入法的擴充功能：中文拼音與筆畫輸入法。</string>
     <string name="settings__localization__subtype_download_title" comment="Title of the dialog shown before adding a language, asking whether its data may be downloaded">語言資料</string>
     <string name="settings__localization__subtype_download_message" comment="Body of that dialog. {language_name} is a language name such as German (Germany), {size} a download size such as 4.5 MB">新增 {language_name} 會下載 {size} 的詞庫與詞語上下文資料。建議與自動更正都需要這些資料。下載會立即開始，可能會使用行動數據。</string>
-    <string name="settings__localization__subtype_edit_title" comment="Title of subtype dialog when editing an existing subtype">編輯子類型</string>
+    <string name="settings__localization__subtype_edit_title" comment="Title of subtype dialog when editing an existing subtype">編輯語言</string>
     <string name="settings__localization__subtype_locale" comment="Label for locale dropdown in subtype dialog">主要語言</string>
     <string name="settings__localization__subtype_popup_mapping" comment="Label for popup mapping dropdown in subtype screen">彈出視窗對應</string>
     <string name="settings__localization__subtype_characters_layout" comment="Label for layout dropdown in subtype dialog">字元配置</string>
@@ -352,22 +368,22 @@
     <string name="settings__localization__subtype_no_word_list_title" comment="Title of the card shown when the chosen subtype language has no word list at all (issue #265)">這個語言沒有詞庫</string>
     <string name="settings__localization__subtype_no_word_list_message" comment="Explains that suggestions are absent rather than broken for a language without a word list">在這個語言有詞庫之前，文字建議、自動更正與滑行輸入都會保持關閉。輸入、語音輸入與改寫不受影響。</string>
     <string name="settings__localization__subtype_status_context" comment="Compact label next to a status icon (✓/⤓/✕) for the autocorrect context (bigram) data on a subtype">上下文</string>
-    <string name="settings__localization__suggested_subtype_presets" comment="Suggested presets title">建議的子類型預設組合</string>
-    <string name="settings__localization__suggested_subtype_presets_none_found" comment="Suggested presets none found">沒有可用的建議預設組合。使用下方按鈕查看所有子類型預設組合。</string>
-    <string name="settings__localization__subtype_presets" comment="Subtype presets dialog title">子類型預設組合</string>
+    <string name="settings__localization__suggested_subtype_presets" comment="Suggested presets title">建議的語言</string>
+    <string name="settings__localization__suggested_subtype_presets_none_found" comment="Suggested presets none found">沒有建議。點選下方按鈕可查看所有語言。</string>
+    <string name="settings__localization__subtype_presets" comment="Subtype presets dialog title">所有語言</string>
     <string name="settings__localization__subtype_presets_view_all" comment="View all presets button">顯示全部</string>
-    <string name="settings__localization__subtype_no_subtypes_configured_warning" comment="Warning message that no subtype has been defined">看起來你還沒有設定任何子類型。將使用 English/QWERTY 作為備援！</string>
-    <string name="settings__localization__subtype_error_already_exists" comment="Error message shown in subtype dialog when a subtype to add already exists">這個子類型已經存在！</string>
+    <string name="settings__localization__subtype_no_subtypes_configured_warning" comment="Warning message that no subtype has been defined">你還沒有新增語言。在此之前，會以英文 (QWERTY) 輸入。</string>
+    <string name="settings__localization__subtype_error_already_exists" comment="Error message shown in subtype dialog when a subtype to add already exists">這個語言已經以相同的配置新增。</string>
     <string name="settings__localization__subtype_error_fields_no_value" comment="Error message shown in subtype editor if at least one field is set to '- select -' (means no value specified)">至少有一個欄位尚未選擇值。請為該欄位選擇一個值。</string>
     <string name="settings__localization__subtype_error_layout_not_installed" comment="Error message shown in subtype list when a layout is not installed, where %s will be replaced by the layout ID">{layout_id}（未安裝）</string>
     <string name="settings__localization__subtype_missing_language_pack_title" comment="Title of a warning banner in the subtype editor when the required dictionary is not installed">需要字典</string>
     <string name="settings__localization__subtype_missing_language_pack_message" comment="Body of the missing-dictionary warning; explains why conversion appears to do nothing">這個輸入法需要可下載的對照表，才能把你輸入的內容轉換成文字。在安裝之前，按鍵可以正常使用，但不會有任何轉換。</string>
     <string name="settings__localization__subtype_language_pack_auto_title" comment="Title of a neutral note in the subtype editor for an input method whose table the app fetches by itself">對照表會自動下載</string>
-    <string name="settings__localization__subtype_language_pack_auto_message" comment="Body of that note: nothing for the user to do, it explains what will happen after saving">這個輸入法使用約 3 MB 的對照表把你輸入的內容轉換成文字。儲存這個子類型後會立即下載一次。</string>
+    <string name="settings__localization__subtype_language_pack_auto_message" comment="Body of that note: nothing for the user to do, it explains what will happen after saving">這個輸入法使用約 3 MB 的對照表把你輸入的內容轉換成文字。儲存後會立即下載一次。</string>
     <string name="settings__localization__subtype_missing_language_pack_action" comment="Button that opens the language-pack download screen">下載字典</string>
     <string name="settings__localization__group_layouts__label" comment="Label of layouts group">配置</string>
     <string name="settings__localization__subtype_delete_confirmation_title" comment="Title of the subtype delete confirmation dialog">刪除確認</string>
-    <string name="settings__localization__subtype_delete_confirmation_warning" comment="Warning message in the confirmation dialog to confirm the user's intent to delete">你確定要刪除這個子類型嗎？</string>
+    <string name="settings__localization__subtype_delete_confirmation_warning" comment="Warning message in the confirmation dialog to confirm the user's intent to delete">要移除這個鍵盤語言嗎？</string>
 
     <string name="settings__theme__title" comment="Title of the Theme screen">佈景主題</string>
     <string name="pref__theme__high_contrast__label" comment="Label of the switch that turns on the measured high-contrast theme pair">高對比</string>
@@ -536,12 +552,12 @@
     <string name="snygg__rule_element__smartbar_candidate_clip_dismiss">智慧列候選剪貼關閉按鈕</string>
     <string name="snygg__rule_element__smartbar_candidate_spacer">智慧列候選間隔</string>
 
-    <string name="snygg__rule_element__subtype_panel">子類型面板</string>
-    <string name="snygg__rule_element__subtype_panel_header">子類型面板標頭</string>
-    <string name="snygg__rule_element__subtype_panel_list">子類型面板清單</string>
-    <string name="snygg__rule_element__subtype_panel_list_item">子類型面板清單項目</string>
-    <string name="snygg__rule_element__subtype_panel_list_item_icon_leading">子類型面板清單項目圖示（前導）</string>
-    <string name="snygg__rule_element__subtype_panel_list_item_text">子類型面板清單項目文字</string>
+    <string name="snygg__rule_element__subtype_panel">語言選擇</string>
+    <string name="snygg__rule_element__subtype_panel_header">語言選擇：標題</string>
+    <string name="snygg__rule_element__subtype_panel_list">語言選擇：清單</string>
+    <string name="snygg__rule_element__subtype_panel_list_item">語言選擇：項目</string>
+    <string name="snygg__rule_element__subtype_panel_list_item_icon_leading">語言選擇：項目前的圖示</string>
+    <string name="snygg__rule_element__subtype_panel_list_item_text">語言選擇：項目文字</string>
 
     <string name="snygg__rule_selector__pressed">按下</string>
     <string name="snygg__rule_selector__focus">取得焦點</string>
@@ -555,6 +571,7 @@
     <string name="snygg__property_name__content_scale">內容縮放</string>
     <string name="snygg__property_name__border_color">邊框顏色</string>
     <string name="snygg__property_name__border_style">邊框樣式</string>
+    <string name="snygg__property_name__background_glow">背景光暈</string>
     <string name="snygg__property_name__background_sheen">背景光澤</string>
     <string name="snygg__property_name__border_sheen">邊框光澤</string>
     <string name="snygg__property_name__border_width">邊框寬度</string>
@@ -652,6 +669,7 @@
     <string name="pref__input_feedback__any_feat_gesture_moving_swipe__summary" comment="Preference summary">例如：游標控制滑動</string>
 
     <string name="settings__keyboard__title" comment="Title of Keyboard preferences screen">鍵盤</string>
+    <string name="pref__keyboard__group_keys__label" comment="Preference group title: number row, symbols on the keys, space bar">按鍵</string>
     <string name="pref__keyboard__number_row__label" comment="Preference title">數字列</string>
     <string name="pref__keyboard__number_row__summary" comment="Preference summary">在字元配置上方顯示數字列</string>
     <string name="pref__keyboard__hinted_number_row_mode__label" comment="Preference title">提示型數字列</string>
@@ -713,8 +731,6 @@
     <string name="pref__smartbar__selection_metrics__summary" comment="Preference summary, keep short (one line)">選取範圍的字數與字元數</string>
     <string name="pref__smartbar__flip_toggles__label" comment="Preference title">翻轉切換按鈕</string>
     <string name="pref__smartbar__flip_toggles__summary" comment="Preference summary">將動作列的切換按鈕翻轉</string>
-    <string name="pref__smartbar__shared_actions_auto_expand_collapse__label" comment="Preference title">自動展開／收合</string>
-    <string name="pref__smartbar__shared_actions_auto_expand_collapse__summary" comment="Preference summary">依目前狀態自動展開或收合共用動作列</string>
     <string name="pref__smartbar__extended_actions_placement__label" comment="Preference title">動作列位置</string>
     <string name="settings__smartbar__second_actions__title" comment="Title of the Smartbar second actions screen">第二動作</string>
     <string name="settings__smartbar__second_actions__summary" comment="Preference summary">長按智慧列按鈕即可執行第二動作</string>
@@ -780,14 +796,17 @@
     <string name="pref__spelling__use_udm_entries__summary" comment="Summary of Use user dictionary entries pref">查詢使用者字典中的項目</string>
 
     <string name="settings__dictionary__title" comment="Title of the User dictionaries screen">使用者字典</string>
-    <string name="pref__dictionary__enable_system_user_dictionary__label" comment="Preference title">啟用系統使用者字典</string>
-    <string name="pref__dictionary__enable_system_user_dictionary__summary" comment="Preference summary">建議儲存在系統使用者字典中的字</string>
-    <string name="pref__dictionary__manage_system_user_dictionary__label" comment="Preference title">管理系統使用者字典</string>
-    <string name="pref__dictionary__manage_system_user_dictionary__summary" comment="Preference summary">新增、檢視與移除系統使用者字典的項目</string>
-    <string name="pref__dictionary__enable_internal_user_dictionary__label" comment="Preference title">啟用內建使用者字典</string>
-    <string name="pref__dictionary__enable_internal_user_dictionary__summary" comment="Preference summary">建議儲存在內建使用者字典中的字</string>
-    <string name="pref__dictionary__manage_floris_user_dictionary__label" comment="Preference title">管理內建使用者字典</string>
-    <string name="pref__dictionary__manage_floris_user_dictionary__summary" comment="Preference summary">新增、檢視與移除內建使用者字典的項目</string>
+    <string name="settings__dictionary__summary" comment="Line under the User dictionaries row on the Typing page">你的字詞與已學習的字詞</string>
+    <string name="settings__dictionary__group_dictate" comment="Group heading on the User dictionaries screen: the dictionary that belongs to this app">Dictate 中</string>
+    <string name="settings__dictionary__group_android" comment="Group heading on the User dictionaries screen: the dictionary in Android\'s own settings, which every keyboard can use">Android 中</string>
+    <string name="pref__dictionary__enable_system_user_dictionary__label" comment="Preference title">使用 Android 的字典</string>
+    <string name="pref__dictionary__enable_system_user_dictionary__summary" comment="Preference summary">建議其他鍵盤也會使用的字詞</string>
+    <string name="pref__dictionary__manage_system_user_dictionary__label" comment="Preference title">編輯 Android 的字典</string>
+    <string name="pref__dictionary__manage_system_user_dictionary__summary" comment="Preference summary">檢視、新增與移除字詞</string>
+    <string name="pref__dictionary__enable_internal_user_dictionary__label" comment="Preference title">使用 Dictate 的字典</string>
+    <string name="pref__dictionary__enable_internal_user_dictionary__summary" comment="Preference summary">建議你新增的字詞</string>
+    <string name="pref__dictionary__manage_floris_user_dictionary__label" comment="Preference title">編輯 Dictate 的字典</string>
+    <string name="pref__dictionary__manage_floris_user_dictionary__summary" comment="Preference summary">檢視、新增與移除字詞</string>
     <string name="pref__dictionary__learn_typed_words__label" comment="Preference title for automatic word learning">輸入時學習字詞</string>
     <string name="pref__dictionary__learn_typed_words__summary" comment="Preference summary for automatic word learning">記住字典不認識的姓名與專有名詞。資料只留在這台裝置上。</string>
     <string name="pref__dictionary__manage_learned_words__label" comment="Preference title">已學習的字詞</string>
@@ -815,8 +834,8 @@
     <string name="settings__learned__how_it_works" comment="Explanation shown at the top of the learned words screen">一個字要確實像是刻意輸入、而不是打錯，才會被記住。第二次輸入時就會開始建議，第三次則會加入你的字典 —— 從那之後自動更正就不會動它。\n\n所有資料都留在這台裝置上。無痕模式、密碼欄位與語音輸入都不會學習 —— 只有你實際打出來的字才會。</string>
     <string name="suggestion__forgot_word" comment="Toast after forgetting a learned word. The placeholder inserts the word.">已忘記「{word}」</string>
 
-    <string name="settings__udm__title_floris" comment="Title of the User Dictionary Manager activity for internal">內建使用者字典</string>
-    <string name="settings__udm__title_system" comment="Title of the User Dictionary Manager activity for system">系統使用者字典</string>
+    <string name="settings__udm__title_floris" comment="Title of the User Dictionary Manager activity for internal">Dictate 的字典</string>
+    <string name="settings__udm__title_system" comment="Title of the User Dictionary Manager activity for system">Android 的字典</string>
     <string name="settings__udm__no_words_in_dictionary" comment="String to show if no words are present in the dictionary">這個使用者字典沒有任何字詞。</string>
     <string name="settings__udm__word_summary_freq" comment="Summary label for a word entry. The decimal placeholder inserts the frequency for the word it summarizes.">出現頻率：{freq}</string>
     <string name="settings__udm__word_summary_freq_shortcut" comment="Summary label for a word entry. The first placeholder inserts the frequency for the word it summarizes, the second placeholder the shortcut defined.">出現頻率：{freq} | 快速字：{shortcut}</string>
@@ -886,7 +905,6 @@
     <string name="pref__other__settings_accent_color__label" comment="Label of accent color preference in Other">設定強調色</string>
     <string name="pref__other__settings_language__label" comment="Label of Settings language preference in Other">設定語言</string>
     <string name="pref__other__show_app_icon__label" comment="Label of Show app icon preference in Other">在啟動器中顯示應用程式圖示</string>
-    <string name="pref__other__show_app_icon__summary_atleast_q" comment="Summary of Show app icon preference in Other for Android 10+">受系統限制，在 Android 10 以上一律啟用</string>
     <!-- Emptying the app\'s scratch space (issue #337): a shared file on its way through can be a
          hundred megabytes, and until now there was no way to get rid of it from inside the app. -->
     <string name="pref__other__clear_cache__label" comment="Label of the preference that empties the app\'s temporary files">清除快取</string>
@@ -911,137 +929,13 @@
     <string name="about__whats_new__summary" comment="Preference summary">再次瀏覽功能導覽</string>
     <string name="about__changelog__title" comment="Preference title">變更紀錄</string>
     <string name="about__changelog__summary" comment="Preference summary">最新功能</string>
-    <!-- What's-new tour (in-app 5.0 feature carousel) -->
+    <!-- What's-new tour: what every tour shares -->
     <string name="apptour__skip" comment="Button to dismiss the What\'s new tour">略過</string>
     <string name="apptour__next" comment="Button to advance to the next tour page">下一步</string>
     <string name="apptour__start" comment="Button on the intro page to start the tour">開始吧</string>
     <string name="apptour__done" comment="Button on the last tour page to finish">完成</string>
     <string name="apptour__badge_highlight" comment="Small badge marking a headline feature">★ 重點</string>
-    <string name="apptour__intro_eyebrow">版本 5.0</string>
-    <string name="apptour__intro_title">快速導覽</string>
-    <string name="apptour__intro_body">以下是 Dictate 5.0 的新功能 —— 一分鐘內看完重點。在任一頁點一下「試試看」即可直接跳到該設定。</string>
-    <string name="apptour__glide_eyebrow">鍵盤</string>
-    <string name="apptour__glide_title">滑動就能打字</string>
-    <string name="apptour__glide_body">用手指從一個鍵滑到下一個鍵，Dictate 就會把路徑變成完整的字。每種語言都有自己的字典，會依需求下載 —— 可在手勢設定中開啟。</string>
-    <string name="apptour__glide_cta">設定滑行輸入</string>
-    <string name="apptour__suggestions_eyebrow">鍵盤</string>
-    <string name="apptour__suggestions_title">自動更正與建議</string>
-    <string name="apptour__suggestions_body">在你輸入時，Dictate 會建議合適的字，並悄悄修正打錯的字。你實際打出的字會留在建議列中，點一下就能取消任何更正。</string>
-    <string name="apptour__suggestions_cta">調整建議</string>
-    <string name="apptour__realtime_eyebrow">轉錄</string>
-    <string name="apptour__realtime_title">即時轉錄</string>
-    <string name="apptour__realtime_body">你還在說話時就看見文字出現，不必等錄音結束。支援 OpenAI、Deepgram、Soniox、AssemblyAI 與 ElevenLabs。</string>
-    <string name="apptour__realtime_cta">啟用即時轉錄</string>
-    <string name="apptour__providers_eyebrow">轉錄</string>
-    <string name="apptour__providers_title">三家新的雲端服務</string>
-    <string name="apptour__providers_body">ElevenLabs Scribe、Deepgram 與 AssemblyAI 加入轉錄服務陣容 —— 依你的語言、準確度、速度與需求挑選最合適的一個。</string>
-    <string name="apptour__providers_cta">選擇服務</string>
-    <string name="apptour__legacy_eyebrow">經典回歸</string>
-    <string name="apptour__legacy_title">經典語音輸入版面</string>
-    <string name="apptour__legacy_body">比起打字更喜歡說話？Dictate 3 那個沒有鍵盤的畫面回來了 —— 可以設為預設，也可以讓它只是往完整鍵盤滑一下就能到。</string>
-    <string name="apptour__legacy_cta">選擇版面</string>
-    <string name="apptour__library_eyebrow">社群</string>
-    <string name="apptour__library_title">提示庫</string>
-    <string name="apptour__library_body">瀏覽社群分享的改寫提示，一鍵安裝 —— 或把你自己的提示發布給大家使用。</string>
-    <string name="apptour__library_cta">開啟提示庫</string>
-    <string name="apptour__stats_eyebrow">洞察</string>
-    <string name="apptour__stats_title">你的語音輸入統計</string>
-    <string name="apptour__stats_body">追蹤你隨時間累積的語音輸入與打字量、達成里程碑，並在首頁直接看到快速摘要。</string>
-    <string name="apptour__stats_cta">查看統計</string>
-    <string name="apptour__offline_eyebrow">不需雲端</string>
-    <string name="apptour__offline_title">離線轉錄</string>
-    <string name="apptour__offline_body">完全在你的手機上執行 NVIDIA Parakeet 模型 —— 不需要網路，資料不會離開裝置。另有靜音過濾可略過空白錄音，不會出現多餘文字。</string>
-    <string name="apptour__offline_cta">取得離線模型</string>
-    <string name="apptour__outro_eyebrow">還有更多</string>
-    <string name="apptour__outro_title">處處打磨</string>
-    <string name="apptour__outro_body">底層更多改進：更穩定的浮動按鈕、改寫用的推理強度控制、觸覺回饋、新的電子書閱讀器佈景主題，以及數十項修正。</string>
-    <!-- What's-new tour (in-app 5.1 feature carousel) -->
-    <string name="apptour51__cta_try" comment="Button on a 5.1 tour page to jump straight to that feature">試試看</string>
     <string name="apptour51__continue_to" comment="Button bridging from one tour to the next; {version} is e.g. 5.1">繼續前往 {version}</string>
-    <string name="apptour51__intro_eyebrow">版本 5.1</string>
-    <string name="apptour51__intro_title">5.1 的新功能</string>
-    <string name="apptour51__intro_body">Dictate 自 5.0 以來成長了非常多。以下是 5.1 的重點 —— 在任一頁點一下「試試看」即可直接跳到該功能。</string>
-    <string name="apptour51__history_eyebrow">轉錄</string>
-    <string name="apptour51__history_title">轉錄紀錄</string>
-    <string name="apptour51__history_body">現在每次語音輸入都會保留在可搜尋的紀錄裡。點一下就能重新插入過去的轉錄、重播原始音訊、重新轉錄，或把你最常用的幾筆釘選起來。另有專屬畫面可管理全部內容，包括音訊錄音保留多久。</string>
-    <string name="apptour51__longform_eyebrow">轉錄</string>
-    <string name="apptour51__longform_title">長篇語音輸入</string>
-    <string name="apptour51__longform_body">想說多久就說多久。長錄音會自動切成片段，並在你說話的同時於背景轉錄，讓你更快拿到文字，也永遠不會碰到長度上限。你可以自行切段，或讓 Dictate 偵測自然的停頓。</string>
-    <string name="apptour51__gif_eyebrow">鍵盤</string>
-    <string name="apptour51__gif_title">GIF 搜尋</string>
-    <string name="apptour51__gif_body">不必離開 Dictate 就能找到並傳送 GIF。開啟 GIF 面板、搜尋任何內容，再直接丟進你的聊天視窗 —— 內建的快速選擇器，風格類似 Gboard。</string>
-    <string name="apptour51__classic_eyebrow">經典版面</string>
-    <string name="apptour51__classic_title">重新打造的經典版面</string>
-    <string name="apptour51__classic_body">沒有鍵盤的語音輸入畫面大幅改版：可自由排列的動作列（以拖放方式組建）、長篇錄音控制、一到兩列提示、隨時可用的退格鍵、Enter 鍵上的字元彈出視窗，以及選用的第二個「切換鍵盤」按鈕，讓單手操作更方便。</string>
-    <string name="apptour51__search_eyebrow">設定</string>
-    <string name="apptour51__search_title">搜尋設定</string>
-    <string name="apptour51__search_body">不記得某個選項在哪裡？直接搜尋就好。新的設定搜尋可依名稱找到任何設定，直接跳到該處並短暫標示該列 —— 不用再翻選單。</string>
-    <string name="apptour51__models_eyebrow">模型與服務</string>
-    <string name="apptour51__models_title">德文離線模型與 Claude</string>
-    <string name="apptour51__models_body">關於語音處理有兩項新增：專為德文打造的裝置端模型（primeline 的 Parakeet German），完全在你的手機上離線轉錄；以及 Anthropic 的 Claude 加入成為新的改寫與格式化服務。</string>
-    <string name="apptour51__more_eyebrow">還有更多</string>
-    <string name="apptour51__more_title">許多其他改進</string>
-    <string name="apptour51__more_body">還有許多想當然的小升級：在設定中選擇要使用的轉錄語言、停止按鈕現在真的會取消執行中的請求、API 金鑰的顯示或隱藏切換，以及跨語言不互相干擾的多語輸入 —— 外加經典版面、數字鍵盤等等地方的許多修正。</string>
-    <string name="apptour51__outro_eyebrow">5.1 就到這裡</string>
-    <string name="apptour51__outro_title">享受這次更新</string>
-    <string name="apptour51__outro_body">感謝你使用 Dictate！若它每天都能幫上忙，一點小額捐款能讓這個專案持續下去。你隨時可以在設定 › 關於中重看這些導覽。</string>
-    <!-- What's new tour 5.2 -->
-    <string name="apptour52__cta_try" comment="Button on a 5.2 tour page to jump straight to that feature">試試看</string>
-    <string name="apptour52__intro_eyebrow">Dictate 5.2</string>
-    <string name="apptour52__intro_title">Dictate 處處可用</string>
-    <string name="apptour52__intro_body">這次發行讓 Dictate 走出自己的鍵盤：把它當成手機的語音輸入、從任何地方下達語音命令，並讓它替你整理長篇語音輸入。以下是本次的新功能。</string>
-    <string name="apptour52__voiceinput_eyebrow">全系統語音輸入</string>
-    <string name="apptour52__voiceinput_title">在任何鍵盤中使用 Dictate</string>
-    <string name="apptour52__voiceinput_body">Dictate 現在會註冊為系統語音輸入，其他鍵盤與應用程式的麥克風鍵都可以透過 Dictate 轉錄 —— 使用你的服務、你的提示與你的裝置端模型。在鍵盤清單中開啟「Dictate 語音輸入」並選為你的語音輸入方式。（Gboard 的麥克風會固定連到 Google，請改用支援系統設定的鍵盤。）</string>
-    <string name="apptour52__liveprompt_eyebrow">自由形式的語音命令</string>
-    <string name="apptour52__liveprompt_title">到處都能告訴 AI 要做什麼</string>
-    <string name="apptour52__liveprompt_body">長按浮動按鈕開啟選單，點一下「即時提示」然後直接說出你想做的事：「幫我寫一段婉拒明天會議的說法」、「把上面的文字翻成西班牙文」。選取的文字會作為上下文；若沒有選取任何文字，AI 就從頭寫起。</string>
-    <string name="apptour52__ondevice_eyebrow">隨時可用的離線模式</string>
-    <string name="apptour52__ondevice_title">長按傳送鍵使用裝置端模型</string>
-    <string name="apptour52__ondevice_body">需要某一次語音輸入留在裝置上嗎？錄音時長按傳送按鈕，就會改用你下載的模型而非雲端來轉錄 —— 不必切換服務。可在裝置端模型對話框中開啟，該對話框現在位於服務清單最上方。</string>
-    <string name="apptour52__trim_eyebrow">上傳更快、更省</string>
-    <string name="apptour52__trim_title">長暫停會被自動修剪</string>
-    <string name="apptour52__trim_body">句中思考？超過數秒的靜音現在會在音訊傳送前自動剪掉 —— 每個說出的字都保留，冗長的空白則消失了。上傳更短意味著等待更少、花費更低。</string>
-    <string name="apptour52__paragraphs_eyebrow">易讀的長篇語音輸入</string>
-    <string name="apptour52__paragraphs_title">自動分段</string>
-    <string name="apptour52__paragraphs_body">長篇語音輸入不再是一整片文字。設定一個字數，Dictate 就會在下一個句末開始新段落 —— 判斷明確，而且只套用於純轉錄文字，AI 排版過的內容絕不會被改動。</string>
-    <string name="apptour52__smartturn_eyebrow">更聰明的長篇輸入</string>
-    <string name="apptour52__smartturn_title">在想法結束處切段</string>
-    <string name="apptour52__smartturn_body">長篇語音輸入現在可以使用裝置端的 Smart Turn v3 模型，判斷你何時真正說完一個想法，而不是每逢停頓就切。可選功能，會依需求下載。</string>
-    <string name="apptour52__orb_eyebrow">新外觀</string>
-    <string name="apptour52__orb_title">雲朵球</string>
-    <string name="apptour52__orb_body">浮動按鈕的第四種外觀：一朵會隨你的聲音起伏、旋轉的柔軟雲朵，並顯示每個階段 —— 聆聽中、思考中、完成。可在浮動按鈕設定中挑選。</string>
-    <string name="apptour52__outro_eyebrow">5.2 就到這裡</string>
-    <string name="apptour52__outro_title">祝語音輸入愉快</string>
-    <string name="apptour52__outro_body">還有許多底層改進：整段語音輸入期間螢幕保持開啟、裝置端模型閒置時會釋放記憶體、手錶語音輸入能度過連線中斷，以及德文自動更正學會了變音符。你可以隨時在設定 › 關於中重看導覽。</string>
-    <string name="apptour53__cta_try" comment="Button on a 5.3 tour page to jump straight to that feature">試試看</string>
-    <string name="apptour53__intro_eyebrow">Dictate 5.3</string>
-    <string name="apptour53__intro_title">按住、說話、完成</string>
-    <string name="apptour53__intro_body">這次發行圍繞你最常做的兩件事：跟手機說話，以及在手機上打字。兩者都變快了，也都更懂得不打擾你。</string>
-    <string name="apptour53__pushtotalk_eyebrow">按住說話</string>
-    <string name="apptour53__pushtotalk_title">按住麥克風，放開就送出</string>
-    <string name="apptour53__pushtotalk_body">就像語音訊息：按住麥克風鍵說話，放開就會送出。向左滑可丟棄錄音，向上拖曳則可鎖定為免手持。輕觸一下仍然維持原本的用法。可在 Dictate 設定中開啟。</string>
-    <string name="apptour53__autocorrect_eyebrow">重新打造的自動更正</string>
-    <string name="apptour53__autocorrect_title">它讀的是你的手指，不是你的錯字</string>
-    <string name="apptour53__autocorrect_body">現在的更正是依據你實際觸碰到哪些按鍵來判斷，一邊輸入一邊尋找可能的字，而不是從打完的字去猜。在我們的測試集上，準確率從 88% 提高到 98% —— 差異在快速而隨意的打字時最明顯。</string>
-    <string name="apptour53__offline_eyebrow">離線，即時</string>
-    <string name="apptour53__offline_title">說話時文字就出現 —— 不需連線</string>
-    <string name="apptour53__offline_body">裝置端模型現在可以在你說話時就開始轉錄，不必等說完，支援十種語言。另外加入兩個模型：Canary 以三分之一的空間涵蓋英文、德文、法文與西班牙文，GigaAM 則專精俄文。</string>
-    <string name="apptour53__languages_eyebrow">多 45 種語言</string>
-    <string name="apptour53__languages_title">克羅埃西亞文、孟加拉文、斯瓦希利文等 42 種以上</string>
-    <string name="apptour53__languages_body">語言清單中有一些缺口，與服務實際支援的程度無關。現在是依據服務真正能做的來建立 —— 如果你的語言之前缺席，請再找一次。</string>
-    <string name="apptour53__designs_eyebrow">兩種新外觀</string>
-    <string name="apptour53__designs_title">Aurora 與 Lattice</string>
-    <string name="apptour53__designs_body">浮動按鈕的兩種新設計，兩者都是活著的而非插畫：光在球體內流動，以及由光點構成、會自行串連、隨你的聲音泛起漣漪並在運作時扭轉的球體。兩者都會跟隨你的強調色。</string>
-    <string name="apptour53__prediction_eyebrow">更少的按鍵</string>
-    <string name="apptour53__prediction_title">下一個字，在你打出來之前</string>
-    <string name="apptour53__prediction_body">建議列現在會依你的寫作習慣提供接下來常出現的字。而任何長按的字都可以加入你的字典，讓你的姓名與專用術語不再被更正。</string>
-    <string name="apptour53__ownserver_eyebrow">你自己的伺服器</string>
-    <string name="apptour53__ownserver_title">自架，現在也支援即時轉錄</string>
-    <string name="apptour53__ownserver_body">你自己的伺服器也能驅動即時轉錄，只要它支援 OpenAI 即時通訊協定。若它位於一台會休眠的機器前面，Dictate 可以提早喚醒它，讓第一個請求不會卡在等待開機。</string>
-    <string name="apptour53__outro_eyebrow">5.3 就到這裡</string>
-    <string name="apptour53__outro_title">祝語音輸入愉快</string>
-    <string name="apptour53__outro_body">還有許多小改進：每個服務都有自己的標誌、錄音指示可設定為靜止、脈動或隨語音反應、提示輸出可以保留原始轉錄並排顯示，以及段落不會在縮寫之後就斷行。你可以隨時在設定 › 關於中重看導覽。</string>
 
     <!-- What's new tour for 6.0 -->
     <string name="apptour60__cta_try" comment="Button on a what's-new page that opens the settings screen for the feature just described">試試看</string>
@@ -1263,6 +1157,43 @@
     <string name="apptour65__outro_eyebrow">6.5 就是這樣</string>
     <string name="apptour65__outro_title">無論在哪裡語音輸入，都更穩定</string>
     <string name="apptour65__outro_body">Fluid Speech Pro 不需要連線也能運作，伺服器不在時有備援頂上，其他一切仍照你設定的方式運作 —— 你自己的金鑰、自架伺服器，或裝置上的模型。你可以隨時在設定 › 關於中重看導覽。</string>
+    <!-- 6.6 -->
+    <string name="apptour66__intro_eyebrow">Dictate 6.6</string>
+    <string name="apptour66__intro_title">就算服務商說不，你的語音輸入也會送達</string>
+    <string name="apptour66__intro_body">被服務商拒絕的語音輸入不再遺失，自動更正也能抓到更多打錯的字。鍵盤的外觀更現代，設定也整理過了。</string>
+    <string name="apptour66__kept_eyebrow">語音輸入</string>
+    <string name="apptour66__kept_title">被拒絕的語音輸入不再遺失</string>
+    <string name="apptour66__kept_body" comment="“Try again” is the label of dictate__action_resend; “AI providers” and “Transcription” are settings names, as in apptour65__fallback_body">當服務商因為達到上限、金鑰被拒或點數用完而拒絕語音輸入時，現在會由你的備援接手。沒有設定備援的話，「重試」會把同一段錄音再送出一次。備援可在「AI 服務商 › 轉錄」中選擇。</string>
+    <string name="apptour66__look_eyebrow">外觀與手感</string>
+    <string name="apptour66__look_title">鍵盤更現代，設定更整齊</string>
+    <string name="apptour66__look_body" comment="Dictate Glass and Dictate Glass Clear are theme names">表情符號、剪貼簿、紀錄與提示面板現在有一致的外觀，佈景主題 Dictate Glass 與 Dictate Glass Clear 會以你的強調色發出柔和的光。設定中的 Dictate 頁面依照語音輸入的流程排序，每一列都有圖示。</string>
+    <string name="apptour66__typing_eyebrow">輸入</string>
+    <string name="apptour66__typing_title">自動更正能抓到更多打錯的字</string>
+    <string name="apptour66__typing_body" comment="“Typing” and “Auto-correct strength” are settings names (settings__typing__title, pref__correction__auto_correct_strength__label)">不小心按到隔壁的按鍵，現在會被認出來，因此能更正的失誤多了很多。含有撇號的字詞即使打錯也找得到，選取建議之前還能用 Shift 切換大小寫。如果覺得更正得太多，可在「輸入 › 自動更正強度」中選擇較溫和的設定。</string>
+    <string name="apptour66__more_title">6.6 的其他所有內容</string>
+    <string name="apptour66__more_dictation_indicator" comment="“Dictate” and “Recording” are settings pages; the wave and the dot are the other choices of dictate__recording_animation_title">錄音時換上新外觀：一個脈動的圓點，時間顯示在列的中央。跟隨聲音的波形與圓點仍可在「Dictate › 錄音」中選擇。</string>
+    <string name="apptour66__more_dictation_long" comment="“Try again” is the label of dictate__action_resend">分享到 Dictate 的錄音與影片會完整轉錄，就算長達數小時也一樣。如果其中一段失敗，「重試」只會送出缺少的部分。</string>
+    <string name="apptour66__more_dictation_headset">藍牙耳機一直沒有聲音傳來時，會改由手機本身的麥克風接手。</string>
+    <string name="apptour66__more_dictation_switch">浮動按鈕新增一個額外按鈕：錄音時可在手機與耳機的麥克風之間切換。</string>
+    <string name="apptour66__more_dictation_edges">停頓之前簡短的第一個字詞不再被切掉，裝置端即時模型也會把句尾寫完整。</string>
+    <string name="apptour66__more_dictation_longform">長篇語音輸入中有一段沒能完成時，整份錄音會保留在紀錄中。</string>
+    <string name="apptour66__more_dictation_awake">其他應用程式呼叫 Dictate 作為語音輸入時，螢幕也會保持喚醒。</string>
+    <string name="apptour66__more_models" comment="Heading of a list of small changes">模型</string>
+    <string name="apptour66__more_models_cohere" comment="Cohere Transcribe 2 Nano is a model name">新的裝置端模型：Cohere Transcribe 2 Nano（517 MB），支援英文、德文、法文、西班牙文、義大利文、葡萄牙文、荷蘭文、日文、韓文與越南文。可在裝置端模型清單中下載。</string>
+    <string name="apptour66__more_models_openrouter" comment="Cohere Transcribe 2 is a model name, OpenRouter a provider">透過 OpenRouter 使用時，Cohere Transcribe 2 會略去「嗯」、「呃」這類贅詞。</string>
+    <string name="apptour66__more_models_quiet" comment="Fluid Speech Pro and Parakeet Ultra are model names">Fluid Speech Pro 與 Parakeet Ultra 現在聽得懂小聲的錄音，以往這類錄音只會得到空白結果。</string>
+    <string name="apptour66__more_prompts_notext">送出提示卻沒有任何文字時，現在會直接告訴你，而不是怪罪模型。</string>
+    <string name="apptour66__more_prompts_web">在網頁編輯器中，提示也會改寫整份文字。</string>
+    <string name="apptour66__more_typing_classic" comment="“Classic layout, swipe for keyboard” is the label of dictate__legacy_layout_swipe_label">使用「經典版面，滑動切換至鍵盤」時，鍵盤鍵現在會開啟 Dictate 自己的鍵盤。長按它可列出你的其他鍵盤。</string>
+    <string name="apptour66__more_typing_french" comment="The French words are examples and stay French">法文中，「j’irai」與「t’inquiète」這類口語形式會補回撇號。</string>
+    <string name="apptour66__more_typing_glide">滑行輸入會保留長滑動的結尾，旋轉手機後也能重新辨識你的字詞。</string>
+    <string name="apptour66__more_typing_popup">長按按鍵時，額外的字元會更快出現。</string>
+    <string name="apptour66__more_typing_actions" comment="“Reorder actions” is the label of quick_actions_overflow__customize_actions_button">動作選單一眼就能看到更多，「重新排列動作」現在也能在智慧列設定中找到。</string>
+    <string name="apptour66__more_settings" comment="Heading of a list of small changes">設定</string>
+    <string name="apptour66__more_settings_search">設定以什麼語言顯示，就能用什麼語言搜尋到。</string>
+    <string name="apptour66__outro_eyebrow">6.6 就是這樣</string>
+    <string name="apptour66__outro_title">你說的話，都會送達</string>
+    <string name="apptour66__outro_body">這些變更有許多來自你們的回報，謝謝大家。一切仍照你設定的方式運作：你自己的金鑰、自架伺服器，或裝置上的模型。你可以隨時在設定 › 關於中重看導覽。</string>
     <string name="about__website__title" comment="Preference title linking to the marketing website">網站</string>
     <string name="about__repository__title" comment="Preference title">程式碼倉庫（GitHub）</string>
     <string name="about__repository__summary" comment="Preference summary">原始碼、討論、問題與資訊</string>
@@ -1285,40 +1216,79 @@
     <string name="about__data_attributions__summary" comment="Preference summary listing what the attributions screen covers">裝置端模型、字典與語言資料的授權</string>
 
     <!-- Setup UI strings -->
-    <string name="setup__title" comment="Title of Setup">歡迎！</string>
-    <string name="setup__intro_message" comment="Short intro message welcoming new users">歡迎使用 {app_name}！用幾個簡單步驟就能開始語音輸入 —— 不需要任何技術知識。</string>
+    <string name="setup__choose__text" comment="Above the three ways to transcribe: on the phone, Dictate Cloud, own provider">每種方式都適用於所有應用程式，而且隨時可以更換。</string>
+    <string name="setup__choose__phone_body" comment="Below the title On your device, offline. {model} is languages and size, e.g. German · 137 MB">免費，不需帳號，你的聲音不會離開手機。改寫文字只能在線上使用。只需下載一次：{model}</string>
+    <string name="setup__choose__phone_weak" comment="Extra line on the offline choice for languages without a good on-device model. {language} is the name of the language, e.g. Greek">{language}：線上服務在這裡明顯更準確。</string>
+    <string name="setup__choose__cloud_body" comment="Below the title Dictate Cloud">線上，不需帳號，也不需金鑰。你透過 Google Play 購買語音輸入分鐘，且永不會過期。價格比直接向服務商購買稍高。</string>
+    <string name="setup__choose__own_body" comment="Below the title Use your own AI provider">線上，使用 Groq、OpenAI、Google 等服務商的金鑰。你直接付款給服務商，Groq 在每日上限內免費。大約需要兩分鐘。</string>
+    <string name="setup__try__other_way_btn" comment="Link back to the choice between on the phone, Dictate Cloud and own provider">選擇其他方式</string>
+    <string name="setup__local__language" comment="Label in front of a language menu, above the on-device models for that language">說話的語言</string>
+    <string name="setup__welcome__title" comment="Headline of the first setup page">用說的，不用打字</string>
+    <string name="setup__welcome__text" comment="Text of the first setup page">Dictate 能在任何應用程式中把你的聲音變成文字：可以直接在手機上執行，不需網路，也可以使用線上服務。稍後由你選擇。</string>
+    <string name="setup__welcome__btn" comment="Button that starts the setup; Android then asks for the microphone">開始吧</string>
+    <string name="setup__welcome__mic_blocked" comment="Shown when Android no longer shows its permission dialog. The word in quotes is the entry Permissions in Android\'s app info">Android 不再詢問麥克風權限。請在應用程式設定中輕觸「權限」，並在那裡允許。</string>
+    <string name="setup__welcome__without_mic_btn" comment="Button to continue the setup without granting the microphone">不使用麥克風，繼續</string>
+    <string name="setup__try__title" comment="Headline of the setup page with the first dictation">試試看</string>
+    <string name="setup__try__downloading_text" comment="Shown while the speech model downloads during setup">語音模型正在下載。完成後，你就可以用語音輸入第一句話。</string>
+    <string name="setup__try__meanwhile_btn" comment="Button shown while the speech model downloads during setup">先設定鍵盤</string>
+    <string name="setup__try__costs_data" comment="Note above the download button on a metered connection">這個連線可能會用掉你的行動數據。</string>
+    <string name="setup__try__offline" comment="Shown instead of a download error when there is no connection">沒有網路連線。只有下載時需要一次，語音輸入時不需要。</string>
+    <string name="setup__try__no_space" comment="{size} is the size of the speech model, e.g. 137 MB">可用空間不足：這個模型需要 {size}。</string>
+    <string name="setup__try__other_model_btn" comment="Link to other on-device speech models">其他語言或模型</string>
+    <string name="setup__try__say_text" comment="Above the sentence to read aloud and the microphone button">輕觸麥克風並唸出這句話，或說任何你想說的：</string>
+    <string name="setup__try__sample" comment="Sentence the user reads aloud as the first dictation. Keep it short and easy to pronounce">你好！這是我不用打字寫下的第一段文字。</string>
+    <string name="setup__try__listening" comment="Shown while the first dictation records">正在聆聽。說完後再輕觸一次。</string>
+    <string name="setup__try__nothing_heard" comment="Shown above the sentence when the first dictation was silent">沒有聽到聲音。請再試一次：</string>
+    <string name="setup__try__failed" comment="Shown above the sentence when the first dictation failed for an unknown reason">沒有成功。請再試一次：</string>
+    <string name="setup__try__success_text" comment="Below the text of the first dictation">你的第一次語音輸入！</string>
+    <string name="setup__try__continue_btn" comment="Button to go on to the next setup page">繼續</string>
+    <string name="setup__try__again_btn" comment="Button to dictate once more during setup">再來一次</string>
+    <string name="setup__try__skip_btn" comment="Button to pass the first dictation during setup">略過</string>
+    <string name="setup__enable_ime__text" comment="{keyboard} and {voice_input} are the two entries of this app in Android\'s list of keyboards">在開啟的清單中，打開「{keyboard}」。「{voice_input}」可以保持關閉。接著 Android 會顯示警告，每個鍵盤都是如此。</string>
+    <string name="setup__enable_ime__only_button_btn" comment="Link for users who want the floating button next to the keyboard they have">保留我的鍵盤，只使用浮動按鈕</string>
+    <string name="setup__online__intro" comment="Intro above the online ways to transcribe">使用這些方式時，你的錄音會傳送到網路上的服務。它們通常比手機上的模型更準確，而且大多還能改寫你的文字。</string>
+    <string name="setup__finish__almost_title" comment="Headline of the last setup page while something is still missing">快完成了</string>
+    <string name="setup__finish__try_text" comment="Above a text field on the last setup page">就在這裡試試：輕觸欄位，再輕觸鍵盤上的麥克風。</string>
+    <string name="setup__finish__field_hint" comment="Placeholder in the text field on the last setup page">用說的或打字輸入</string>
+    <string name="setup__finish__downloading_text" comment="Last setup page while the speech model still downloads">語音模型仍在下載。你已經可以使用 Dictate，模型就緒後就能語音輸入。</string>
+    <string name="setup__finish__missing_text" comment="Last setup page when speech recognition was skipped">Dictate 還沒有語音辨識，所以它的麥克風還無法寫出任何文字。</string>
+    <string name="setup__finish__missing_btn" comment="Button that goes back to setting up speech recognition">設定語音辨識</string>
+    <string name="setup__finish__notifications_note" comment="Small print below the button that ends the setup">接著 Android 會詢問通知權限。Dictate 會在下載模型時，以及浮動按鈕錄音時顯示通知。</string>
+    <string name="setup__finish__options_title" comment="Small heading above optional extras on the last setup page">更多選擇</string>
+    <string name="setup__finish__model_title" comment="Optional extra on the last setup page">更準確的語音模型</string>
+    <string name="setup__finish__model_body" comment="{model} is languages and size, e.g. 25 languages · 729 MB">同樣在手機上執行，沒有持續費用，但下載較大：{model}</string>
+    <string name="setup__finish__online_title" comment="Optional extra on the last setup page">線上語音辨識</string>
+    <string name="setup__finish__online_body" comment="Optional extra on the last setup page">通常更準確，還能改寫你的文字。需要付費或有每日限額。</string>
+    <string name="rewording_setup__title" comment="Title of the page that sets up rewording on its own">設定改寫</string>
+    <string name="rewording_setup__intro" comment="First sentence on that page, for people who have never used it">點一下提示，AI 就會校正、翻譯或改寫你的文字。這需要線上服務。</string>
+    <string name="rewording_setup__dictation_stays" comment="Shown to users who dictate with a model on their phone">語音輸入仍在你的手機上進行。只有你要改寫的文字會傳送出去。</string>
+    <string name="rewording_setup__cloud_body" comment="Below the title Dictate Cloud">不需帳號，也不需金鑰。你透過 Google Play 購買點數，且永不過期。價格比直接向服務商購買稍高。</string>
+    <string name="rewording_setup__server_body" comment="Below the title Your own server">你自己執行的 AI 模型（例如使用 Ollama），或任何相容於 OpenAI 的端點。</string>
+    <string name="rewording_setup__recommended" comment="Shown while Groq is the chosen provider">我們推薦 <b>Groq</b> —— 速度快，在每日限額內免費。</string>
+    <string name="rewording_setup__hide_text" comment="Above the button that hides rewording. The quoted name is the settings page dictate__rewording_title">不需要嗎？你隨時可以在設定的「改寫（AI）」中重新啟用。</string>
+    <string name="rewording_setup__hide_btn" comment="Button that removes the prompts from the keyboard">隱藏改寫</string>
+    <string name="rewording_setup__ready_title" comment="Headline once a service is set up">改寫已準備就緒</string>
+    <string name="rewording_setup__ready_text" comment="Below that headline">先寫點什麼，然後點一下鍵盤上的提示。</string>
     <string name="setup__footer__privacy_policy" comment="Privacy policy label for URL">隱私權政策</string>
     <string name="setup__footer__repository" comment="Repository label for URL">程式碼倉庫</string>
     <string name="setup__nav_back" comment="Setup wizard: go to the previous step">上一步</string>
     <string name="setup__nav_next" comment="Setup wizard: go to the next, already-reached step">下一步</string>
 
     <string name="setup__enable_ime__title">啟用 {app_name}</string>
-    <string name="setup__enable_ime__description">Android 要求每個自訂鍵盤都必須分別啟用才能使用。開啟系統的 <i>語言與輸入</i> 設定，在其中啟用「{app_name}」。</string>
     <string name="setup__enable_ime__open_settings_btn">開啟系統設定</string>
 
     <string name="setup__select_ime__title">選擇 {app_name}</string>
     <string name="setup__select_ime__description">{app_name} 已在你的系統中啟用。要實際使用它，請在輸入法選擇器中選取 {app_name}！</string>
     <string name="setup__select_ime__switch_keyboard_btn">切換鍵盤</string>
 
-    <string name="setup__grant_notification_permission__title">允許通知</string>
-    <string name="setup__grant_notification_permission__description">從 Android 13 開始，應用程式必須先詢問才能顯示通知。Dictate Keyboard 會在浮動按鈕錄音、語音模型下載，以及你的手錶透過手機進行語音輸入時顯示一則通知；若應用程式當機，也會開啟錯誤報告。你隨時可以在系統設定中變更。</string>
-    <string name="setup__grant_notification_permission__btn">授予權限</string>
 
     <!-- Setup: connect an AI provider (Dictate onboarding for non-technical users) -->
     <string name="setup__provider__title">選擇 Dictate 的轉錄方式</string>
     <!-- The two-track choice shown first: buy credit in the app, or bring your own provider key.
          Both are fully supported and the wording must not push either way. -->
-    <string name="setup__provider__choose_intro">Dictate 透過 AI 服務把你的語音轉成文字。有兩種方式適合大多數人 —— 若你完全不想使用雲端服務，下面還有另外兩種。</string>
-    <string name="setup__provider__choice_cloud_title">在應用程式內購買點數</string>
-    <string name="setup__provider__choice_cloud_body">Dictate Cloud：不需要任何帳號，也不需要 API 金鑰。你透過 Google Play 購買語音輸入分鐘，且永不會過期。這是最方便的做法 —— 價格也比直接向服務商購買稍高。</string>
-    <string name="setup__provider__choice_cloud_btn">顯示點數方案</string>
     <string name="setup__provider__choice_own_title">使用你自己的 AI 服務商</string>
-    <string name="setup__provider__choice_own_body">在你選的服務商建立一把金鑰 —— Groq 每天可免費進行有限次數的語音輸入。你保有自己的帳戶，直接依對方的價格付款。大約需要兩分鐘。</string>
-    <string name="setup__provider__choice_own_btn">設定我自己的金鑰</string>
-    <string name="setup__provider__back_to_choice">回到全部選項</string>
     <!-- The two quieter ways below the cards: on-device and a server of the user's own. Both have
          worked for releases but were invisible here, which is what issue #273 is about. -->
-    <string name="setup__provider__more_ways" comment="Small heading above the two quieter setup options">不想用雲端服務？</string>
     <string name="setup__provider__choice_local_title">在你的裝置上，離線</string>
     <string name="setup__provider__choice_local_body">下載一次語音模型。不需帳號、不需費用，音訊也永遠不會離開你的手機。</string>
     <string name="setup__provider__choice_server_title">你自己的伺服器</string>
@@ -1329,7 +1299,6 @@
     <string name="setup__provider__local_download_btn">下載模型</string>
     <string name="setup__provider__local_use_btn" comment="Button on an on-device model that is already downloaded">使用這個模型</string>
     <string name="setup__provider__local_all_models">顯示所有模型</string>
-    <string name="setup__provider__intro">Dictate 透過線上 AI 服務把你的語音轉成文字。要使用它，你需要一把該服務的專屬金鑰。</string>
     <string name="setup__provider__what_is_key">API 金鑰就像一組專屬密碼，讓 Dictate 能代你使用該服務。建立金鑰是免費的，大約兩分鐘。</string>
     <string name="setup__provider__recommended">我們推薦 <b>Groq</b> —— 速度快，每天可免費進行有限次數的語音輸入。</string>
     <string name="setup__provider__steps_groq">1. 點擊下方按鈕開啟 Groq。\n2. 以 Google 或電子郵件地址登入。\n3. 點一下「Create API Key」，取任意名稱並確認。\n4. 複製金鑰（開頭是「gsk_」）。\n5. 回到這裡，點擊下方的「貼上 API 金鑰」。</string>
@@ -1346,16 +1315,10 @@
     <string name="setup__provider__other_provider_hint">進階：改選其他服務而非 Groq。你需要該服務商提供的 API 金鑰。</string>
 
     <string name="setup__finish_up__title">一切就緒！</string>
-    <string name="setup__finish_up__description_p1">{app_name} 已經準備好了。用鍵盤切換器切換過去，點一下麥克風，然後開始說話。</string>
-    <string name="setup__finish_up__description_p2">語言、AI 服務商以及其他所有設定，你隨時都可以在設定中變更。若遇到問題或有新想法，歡迎從關於畫面與我們聯絡！</string>
-    <string name="setup__finish_up__add_key_hint">小提醒：你還沒加入 AI 金鑰。可隨時在 設定 → Dictate → AI 服務商 中加入一把，就能開始語音輸入。</string>
     <string name="setup__finish_up__finish_btn">開始使用 Dictate</string>
     <string name="setup__floating_button__btn" comment="Onboarding button that opens the floating-button settings">設定浮動按鈕</string>
-    <string name="setup__floating_button__title" comment="Title of the optional floating-button onboarding step">到處都能 Dictate（選用）</string>
     <string name="setup__floating_button__intro" comment="Explanation on the optional floating-button onboarding step">浮動按鈕會在任何應用程式上顯示一個小小的語音輸入氣泡，讓你不必切換鍵盤就能對任何文字欄位說話。</string>
     <string name="setup__floating_button__accessibility_note" comment="Transparency note about the accessibility service the floating button relies on">為了做到這件事，{app_name} 會使用 Android 的無障礙設定 —— 氣泡就是靠它才能顯示在其他應用程式之上，並替你插入轉錄出來的文字。下一個畫面會引導你開啟它。</string>
-    <string name="setup__floating_button__optional_note" comment="Reassurance that the floating button is optional">這完全是可以省略的 —— 若你只想把 {app_name} 當成完整鍵盤使用，可以跳過。你隨時都能在設定中補做。</string>
-    <string name="setup__floating_button__skip_btn" comment="Button to skip the optional floating-button step">略過 —— 我要用鍵盤</string>
 
     <!-- Physical keyboard -->
     <string name="physical_keyboard__title">實體鍵盤</string>
@@ -1375,10 +1338,10 @@
     <string name="backup_and_restore__back_up__files">選擇要備份的內容</string>
     <string name="backup_and_restore__back_up__files_jetpref_datastore">偏好設定</string>
     <string name="backup_and_restore__back_up__files_provider_credentials">API 金鑰與密碼</string>
-    <string name="backup_and_restore__back_up__credentials_warning">這個壓縮檔以明文包含你的 API 金鑰與密碼，以及你的 Dictate Cloud 點數 —— 任何拿到它的人都能用你的名義進行語音輸入並由你付費。請不要轉交；若你已經轉交，請到服務商那裡更換金鑰。下面勾選的其他內容也會一併包含在內，包括你的轉錄紀錄與剪貼簿。</string>
-    <string name="backup_and_restore__back_up__credentials_excluded_note">這個壓縮檔不含 API 金鑰、密碼或 Dictate Cloud 點數，因此可以轉交 —— 但它也不會還原你的那些內容。下面勾選的其他內容仍在其中，包括你的轉錄紀錄與剪貼簿。</string>
-    <string name="backup_and_restore__back_up__personal_content_note">這個壓縮檔不含 API 金鑰或密碼，但包含下面勾選的內容 —— 你的轉錄紀錄（含保留的錄音）、你的剪貼簿、你的提示，以及鍵盤從你這裡學到的字詞。</string>
-    <string name="backup_and_restore__back_up__encrypted_note">這個壓縮檔已用你的密碼加密，下面勾選的所有內容只能用這個密碼還原。若你忘記密碼，就沒有人能還原這個備份 —— 包括你自己。</string>
+    <string name="backup_and_restore__back_up__credentials_warning">這個壓縮檔以明文包含你的 API 金鑰、密碼與 Dictate Cloud 點數。任何拿到它的人都能花你的錢使用語音輸入。請不要轉交。</string>
+    <string name="backup_and_restore__back_up__credentials_excluded_note">這個壓縮檔不含 API 金鑰、密碼與 Dictate Cloud 點數，但包含下面勾選的所有內容。</string>
+    <string name="backup_and_restore__back_up__personal_content_note">這個壓縮檔不含 API 金鑰與密碼，但包含個人內容：下面勾選的所有內容。</string>
+    <string name="backup_and_restore__back_up__encrypted_note">這個壓縮檔已用你的密碼加密。如果忘記密碼，任何人都無法還原這份備份，包括你自己。</string>
     <string name="backup_and_restore__back_up__password">密碼保護</string>
     <string name="backup_and_restore__back_up__password_enabled">以密碼加密</string>
     <string name="backup_and_restore__back_up__password_too_short">至少 {count} 個字元</string>
@@ -1471,6 +1434,8 @@
     <string name="pref__clipboard__sync_from_system_clipboard__label">從系統剪貼簿同步</string>
     <string name="pref__clipboard__sync_to_system_clipboard__label">同步到系統剪貼簿</string>
     <string name="pref__clipboard__group_clipboard_suggestion__label">剪貼簿建議</string>
+    <string name="pref__clipboard__group_copy_paste__label" comment="Preference group title: what happens to text while it is copied or pasted">複製與貼上</string>
+    <string name="pref__clipboard__group_internal__label" comment="Preference group title: a clipboard of its own inside this app, apart from Android\'s">Dictate 自己的剪貼簿</string>
     <string name="pref__clipboard__strip_tracking_params__label" comment="Preference title">移除連結中的追蹤參數</string>
     <string name="pref__clipboard__strip_tracking_params__summary" comment="Preference summary">貼上時移除 utm_、si、fbclid 等參數</string>
     <string name="pref__clipboard__trim_on_copy__label" comment="Preference title, keep short">複製時去除空白</string>
@@ -1848,7 +1813,7 @@
     <string name="enum__space_bar_mode__transcription_provider" comment="Enum value label: the space bar shows the name of the active transcription provider, e.g. Groq">轉錄服務</string>
 
     <string name="enum__spelling_language_mode__use_system_languages" comment="Enum value label">使用系統語言</string>
-    <string name="enum__spelling_language_mode__use_keyboard_subtypes" comment="Enum value label">使用鍵盤子類型</string>
+    <string name="enum__spelling_language_mode__use_keyboard_subtypes" comment="Enum value label">使用鍵盤語言</string>
 
     <string name="enum__swipe_action__no_action" comment="Enum value label">不執行動作</string>
     <string name="enum__swipe_action__cycle_to_previous_keyboard_mode" comment="Enum value label">切換到上一個鍵盤模式</string>
@@ -1877,8 +1842,8 @@
     <string name="enum__swipe_action__select_words_precisely" comment="Enum value label">精確選取字</string>
     <string name="enum__swipe_action__show_input_method_picker" comment="Enum value label">顯示輸入法選擇器</string>
     <string name="enum__swipe_action__switch_to_prev_keyboard" comment="Enum value label">切換到上一個鍵盤</string>
-    <string name="enum__swipe_action__switch_to_prev_subtype" comment="Enum value label">切換到上一個子類型</string>
-    <string name="enum__swipe_action__switch_to_next_subtype" comment="Enum value label">切換到下一個子類型</string>
+    <string name="enum__swipe_action__switch_to_prev_subtype" comment="Enum value label">切換到上一個語言</string>
+    <string name="enum__swipe_action__switch_to_next_subtype" comment="Enum value label">切換到下一個語言</string>
     <string name="enum__swipe_action__toggle_smartbar_visibility" comment="Enum value label">切換智慧列顯示</string>
     <string name="enum__swipe_action__toggle_compact_layout" comment="Enum value label">切換緊湊版面</string>
 
@@ -1944,6 +1909,7 @@
     <string name="dictate__floating_button_title" comment="Title of the floating-button settings screen">浮動按鈕</string>
     <string name="dictate__floating_button_enable_title" comment="Master toggle for the floating dictation button">浮動語音輸入按鈕</string>
     <string name="dictate__floating_button_enable_summary" comment="Summary under the floating-button master toggle">顯示浮動按鈕，即使其他鍵盤正在使用，也能把語音輸入到任何應用程式。</string>
+    <string name="dictate__floating_button_off_hint" comment="Shown on the floating-button page below the master toggle while that is off">開啟後，就能在這裡選擇它何時出現以及外觀。</string>
     <string name="dictate__floating_button_permission_group" comment="Group title for the accessibility-permission setup">設定</string>
     <string name="dictate__floating_button_service_title" comment="Row that leads to the system accessibility settings">無障礙服務</string>
     <string name="dictate__floating_button_service_enabled" comment="Status when the accessibility service is on">已啟用 · 點一下開啟系統設定</string>
@@ -1998,7 +1964,7 @@
     <string name="dictate__floating_button_side_buttons_title" comment="Setting and dialog title: which small buttons appear beside the floating button (cancel, pause, undo), ticked in a dialog">額外按鈕</string>
     <string name="dictate__floating_button_undo_failed" comment="Toast when the undo button could not remove the last text (field changed)">無法復原 —— 文字可能已被修改。</string>
     <string name="dictate__floating_button_copy_to_clipboard_title" comment="Toggle: copy every floating-button dictation to the clipboard">每次語音輸入都複製到剪貼簿</string>
-    <string name="dictate__floating_button_copy_to_clipboard_summary_on" comment="Summary when copy-every-dictation is enabled">每次語音輸入都會同時複製到剪貼簿，萬一插入文字失敗時方便手動貼上。部分手機可能會顯示剪貼簿存取提示。</string>
+    <string name="dictate__floating_button_copy_to_clipboard_summary_on" comment="Summary when copy-every-dictation is enabled">保留一份副本，插入失敗時可手動貼上。部分手機會顯示提示。</string>
     <string name="dictate__floating_button_copy_to_clipboard_summary_off" comment="Summary when copy-every-dictation is disabled">只插入語音輸入內容，不複製到剪貼簿。</string>
     <string name="dictate__floating_button_menu_group" comment="Header above the switches that add entries to the menu opened by holding the floating button">長按選單</string>
     <string name="dictate__floating_button_menu_settings_title" comment="Menu entry and switch that opens the Dictate settings from the floating button">Dictate 設定</string>
@@ -2085,6 +2051,8 @@
     <string name="dictate__error_live_prompt_without_text_detail" comment="Explanation in the error details popup for a live prompt (a spoken instruction) that was sent while no text was selected. Use the same name for the live prompt as in quick_action__dictate_live_prompt.">使用即時提示時，你說的話是指令，而不是文字。請先選取要處理的文字，或使用麥克風按鈕進行語音輸入。</string>
     <string name="dictate__error_rewording_default_model" comment="Rewording error detail: the failing model was the built-in default of the provider preset, because the user never chose one">%1$s 是 %2$s 的內建預設模型，並非你自行挑選的模型。請在「AI 服務商」中選擇改寫模型。</string>
     <string name="dictate__notice_rewording_failed" comment="Neutral notice (not a failure) shown after the raw transcript was inserted because the rewording step failed. The text is safely in the field – this only says why it was not polished. One line on the keyboard, so keep it short.">改寫失敗 – 已插入原始文字</string>
+    <string name="dictate__rewording_needs_online" comment="Neutral notice on the keyboard when a prompt is tapped and no service for rewording is set up. Shares one line with the button dictate__action_set_up, so keep it short.">改寫需要線上服務</string>
+    <string name="dictate__action_set_up" comment="Button next to dictate__rewording_needs_online. Opens the page that sets rewording up. One or two short words.">設定</string>
     <string name="dictate__error_overlay_insert_clipboard" comment="Floating-button error: the app's text field didn't accept the dictation, so it was put on the clipboard to paste manually">這個應用程式不接受插入文字，已將內容放到剪貼簿 —— 請長按欄位並貼上。</string>
 
     <!-- Dictate specific provider errors (roadmap 1.12). Kept short to fit the Smartbar; tap shows the full provider detail. -->
@@ -2269,8 +2237,8 @@
     <string name="dictate__cloud_row_summary_none" comment="Summary of the Dictate Cloud row when no credit account exists">購買語音輸入點數 —— 不需 API 金鑰</string>
     <string name="dictate__cloud_row_summary_balance" comment="Summary of the Dictate Cloud row when credit exists; {minutes} is a number">剩餘 {minutes} 分鐘點數</string>
     <string name="dictate__cloud_intro_title">不需 API 金鑰也能使用語音輸入</string>
-    <string name="dictate__cloud_intro_body">直接在應用程式內購買語音輸入點數。不需在 AI 服務商註冊帳號、不需 API 金鑰、無須訂閱。點數永不過期，只有實際使用時才會扣減 —— 語音輸入一分鐘扣一分鐘，改寫一次約扣兩秒。</string>
-    <string name="dictate__cloud_intro_alternative">這完全是可選的。你也可以自行向偏好的服務商申請金鑰（有多家提供免費額度），同樣能順利使用 Dictate，且帳號由你自己保有，並依該服務商的費率直接付款。</string>
+    <string name="dictate__cloud_intro_body">在這裡購買點數，立即開始語音輸入：不需帳號、不需 API 金鑰、無須訂閱。點數永不過期。語音輸入一分鐘扣一分鐘，改寫一次約扣 7 秒。</string>
+    <string name="dictate__cloud_intro_alternative">使用你自己在服務商的金鑰也一樣好用，其中有幾家是免費的。</string>
     <string name="dictate__cloud_use_own_provider_btn">改用我自己的服務商</string>
     <string name="dictate__cloud_balance_label">剩餘點數</string>
     <string name="dictate__cloud_balance_minutes" comment="{minutes} is a number">{minutes} 分鐘</string>
@@ -2304,7 +2272,7 @@
     <string name="dictate__cloud_delete_dialog_cancel">保留我的帳號</string>
     <string name="dictate__cloud_notice_dismiss">確定</string>
     <string name="dictate__cloud_recovery_title">復原碼</string>
-    <string name="dictate__cloud_recovery_explain">請記下這組復原碼。重新安裝後 Google 不會還原已使用過的點數，所以這組復原碼是把剩餘分鐘數帶到新手機的唯一方式，也能讓你在第二台裝置上共用同一份點數。</string>
+    <string name="dictate__cloud_recovery_explain">請記下這組復原碼。重新安裝後或換新手機時，只有它能找回你的點數。它也能在第二台裝置上使用。</string>
     <string name="dictate__cloud_recovery_copy">複製復原碼</string>
     <string name="dictate__cloud_recovery_copied">已複製復原碼</string>
     <string name="dictate__cloud_recovery_restore_btn">還原點數</string>
@@ -2321,9 +2289,9 @@
     <string name="dictate__cloud_devices_never_used">從未使用</string>
     <string name="dictate__cloud_recovery_error">無法連上伺服器。請檢查你的網路連線後再試一次。</string>
     <string name="dictate__cloud_limits_title">Dictate Cloud 不支援的功能</string>
-    <string name="dictate__cloud_limits_body">點數模式不提供「邊說邊轉錄」的即時轉錄功能 —— 它的每分鐘成本約為一般轉錄的四倍，而裝置端引擎可免費且離線做到這點。AI 模型與思考深度由伺服器決定，因此模型選擇、推理深度與自訂端點皆會停用。其他功能則完全相同：提示、紀錄、浮動按鈕、長篇語音輸入與手錶端都能照常使用。</string>
+    <string name="dictate__cloud_limits_body">這裡沒有邊說邊顯示的即時文字，裝置端引擎可以免費做到。AI 模型與思考深度是固定的。其他功能都照常使用。</string>
     <string name="dictate__cloud_privacy_title">會儲存哪些資料</string>
-    <string name="dictate__cloud_privacy_body">你的錄音與文字只會直接轉傳，絕不會寫入磁碟。伺服器只會保留統計數字：哪個帳號、何時、時長多久，以及是否成功。點數帳號背後沒有姓名、電子郵件地址或 Google 帳號 —— 只有一組隨機 ID。</string>
+    <string name="dictate__cloud_privacy_body">你的錄音與文字只會被轉送，絕不會儲存。只記錄你何時使用語音輸入、時間長短以及是否成功，使用隨機識別碼，不含姓名、電子郵件或 Google 帳號。</string>
     <string name="dictate__cloud_other_way_title">仍可隨時改用自己的服務商</string>
     <string name="dictate__cloud_other_way_body">你可以隨時切換回你自己的 API 金鑰，也能再切回來。你的點數會一直保留在原處。</string>
 
@@ -2339,7 +2307,7 @@
     <string name="dictate__wear_install_title" comment="Title of the button that opens the Play Store to install the Wear OS app">在手錶上安裝 Dictate</string>
     <string name="dictate__wear_install_summary" comment="Summary explaining the install button opens the Play Store listing where a paired watch can be chosen">開啟 Play 商店 —— 在已配對的 Wear OS 3 以上手錶時，可將手錶選為安裝目標。</string>
     <string name="dictate__wear_auto_rewording_title" comment="Title of the toggle that auto-rewords watch dictations">自動改寫手錶語音輸入</string>
-    <string name="dictate__wear_auto_rewording_summary" comment="Short summary for the auto-rewording-on-watch toggle">像在手機上一樣，自動改寫從手錶發出的語音輸入。</string>
+    <string name="dictate__wear_auto_rewording_summary" comment="Short summary for the auto-rewording-on-watch toggle">與手機上相同。</string>
     <string name="dictate__wear_standalone_title" comment="Title of the toggle that lets a paired Wear OS watch transcribe on its own">同步金鑰至手錶</string>
     <string name="dictate__wear_standalone_summary" comment="Short summary for the Wear OS standalone transcription toggle">將你的 API 金鑰傳送到手錶，讓手錶在手機不在身邊時也能獨立語音輸入。</string>
     <string name="dictate__wear_tether_notif_channel_name" comment="Notification channel name for the short notice shown while the phone transcribes a watch dictation">手錶語音輸入</string>
@@ -2510,7 +2478,18 @@
     <string name="dictate__haptic_feedback_title" comment="Setting: vibrate on dictation state changes">觸覺回饋</string>
     <string name="dictate__haptic_feedback_summary" comment="Summary for the haptic feedback setting">開始／停止錄音、轉錄完成及改寫時震動提示。</string>
     <string name="dictate__remember_last_dictation_title" comment="Setting: keep the last dictation so it can be re-inserted">記住最後一次語音輸入</string>
-    <string name="dictate__remember_last_dictation_summary" comment="Summary explaining the re-insert safety net">保留最近一次語音輸入的內容，讓浮動按鈕可以復原，經典版面也能重新插入。</string>
+    <string name="dictate__remember_last_dictation_summary" comment="Summary explaining the re-insert safety net">方便你復原或再次插入</string>
+    <string name="dictate__group_speech" comment="Group heading on the Dictate settings page: AI providers, languages, recording">語音辨識</string>
+    <string name="dictate__group_text" comment="Group heading on the Dictate settings page: what happens to the recognised text (formatting, rewording, output)">你的文字</string>
+    <string name="dictate__group_where" comment="Group heading on the Dictate settings page: floating button, classic layout, watch">在哪裡使用語音輸入</string>
+    <string name="dictate__group_dictations" comment="Group heading on the Dictate settings page: history, statistics, transcribe a file">你的語音輸入</string>
+    <string name="dictate__recording_group_start" comment="Group heading on the Recording page: hold to record, instant recording, real-time, long-form">語音輸入</string>
+    <string name="dictate__recording_group_mic" comment="Group heading on the Recording page: audio source, Bluetooth">麥克風</string>
+    <string name="dictate__recording_group_during" comment="Group heading on the Recording page: indicator, pause other audio, screen awake, vibration">錄音時</string>
+    <string name="dictate__recording_group_prepare" comment="Group heading on the Recording page: what is done to the audio first (skip silence, trim pauses, speed up)">轉錄之前</string>
+    <string name="dictate__output_group_insert" comment="Group heading on the Output page: instant output, typing speed, auto-enter">插入</string>
+    <string name="dictate__output_group_text" comment="Group heading on the Output page: paragraphs, final full stop, first letter">句子與段落</string>
+    <string name="dictate__output_group_after" comment="Group heading on the Output page: resend button, remember last dictation">語音輸入之後</string>
 
     <!-- Dictate main screen pipeline groups -->
     <string name="dictate__transcription_group" comment="Group title for the transcription (speech-to-text) stage on the main Dictate screen">轉錄（語音 → 文字）</string>
@@ -2628,6 +2607,7 @@
     <string name="dictate__history_hold_for_original" comment="Hint in the history panel: long-press a row to insert the raw transcript">長按可插入原文</string>
     <string name="dictate__history_menu_summary" comment="Summary for the history entry in Dictate settings">重播、重新插入與管理過去的語音輸入</string>
     <string name="dictate__history_empty" comment="Shown when no dictations have been recorded yet">尚無語音輸入紀錄 —— 你最近的語音輸入會顯示在這裡。</string>
+    <string name="dictate__history_search_no_results" comment="Shown when no dictation in the history contains what was typed">沒有包含該內容的語音輸入</string>
     <string name="dictate__history_enable_title" comment="Toggle: capture finished dictations into the history">保留紀錄</string>
     <string name="dictate__history_enable_summary" comment="Short summary for the keep-a-history toggle">記錄語音輸入內容，以便日後重新插入或檢視。</string>
     <string name="dictate__history_audio_title" comment="Toggle: also keep the source audio of each dictation">保留音訊</string>
@@ -2847,24 +2827,10 @@
     <!-- Dictate onboarding step -->
     <string name="dictate__setup_description" comment="Onboarding text inviting the user to set up Dictate">設定你的 AI 服務商與 API 金鑰，即可開始使用麥克風進行語音輸入。</string>
     <string name="dictate__setup_configure_btn" comment="Onboarding button opening the Dictate settings">設定 Dictate</string>
-    <string name="setup__grant_mic_permission__title" comment="Title of the microphone permission onboarding step">麥克風權限</string>
     <string name="setup__grant_mic_permission__description" comment="Onboarding: ask for microphone permission for dictation">Dictate 需要麥克風權限才能錄製你的聲音並進行轉錄。</string>
     <string name="setup__grant_mic_permission__btn" comment="Onboarding button to grant the microphone permission">授予麥克風權限</string>
 
-    <!-- ============================== Changelog ============================== -->
-    <string name="changelog__dialog_title" comment="Title of the what's-new dialog shown after an update">最新功能</string>
-    <string name="changelog__view_all" comment="Button that opens the full changelog/releases page online">檢視所有變更</string>
-    <string name="changelog__intro" comment="Brief intro line at the top of the what's-new dialog, before the per-version notes">Dictate 已更新。以下是最新內容：</string>
-    <string name="changelog__version_header" comment="Header shown above one release's notes. {version} is e.g. 4.0.0">版本 {version}</string>
-    <string name="changelog__donate" comment="Tappable invitation to donate, shown at the bottom of the what's-new dialog">喜歡 Dictate 嗎？點這裡贊助開發 ♥</string>
-    <!-- Per-release notes. To announce a new version, add a changelog__vX_Y_Z string here and a matching
-         entry in DictateChangelog.kt. changelog__current holds the notes for the initial 4.0.0 release. -->
-    <string name="changelog__current" comment="What's-new text for the 4.0.0 release. One change per line.">• 全新鍵盤：Dictate 現已進化為完整的多語言配置鍵盤，並附帶專用的麥克風鍵以開啟語音面板。\n• 自備 AI 服務：選擇任何相容於 OpenAI 的服務商，並在「設定 → Dictate」中輸入你的 API 金鑰。\n• 由你所選的模型驅動的智慧格式化與改寫功能。\n• 自動匯入你在舊版 Dictate 應用程式中的設定。</string>
-    <string name="changelog__v4_1_0" comment="What's-new text for the 4.1.0 release. One change per line.">• 新增：直接從鍵盤搜尋表情符號。\n• 新增轉錄服務商：Soniox。\n• 重新插入上次語音輸入，並可恢復鍵盤關閉時中斷的錄音。\n• 提示列現可即時更新 —— 長按提示即可編輯。\n• 「AI 服務商」畫面現在會同時顯示目前使用的轉錄與改寫服務商。\n• 更大、更容易點擊的錄音按鈕。\n• 修正：部分語言下贊助提示可能卡住並擋住操作列的問題；同時勾選提示、鍵盤或佈景主題時備份不再失敗；升級時保留已儲存的 API 金鑰。</string>
-    <string name="changelog__v5_0_0" comment="What\'s-new text for the 5.0.0 release. One change per line.">• 新增：滑動輸入 —— 在按鍵上滑動即可輸入整個單字，並支援按需下載的各語言字典。👆\n• 新增：單字建議與自動更正 —— 自動修正錯字，你原本輸入的字也只需點一下即可保留。✨\n• 新增：即時轉錄 —— 支援 OpenAI、Deepgram、Soniox、AssemblyAI 與 ElevenLabs，說話時文字即時浮現。⚡\n• 新增：三家轉錄服務商 —— ElevenLabs Scribe、Deepgram 與 AssemblyAI。☁️\n• 新增：經典語音輸入版面 —— Dictate 3 的純語音無鍵盤畫面回來了，可固定使用或滑動切換。🎙️\n• 新增：社群提示庫 —— 瀏覽並分享改寫提示。📚\n• 新增：含里程碑的語音輸入統計資料。📊\n• 新增：離線模型 NVIDIA Parakeet，以及自動略過無聲錄音的靜音過濾器。📴\n• 更多改進：更穩定的浮動按鈕、推理深度控制、觸覺回饋、全新電子書閱讀器佈景主題與數十項修正。🛠️</string>
-    <string name="changelog__v4_3_0" comment="What\'s-new text for the 4.3.0 release. One change per line.">• 新增：裝置端轉錄 —— 完全離線進行語音輸入，不需網路連線，資料絕不離開手機。在「設定 ▸ Dictate ▸ 服務商」下載一次語音模型即可使用。📴\n• 新增：Wear OS 鍵盤 —— 直接從手錶進行語音輸入，可透過手機轉傳或完全獨立運作。⌚\n• 新增：尋找與取代規則 —— 在每次轉錄結果中自動修正反覆出現的字詞、姓名或片語。在「設定 ▸ Dictate ▸ 自訂替換規則」設定。🔁\n• 新增：單次呼叫模式 —— 讓單一強大的 AI 模型在同一次請求中完成轉錄與格式化，更快也往往更省錢。可在各服務商設定中開啟。⚡\n• 新增：智慧列動作，可快速跳回上一個鍵盤或開啟系統鍵盤選擇器。⌨️\n• 鍵盤的強調色現在會跟隨你在「設定 ▸ 佈景主題」中選取的顏色。🎨\n• 為浮動語音輸入按鈕新增可選的復原按鈕。↩️\n• 多項錯誤修正與穩定性改進。🛠️</string>
-    <string name="changelog__v4_2_0" comment="What's-new text for the 4.2.0 release. One change per line.">• 新增：浮動語音輸入按鈕 —— 即使正在使用其他鍵盤，也能直接語音輸入到任何應用程式。提供三種樣式（藥丸、環、球體）、說話時顯示即時波形、支援任意拖曳並貼齊邊緣、可自訂顏色與大小，並可長按進行改寫。在「設定 ▸ Dictate ▸ 浮動按鈕」中開啟。\n• 新增：Google Gemini —— 可自備 AI Studio API 金鑰進行轉錄與改寫。\n• 提示現在預設顯示在按鍵上方的常駐列中。\n• 提升跨應用程式（包括瀏覽器與其他鍵盤）插入文字的可靠度。</string>
-    <string name="changelog__v4_1_1" comment="What's-new text for the 4.1.1 release. One change per line.">• 修正：強調色在部分裝置上可能顯示為綠色的問題 —— 按鍵與按鈕已恢復為 Dictate 藍色。</string>
+    <string name="changelog__donate" comment="Tappable invitation to donate, shown on the last page of the what's-new tour">喜歡 Dictate 嗎？點這裡贊助開發 ♥</string>
 
     <!-- On-device translation (issue #424). Language names come from the system and need no strings. -->
     <string name="settings__translation__title" comment="Title of the translation settings screen and its entry on the settings home">翻譯</string>
