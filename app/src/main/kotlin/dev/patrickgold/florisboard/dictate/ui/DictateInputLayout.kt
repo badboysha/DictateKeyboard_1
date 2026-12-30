@@ -13,6 +13,8 @@ package dev.patrickgold.florisboard.dictate.ui
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -44,6 +46,7 @@ import dev.patrickgold.florisboard.FlorisImeService
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.dictate.DictateController
+import dev.patrickgold.florisboard.dictate.data.prompts.PromptCategory
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.florisboard.ime.ImeUiMode
 import dev.patrickgold.florisboard.ime.keyboard.FlorisImeSizing
@@ -125,10 +128,11 @@ fun DictateInputLayout(
             }
         }
 
-        // Body: the live-prompt chip plus all saved prompts, flowing from the top-left to the right and
-        // wrapping onto further lines (left-aligned, not centered). The live chip is always present, so
-        // the panel is never truly empty; a hint is shown underneath only when no saved prompts exist.
-        FlowRow(
+        // Body: the live-prompt chip as its own row, then the saved prompts grouped under their
+        // section headings (Writing / Tone / My prompts), chips flowing left-aligned under each.
+        // Empty sections show no heading. The live chip is always present, so the panel is never
+        // truly empty; a hint is shown underneath only when no saved prompts exist.
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (prompts.isEmpty()) Modifier else Modifier.weight(1f))
@@ -140,7 +144,6 @@ fun DictateInputLayout(
                 // shared scrollbar's onSurface tint is effectively invisible here.
                 .dictatePanelScrollbar(scrollState, accent)
                 .padding(8.dp),
-            horizontalArrangement = Arrangement.Start,
         ) {
             // In the panel the chips are roomier and sit closer together than in the compact row, so
             // they are easier to hit (larger icon + extra tap padding, tighter inter-chip spacing).
@@ -148,7 +151,7 @@ fun DictateInputLayout(
             val panelIconSize = 22.dp
             val panelTapPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
             DictateLivePromptChip(
-                modifier = panelChipSpacing,
+                modifier = panelChipSpacing.fillMaxWidth(),
                 iconSize = panelIconSize,
                 tapPadding = panelTapPadding,
                 // Accent-highlight while its recording runs (tap again stops it — startLivePrompt toggles).
@@ -159,20 +162,41 @@ fun DictateInputLayout(
                     keyboardManager.activeState.imeUiMode = ImeUiMode.TEXT
                 },
             )
-            prompts.forEach { prompt ->
-                DictatePromptChip(
-                    icon = dictatePromptIcon(prompt),
-                    text = prompt.name.orEmpty(),
-                    modifier = panelChipSpacing,
-                    iconSize = panelIconSize,
-                    tapPadding = panelTapPadding,
-                    onClick = {
-                        DictateController.applyPrompt(context, prompt)
-                        // Return to the keyboard so the field + the Smartbar progress are visible.
-                        keyboardManager.activeState.imeUiMode = ImeUiMode.TEXT
-                    },
-                    onLongClick = { editPromptInSettings(prompt) },
+            PromptCategory.entries.forEach { category ->
+                val section = prompts.filter { it.effectiveCategory == category }
+                if (section.isEmpty()) return@forEach
+                Spacer(modifier = Modifier.height(10.dp))
+                SnyggText(
+                    elementName = FlorisImeUi.ClipboardHeaderText.elementName,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
+                    text = stringRes(
+                        when (category) {
+                            PromptCategory.WRITING -> R.string.dictate__prompt_category_writing
+                            PromptCategory.TONE -> R.string.dictate__prompt_category_tone
+                            PromptCategory.MINE -> R.string.dictate__prompt_category_mine
+                        },
+                    ).uppercase(),
                 )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Start,
+                ) {
+                    section.forEach { prompt ->
+                        DictatePromptChip(
+                            icon = dictatePromptIcon(prompt),
+                            text = prompt.name.orEmpty(),
+                            modifier = panelChipSpacing,
+                            iconSize = panelIconSize,
+                            tapPadding = panelTapPadding,
+                            onClick = {
+                                DictateController.applyPrompt(context, prompt)
+                                // Return to the keyboard so the field + the Smartbar progress are visible.
+                                keyboardManager.activeState.imeUiMode = ImeUiMode.TEXT
+                            },
+                            onLongClick = { editPromptInSettings(prompt) },
+                        )
+                    }
+                }
             }
         }
         if (prompts.isEmpty()) {

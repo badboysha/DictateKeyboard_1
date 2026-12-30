@@ -1965,6 +1965,10 @@
 
     <!-- Dictate input panel (IME) -->
     <string name="dictate__panel_title" comment="Title of the Dictate AI prompt panel inside the keyboard">AI prompts</string>
+    <string name="dictate__prompt_category_writing" comment="AI prompts panel section for prompts that fix or improve the writing">Improve</string>
+    <string name="dictate__prompt_category_tone" comment="AI prompts panel section for prompts that change the tone">Tone</string>
+    <string name="dictate__prompt_category_mine" comment="AI prompts panel section for the user's own prompts">My Prompts</string>
+    <string name="dictate__prompt_category_title" comment="Label for the panel-section choice in the prompt editor">Section</string>
     <string name="dictate__panel_no_prompts" comment="Shown in the prompt panel when no prompts exist yet">No prompts yet. Add some in the Dictate settings under Rewording.</string>
     <string name="dictate__legacy_record" comment="Label of the big record button in the classic dictation layout">Record</string>
     <string name="dictate__legacy_stop" comment="Label of the record button while recording, in the classic dictation layout">Stop</string>

@@ -58,7 +58,7 @@ class PromptsDatabaseHelper private constructor(
         db.execSQL(
             "CREATE TABLE PROMPTS (ID INTEGER PRIMARY KEY, POS INTEGER, NAME TEXT, PROMPT TEXT, " +
                 "REQUIRES_SELECTION BOOLEAN, AUTO_APPLY BOOLEAN DEFAULT 0, REASONING_EFFORT TEXT, " +
-                "REASONING_EFFORT_CUSTOM TEXT, TRIGGER_WORD TEXT, LIBRARY_ID TEXT)"
+                "REASONING_EFFORT_CUSTOM TEXT, TRIGGER_WORD TEXT, LIBRARY_ID TEXT, CATEGORY TEXT)"
         )
         // Seed the example prompts for fresh installs only (existing users skip onCreate). These are
         // the same defaults the legacy Dictate app shipped, resolved from string resources so they are
@@ -70,6 +70,7 @@ class PromptsDatabaseHelper private constructor(
                 put("PROMPT", context.getString(seed.promptRes))
                 put("REQUIRES_SELECTION", if (seed.requiresSelection) 1 else 0)
                 put("AUTO_APPLY", 0)
+                put("CATEGORY", seed.category?.name)
             }
             db.insert("PROMPTS", null, cv)
         }
@@ -98,6 +99,19 @@ class PromptsDatabaseHelper private constructor(
             // so that deleting the prompt deletes the mark with it — the SharedPreferences set it
             // replaces had no remove(), which left library entries marked "Added" forever.
             db.execSQL("ALTER TABLE PROMPTS ADD COLUMN LIBRARY_ID TEXT")
+        }
+        if (oldVersion < 7) {
+            // Panel section (Writing / Tone / My prompts). Nullable: NULL reads as My prompts, so
+            // every existing custom prompt lands there untouched. The seeded examples are backfilled
+            // by their exact seeded name + prompt text — a renamed or rewritten example is the user's
+            // own prompt now and stays in My prompts until they categorise it in the editor.
+            db.execSQL("ALTER TABLE PROMPTS ADD COLUMN CATEGORY TEXT")
+            defaultSeeds().filter { it.category != null }.forEach { seed ->
+                db.execSQL(
+                    "UPDATE PROMPTS SET CATEGORY = ? WHERE CATEGORY IS NULL AND NAME = ? AND PROMPT = ?",
+                    arrayOf(seed.category!!.name, context.getString(seed.nameRes), context.getString(seed.promptRes)),
+                )
+            }
         }
     }
 
@@ -206,6 +220,7 @@ class PromptsDatabaseHelper private constructor(
         put("REASONING_EFFORT_CUSTOM", reasoningEffortCustom?.takeIf { it.isNotBlank() })
         put("TRIGGER_WORD", trigger?.takeIf { it.isNotBlank() })
         put("LIBRARY_ID", libraryId?.takeIf { it.isNotBlank() })
+        put("CATEGORY", category?.name)
     }
 
     private fun android.database.Cursor.toPromptModel(): PromptModel {
@@ -223,6 +238,11 @@ class PromptsDatabaseHelper private constructor(
         // library", which is the safe answer — the content fallback still catches old imports.
         val libraryIdx = getColumnIndex("LIBRARY_ID")
         val libraryId = if (libraryIdx >= 0 && !isNull(libraryIdx)) getString(libraryIdx) else null
+        // CATEGORY (v7) likewise: predating rows and unknown values read null = My prompts.
+        val categoryIdx = getColumnIndex("CATEGORY")
+        val category = if (categoryIdx >= 0 && !isNull(categoryIdx)) {
+            runCatching { PromptCategory.valueOf(getString(categoryIdx)) }.getOrNull()
+        } else null
         val prompt = getString(getColumnIndexOrThrow("PROMPT"))
         val autoApply = getInt(getColumnIndexOrThrow("AUTO_APPLY")) == 1
         return PromptModel(
@@ -242,16 +262,22 @@ class PromptsDatabaseHelper private constructor(
             reasoningEffortCustom = reasoningCustom,
             trigger = trigger,
             libraryId = libraryId,
+            category = category,
         )
     }
 
-    private data class Seed(val nameRes: Int, val promptRes: Int, val requiresSelection: Boolean)
+    private data class Seed(
+        val nameRes: Int,
+        val promptRes: Int,
+        val requiresSelection: Boolean,
+        val category: PromptCategory? = null,
+    )
 
     companion object {
         const val DATABASE_NAME = "prompts.db"
         // Bump this with EVERY new column, or onUpgrade never runs and the very next write dies with
         // "no such column" on an existing user's database (that is exactly what v5 shipped broken as).
-        const val DATABASE_VERSION = 6
+        const val DATABASE_VERSION = 7
 
         @Volatile
         private var instance: PromptsDatabaseHelper? = null
@@ -272,12 +298,12 @@ class PromptsDatabaseHelper private constructor(
         // requiresSelection = false). Resolved lazily so the strings pick up the device locale at seed
         // time.
         private fun defaultSeeds() = listOf(
-            Seed(R.string.dictate__example_prompt_fix_grammar_name, R.string.dictate__example_prompt_fix_grammar_prompt, true),
-            Seed(R.string.dictate__example_prompt_improve_name, R.string.dictate__example_prompt_improve_prompt, true),
-            Seed(R.string.dictate__example_prompt_formal_name, R.string.dictate__example_prompt_formal_prompt, true),
-            Seed(R.string.dictate__example_prompt_friendly_name, R.string.dictate__example_prompt_friendly_prompt, true),
-            Seed(R.string.dictate__example_prompt_shorter_name, R.string.dictate__example_prompt_shorter_prompt, true),
-            Seed(R.string.dictate__example_prompt_translate_name, R.string.dictate__example_prompt_translate_prompt, true),
+            Seed(R.string.dictate__example_prompt_fix_grammar_name, R.string.dictate__example_prompt_fix_grammar_prompt, true, PromptCategory.WRITING),
+            Seed(R.string.dictate__example_prompt_improve_name, R.string.dictate__example_prompt_improve_prompt, true, PromptCategory.WRITING),
+            Seed(R.string.dictate__example_prompt_formal_name, R.string.dictate__example_prompt_formal_prompt, true, PromptCategory.TONE),
+            Seed(R.string.dictate__example_prompt_friendly_name, R.string.dictate__example_prompt_friendly_prompt, true, PromptCategory.TONE),
+            Seed(R.string.dictate__example_prompt_shorter_name, R.string.dictate__example_prompt_shorter_prompt, true, PromptCategory.WRITING),
+            Seed(R.string.dictate__example_prompt_translate_name, R.string.dictate__example_prompt_translate_prompt, true, PromptCategory.WRITING),
             Seed(R.string.dictate__example_prompt_quote_name, R.string.dictate__example_prompt_quote_prompt, false),
             Seed(R.string.dictate__example_prompt_funfact_name, R.string.dictate__example_prompt_funfact_prompt, false),
             Seed(R.string.dictate__example_prompt_shrug_name, R.string.dictate__example_prompt_shrug_prompt, false),

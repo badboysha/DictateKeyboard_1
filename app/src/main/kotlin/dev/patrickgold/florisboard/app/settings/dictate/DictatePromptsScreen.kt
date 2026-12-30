@@ -89,6 +89,7 @@ import dev.patrickgold.florisboard.dictate.DictateController
 import dev.patrickgold.florisboard.dictate.DictateReasoningEffort
 import dev.patrickgold.florisboard.dictate.provider.PromptReasoning
 import dev.patrickgold.florisboard.dictate.data.prompts.PromptLibraryContribution
+import dev.patrickgold.florisboard.dictate.data.prompts.PromptCategory
 import dev.patrickgold.florisboard.dictate.data.prompts.PromptModel
 import dev.patrickgold.florisboard.dictate.data.prompts.PromptsDatabaseHelper
 import dev.patrickgold.florisboard.dictate.data.prompts.promptRequiresSelection
@@ -359,13 +360,13 @@ fun DictatePromptsScreen(
                     // trigger either: a shared prompt must not claim a shortcut in someone else's typing.
                     pendingShare = PromptModel(0, 0, name, text, requiresSelection, autoApply)
                 },
-                onSave = { name, text, requiresSelection, autoApply, reasoning, trigger ->
+                onSave = { name, text, requiresSelection, autoApply, reasoning, trigger, category ->
                     // Stored as the old words every version reads (DictateReasoningEffort.storedFor).
                     val stored = DictateReasoningEffort.storedFor(reasoning)
                     scope.launch {
                         withContext(Dispatchers.IO) {
                             if (target.id < 0) {
-                                db.add(PromptModel(0, db.count(), name, text, requiresSelection, autoApply, stored, null, trigger))
+                                db.add(PromptModel(0, db.count(), name, text, requiresSelection, autoApply, stored, null, trigger, category = category))
                             } else {
                                 db.update(
                                     target.copy(
@@ -376,6 +377,7 @@ fun DictatePromptsScreen(
                                         reasoningEffort = stored,
                                         reasoningEffortCustom = null,
                                         trigger = trigger,
+                                        category = category,
                                     ),
                                 )
                             }
@@ -515,7 +517,8 @@ private fun exportPrompts(context: android.content.Context, uri: Uri, prompts: L
                     // shared community prompt, this file is their own backup. Same for the library
                     // origin (issue #303), so a re-import keeps the browser's "Added" marks honest.
                     .apply { p.trigger?.takeIf { it.isNotBlank() }?.let { put("trigger", it) } }
-                    .apply { p.libraryId?.takeIf { it.isNotBlank() }?.let { put("libraryId", it) } },
+                    .apply { p.libraryId?.takeIf { it.isNotBlank() }?.let { put("libraryId", it) } }
+                    .apply { p.category?.let { put("category", it.name) } },
             )
         }
         val root = JSONObject().put("version", 1).put("prompts", array)
@@ -560,6 +563,9 @@ private fun importPrompts(context: android.content.Context, uri: Uri): List<Prom
                         .takeIf { SnippetTriggers.isValidTrigger(it) },
                     // Where the prompt came from, if the file says so (issue #303); missing → null.
                     libraryId = obj.optString("libraryId", "").trim().takeIf { it.isNotEmpty() },
+                    // Panel section; missing/unknown in an old file reads as My prompts.
+                    category = obj.optString("category", "").takeIf { it.isNotEmpty() }
+                        ?.let { runCatching { PromptCategory.valueOf(it) }.getOrNull() },
                 ),
             )
         }
@@ -599,7 +605,7 @@ private fun PromptEditorDialog(
     // The typed trigger stays out of sharing for the same reason, plus a stronger one: a prompt from a
     // stranger must never quietly claim a shortcut in someone else's typing.
     onShare: (name: String, prompt: String, requiresSelection: Boolean, autoApply: Boolean) -> Unit,
-    onSave: (name: String, prompt: String, requiresSelection: Boolean, autoApply: Boolean, reasoning: PromptReasoning, trigger: String?) -> Unit,
+    onSave: (name: String, prompt: String, requiresSelection: Boolean, autoApply: Boolean, reasoning: PromptReasoning, trigger: String?, category: PromptCategory) -> Unit,
     onDelete: (() -> Unit)?,
 ) {
     var name by remember { mutableStateOf(initial.name.orEmpty()) }
@@ -608,6 +614,7 @@ private fun PromptEditorDialog(
     var autoApply by remember { mutableStateOf(initial.autoApply) }
     var reasoning by remember { mutableStateOf(initial.reasoning) }
     var trigger by remember { mutableStateOf(initial.trigger.orEmpty()) }
+    var category by remember { mutableStateOf(initial.effectiveCategory) }
     var showError by remember { mutableStateOf(false) }
     // Set on save when the trigger itself is the problem, so the field can say which of the two it is.
     var triggerError by remember { mutableStateOf<Int?>(null) }
@@ -652,6 +659,7 @@ private fun PromptEditorDialog(
                     autoApply,
                     reasoning,
                     cleanTrigger.ifBlank { null },
+                    category,
                 )
             }
         },
@@ -745,6 +753,22 @@ private fun PromptEditorDialog(
                 selected = reasoning,
                 onSelected = { reasoning = it },
             )
+            // Which panel section the prompt sits in; a new prompt starts in My prompts.
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringRes(R.string.dictate__prompt_category_title),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Spacer(Modifier.height(4.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PromptCategory.entries.forEach { option ->
+                    FilterChip(
+                        selected = category == option,
+                        onClick = { category = option },
+                        label = { Text(stringRes(promptCategoryLabelRes(option))) },
+                    )
+                }
+            }
             Spacer(Modifier.height(12.dp))
             // Contribute this prompt to the community library (issue #105) — a tonal button, only enabled
             // once there is something worth sharing; the submission itself happens as a GitHub pull request.
@@ -924,4 +948,11 @@ private fun ReasoningRow(
             onDismiss = { dialogOpen = false },
         )
     }
+}
+
+/** The panel-section name shown in the editor (and, upper-cased, as the panel heading). */
+internal fun promptCategoryLabelRes(category: PromptCategory): Int = when (category) {
+    PromptCategory.WRITING -> R.string.dictate__prompt_category_writing
+    PromptCategory.TONE -> R.string.dictate__prompt_category_tone
+    PromptCategory.MINE -> R.string.dictate__prompt_category_mine
 }

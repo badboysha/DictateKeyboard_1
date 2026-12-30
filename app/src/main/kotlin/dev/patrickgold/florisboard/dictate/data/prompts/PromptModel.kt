@@ -51,7 +51,14 @@ data class PromptModel(
     // the moment the row is deleted. Deliberately part of the row: three call sites already forgot to
     // keep the old parallel set in sync.
     var libraryId: String? = null,
+    // Panel section this prompt sits in. Null (every row written before categories existed, and any
+    // prompt the user never categorised) reads as [PromptCategory.MINE] — see [effectiveCategory].
+    var category: PromptCategory? = null,
 ) {
+    /** The section the panel shows this prompt in; uncategorised prompts are the user's own. */
+    val effectiveCategory: PromptCategory
+        get() = category ?: PromptCategory.MINE
+
     /**
      * The prompt's reasoning level, read from what it stores (see [DictateReasoningEffort.storedFor]). Not a
      * stored field, so backups and exports keep the shape older versions read.
@@ -93,4 +100,13 @@ private fun PromptModel.contentKey() = listOf(
     reasoningEffortCustom?.takeIf { it.isNotBlank() },
     trigger?.takeIf { it.isNotBlank() },
     libraryId?.takeIf { it.isNotBlank() },
+    category,
 )
+
+/** The AI prompts panel sections, in display order. */
+@Serializable
+enum class PromptCategory {
+    WRITING,
+    TONE,
+    MINE,
+}
