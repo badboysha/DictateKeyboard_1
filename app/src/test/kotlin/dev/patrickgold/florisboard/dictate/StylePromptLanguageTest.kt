@@ -53,10 +53,10 @@ class StylePromptLanguageTest {
     }
 
     @Test
-    fun `croatian gets croatian`() {
-        val hr = DictatePromptDefaults.punctuationPromptFor("hr")
-        assertEquals("Bok. Hvala lijepa.", hr)
-        assertNotEquals(DictatePromptDefaults.PUNCTUATION_CAPITALIZATION, hr)
+    fun `hindi gets hindi`() {
+        val hi = DictatePromptDefaults.punctuationPromptFor("hi")
+        assertEquals("नमस्ते। बहुत-बहुत धन्यवाद।", hi)
+        assertNotEquals(DictatePromptDefaults.PUNCTUATION_CAPITALIZATION, hi)
     }
 
     @Test
@@ -66,8 +66,8 @@ class StylePromptLanguageTest {
 
     @Test
     fun `a regional code falls back to its base language, not to english`() {
-        assertEquals(DictatePromptDefaults.punctuationPromptFor("hr"), DictatePromptDefaults.punctuationPromptFor("hr-HR"))
-        assertEquals(DictatePromptDefaults.punctuationPromptFor("de"), DictatePromptDefaults.punctuationPromptFor("de-AT"))
+        assertEquals(DictatePromptDefaults.punctuationPromptFor("hi"), DictatePromptDefaults.punctuationPromptFor("hi-IN"))
+        assertEquals(DictatePromptDefaults.punctuationPromptFor("en"), DictatePromptDefaults.punctuationPromptFor("en-GB"))
     }
 
     @Test

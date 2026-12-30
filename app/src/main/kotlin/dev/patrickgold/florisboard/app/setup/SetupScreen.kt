@@ -173,7 +173,10 @@ private fun SetupWizard(modifier: Modifier) {
     // or has said so before, in a setup that is being taken up again.
     var language by rememberSaveable {
         val active = prefs.dictate.activeInputLanguage.get()
-        mutableStateOf(active.takeIf { it != DictateLanguages.DETECT } ?: deviceLanguage(context))
+        mutableStateOf(
+            active.takeIf { it != DictateLanguages.DETECT && DictateLanguages.all.any { l -> l.code == it } }
+                ?: deviceLanguage(context),
+        )
     }
     val offer = remember(language) { LocalModelCatalog.forSetup(language) }
     var wantedModelId by rememberSaveable { mutableStateOf(offer.picks.first().id) }

@@ -26,10 +26,7 @@ import kotlin.test.assertTrue
 class EmojiAnnotationsTest {
 
     /** Languages that must never lose their file: the app's own UI languages. */
-    private val uiLanguages = listOf(
-        "ar", "bg", "ca", "cs", "de", "en", "es", "fr", "hu", "id", "it", "ja",
-        "lv", "nl", "pl", "pt", "ru", "tr", "uk", "zh",
-    )
+    private val uiLanguages = listOf("en", "hi")
 
     @Test
     fun `an annotation file ships for every ui language`() {

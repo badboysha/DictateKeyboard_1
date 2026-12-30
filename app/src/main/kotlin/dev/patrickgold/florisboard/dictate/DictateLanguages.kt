@@ -90,19 +90,11 @@ object DictateLanguages {
      */
     fun matchDevice(locale: Locale): DictateLanguage? {
         val base = locale.toLanguageTag().lowercase(Locale.ROOT).substringBefore('-')
-            .let { ANDROID_ALIASES[it] ?: it }
         if (base == "und") return null
         val regional = "$base-${locale.country}"
         return all.firstOrNull { it.code.equals(regional, ignoreCase = true) }
             ?: all.firstOrNull { it.code != DETECT && it.code.substringBefore('-') == base }
     }
-
-    /**
-     * Android's codes that this catalog spells differently: Norwegian is Bokmål (`nb`) where the catalog
-     * says `no`, Filipino (`fil`) is its Tagalog, and the catalog keeps Whisper's `jw` for Javanese rather
-     * than ISO's `jv`.
-     */
-    private val ANDROID_ALIASES = mapOf("nb" to "no", "fil" to "tl", "jv" to "jw")
 
     /**
      * The dictation language to switch to now that the keyboard's language is [locale] (issue #431), or
@@ -124,7 +116,7 @@ object DictateLanguages {
         // Indonesian there, where the tag has the modern codes this catalog uses.
         val tag = locale.toLanguageTag().lowercase(Locale.ROOT)
         selected.firstOrNull { it.code.lowercase(Locale.ROOT) == tag }?.let { return it }
-        val base = tag.substringBefore('-').let { ANDROID_ALIASES[it] ?: it }
+        val base = tag.substringBefore('-')
         if (base.isEmpty() || base == "und") return null
         return selected.firstOrNull { it.code.substringBefore('-').lowercase(Locale.ROOT) == base }
     }
