@@ -945,6 +945,12 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "dictate__live_prompt_action_removed",
             default = false,
         )
+        // Guard for the one-time move of the live-prompt action into the Smartbar's 3-dot overflow
+        // grid, its home since it left the AI prompts panel.
+        val livePromptOverflowMigrated = boolean(
+            key = "dictate__live_prompt_overflow_migrated",
+            default = false,
+        )
         // Guard for the one-time switch of existing users to the always-on prompt ROW layout (the new
         // default). Fires once so users who were on PANEL land on ROW after the update; they can switch
         // back any time. See DictateLegacyMigrator.migratePromptsLayoutToRowIfNeeded.

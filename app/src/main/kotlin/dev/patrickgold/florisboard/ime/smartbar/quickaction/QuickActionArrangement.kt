@@ -81,8 +81,8 @@ data class QuickActionArrangement(
             // of what a default is for.
             dynamicActions = listOf(
                 // --- The dictation loop -------------------------------------------------------------
-                // The prompt panel opener. The live prompt is no longer a Smartbar button – it lives as a
-                // chip inside the prompt panel/row – so only the opener remains here. It costs a fresh
+                // The prompt panel opener. The live prompt sits further down, at the head of the
+                // overflow grid (see below), so only the opener is in the bar. It costs a fresh
                 // install nothing either way: the always-on prompt ROW is the default layout, and
                 // filterDictateHidden drops this action from bar and grid alike while that row is up, so
                 // the slot only exists for the users who went back to the PANEL layout.
@@ -118,6 +118,10 @@ data class QuickActionArrangement(
                 // somebody who wants the settings goes looking for them, and on a 360 dp phone this is the
                 // first tile of the overflow grid, one tap further.
                 QuickAction.InsertKey(TextKeyData.SETTINGS),
+                // The live prompt, at the head of the overflow grid: it used to be a chip at the top of
+                // the AI prompts panel, and now the 3-dot section is its home. After Settings it lands
+                // in the grid on a phone in either prompts layout, never taking a bar slot.
+                QuickAction.InsertKey(TextKeyData.DICTATE_LIVE_PROMPT),
                 // First of the overflow grid rather than in the bar (#424 moved it out). The actions row is
                 // on screen when the field is idle; while typing, the strip shows suggestions — so Undo was
                 // rarely there at the moment it was wanted, and one tap into the grid costs little more.

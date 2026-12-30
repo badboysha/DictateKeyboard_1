@@ -26,6 +26,7 @@ class QuickActionsOverflowTest : FunSpec({
 
     val classic = QuickAction.InsertKey(TextKeyData.DICTATE_CLASSIC_LAYOUT)
     val prompts = QuickAction.InsertKey(TextKeyData.DICTATE_PROMPTS)
+    val livePrompt = QuickAction.InsertKey(TextKeyData.DICTATE_LIVE_PROMPT)
     val actions = QuickActionArrangement.Default.dynamicActions
 
     test("the way back to the classic layout is there only when both layouts are in use") {
@@ -38,6 +39,15 @@ class QuickActionsOverflowTest : FunSpec({
         actions.filterDictateHidden(DictatePromptsLayout.PANEL, DictateLegacyLayout.SWIPE) shouldBe actions
         actions.filterDictateHidden(DictatePromptsLayout.ROW, DictateLegacyLayout.SWIPE) shouldBe actions - prompts
         actions.filterDictateHidden(DictatePromptsLayout.PANEL, DictateLegacyLayout.OFF) shouldBe actions - classic
+    }
+
+    test("the live prompt is in the overflow grid, never in the bar") {
+        // The bar shows at most six dynamic actions on a phone; in either prompts layout the live
+        // prompt sits past that, at the head of the 3-dot grid.
+        val panel = actions.filterDictateHidden(DictatePromptsLayout.PANEL, DictateLegacyLayout.OFF)
+        val row = actions.filterDictateHidden(DictatePromptsLayout.ROW, DictateLegacyLayout.OFF)
+        panel.indexOf(livePrompt) shouldBe 7
+        row.indexOf(livePrompt) shouldBe 6
     }
 
     test("a phone keyboard shows three whole rows") {

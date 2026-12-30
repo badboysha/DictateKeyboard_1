@@ -364,9 +364,9 @@ internal fun DictatePromptChip(
 
 /**
  * The live-prompt chip (voice + "Live prompt"): records a spoken instruction and hands it to the
- * rewording model. Rendered alongside the saved-prompt chips in the panel/row so the live prompt lives
- * with the other prompts instead of as a separate Smartbar button. Uses a distinct voice icon so it is
- * not confused with the free-prompt sparkle.
+ * rewording model. Rendered as the first chip of the always-on prompt row; in the panel layout its
+ * home is the Smartbar's 3-dot overflow grid instead. Uses a distinct voice icon so it is not
+ * confused with the free-prompt sparkle.
  */
 @Composable
 internal fun DictateLivePromptChip(

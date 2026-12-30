@@ -300,6 +300,36 @@ object DictateLegacyMigrator {
     }
 
     /**
+     * One-time move of the live-prompt action into the Smartbar's 3-dot overflow grid, where it now
+     * lives since leaving the AI prompts panel. Saved arrangements either have no live-prompt action
+     * (the removal above took it) or get it appended at the very end of the grid by the arrangement
+     * deserializer's missing-defaults pass — either way it is placed right after Settings, the head
+     * of the overflow grid in the default arrangement. Runs after [removeLivePromptActionIfNeeded]
+     * so an arrangement that never saw the removal is cleaned first, then placed. Idempotent via
+     * `prefs.dictate.livePromptOverflowMigrated`; afterwards the actions editor owns its position.
+     */
+    suspend fun moveLivePromptToOverflowIfNeeded() {
+        val prefs by FlorisPreferenceStore
+        if (prefs.dictate.livePromptOverflowMigrated.get()) return
+        val arrangement = prefs.smartbar.actionArrangement.get()
+        val dynamic = arrangement.dynamicActions.filterNot { it.keyData().code == KeyCode.DICTATE_LIVE_PROMPT }
+        val settingsIndex = dynamic.indexOfFirst { it.keyData().code == KeyCode.SETTINGS }
+        val insertAt = if (settingsIndex >= 0) settingsIndex + 1 else minOf(7, dynamic.size)
+        prefs.smartbar.actionArrangement.set(
+            arrangement.copy(
+                stickyAction = arrangement.stickyAction
+                    ?.takeUnless { it.keyData().code == KeyCode.DICTATE_LIVE_PROMPT },
+                dynamicActions = dynamic.toMutableList().apply {
+                    add(insertAt, QuickAction.InsertKey(TextKeyData.DICTATE_LIVE_PROMPT))
+                },
+                hiddenActions = arrangement.hiddenActions
+                    .filterNot { it.keyData().code == KeyCode.DICTATE_LIVE_PROMPT },
+            ),
+        )
+        prefs.dictate.livePromptOverflowMigrated.set(true)
+    }
+
+    /**
      * Ensures the AI prompt-panel action ([KeyCode.DICTATE_PROMPTS]) is present in the saved arrangement.
      * Injected separately (own guard) so users who already ran the live-prompt migration still receive it.
      */

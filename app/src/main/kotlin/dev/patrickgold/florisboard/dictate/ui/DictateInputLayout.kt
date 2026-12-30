@@ -81,7 +81,6 @@ fun DictateInputLayout(
     val context = LocalContext.current
     val keyboardManager by context.keyboardManager()
     val prompts by DictateController.prompts.collectAsState()
-    val livePromptActive by DictateController.livePromptActive.collectAsState()
     val scrollState = rememberScrollState()
     val prefs by FlorisPreferenceStore
     val accent by prefs.theme.accentColor.collectAsState() // follows the user's keyboard accent.
@@ -128,11 +127,10 @@ fun DictateInputLayout(
             }
         }
 
-        // Body: the live-prompt chip on its own line at its natural pill size, then the saved prompts
-        // grouped under their section headings (Writing / Tone / My prompts), chips flowing
-        // left-aligned under each.
-        // Empty sections show no heading. The live chip is always present, so the panel is never
-        // truly empty; a hint is shown underneath only when no saved prompts exist.
+        // Body: the saved prompts grouped under their section headings (Improve / Tone / My Prompts),
+        // chips flowing left-aligned under each. The live prompt is not here any more — it lives in
+        // the Smartbar's 3-dot overflow grid. Empty sections show no heading; a hint is shown
+        // underneath only when no saved prompts exist.
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -151,22 +149,11 @@ fun DictateInputLayout(
             val panelChipSpacing = Modifier.padding(2.dp)
             val panelIconSize = 22.dp
             val panelTapPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
-            DictateLivePromptChip(
-                modifier = panelChipSpacing,
-                iconSize = panelIconSize,
-                tapPadding = panelTapPadding,
-                // Accent-highlight while its recording runs (tap again stops it — startLivePrompt toggles).
-                highlighted = livePromptActive,
-                onClick = {
-                    DictateController.startLivePrompt(context)
-                    // Return to the keyboard so the recording indicator + field stay visible.
-                    keyboardManager.activeState.imeUiMode = ImeUiMode.TEXT
-                },
-            )
-            PromptCategory.entries.forEach { category ->
-                val section = prompts.filter { it.effectiveCategory == category }
-                if (section.isEmpty()) return@forEach
-                Spacer(modifier = Modifier.height(10.dp))
+            val sections = PromptCategory.entries
+                .map { category -> category to prompts.filter { it.effectiveCategory == category } }
+                .filter { it.second.isNotEmpty() }
+            sections.forEachIndexed { index, (category, section) ->
+                if (index > 0) Spacer(modifier = Modifier.height(10.dp))
                 SnyggText(
                     elementName = FlorisImeUi.ClipboardHeaderText.elementName,
                     modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),

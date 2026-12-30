@@ -20,6 +20,9 @@ import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.indication
@@ -76,6 +79,8 @@ import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.dictate.DictateController
 import dev.patrickgold.florisboard.dictate.ui.DictateHoldTargets
+import dev.patrickgold.florisboard.dictate.ui.HIGHLIGHT_WASH_ALPHA
+import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.florisboard.dictate.ui.DictateHoldTouch
 import dev.patrickgold.florisboard.dictate.ui.HoldCancelTravel
 import dev.patrickgold.florisboard.dictate.ui.HoldLockTravel
@@ -288,6 +293,11 @@ fun QuickActionButton(
     // observed here so the icon recomputes on state changes (for all other actions it's a cheap, stable
     // subscription). Also drives tooltip suppression below.
     val dictateState by DictateController.state.collectAsState()
+    // The live-prompt tile lights up in the accent colour while its recording runs, the way its chip
+    // in the AI prompts panel used to — the icon alone (sparkle → send) is easy to miss in the grid.
+    val livePromptActive by DictateController.livePromptActive.collectAsState()
+    val accentColor by prefs.theme.accentColor.collectAsState()
+    val livePromptHighlighted = action.keyData().code == KeyCode.DICTATE_LIVE_PROMPT && livePromptActive
     // Suppress the tooltip while a long-press shortcut is armed on the Dictate mic, so holding it to run
     // the shortcut (pick a file when idle, or send-with-local-model while recording, #228) doesn't also
     // pop the tooltip text.
@@ -392,11 +402,26 @@ fun QuickActionButton(
             // Hidden while the overlay stands in for it — seeing the small key peek out from under the
             // big one gives away that they are two different things. Alpha only: a transform here would
             // move the reported finger position and be read as a slide.
-            modifier = if (reportsMicBounds) {
-                modifier.graphicsLayer { alpha = DictateHoldTargets.micKeyAlpha }
-            } else {
-                modifier
-            },
+            modifier = modifier
+                .then(
+                    if (livePromptHighlighted) {
+                        Modifier
+                            .background(
+                                accentColor.copy(alpha = HIGHLIGHT_WASH_ALPHA),
+                                RoundedCornerShape(percent = 20),
+                            )
+                            .border(1.5.dp, accentColor, RoundedCornerShape(percent = 20))
+                    } else {
+                        Modifier
+                    },
+                )
+                .then(
+                    if (reportsMicBounds) {
+                        Modifier.graphicsLayer { alpha = DictateHoldTargets.micKeyAlpha }
+                    } else {
+                        Modifier
+                    },
+                ),
             clickAndSemanticsModifier = Modifier
                 .then(
                     if (reportsMicBounds) {
