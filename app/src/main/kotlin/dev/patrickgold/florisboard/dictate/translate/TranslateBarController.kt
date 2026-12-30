@@ -17,6 +17,7 @@ import android.view.textclassifier.TextClassificationManager
 import android.view.textclassifier.TextLanguage
 import dev.patrickgold.florisboard.FlorisImeService
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
+import dev.patrickgold.florisboard.dictate.HindiScriptConverter
 import dev.patrickgold.florisboard.editorInstance
 import dev.patrickgold.florisboard.subtypeManager
 import java.util.Locale
@@ -388,9 +389,18 @@ class TranslateBarController(
             return
         }
         _state.update { it.copy(status = Status.Translating) }
-        when (val result = TranslationEngineClient.translate(appContext, source, current.target, text)) {
+        // The Hindi model reads Devanagari; Roman Hinglish typed as-is is out of vocabulary
+        // and came back copied through untranslated, so it is converted first. A Hindi
+        // result lands in the script the user chose for Hindi dictation.
+        val input = if (source == HINDI) HindiScriptConverter.translationInput(text) else text
+        when (val result = TranslationEngineClient.translate(appContext, source, current.target, input)) {
             is TranslationEngineClient.Result.Translated -> {
-                write(segment, result.text, text, live)
+                val output = if (current.target == HINDI) {
+                    HindiScriptConverter.convert(result.text, HINDI, prefs.dictate.hindiScript.get())
+                } else {
+                    result.text
+                }
+                write(segment, output, text, live)
                 _state.update { it.copy(status = Status.Idle) }
             }
             is TranslationEngineClient.Result.Failed -> _state.update {
@@ -477,6 +487,8 @@ class TranslateBarController(
     private fun String.isAvailable(installed: Set<String>) = this == TranslationCatalog.ENGLISH || this in installed
 
     companion object {
+        private const val HINDI = "hi"
+
         /** Gboard waits 300–600 ms; Bergamot answers in ~60–100 ms on a mid-range phone, so the low end. */
         const val DEBOUNCE_MS = 350L
 

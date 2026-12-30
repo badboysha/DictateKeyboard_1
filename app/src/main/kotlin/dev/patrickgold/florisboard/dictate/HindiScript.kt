@@ -55,6 +55,160 @@ object HindiScriptConverter {
         }
     }
 
+    /**
+     * Hindi source text prepared for the Bergamot Hindi→English model, which is trained on
+     * Devanagari Hindi: Roman Hinglish fed to it as-is is out of vocabulary and comes back
+     * copied through untranslated. Latin Hinglish words become Devanagari here, Devanagari
+     * already present is untouched, and known English words stay Latin — the model copies
+     * those through, which is what an inline English word should do.
+     */
+    fun translationInput(text: String): String {
+        val out = StringBuilder()
+        var i = 0
+        while (i < text.length) {
+            val c = text[i]
+            if (c.isLetter() && c.code < 128) {
+                var j = i
+                while (j < text.length && text[j].isLetter() && text[j].code < 128) j++
+                val tail = text.getOrNull(j)
+                val word = text.substring(i, j)
+                out.append(
+                    if (tail != null && (tail.isDigit() || tail == '\'')) word
+                    else translationWord(word),
+                )
+                i = j
+            } else {
+                out.append(c)
+                i++
+            }
+        }
+        return out.toString()
+    }
+
+    private fun translationWord(word: String): String {
+        val lower = word.lowercase()
+        HINGLISH_WORDS[lower]?.let { return it }
+        if (lower in ENGLISH_KEEP) return word
+        if (word.length < 3) return word
+        if (word.any { it.isUpperCase() }) return word // a name we do not know
+        return romanHindiDevanagari(lower) ?: word
+    }
+
+    /**
+     * Sounds a lowercase Roman Hinglish word out in Devanagari by Hindi spelling rules —
+     * "likhna" → लिखना, "samjha" → समझा — or null when a letter has no safe reading.
+     * Only reached for words neither dictionary knows.
+     */
+    private fun romanHindiDevanagari(word: String): String? {
+        data class Token(val consonant: String?, val matra: String?, val independent: String?)
+        val tokens = mutableListOf<Token>()
+        var i = 0
+        while (i < word.length) {
+            val rest = word.substring(i)
+            val digraph = HINDI_DIGRAPHS.firstOrNull { rest.startsWith(it.first) }
+            val vowel = HINDI_VOWELS.keys.firstOrNull { rest.startsWith(it) }
+            when {
+                digraph != null -> {
+                    tokens += Token(digraph.second, null, null)
+                    i += digraph.first.length
+                }
+                vowel != null -> {
+                    val (matra, independent) = HINDI_VOWELS.getValue(vowel)
+                    tokens += Token(null, matra, independent)
+                    i += vowel.length
+                }
+                word[i] in HINDI_CONSONANTS -> {
+                    tokens += Token(HINDI_CONSONANTS.getValue(word[i]), null, null)
+                    i++
+                }
+                else -> return null
+            }
+        }
+        if (tokens.none { it.consonant != null }) return null
+        val out = StringBuilder()
+        tokens.forEachIndexed { index, token ->
+            val next = tokens.getOrNull(index + 1)
+            when {
+                token.consonant != null -> {
+                    out.append(token.consonant)
+                    // A halant only where Hindi spelling really joins the cluster: a doubled
+                    // consonant (अच्छा), before य/व (क्या), an s-cluster (सस्ता), or a cluster
+                    // closing the word (दोस्त). Elsewhere the inherent vowel stands, as in
+                    // लिखना and करना.
+                    val joined = next?.consonant != null && (
+                        next.consonant == token.consonant ||
+                            next.consonant in setOf("य", "व") ||
+                            token.consonant == "स" ||
+                            index + 2 >= tokens.size
+                        )
+                    if (joined) out.append('्')
+                }
+                token.matra != null -> {
+                    val prev = tokens.getOrNull(index - 1)
+                    if (prev?.consonant != null) out.append(token.matra)
+                    else out.append(token.independent)
+                }
+            }
+        }
+        return out.toString()
+    }
+
+    private val HINDI_DIGRAPHS = listOf(
+        "chh" to "छ", "kh" to "ख", "gh" to "घ", "ch" to "च", "jh" to "झ",
+        "th" to "थ", "dh" to "ध", "ph" to "फ", "bh" to "भ", "sh" to "श",
+    )
+
+    private val HINDI_VOWELS = mapOf(
+        "aa" to ("ा" to "आ"), "ee" to ("ी" to "ई"), "oo" to ("ू" to "ऊ"),
+        "ai" to ("ै" to "ऐ"), "au" to ("ौ" to "औ"), "ei" to ("े" to "ए"),
+        "a" to ("" to "अ"), "e" to ("े" to "ए"), "i" to ("ि" to "इ"),
+        "o" to ("ो" to "ओ"), "u" to ("ु" to "उ"),
+    )
+
+    private val HINDI_CONSONANTS = mapOf(
+        'b' to "ब", 'c' to "क", 'd' to "द", 'f' to "फ", 'g' to "ग", 'h' to "ह",
+        'j' to "ज", 'k' to "क", 'l' to "ल", 'm' to "म", 'n' to "न", 'p' to "प",
+        'q' to "क़", 'r' to "र", 's' to "स", 't' to "त", 'v' to "व", 'w' to "व",
+        'x' to "क्स", 'y' to "य", 'z' to "ज़",
+    )
+
+    /**
+     * English words that stay Latin in a Hindi sentence sent to the translator, including the
+     * small function words — a Hindi sentence carrying them is code-switched, and the model
+     * copying them through beats a garbled transliteration of them.
+     */
+    private val ENGLISH_KEEP = setOf(
+        "the", "a", "an", "is", "are", "was", "were", "be", "been", "i", "you", "he", "she",
+        "it", "we", "they", "my", "your", "his", "her", "our", "their", "this", "that",
+        "these", "those", "and", "or", "but", "if", "then", "so", "because", "with", "without",
+        "for", "from", "of", "in", "on", "at", "by", "about", "after", "before", "when",
+        "where", "why", "how", "what", "who", "which", "can", "could", "will", "would",
+        "should", "do", "does", "did", "have", "has", "had", "not", "no", "yes", "very",
+        "much", "more", "most", "other", "some", "any", "all", "each", "there", "here",
+        "meeting", "office", "phone", "mobile", "computer", "laptop", "school", "college",
+        "hospital", "doctor", "market", "station", "train", "bus", "car", "bike", "internet",
+        "online", "offline", "video", "photo", "camera", "file", "folder", "document",
+        "report", "project", "bank", "payment", "order", "delivery", "message", "time",
+        "call", "work", "job", "business", "money", "account", "price", "rate", "customer",
+        "family", "friend", "party", "birthday", "holiday", "ticket", "hotel", "room",
+        "table", "chair", "door", "window", "light", "fan", "water", "food", "tea", "coffee",
+        "milk", "sugar", "problem", "question", "answer", "result", "exam", "class", "teacher",
+        "student", "book", "pen", "paper", "news", "movie", "song", "game", "match", "team",
+        "player", "cricket", "football", "morning", "evening", "night", "today", "tomorrow",
+        "yesterday", "week", "month", "year", "day", "date", "number", "address", "city",
+        "village", "road", "bridge", "shop", "store", "free", "busy", "ready", "happy",
+        "sorry", "please", "thanks", "welcome", "hello", "good", "bad", "new", "old", "big",
+        "small", "hot", "cold", "fast", "slow", "start", "stop", "open", "close", "send",
+        "check", "wait", "help", "need", "want", "like", "love", "know", "think", "see",
+        "go", "come", "take", "give", "make", "application", "app", "website", "email",
+        "password", "login", "download", "upload", "update", "setting", "settings", "screen",
+        "button", "keyboard", "language", "english", "india", "translate", "translation",
+        "text", "word", "words", "write", "writing", "read", "speak", "speaking", "type",
+        "typing", "voice", "audio", "image", "picture", "name", "people", "person", "man",
+        "woman", "child", "children", "thing", "things", "way", "world", "life", "hand",
+        "part", "place", "case", "point", "government", "system", "program", "group",
+    )
+
     // --- Roman ---------------------------------------------------------------------------------
 
     private fun toRoman(text: String): String {
@@ -462,7 +616,14 @@ object HindiScriptConverter {
         "setting" to "सेटिंग", "settings" to "सेटिंग्स", "screen" to "स्क्रीन",
         "button" to "बटन", "keyboard" to "कीबोर्ड", "language" to "लैंग्वेज",
         "hindi" to "हिंदी", "english" to "इंग्लिश", "india" to "इंडिया",
-        // Hinglish as a cloud provider may write it, back to Devanagari.
+    ) + HINGLISH_WORDS
+
+    /**
+     * Hinglish words as they are typed in Latin letters, back to their Devanagari spelling —
+     * the common words and the abbreviations chat spelling actually uses (rha, nhi, kyu, h).
+     * Shared by the Devanagari script conversion and by [translationInput].
+     */
+    private val HINGLISH_WORDS = mapOf(
         "kal" to "कल", "aaj" to "आज", "abhi" to "अभी", "me" to "में", "mein" to "में",
         "hai" to "है", "hain" to "हैं", "nahi" to "नहीं", "jana" to "जाना",
         "jaana" to "जाना", "aana" to "आना", "karna" to "करना", "hona" to "होना",
@@ -492,5 +653,111 @@ object HindiScriptConverter {
         "bolna" to "बोलना", "sunna" to "सुनना", "dekhna" to "देखना",
         "likhna" to "लिखना", "padhna" to "पढ़ना", "samajh" to "समझ",
         "samajhna" to "समझना", "bol" to "बोल", "sun" to "सुन", "dekh" to "देख",
+        "yha" to "यहाँ", "yahan" to "यहाँ", "vha" to "वहाँ", "wahan" to "वहाँ",
+        "kha" to "कहाँ", "kahan" to "कहाँ", "kb" to "कब", "kse" to "कैसे",
+        "kyu" to "क्यों", "kyun" to "क्यों", "kyunki" to "क्योंकि", "kyonki" to "क्योंकि",
+        "nhi" to "नहीं", "nahi" to "नहीं", "nahin" to "नहीं", "h" to "है",
+        "hu" to "हूँ", "hun" to "हूँ", "hoon" to "हूँ", "rha" to "रहा",
+        "rhi" to "रही", "rhe" to "रहे", "raha" to "रहा", "rahi" to "रही",
+        "rahe" to "रहे", "likh" to "लिख", "likha" to "लिखा", "likhi" to "लिखी",
+        "par" to "पर", "per" to "पर", "liye" to "लिए", "liyeh" to "लिए",
+        "kr" to "कर", "krna" to "करना", "krke" to "करके", "karke" to "करके",
+        "krta" to "करता", "krti" to "करती", "krte" to "करते", "karta" to "करता",
+        "karti" to "करती", "karte" to "करते", "kro" to "करो", "karo" to "करो",
+        "btao" to "बताओ", "batao" to "बताओ", "btaya" to "बताया", "bataya" to "बताया",
+        "smjh" to "समझ", "samjha" to "समझा", "samjhi" to "समझी", "samjhe" to "समझे",
+        "chlo" to "चलो", "chalo" to "चलो", "chla" to "चला", "chali" to "चली",
+        "ghr" to "घर", "bahar" to "बाहर", "andar" to "अंदर", "upar" to "ऊपर",
+        "neeche" to "नीचे", "aage" to "आगे", "peeche" to "पीछे", "paas" to "पास",
+        "door" to "दूर", "idhar" to "इधर", "udhar" to "उधर", "jha" to "जहाँ",
+        "jahan" to "जहाँ", "wha" to "वहाँ", "yhi" to "यहीं", "wahi" to "वही",
+        "yahi" to "यही", "koi" to "कोई", "kuch" to "कुछ", "kuchh" to "कुछ",
+        "sb" to "सब", "sabhi" to "सभी", "har" to "हर", "hr" to "हर",
+        "dusra" to "दूसरा", "doosra" to "दूसरा", "pehla" to "पहला", "akela" to "अकेला",
+        "sath" to "साथ", "saath" to "साथ", "bina" to "बिना", "wala" to "वाला",
+        "wali" to "वाली", "wale" to "वाले", "vala" to "वाला", "vali" to "वाली",
+        "vale" to "वाले", "bhaiya" to "भैया", "didi" to "दीदी", "chacha" to "चाचा",
+        "mama" to "मामा", "mami" to "मामी", "nana" to "नाना", "nani" to "नानी",
+        "dada" to "दादा", "dadi" to "दादी", "bua" to "बुआ", "mausi" to "मौसी",
+        "rishta" to "रिश्ता", "shaadi" to "शादी", "shadi" to "शादी", "byah" to "ब्याह",
+        "khel" to "खेल", "khelna" to "खेलना", "gaana" to "गाना", "gana" to "गाना",
+        "sunna" to "सुनना", "suna" to "सुना", "suni" to "सुनी", "dekha" to "देखा",
+        "dekhi" to "देखी", "dekhe" to "देखे", "bola" to "बोला", "boli" to "बोली",
+        "bole" to "बोले", "socha" to "सोचा", "sochna" to "सोचना", "maana" to "माना",
+        "mana" to "मना", "mila" to "मिला", "mili" to "मिली", "mile" to "मिले",
+        "milna" to "मिलना", "aayi" to "आयी", "aaye" to "आये", "gayi" to "गयी",
+        "gaye" to "गये", "jao" to "जाओ", "aao" to "आओ", "lao" to "लाओ",
+        "do" to "दो", "lo" to "लो", "rakho" to "रखो", "rakha" to "रखा",
+        "rakhi" to "रखी", "bhejo" to "भेजो", "bheja" to "भेजा", "bheji" to "भेजी",
+        "bhej" to "भेज", "khol" to "खोल", "kholo" to "खोलो", "band" to "बंद",
+        "bandh" to "बाँध", "ruko" to "रुको", "ruk" to "रुक", "thehro" to "ठहरो",
+        "utho" to "उठो", "baitho" to "बैठो", "so" to "सो", "soya" to "सोया",
+        "soyi" to "सोयी", "jaga" to "जगा", "neend" to "नींद", "bhook" to "भूख",
+        "bhookh" to "भूख", "pyaas" to "प्यास", "pyas" to "प्यास", "thak" to "थक",
+        "thaka" to "थका", "thaki" to "थकी", "bimaar" to "बीमार", "bimar" to "बीमार",
+        "dard" to "दर्द", "bukhar" to "बुखार", "dawai" to "दवाई", "dava" to "दवा",
+        "ilaaj" to "इलाज", "ilaj" to "इलाज", "sehat" to "सेहत", "taakat" to "ताकत",
+        "takat" to "ताकत", "kamzor" to "कमज़ोर", "majboot" to "मज़बूत",
+        "mushkil" to "मुश्किल", "aasan" to "आसान", "asan" to "आसान", "asli" to "असली",
+        "nakli" to "नकली", "sach" to "सच", "sachcha" to "सच्चा", "jhooth" to "झूठ",
+        "jhootha" to "झूठा", "jhoot" to "झूठ", "galti" to "गलती", "bhool" to "भूल",
+        "bhoola" to "भूला", "yaad" to "याद", "yad" to "याद", "khushi" to "खुशी",
+        "khush" to "खुश", "dukhi" to "दुखी", "dukh" to "दुख", "gussa" to "गुस्सा",
+        "pyaar" to "प्यार", "pyar" to "प्यार", "mohabbat" to "मोहब्बत", "nafrat" to "नफरत",
+        "zindagi" to "ज़िंदगी", "zindgi" to "ज़िंदगी", "maut" to "मौत", "jeena" to "जीना",
+        "marna" to "मरना", "duniya" to "दुनिया", "dunia" to "दुनिया", "log" to "लोग",
+        "aadmi" to "आदमी", "insaan" to "इंसान", "insan" to "इंसान", "bacha" to "बच्चा",
+        "buddha" to "बूढ़ा", "budha" to "बूढ़ा", "jawan" to "जवान", "jawaan" to "जवान",
+        "ladke" to "लड़के", "ladkiyaan" to "लड़कियाँ", "ladkiyan" to "लड़कियाँ",
+        "gaon" to "गाँव", "ganv" to "गाँव", "sheher" to "शहर", "shahar" to "शहर",
+        "gali" to "गली", "mohalla" to "मोहल्ला", "sadak" to "सड़क", "sarak" to "सड़क",
+        "rasta" to "रास्ता", "raasta" to "रास्ता", "manzil" to "मंज़िल", "safar" to "सफ़र",
+        "musafir" to "मुसाफ़िर", "gaadi" to "गाड़ी", "gadi" to "गाड़ी", "cycle" to "साइकिल",
+        "scooter" to "स्कूटर", "truck" to "ट्रक", "jahaz" to "जहाज़", "hawai" to "हवाई",
+        "adda" to "अड्डा", "dhaba" to "ढाबा", "hotel" to "होटल", "mandir" to "मंदिर",
+        "masjid" to "मस्जिद", "girja" to "गिरजा", "school" to "स्कूल",
+        "waqt" to "वक़्त", "vakt" to "वक़्त", "samay" to "समय", "der" to "देर",
+        "deri" to "देरी", "jldi" to "जल्दी", "turant" to "तुरंत", "foran" to "फ़ौरन",
+        "aksar" to "अक्सर", "kabhi" to "कभी", "kabhi-kabhi" to "कभी-कभी",
+        "hamesha" to "हमेशा", "hmesa" to "हमेशा", "roz" to "रोज़", "roj" to "रोज़",
+        "hafta" to "हफ़्ता", "mahina" to "महीना", "saal" to "साल", "sal" to "साल",
+        "ghanta" to "घंटा", "ghante" to "घंटे", "minute" to "मिनट", "second" to "सेकंड",
+        "paisa" to "पैसा", "paise" to "पैसे", "rupaya" to "रुपया", "rupaye" to "रुपये",
+        "rupya" to "रुपया", "daam" to "दाम", "keemat" to "कीमत", "kimat" to "कीमत",
+        "sasta" to "सस्ता", "mehnga" to "महंगा", "mahanga" to "महंगा", "muft" to "मुफ़्त",
+        "udhaar" to "उधार", "karz" to "कर्ज़", "byaj" to "ब्याज",
+        "naukri" to "नौकरी", "naukari" to "नौकरी", "mazdoor" to "मज़दूर",
+        "kisan" to "किसान", "kisaan" to "किसान", "kheti" to "खेती", "fasal" to "फ़सल",
+        "zameen" to "ज़मीन", "jameen" to "ज़मीन", "khet" to "खेत", "bagh" to "बाग़",
+        "baag" to "बाग़", "ped" to "पेड़", "phool" to "फूल",
+        "ful" to "फूल", "patti" to "पत्ती", "patta" to "पत्ता", "phal" to "फल",
+        "fal" to "फल", "aam" to "आम", "kela" to "केला", "seb" to "सेब",
+        "angoor" to "अंगूर", "tarbooz" to "तरबूज़", "aalu" to "आलू", "alu" to "आलू",
+        "pyaaz" to "प्याज़", "pyaz" to "प्याज़", "tamatar" to "टमाटर", "mirch" to "मिर्च",
+        "haldi" to "हल्दी", "namak" to "नमक", "cheeni" to "चीनी", "chini" to "चीनी",
+        "doodh" to "दूध", "dudh" to "दूध", "dahi" to "दही", "ghee" to "घी",
+        "makkhan" to "मक्खन", "anda" to "अंडा", "ande" to "अंडे", "machli" to "मछली",
+        "machhli" to "मछली", "murgi" to "मुर्गी", "bakra" to "बकरा", "bakri" to "बकरी",
+        "kutta" to "कुत्ता", "kutte" to "कुत्ते", "billi" to "बिल्ली", "gaay" to "गाय",
+        "gay" to "गाय", "bhains" to "भैंस", "ghoda" to "घोड़ा", "ghode" to "घोड़े",
+        "bandar" to "बंदर", "sher" to "शेर", "hathi" to "हाथी", "haathi" to "हाथी",
+        "sap" to "साँप", "saanp" to "साँप", "chidiya" to "चिड़िया", "chidya" to "चिड़िया",
+        "ko" to "को", "se" to "से", "ne" to "ने", "ka" to "का", "ki" to "की",
+        "ke" to "के", "tak" to "तक", "hindi" to "हिंदी", "bhejna" to "भेजना",
+        "bhejne" to "भेजने", "karne" to "करने", "hone" to "होने", "jaane" to "जाने",
+        "jane" to "जाने", "aane" to "आने", "ane" to "आने", "dene" to "देने",
+        "lene" to "लेने", "kehna" to "कहना", "rehna" to "रहना", "milne" to "मिलने",
+        "dekhne" to "देखने", "sunne" to "सुनने", "bolne" to "बोलने",
+        "padhne" to "पढ़ने", "likhne" to "लिखने", "samajhne" to "समझने",
+        "chahte" to "चाहते", "chahta" to "चाहता", "chahti" to "चाहती",
+        "lagta" to "लगता", "lagti" to "लगती", "lagte" to "लगते", "laga" to "लगा",
+        "lagi" to "लगी", "lage" to "लगे", "padta" to "पड़ता", "padti" to "पड़ती",
+        "sakti" to "सकती", "saka" to "सका", "saki" to "सकी", "sake" to "सके",
+        "hoga" to "होगा", "hogi" to "होगी", "hoge" to "होगे", "honge" to "होंगे",
+        "karega" to "करेगा", "karegi" to "करेगी", "jayega" to "जाएगा",
+        "jayegi" to "जाएगी", "aayega" to "आएगा", "aayegi" to "आएगी",
+        "milega" to "मिलेगा", "milegi" to "मिलेगी", "dega" to "देगा",
+        "degi" to "देगी", "lega" to "लेगा", "legi" to "लेगी", "bolega" to "बोलेगा",
+        "sunega" to "सुनेगा", "dekhega" to "देखेगा", "likhega" to "लिखेगा",
     )
 }

@@ -106,6 +106,19 @@ fun TranslateBar(modifier: Modifier = Modifier) {
                 state.status == Status.UnsupportedDevice -> TopRow(onBack = { keyboardManager.closeTranslate() }) {
                     Notice(text = stringRes(R.string.translate__unsupported), action = null)
                 }
+                // A missing pack says so in words, with the way to download it — a lone error
+                // icon left the typed text standing untranslated with no reason given.
+                state.status is Status.NotInstalled -> TopRow(onBack = { keyboardManager.closeTranslate() }) {
+                    Notice(
+                        text = stringRes(
+                            R.string.translate__missing,
+                            "language" to (state.status as Status.NotInstalled).missing.joinToString(", ") {
+                                TranslationLanguageNames.of(it)
+                            },
+                        ),
+                        action = stringRes(R.string.translate__get_languages),
+                    )
+                }
                 picking != null -> TopRow(onBack = { controller.openPicker(null) }) {
                     LanguagePicker(side = picking, state = state, onPick = { controller.pick(picking, it) })
                 }

@@ -77,6 +77,29 @@ class HindiScriptTest : FunSpec({
             "See you at 5"
     }
 
+    // The translate bar feeds the Hindi model Devanagari; Roman Hinglish typed into it
+    // used to come back copied through untranslated.
+    test("translation input turns Roman Hinglish into Devanagari") {
+        HindiScriptConverter.translationInput(
+            "Yha par me hindi likh rha hu English translate kyu nhi ho rha h !",
+        ) shouldBe "यहाँ पर में हिंदी लिख रहा हूँ English translate क्यों नहीं हो रहा है !"
+    }
+
+    test("translation input leaves Devanagari exactly as typed") {
+        val devanagari = "यहाँ पर मैं हिंदी लिख रहा हूँ, English translate क्यों नहीं हो रहा है?"
+        HindiScriptConverter.translationInput(devanagari) shouldBe devanagari
+    }
+
+    test("translation input keeps inline English and names in Latin") {
+        HindiScriptConverter.translationInput(
+            "Kal meeting me Rahul ko phone karna hai, OTP mat bhejna",
+        ) shouldBe "कल meeting में Rahul को phone करना है, OTP मत भेजना"
+    }
+
+    test("translation input sounds out Hinglish words the dictionary does not know") {
+        HindiScriptConverter.translationInput("likhna samjha karo") shouldBe "लिखना समझा करो"
+    }
+
     test("punctuation and Devanagari digits survive roman") {
         HindiScriptConverter.convert("कुल ५०० रुपये, ठीक है!", "hi", HindiScript.ROMAN) shouldBe
             "Kul 500 rupaye, theek hai!"
