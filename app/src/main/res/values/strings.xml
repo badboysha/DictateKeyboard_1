@@ -2375,7 +2375,7 @@
     <string name="dictate__group_speech" comment="Group heading on the Dictate settings page: AI providers, languages, recording">Speech recognition</string>
     <string name="dictate__group_text" comment="Group heading on the Dictate settings page: what happens to the recognised text (formatting, rewording, output)">Your text</string>
     <string name="dictate__group_where" comment="Group heading on the Dictate settings page: floating button, classic layout, watch">Where you dictate</string>
-    <string name="dictate__group_dictations" comment="Group heading on the Dictate settings page: history, statistics, transcribe a file">Your dictations</string>
+    <string name="dictate__group_dictations" comment="Group heading on the Dictate settings page: history, statistics">Your dictations</string>
     <string name="dictate__recording_group_start" comment="Group heading on the Recording page: hold to record, instant recording, real-time, long-form">Dictating</string>
     <string name="dictate__recording_group_mic" comment="Group heading on the Recording page: audio source, Bluetooth">Microphone</string>
     <string name="dictate__recording_group_during" comment="Group heading on the Recording page: indicator, pause other audio, screen awake, vibration">While recording</string>

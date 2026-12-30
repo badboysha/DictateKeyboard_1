@@ -69,6 +69,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.filled.AudioFile
 import dev.patrickgold.florisboard.BuildConfig
+import dev.patrickgold.florisboard.app.settings.search.settingsSearchAnchor
 import dev.patrickgold.florisboard.dictate.importer.TranscribeShareActivity
 import dev.patrickgold.florisboard.subtypeManager
 import dev.patrickgold.jetpref.datastore.ui.Preference
@@ -222,6 +223,7 @@ fun HomeScreen() = FlorisScreen {
             }
             Preference(
                 icon = Icons.Default.AudioFile,
+                modifier = Modifier.settingsSearchAnchor("dictate__import_menu"),
                 title = stringRes(R.string.dictate__import_menu),
                 summary = stringRes(R.string.dictate__import_menu_summary),
                 onClick = { transcribePicker.launch(TranscribeShareActivity.MIME_TYPES) },
