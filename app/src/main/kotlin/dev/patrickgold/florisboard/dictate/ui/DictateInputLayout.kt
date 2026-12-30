@@ -128,8 +128,9 @@ fun DictateInputLayout(
             }
         }
 
-        // Body: the live-prompt chip as its own row, then the saved prompts grouped under their
-        // section headings (Writing / Tone / My prompts), chips flowing left-aligned under each.
+        // Body: the live-prompt chip on its own line at its natural pill size, then the saved prompts
+        // grouped under their section headings (Writing / Tone / My prompts), chips flowing
+        // left-aligned under each.
         // Empty sections show no heading. The live chip is always present, so the panel is never
         // truly empty; a hint is shown underneath only when no saved prompts exist.
         Column(
@@ -151,7 +152,7 @@ fun DictateInputLayout(
             val panelIconSize = 22.dp
             val panelTapPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
             DictateLivePromptChip(
-                modifier = panelChipSpacing.fillMaxWidth(),
+                modifier = panelChipSpacing,
                 iconSize = panelIconSize,
                 tapPadding = panelTapPadding,
                 // Accent-highlight while its recording runs (tap again stops it — startLivePrompt toggles).
