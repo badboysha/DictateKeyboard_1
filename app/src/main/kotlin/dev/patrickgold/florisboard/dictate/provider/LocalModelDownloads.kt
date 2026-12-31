@@ -93,6 +93,9 @@ object LocalModelDownloads {
             activeProviderId = prefs.dictate.transcriptionProviderId.get(),
             chosen = chosen,
             insteadOf = insteadOf,
+            // A pack speaking the language being dictated selects itself on landing, even over
+            // an installed pack for another language (see LocalModelActivation).
+            activeLanguage = prefs.dictate.activeInputLanguage.get(),
             isModelInstalled = { it != spec.id && LocalModelManager.isInstalled(context, it) },
         ) ?: return
         prefs.dictate.providerAccounts.set(change.accounts)

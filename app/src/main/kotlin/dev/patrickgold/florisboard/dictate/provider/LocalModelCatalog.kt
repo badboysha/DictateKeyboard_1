@@ -109,6 +109,12 @@ data class LocalModelSpec(
     /**
      * The TinyASR language code for [language]: the user's pick when this pack speaks it, else the
      * pack's primary. Hindi stays `hi`, the code that keeps inline English words in Latin script.
+     *
+     * The primary fallback is only for an unpinned language (auto-detect, where no code is handed
+     * over at all). A pinned language this pack does not speak must never reach here:
+     * [LocalModelActivation.alignToLanguage] selects the pack that speaks it, or stops the
+     * dictation with a download message — silently reading Hindi as English is the bug that
+     * alignment exists to kill.
      */
     fun tinyAsrLanguage(language: String?): String {
         val code = language?.substringBefore('-')?.lowercase().orEmpty()
@@ -193,9 +199,15 @@ object LocalModelCatalog {
      * before anything is downloaded.
      */
     fun forSetup(language: String): SetupModels {
-        val code = language.lowercase().substringBefore('-').substringBefore('_')
-        val pack = all.firstOrNull { code in it.languages }
+        val pack = forLanguage(language)
         return if (pack != null) SetupModels(listOf(pack)) else SetupModels(listOf(TINY_ASR_EN), weak = true)
+    }
+
+    /** The pack that speaks [language], or null when no pack does (auto-detect included). */
+    fun forLanguage(language: String?): LocalModelSpec? {
+        val code = language?.lowercase()?.substringBefore('-')?.substringBefore('_').orEmpty()
+        if (code.isEmpty()) return null
+        return all.firstOrNull { code in it.languages }
     }
 
     /**

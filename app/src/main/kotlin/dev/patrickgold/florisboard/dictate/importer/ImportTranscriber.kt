@@ -26,6 +26,9 @@ import dev.patrickgold.florisboard.dictate.audio.SpeechGate
 import dev.patrickgold.florisboard.dictate.customWordList
 import dev.patrickgold.florisboard.dictate.data.prompts.DictatePromptDefaults
 import dev.patrickgold.florisboard.dictate.dictateProxyConfig
+import dev.patrickgold.florisboard.dictate.provider.DictateApiException
+import dev.patrickgold.florisboard.dictate.provider.LocalModelActivation
+import dev.patrickgold.florisboard.dictate.provider.LocalModelCatalog
 import dev.patrickgold.florisboard.dictate.provider.LocalModelManager
 import dev.patrickgold.florisboard.dictate.provider.LocalTranscriptionProvider
 import dev.patrickgold.florisboard.dictate.provider.OpenAiCompatibleClient
@@ -136,7 +139,34 @@ object ImportTranscriber {
         val account = accountFor(prefs)
         val preset = presetFor(account)
         val onDevice = preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE
-        val model = modelFor(appContext, account)
+        // On-device, the pack follows the file's language like dictation does: the downloaded
+        // pack speaking it is selected, and a missing pack stops with a download message
+        // instead of another language's pack misreading the file.
+        val alignment = if (onDevice) {
+            LocalModelActivation.alignToLanguage(
+                accounts = prefs.dictate.providerAccounts.get(),
+                language = language.takeIf { it != DictateLanguages.DETECT },
+                isModelInstalled = { LocalModelManager.isInstalled(appContext, it) },
+            )
+        } else {
+            null
+        }
+        if (alignment is LocalModelActivation.Alignment.MissingPack) {
+            throw DictateApiException(
+                DictateApiException.Kind.MODEL_UNAVAILABLE,
+                appContext.getString(R.string.dictate__local_pack_missing_for_language)
+                    .replace("{model}", alignment.spec.displayName)
+                    .replace(
+                        "{language}",
+                        DictateLanguages.englishNameFor(alignment.language) ?: alignment.language,
+                    ),
+            )
+        }
+        if (alignment is LocalModelActivation.Alignment.Ready && alignment.changed) {
+            prefs.dictate.providerAccounts.set(alignment.accounts)
+        }
+        val model = (alignment as? LocalModelActivation.Alignment.Ready)?.modelId
+            ?: modelFor(appContext, account)
 
         // Only announced when it is really about to happen: a short voice note has nothing to unpack,
         // and naming a step that takes no time is how "Preparing…" got its reputation.
@@ -422,10 +452,19 @@ object ImportTranscriber {
     fun accountFor(prefs: FlorisPreferenceModel): ProviderAccount =
         prefs.dictate.providerAccounts.get().getOrEmpty(prefs.dictate.transcriptionProviderId.get())
 
-    /** The model it transcribes with, which on the phone itself depends on what is on disk. */
-    fun modelFor(context: Context, account: ProviderAccount): String {
+    /**
+     * The model it transcribes with, which on the phone itself depends on what is on disk —
+     * and, for a pinned [language], on the pack speaking it, which alignment selects.
+     */
+    fun modelFor(context: Context, account: ProviderAccount, language: String? = null): String {
         val preset = presetFor(account)
-        if (preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE) return LocalModelManager.inUse(context, account)
+        if (preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE) {
+            val pack = LocalModelCatalog.forLanguage(
+                language?.takeIf { it != DictateLanguages.DETECT },
+            )
+            if (pack != null && LocalModelManager.isInstalled(context, pack.id)) return pack.id
+            return LocalModelManager.inUse(context, account)
+        }
         return account.transcriptionModel.ifBlank { preset.defaultTranscriptionModel ?: "" }
     }
 

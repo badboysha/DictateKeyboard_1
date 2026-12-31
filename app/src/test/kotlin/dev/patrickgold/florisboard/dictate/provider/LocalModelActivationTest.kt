@@ -41,7 +41,10 @@ class LocalModelActivationTest {
         isInstalled: (String) -> Boolean = installed(),
         chosen: Boolean = false,
         insteadOf: String? = null,
-    ) = LocalModelActivation.afterDownload(modelId, accounts, active, chosen, insteadOf, isInstalled)
+        activeLanguage: String? = null,
+    ) = LocalModelActivation.afterDownload(
+        modelId, accounts, active, chosen, insteadOf, activeLanguage, isInstalled,
+    )
 
     @Test
     fun `on a fresh install the first model is selected and transcribes`() {
@@ -161,6 +164,92 @@ class LocalModelActivationTest {
     @Test
     fun `a download that is no transcription model changes nothing`() {
         assertNull(afterDownload("smart-turn-v3"))
+    }
+
+    // The reported bug: Hindi active, English pack selected, Hindi pack on disk — alignment
+    // selects the Hindi pack in both slots instead of reading Hindi speech as English.
+    @Test
+    fun `hindi active with the english pack selected aligns to the downloaded hindi pack`() {
+        val before = accountsOf(
+            ProviderAccount(providerId = local, transcriptionModel = otherBatch, realtimeModel = otherBatch),
+            openAiWithKey,
+        )
+        val alignment = LocalModelActivation.alignToLanguage(before, "hi", installed(batch, otherBatch))
+        val ready = alignment as LocalModelActivation.Alignment.Ready
+        assertTrue(ready.changed)
+        assertEquals(batch, ready.modelId)
+        assertEquals(batch, ready.accounts.getOrEmpty(local).transcriptionModel)
+        assertEquals(batch, ready.accounts.getOrEmpty(local).realtimeModel)
+        // Nothing else moves: the cloud account and its key stand as they were.
+        assertEquals(openAiWithKey, ready.accounts[openai])
+    }
+
+    @Test
+    fun `hindi active without the hindi pack is a missing pack, never the english one`() {
+        val before = accountsOf(
+            ProviderAccount(providerId = local, transcriptionModel = otherBatch, realtimeModel = otherBatch),
+        )
+        val alignment = LocalModelActivation.alignToLanguage(before, "hi", installed(otherBatch))
+        val missing = alignment as LocalModelActivation.Alignment.MissingPack
+        assertEquals(batch, missing.spec.id)
+        assertEquals("hi", missing.language)
+    }
+
+    @Test
+    fun `english active keeps the english pack and changes nothing`() {
+        val before = accountsOf(
+            ProviderAccount(providerId = local, transcriptionModel = otherBatch, realtimeModel = otherBatch),
+        )
+        val ready = LocalModelActivation.alignToLanguage(before, "en", installed(batch, otherBatch))
+            as LocalModelActivation.Alignment.Ready
+        assertFalse(ready.changed)
+        assertEquals(otherBatch, ready.modelId)
+        assertEquals(before, ready.accounts)
+    }
+
+    @Test
+    fun `every language aligns to its own pack, and detect aligns to nothing`() {
+        for (spec in LocalModelCatalog.all) {
+            for (language in spec.languages) {
+                val ready = LocalModelActivation.alignToLanguage(
+                    accountsOf(), language, installed(spec.id),
+                ) as LocalModelActivation.Alignment.Ready
+                assertEquals(spec.id, ready.modelId, language)
+            }
+        }
+        assertEquals(
+            LocalModelActivation.Alignment.NotApplicable,
+            LocalModelActivation.alignToLanguage(accountsOf(), "detect", installed(batch)),
+        )
+        assertEquals(
+            LocalModelActivation.Alignment.NotApplicable,
+            LocalModelActivation.alignToLanguage(accountsOf(), null, installed(batch)),
+        )
+    }
+
+    @Test
+    fun `the hindi pack landing while hindi is active selects itself over the english pack`() {
+        val picked = accountsOf(
+            ProviderAccount(providerId = local, transcriptionModel = otherBatch, realtimeModel = otherBatch),
+        )
+        val change = assertNotNull(
+            afterDownload(
+                batch, picked, local,
+                isInstalled = installed(otherBatch),
+                activeLanguage = "hi",
+            ),
+        )
+        assertFalse(change.takesOver)
+        assertEquals(batch, change.accounts.getOrEmpty(local).transcriptionModel)
+        assertEquals(batch, change.accounts.getOrEmpty(local).realtimeModel)
+        // A pack for another language still does not move a working pick.
+        assertNull(
+            afterDownload(
+                batch, picked, local,
+                isInstalled = installed(otherBatch),
+                activeLanguage = "en",
+            ),
+        )
     }
 
     @Test

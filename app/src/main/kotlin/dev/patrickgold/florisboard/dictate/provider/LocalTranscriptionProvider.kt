@@ -76,6 +76,22 @@ class LocalTranscriptionProvider(
                         if (missing.isEmpty()) "" else " (missing ${missing.joinToString()})",
                 )
             }
+            // A pinned language this pack does not speak must stop here, never be read as the
+            // pack's primary language — that silent swap typed Hindi speech as English. The
+            // dictation paths align the pack to the language before this; this is the last gate
+            // for any path that did not (a shared file, a stale pick).
+            val pinned = request.language?.takeIf { it.isNotBlank() }
+            if (pinned != null && !spec.speaks(pinned)) {
+                val pack = LocalModelCatalog.forLanguage(pinned)
+                throw DictateApiException(
+                    DictateApiException.Kind.MODEL_UNAVAILABLE,
+                    if (pack != null) {
+                        "Download ${pack.displayName} to transcribe this language on-device"
+                    } else {
+                        "No on-device pack speaks this language"
+                    },
+                )
+            }
             val decoded = try {
                 AudioDecode.decode(request.audioFile) { checkDeadline() }
             } catch (e: CancellationException) {

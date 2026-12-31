@@ -22,6 +22,13 @@ package dev.patrickgold.florisboard.dictate.provider
  *  - the model is selected for the on-device engine when nothing usable is selected there;
  *  - the on-device engine becomes the transcription provider while no provider could transcribe at all.
  *
+ * One more rule sits beside those, and it does move a working setup: the pack must speak the
+ * language being dictated ([alignToLanguage]). Language and pack used to be picked separately
+ * and never reconciled, so Hindi active with the English pack selected read Hindi speech as
+ * English, silently. Now the downloaded pack for the active language selects itself in both
+ * slots, and a pack that is not downloaded stops the dictation with a download message instead
+ * of transcribing in the wrong language.
+ *
  * A provider that works is never replaced. That is what #343 was narrowed for: a second model downloaded
  * months later must not move a working setup, quietly, on a screen the user may not look at again.
  *
@@ -69,6 +76,40 @@ object LocalModelActivation {
         return account.realtimeModel.takeIf { it.isNotBlank() && isModelInstalled(it) } ?: oneShot
     }
 
+    /** How the selected pack stands against the language about to be dictated. */
+    sealed interface Alignment {
+        /** The pack speaking the language is downloaded and selected in both slots. */
+        data class Ready(val accounts: ProviderAccounts, val modelId: String, val changed: Boolean) : Alignment
+
+        /** The pack speaking the language is not downloaded; dictation must stop and say so. */
+        data class MissingPack(val spec: LocalModelSpec, val language: String) : Alignment
+
+        /** No pinned language (auto-detect), or none a pack speaks: the pick stands as it is. */
+        data object NotApplicable : Alignment
+    }
+
+    /**
+     * Lines the selected pack up with [language], the pinned dictation language. A downloaded
+     * pack that speaks it becomes the pick in both the one-shot and the live slot — the same
+     * pack serves both, so the two sections can never split across languages. A pack that is
+     * not downloaded answers [Alignment.MissingPack] rather than letting another language's
+     * pack read the speech. Only the on-device account's two model picks move; every other
+     * account, key and setting is untouched.
+     */
+    fun alignToLanguage(
+        accounts: ProviderAccounts,
+        language: String?,
+        isModelInstalled: (String) -> Boolean,
+    ): Alignment {
+        val spec = LocalModelCatalog.forLanguage(language) ?: return Alignment.NotApplicable
+        if (!isModelInstalled(spec.id)) {
+            return Alignment.MissingPack(spec, language!!.substringBefore('-').lowercase())
+        }
+        val account = accounts.getOrEmpty(ProviderRegistry.LOCAL.id)
+        val changed = account.transcriptionModel != spec.id || account.realtimeModel != spec.id
+        return Alignment.Ready(if (changed) select(accounts, spec) else accounts, spec.id, changed)
+    }
+
     /**
      * What changes now that [modelId] has been downloaded, or null when everything stays as it is.
      * [isModelInstalled] answers for the models that were there before it.
@@ -84,6 +125,11 @@ object LocalModelActivation {
      *
      * Except for [insteadOf], the provider that worked when the model was picked. Whoever had one and then said
      * "on my phone" meant instead of it, and it steps aside unless it has been replaced since.
+     *
+     * Except also for [activeLanguage]: a pack that speaks the language being dictated selects
+     * itself the moment it lands, even over an installed pack for another language — that
+     * mismatch is exactly what read Hindi speech as English. It still does not displace a
+     * working provider; only the on-device picks move.
      */
     fun afterDownload(
         modelId: String,
@@ -91,18 +137,23 @@ object LocalModelActivation {
         activeProviderId: String,
         chosen: Boolean = false,
         insteadOf: String? = null,
+        activeLanguage: String? = null,
         isModelInstalled: (String) -> Boolean,
     ): Change? {
         val spec = LocalModelCatalog.byId(modelId) ?: return null
         val takesOver = !canTranscribe(accounts, activeProviderId, isModelInstalled) ||
             (activeProviderId == insteadOf && activeProviderId != ProviderRegistry.LOCAL.id)
         val account = accounts.getOrEmpty(ProviderRegistry.LOCAL.id)
+        val speaksActive = activeLanguage != null && spec.speaks(activeLanguage)
         // TinyASR fills both slots from one pack, so either pick already naming an installed
-        // model means this download changes nothing unless it was chosen or takes over.
+        // model means this download changes nothing unless it was chosen, takes over, or speaks
+        // the active language.
         val oneShot = account.transcriptionModel
             .ifBlank { ProviderRegistry.LOCAL.defaultTranscriptionModel.orEmpty() }
         val selected = listOf(oneShot, account.realtimeModel)
-        if (!chosen && !takesOver && selected.any { it.isNotBlank() && isModelInstalled(it) }) return null
+        if (!chosen && !takesOver && !speaksActive &&
+            selected.any { it.isNotBlank() && isModelInstalled(it) }
+        ) return null
         return Change(select(accounts, spec), takesOver)
     }
 

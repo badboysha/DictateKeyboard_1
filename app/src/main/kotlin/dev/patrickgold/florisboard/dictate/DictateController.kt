@@ -71,6 +71,7 @@ import dev.patrickgold.florisboard.dictate.field.dropSeamFullStop
 import dev.patrickgold.florisboard.dictate.field.seamCaseOf
 import dev.patrickgold.florisboard.dictate.provider.ChatRequest
 import dev.patrickgold.florisboard.dictate.provider.DictateApiException
+import dev.patrickgold.florisboard.dictate.provider.LocalModelActivation
 import dev.patrickgold.florisboard.dictate.provider.LocalModelCatalog
 import dev.patrickgold.florisboard.dictate.provider.LocalModelManager
 import dev.patrickgold.florisboard.dictate.provider.LocalRealtimeSession
@@ -1951,6 +1952,20 @@ object DictateController {
                 // Correct any stale active language (e.g. leftover "detect" after auto-detect was
                 // disabled) before the realtime session / request reads it.
                 reconcileActiveLanguage()
+                // The pack must speak the active language. Align it now — before the live
+                // session, the preload and the batch pass read the pick — and stop here with a
+                // download message when that language's pack is not on the phone, instead of
+                // recording speech another language's pack would misread.
+                if (presetFor(transcriptionAccount()).transcriptionApi ==
+                    TranscriptionApi.LOCAL_ONDEVICE
+                ) {
+                    alignLocalPackToLanguage(appContext)?.let { missing ->
+                        onPushToTalkTap()
+                        _state.value = missingPackError(appContext, missing)
+                        endRecognitionWithout("missingPack")
+                        return@launch
+                    }
+                }
                 requestAudioFocusIfEnabled(appContext)
                 val audioSource = setupBluetoothIfEnabled(appContext)
                 // Long-form segmented dictation (#170): transcribe cut segments in the background while
@@ -2295,9 +2310,20 @@ object DictateController {
         val apiKey = account.apiKey
         val preset = presetFor(account)
         val appContext = context.applicationContext
-        val model = transcriptionModelFor(
-            appContext, account, preset, ProviderRegistry.OPENAI.defaultTranscriptionModel.orEmpty(),
-        )
+        // On-device, the pack follows the pinned language (see alignLocalPackToLanguage): the
+        // aligned pack is the model, and a missing pack stops below with a download message.
+        // This also covers the long-press local send and a fallback handed to the phone, whose
+        // recording started under a cloud provider.
+        val localAlignment = if (preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE) {
+            localPackAlignment(appContext)
+        } else {
+            null
+        }
+        val missingPack = localAlignment as? LocalModelActivation.Alignment.MissingPack
+        val model = (localAlignment as? LocalModelActivation.Alignment.Ready)?.modelId
+            ?: transcriptionModelFor(
+                appContext, account, preset, ProviderRegistry.OPENAI.defaultTranscriptionModel.orEmpty(),
+            )
         // History metadata (issue #140), resolved once so the success (capture) and EVERY failure path —
         // including the early returns below (no key / model not downloaded) — log the same info.
         val historyProviderName = account.displayName.ifBlank { preset.displayName }
@@ -2321,6 +2347,14 @@ object DictateController {
 
         if (apiKey.isBlank() && requiresKey(account)) {
             _state.value = missingCredentialError(context)
+            logFailureAndDrop()
+            return
+        }
+
+        // The active language's pack is not downloaded: say which pack to download and open
+        // the place to do it, rather than reading the speech with another language's pack.
+        if (missingPack != null) {
+            _state.value = missingPackError(context, missingPack)
             logFailureAndDrop()
             return
         }
@@ -3122,10 +3156,22 @@ object DictateController {
         if (!prefs.dictate.realtimeTranscription.get()) return null
         val account = transcriptionAccount()
         if (presetFor(account).transcriptionApi != TranscriptionApi.LOCAL_ONDEVICE) return null
-        // The live model has its own slot on the local account (#233) — `realtimeModel`, which for this
-        // provider means the streaming model rather than a remote model id. The one-shot slot is also
-        // accepted as a source: before the two slots existed a streaming model could only be picked
-        // there, and such a setup should keep working instead of silently dropping back to batch.
+        // The pack speaking the pinned language is the live model, whatever the slots held:
+        // alignment selects it in both slots, so live and one-shot read with the same pack.
+        // Its pack missing means no live session — recording start already stopped with the
+        // download message, so this only answers the "is realtime active" probes.
+        val language = prefs.dictate.activeInputLanguage.get()
+            .takeIf { it != DictateLanguages.DETECT }
+        if (language != null) {
+            val aligned = alignedLocalModelId(context, language) ?: return null
+            if (!LocalModelManager.isInstalled(context, aligned)) return null
+            return LocalTranscriptionProvider.modelDir(context, aligned)
+        }
+        // Auto-detect: the live model has its own slot on the local account (#233) —
+        // `realtimeModel`, which for this provider means the streaming model rather than a
+        // remote model id. The one-shot slot is also accepted as a source: before the two
+        // slots existed a streaming model could only be picked there, and such a setup should
+        // keep working instead of silently dropping back to batch.
         val modelId = account.realtimeModel.takeIf { LocalModelCatalog.isStreaming(it) }
             ?: account.transcriptionModel.takeIf { LocalModelCatalog.isStreaming(it) }
             ?: return null
@@ -3943,9 +3989,18 @@ object DictateController {
         val account = fallbackAccount ?: transcriptionAccount()
         val apiKey = account.apiKey
         val preset = presetFor(account)
-        val model = transcriptionModelFor(
-            appContext, account, preset, ProviderRegistry.OPENAI.defaultTranscriptionModel.orEmpty(),
-        )
+        val segmentLanguage = prefs.dictate.activeInputLanguage.get()
+            .takeIf { it != DictateLanguages.DETECT }
+        val model = if (preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE &&
+            segmentLanguage != null
+        ) {
+            // No pack for the language: the segment counts as failed, never misread.
+            alignedLocalModelId(appContext, segmentLanguage) ?: return null
+        } else {
+            transcriptionModelFor(
+                appContext, account, preset, ProviderRegistry.OPENAI.defaultTranscriptionModel.orEmpty(),
+            )
+        }
         val fallbackId = if (fallbackAccount != null || preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE) {
             null
         } else {
@@ -5710,9 +5765,15 @@ object DictateController {
         val preset = presetFor(account)
         if (preset.transcriptionApi != TranscriptionApi.LOCAL_ONDEVICE) return
         if (localStreamingModelDir(appContext) != null) return
-        val model = transcriptionModelFor(appContext, account, preset)
-        if (!LocalModelManager.isInstalled(appContext, model)) return
         val language = prefs.dictate.activeInputLanguage.get().takeIf { it != DictateLanguages.DETECT }
+        // The pack the dictation will actually run: aligned to the pinned language, and
+        // nothing to preload while that pack is missing.
+        val model = if (language != null) {
+            alignedLocalModelId(appContext, language) ?: return
+        } else {
+            transcriptionModelFor(appContext, account, preset)
+        }
+        if (!LocalModelManager.isInstalled(appContext, model)) return
         LocalTranscriptionProvider.setIdleUnloadMillis(prefs.dictate.localModelUnloadMinutes.get() * 60_000L)
         scope.launch {
             val startedAt = SystemClock.elapsedRealtime()
@@ -5934,6 +5995,55 @@ object DictateController {
     } else {
         account.transcriptionModel.takeIf { it.isNotBlank() } ?: preset.defaultTranscriptionModel ?: fallback
     }
+
+    /**
+     * Lines the on-device pack up with the pinned dictation language, persisting the pick when
+     * it moves: the downloaded pack speaking the language becomes the one-shot and live pick,
+     * so Hindi active can no longer be read by the English pack. Answers the missing pack when
+     * that language's pack is not downloaded — the caller stops with a download message rather
+     * than transcribing in the wrong language — and null when the dictation may proceed.
+     * Cloud providers never come through here; their language handling is their own.
+     */
+    private fun localPackAlignment(
+        context: Context,
+        language: String? = prefs.dictate.activeInputLanguage.get()
+            .takeIf { it != DictateLanguages.DETECT },
+    ): LocalModelActivation.Alignment {
+        val alignment = LocalModelActivation.alignToLanguage(
+            accounts = prefs.dictate.providerAccounts.get(),
+            language = language,
+            isModelInstalled = { LocalModelManager.isInstalled(context, it) },
+        )
+        // Persisted for the settings screens; the dictation in hand uses the aligned id
+        // directly, since the preference write lands after this returns.
+        if (alignment is LocalModelActivation.Alignment.Ready && alignment.changed) {
+            scope.launch { prefs.dictate.providerAccounts.set(alignment.accounts) }
+        }
+        return alignment
+    }
+
+    /** The missing pack for the active language, or null when the dictation may proceed. */
+    private fun alignLocalPackToLanguage(context: Context): LocalModelActivation.Alignment.MissingPack? =
+        localPackAlignment(context) as? LocalModelActivation.Alignment.MissingPack
+
+    /** The aligned on-device model id for [language], or null when its pack is not downloaded. */
+    private fun alignedLocalModelId(context: Context, language: String?): String? =
+        (localPackAlignment(context, language) as? LocalModelActivation.Alignment.Ready)?.modelId
+
+    /** The stop-and-download error for a language whose TinyASR pack is not on the phone. */
+    private fun missingPackError(
+        context: Context,
+        missing: LocalModelActivation.Alignment.MissingPack,
+    ): UiState.Error = UiState.Error(
+        message = context.getString(R.string.dictate__local_pack_missing_for_language)
+            .replace("{model}", missing.spec.displayName)
+            .replace(
+                "{language}",
+                DictateLanguages.englishNameFor(missing.language) ?: missing.language,
+            ),
+        kind = DictateApiException.Kind.MODEL_UNAVAILABLE,
+        action = ErrorAction.OPEN_SETTINGS,
+    )
 
     /** The active rewording provider's stored credentials (keyring). */
     private fun rewordingAccount(): ProviderAccount {
@@ -6457,8 +6567,16 @@ object DictateController {
     ): LocalFallback? {
         if (!TranscriptionFallback.takesOver(ProviderRegistry.LOCAL.id, error)) return null
         val localAccount = prefs.dictate.providerAccounts.get().getOrEmpty(ProviderRegistry.LOCAL.id)
-        val localModel = transcriptionModelFor(context, localAccount, ProviderRegistry.LOCAL)
-            .takeIf { it.isNotBlank() } ?: return null
+        // The fallback reads in the pinned language or not at all: its pack missing leaves
+        // the cloud error standing instead of typing another language's reading.
+        val language = prefs.dictate.activeInputLanguage.get()
+            .takeIf { it != DictateLanguages.DETECT }
+        val localModel = if (language != null) {
+            alignedLocalModelId(context, language) ?: return null
+        } else {
+            transcriptionModelFor(context, localAccount, ProviderRegistry.LOCAL)
+                .takeIf { it.isNotBlank() } ?: return null
+        }
         if (!LocalModelManager.isInstalled(context, localModel)) return null
         val provider = LocalTranscriptionProvider(
             LocalTranscriptionProvider.modelDir(context, localModel),

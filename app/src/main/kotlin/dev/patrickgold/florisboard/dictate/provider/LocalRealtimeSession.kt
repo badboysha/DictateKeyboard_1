@@ -34,7 +34,7 @@ class LocalRealtimeSession(
     private val modelDir: File,
     private val callbacks: RealtimeCallbacks,
     private val numThreads: Int = 2,
-    /** The user's input language; the pack's primary language is used when it does not speak it. */
+    /** The user's pinned input language, or null for auto-detect (the pack's primary then). */
     private val language: String? = null,
 ) : RealtimeSession {
 
@@ -61,6 +61,21 @@ class LocalRealtimeSession(
                         DictateApiException.Kind.UNKNOWN,
                         "On-device live model '${modelDir.name}' is not installed",
                     )
+                // Same last gate as the one-shot pass: a pinned language this pack does not
+                // speak fails the session (the batch path then reports the missing pack)
+                // instead of streaming another language's reading of the speech.
+                val pinned = language?.takeIf { it.isNotBlank() }
+                if (pinned != null && !spec.speaks(pinned)) {
+                    val pack = LocalModelCatalog.forLanguage(pinned)
+                    throw DictateApiException(
+                        DictateApiException.Kind.MODEL_UNAVAILABLE,
+                        if (pack != null) {
+                            "Download ${pack.displayName} to dictate in this language on-device"
+                        } else {
+                            "No on-device pack speaks this language"
+                        },
+                    )
+                }
                 val models = TinyAsrEngine.acquire(modelDir, numThreads)
                 borrowed = true
                 session = TinyAsrLiveSession(models, spec.tinyAsrLanguage(language))
