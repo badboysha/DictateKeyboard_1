@@ -22,9 +22,9 @@ class LocalModelActivationTest {
 
     private val local = ProviderRegistry.LOCAL.id
     private val openai = ProviderRegistry.OPENAI.id
-    private val batch = LocalModelCatalog.TINY_ASR_HINDI.id
-    private val otherBatch = LocalModelCatalog.TINY_ASR_ENGLISH.id
-    private val live = LocalModelCatalog.TINY_ASR_ENGLISH.id
+    private val batch = LocalModelCatalog.TINY_ASR_HI.id
+    private val otherBatch = LocalModelCatalog.TINY_ASR_EN.id
+    private val live = LocalModelCatalog.TINY_ASR_EN.id
 
     private fun accountsOf(vararg accounts: ProviderAccount) =
         ProviderAccounts(accounts.associateBy { it.providerId })

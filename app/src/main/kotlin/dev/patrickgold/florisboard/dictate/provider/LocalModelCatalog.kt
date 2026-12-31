@@ -42,6 +42,13 @@ enum class LocalModelFamily(val displayName: String) {
     TINY_ASR("TinyASR"),
 }
 
+/** Picker grouping, same sections as the translation panel. */
+enum class LocalModelGroup(val displayName: String) {
+    BASIC("Basic"),
+    INDIAN("Indian"),
+    INTERNATIONAL("International"),
+}
+
 /**
  * One row of the picker's first level. TinyASR works one-shot *and* live from the same downloaded
  * pack, so its family appears twice: once in the one-shot list and once under "Live (streaming)".
@@ -84,6 +91,7 @@ data class LocalModelSpec(
      */
     val isStreaming: Boolean = false,
     val family: LocalModelFamily? = null,
+    val group: LocalModelGroup = LocalModelGroup.INTERNATIONAL,
     val credit: ModelCredit? = null,
 ) {
     val totalBytes: Long get() = files.sumOf { it.sizeBytes }
@@ -116,7 +124,7 @@ data class SetupModels(
 )
 
 /**
- * The on-device catalog: TinyASR only, Hindi and English packs, each manually downloaded like every
+ * The on-device catalog: TinyASR only, 19 packs covering the translation panel's 32 languages, each manually downloaded like every
  * model before it and each working in both the one-shot and the Live section from one install.
  *
  * Files come from Telegram's own Hugging Face repo at a pinned revision, size- and SHA-pinned here.
@@ -132,8 +140,8 @@ object LocalModelCatalog {
     )
 
     /**
-     * Silero VAD, mandatory for TinyASR load and shared by both packs. Downloaded into every pack
-     * dir like the old VAD file was, so either pack works on its own.
+     * Silero VAD, mandatory for TinyASR load and shared by every pack. Downloaded into every pack
+     * dir like the old VAD file was, so each pack works on its own.
      */
     private val VAD_FILE = LocalModelFile(
         "$HF/silero_vad.onnx.gz", LocalTranscriptionProvider.VAD, 1_936_861,
@@ -141,48 +149,43 @@ object LocalModelCatalog {
         gunzip = true,
     )
 
-    /** Hindi, Hinglish included (inline English stays Latin). ~32 MB download. */
-    val TINY_ASR_HINDI = LocalModelSpec(
-        id = "tinyasr-hi",
-        displayName = "TinyASR Hindi",
-        languages = listOf("hi"),
-        primaryLanguage = "hi",
-        punctuates = true,
-        isStreaming = true,
-        family = LocalModelFamily.TINY_ASR,
+    private fun pack(
+        id: String, name: String, languages: List<String>, group: LocalModelGroup,
+        file: String, sizeBytes: Long, sha256: String,
+    ) = LocalModelSpec(
+        id = id, displayName = name, languages = languages, primaryLanguage = languages.first(),
+        punctuates = true, isStreaming = true, family = LocalModelFamily.TINY_ASR, group = group,
         credit = TINY_ASR_CREDIT,
         files = listOf(
-            LocalModelFile(
-                "$HF/hi-mr-ur.tzf.gz", LocalTranscriptionProvider.TINY_ASR_MODEL, 31_845_582,
-                "e3e961db0dfb0fc7508b70015280a1e7aae97d5a458840ca08b7d475e59a94ed",
-                gunzip = true,
-            ),
+            LocalModelFile("$HF/$file.tzf.gz", LocalTranscriptionProvider.TINY_ASR_MODEL, sizeBytes, sha256, gunzip = true),
             VAD_FILE,
         ),
     )
 
-    /** English. ~34 MB download. */
-    val TINY_ASR_ENGLISH = LocalModelSpec(
-        id = "tinyasr-en",
-        displayName = "TinyASR English",
-        languages = listOf("en"),
-        primaryLanguage = "en",
-        punctuates = true,
-        isStreaming = true,
-        family = LocalModelFamily.TINY_ASR,
-        credit = TINY_ASR_CREDIT,
-        files = listOf(
-            LocalModelFile(
-                "$HF/en-ru-uk.tzf.gz", LocalTranscriptionProvider.TINY_ASR_MODEL, 33_400_935,
-                "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53",
-                gunzip = true,
-            ),
-            VAD_FILE,
-        ),
-    )
+    val TINY_ASR_HI = pack("tinyasr-hi", "TinyASR Hindi", listOf("hi", "mr", "ur"), LocalModelGroup.BASIC, "hi-mr-ur", 31_845_582, "e3e961db0dfb0fc7508b70015280a1e7aae97d5a458840ca08b7d475e59a94ed")
+    val TINY_ASR_EN = pack("tinyasr-en", "TinyASR English", listOf("en", "ru", "uk"), LocalModelGroup.BASIC, "en-ru-uk", 33_400_935, "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53")
+    val TINY_ASR_BN = pack("tinyasr-bn", "TinyASR Bengali", listOf("bn"), LocalModelGroup.INDIAN, "bn", 35_834_382, "acf676cdf33b97072f83224a5af7af105f1a4d86d7e448b6a4afc5d387cba791")
+    val TINY_ASR_GU = pack("tinyasr-gu", "TinyASR Gujarati", listOf("gu", "pa", "as"), LocalModelGroup.INDIAN, "gu-bn-pa-si-or-as", 38_290_793, "5199fb8981ed019731d7baa1b078043607814b9c10ee76f0ef741a4583d9c83d")
+    val TINY_ASR_TA = pack("tinyasr-ta", "TinyASR Tamil", listOf("ta", "te", "kn", "ml"), LocalModelGroup.INDIAN, "ta-te-kn-ml", 38_749_394, "650a602c38c3472f0edc7aed79419fa059dc1b8887dc2e49e2333503add04853")
+    val TINY_ASR_ES = pack("tinyasr-es", "TinyASR Spanish", listOf("es", "pt", "it"), LocalModelGroup.INTERNATIONAL, "en-es-it-pt", 32_201_841, "7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20")
+    val TINY_ASR_FR = pack("tinyasr-fr", "TinyASR French", listOf("fr", "de"), LocalModelGroup.INTERNATIONAL, "fr-de", 32_274_593, "bad824503ae2250abab9004e36e863746e540209e01200a2294314e185a6b226")
+    val TINY_ASR_JA = pack("tinyasr-ja", "TinyASR Japanese", listOf("ja"), LocalModelGroup.INTERNATIONAL, "ja", 38_764_152, "a45ae9ceefd835f445129186d305162ee40a2c7603b2c8bd762e4a51cbb303d7")
+    val TINY_ASR_KO = pack("tinyasr-ko", "TinyASR Korean", listOf("ko"), LocalModelGroup.INTERNATIONAL, "ko", 37_771_646, "90628502ceb88b0d06f7d47a0d01f2a2c5be7ff5df940050c8a58837396a24f0")
+    val TINY_ASR_AR = pack("tinyasr-ar", "TinyASR Arabic", listOf("ar"), LocalModelGroup.INTERNATIONAL, "ar", 31_288_180, "ab77dcb6a17fd2b4b0d0ecf1534f6b1147ab28dbabcd6e5a4c4340bdd5eeb4e3")
+    val TINY_ASR_ZH = pack("tinyasr-zh", "TinyASR Chinese", listOf("zh"), LocalModelGroup.INTERNATIONAL, "zh", 37_248_428, "533cd1ccf30fc6f4e0308dfa81f80f0323bacc51a927c1850a24e7a8e176bb59")
+    val TINY_ASR_NL = pack("tinyasr-nl", "TinyASR Dutch", listOf("nl", "sv"), LocalModelGroup.INTERNATIONAL, "nl-sv-no-da-is-af", 38_278_216, "f3953e13b986071c11fc333ae6d9ca973fc0a67e9364fb5203e4ac7082e8d234")
+    val TINY_ASR_TR = pack("tinyasr-tr", "TinyASR Turkish", listOf("tr"), LocalModelGroup.INTERNATIONAL, "tr-az", 31_313_496, "8c24de3262e4615cb0734a32be7ebf9e48eaddf60d9a9bfd4f95d16bb0691a78")
+    val TINY_ASR_ID = pack("tinyasr-id", "TinyASR Indonesian", listOf("id"), LocalModelGroup.INTERNATIONAL, "id-ms", 31_307_736, "5f4dc3a9a59b4ffbac3dfcef3cbd487c1859cb3967f38c1400e7a85230ae7eac")
+    val TINY_ASR_TH = pack("tinyasr-th", "TinyASR Thai", listOf("th"), LocalModelGroup.INTERNATIONAL, "th-lo", 36_804_870, "0293cfe94a3a344c308365e348570427d6436f7bcc737da961d69eedc4c2b7d8")
+    val TINY_ASR_FA = pack("tinyasr-fa", "TinyASR Persian", listOf("fa"), LocalModelGroup.INTERNATIONAL, "fa", 35_815_690, "88dce8f9af55e337f325834222808017fe5764a35e5a8ac52375b4779808e71f")
+    val TINY_ASR_EL = pack("tinyasr-el", "TinyASR Greek", listOf("el"), LocalModelGroup.INTERNATIONAL, "el", 35_845_004, "d3f8672c1908d2bcc34c92ee33b32ea89deea0c0e94559b923d5b4a7f3cc2361")
+    val TINY_ASR_PL = pack("tinyasr-pl", "TinyASR Polish", listOf("pl"), LocalModelGroup.INTERNATIONAL, "pl-cs-sk", 31_813_763, "66ecf9a7b787e9dc77e8b1eb56357e38f309101ea8c531825b34961f8da891fd")
+    val TINY_ASR_VI = pack("tinyasr-vi", "TinyASR Vietnamese", listOf("vi"), LocalModelGroup.INTERNATIONAL, "vi", 36_794_068, "57435cb0ccc03aabd571b15fe550dcb5474f7abc75d4e7f541aaa7d5cf6d25fe")
 
-    /** Every on-device speech model there is: the two TinyASR packs, Hindi first. */
-    val all: List<LocalModelSpec> = listOf(TINY_ASR_HINDI, TINY_ASR_ENGLISH)
+    /** Every on-device speech model: 19 TinyASR packs covering 32 languages, Basic first. */
+    val all: List<LocalModelSpec> = listOf(
+        TINY_ASR_HI, TINY_ASR_EN, TINY_ASR_BN, TINY_ASR_GU, TINY_ASR_TA, TINY_ASR_ES, TINY_ASR_FR, TINY_ASR_JA, TINY_ASR_KO, TINY_ASR_AR, TINY_ASR_ZH, TINY_ASR_NL, TINY_ASR_TR, TINY_ASR_ID, TINY_ASR_TH, TINY_ASR_FA, TINY_ASR_EL, TINY_ASR_PL, TINY_ASR_VI,
+    )
 
     /**
      * What the setup wizard offers for [language]: the TinyASR pack that speaks it. A language no
@@ -192,7 +195,7 @@ object LocalModelCatalog {
     fun forSetup(language: String): SetupModels {
         val code = language.lowercase().substringBefore('-').substringBefore('_')
         val pack = all.firstOrNull { code in it.languages }
-        return if (pack != null) SetupModels(listOf(pack)) else SetupModels(listOf(TINY_ASR_ENGLISH), weak = true)
+        return if (pack != null) SetupModels(listOf(pack)) else SetupModels(listOf(TINY_ASR_EN), weak = true)
     }
 
     /**
@@ -213,7 +216,7 @@ object LocalModelCatalog {
 
     fun byId(id: String): LocalModelSpec? = all.firstOrNull { it.id == id }
 
-    /** The streaming models — both TinyASR packs stream. */
+    /** The streaming models — every TinyASR pack streams. */
     val streaming: List<LocalModelSpec> get() = all.filter { it.isStreaming }
 
     /** Models that only transcribe a finished recording. None: TinyASR does both. */

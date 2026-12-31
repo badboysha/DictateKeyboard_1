@@ -39,7 +39,7 @@ data class DictateLanguage(val code: String, val englishName: String) {
 }
 
 /**
- * Catalog of the dictation languages: English and Hindi (Hinglish rides the Hindi code) only.
+ * Catalog of the dictation languages: the translation panel's 32 (Hinglish rides the Hindi code).
  * Users pick a subset in settings (stored comma-separated in `prefs.dictate.inputLanguages`)
  * and cycle through it on the recording bar. A stored code no longer in the catalog resolves
  * to [DETECT] via [of], so an old selection never crashes.
@@ -50,9 +50,39 @@ object DictateLanguages {
     val all: List<DictateLanguage> = listOf(
         // Stays first: `of` and `parseSelection` fall back to `all.first()` meaning "let the model decide".
         DictateLanguage(DETECT, "Detect automatically"),
-        DictateLanguage("en", "English"),
         // Hindi covers Hinglish: the TinyASR Hindi pack keeps inline English in Latin script.
+        DictateLanguage("en", "English"),
         DictateLanguage("hi", "Hindi"),
+        DictateLanguage("bn", "Bengali"),
+        DictateLanguage("gu", "Gujarati"),
+        DictateLanguage("kn", "Kannada"),
+        DictateLanguage("ml", "Malayalam"),
+        DictateLanguage("mr", "Marathi"),
+        DictateLanguage("pa", "Punjabi"),
+        DictateLanguage("ta", "Tamil"),
+        DictateLanguage("te", "Telugu"),
+        DictateLanguage("ur", "Urdu"),
+        DictateLanguage("as", "Assamese"),
+        DictateLanguage("ar", "Arabic"),
+        DictateLanguage("zh", "Chinese"),
+        DictateLanguage("nl", "Dutch"),
+        DictateLanguage("fr", "French"),
+        DictateLanguage("de", "German"),
+        DictateLanguage("el", "Greek"),
+        DictateLanguage("id", "Indonesian"),
+        DictateLanguage("it", "Italian"),
+        DictateLanguage("ja", "Japanese"),
+        DictateLanguage("ko", "Korean"),
+        DictateLanguage("fa", "Persian"),
+        DictateLanguage("pl", "Polish"),
+        DictateLanguage("pt", "Portuguese"),
+        DictateLanguage("ru", "Russian"),
+        DictateLanguage("es", "Spanish"),
+        DictateLanguage("sv", "Swedish"),
+        DictateLanguage("th", "Thai"),
+        DictateLanguage("tr", "Turkish"),
+        DictateLanguage("uk", "Ukrainian"),
+        DictateLanguage("vi", "Vietnamese"),
     )
 
     private val byCode: Map<String, DictateLanguage> = all.associateBy { it.code }

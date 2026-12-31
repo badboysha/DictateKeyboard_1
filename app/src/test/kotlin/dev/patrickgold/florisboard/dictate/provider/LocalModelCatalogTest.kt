@@ -16,16 +16,34 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * Invariants of the on-device catalog: TinyASR only, Hindi and English packs, each in both the
- * one-shot and the Live section from one manual download.
+ * Invariants of the on-device catalog: TinyASR only, 19 packs covering the translation panel's
+ * 32 languages, each in both the one-shot and the Live section from one manual download.
  */
 class LocalModelCatalogTest {
 
     @Test
-    fun `only the two TinyASR packs are offered`() {
-        assertEquals(listOf("tinyasr-hi", "tinyasr-en"), LocalModelCatalog.all.map { it.id })
+    fun `only TinyASR packs are offered, 19 packs for 32 languages`() {
+        assertEquals(19, LocalModelCatalog.all.size)
+        assertEquals(19, LocalModelCatalog.all.map { it.id }.distinct().size)
         assertTrue(LocalModelCatalog.all.all { it.kind == LocalModelKind.TINY_ASR })
         assertTrue(LocalModelCatalog.all.all { it.isStreaming && it.punctuates })
+        val languages = LocalModelCatalog.all.flatMap { it.languages }
+        assertEquals(32, languages.size)
+        assertEquals(32, languages.distinct().size, "a language is claimed by two packs")
+        assertEquals(
+            setOf("hi", "en", "bn", "gu", "kn", "ml", "mr", "pa", "ta", "te", "ur", "as",
+                "ar", "zh", "nl", "fr", "de", "el", "id", "it", "ja", "ko", "fa", "pl",
+                "pt", "ru", "es", "sv", "th", "tr", "uk", "vi"),
+            languages.toSet(),
+        )
+        // One download opens every language in its pack.
+        assertEquals(listOf("hi", "mr", "ur"), LocalModelCatalog.TINY_ASR_HI.languages)
+        assertEquals(listOf("en", "ru", "uk"), LocalModelCatalog.TINY_ASR_EN.languages)
+        assertEquals(listOf("ta", "te", "kn", "ml"), LocalModelCatalog.TINY_ASR_TA.languages)
+        assertEquals(
+            listOf(LocalModelGroup.BASIC, LocalModelGroup.INDIAN, LocalModelGroup.INTERNATIONAL),
+            LocalModelCatalog.all.map { it.group }.distinct(),
+        )
     }
 
     @Test
@@ -67,12 +85,15 @@ class LocalModelCatalogTest {
 
     @Test
     fun `Hindi is told hi so inline English stays Latin`() {
-        val hindi = LocalModelCatalog.TINY_ASR_HINDI
+        val hindi = LocalModelCatalog.TINY_ASR_HI
         assertEquals("hi", hindi.tinyAsrLanguage(null))
         assertEquals("hi", hindi.tinyAsrLanguage("hi-IN"))
         assertEquals("mr", hindi.tinyAsrLanguage("mr"))
         assertEquals("hi", hindi.tinyAsrLanguage("de"))
-        assertEquals("en", LocalModelCatalog.TINY_ASR_ENGLISH.tinyAsrLanguage("fr"))
+        assertEquals("ru", LocalModelCatalog.TINY_ASR_EN.tinyAsrLanguage("ru"))
+        assertEquals("en", LocalModelCatalog.TINY_ASR_EN.tinyAsrLanguage("fr"))
+        assertEquals("ja", LocalModelCatalog.TINY_ASR_JA.tinyAsrLanguage("ja"))
+        assertEquals("zh", LocalModelCatalog.TINY_ASR_ZH.tinyAsrLanguage("zh-CN"))
     }
 
     @Test
@@ -80,7 +101,9 @@ class LocalModelCatalogTest {
         assertEquals(listOf("tinyasr-hi"), LocalModelCatalog.forSetup("hi").picks.map { it.id })
         assertEquals(listOf("tinyasr-hi"), LocalModelCatalog.forSetup("ur-PK").picks.map { it.id })
         assertEquals(listOf("tinyasr-en"), LocalModelCatalog.forSetup("en").picks.map { it.id })
-        assertTrue(LocalModelCatalog.forSetup("de").weak, "German has no pack and setup must say so")
+        assertEquals(listOf("tinyasr-fr"), LocalModelCatalog.forSetup("de").picks.map { it.id })
+        assertEquals(listOf("tinyasr-ta"), LocalModelCatalog.forSetup("ml").picks.map { it.id })
+        assertTrue(LocalModelCatalog.forSetup("sw").weak, "Swahili has no pack and setup must say so")
     }
 
     @Test

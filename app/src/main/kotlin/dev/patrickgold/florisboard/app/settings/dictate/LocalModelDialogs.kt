@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.dictate.provider.LocalModelCatalog
@@ -60,9 +61,20 @@ internal fun LocalModelFamilyDialog(
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
             }
-            LocalModelCatalog.visibleMembers(entry, state.installed).forEach { spec ->
-                ModelRow(spec = spec, state = state, actions = actions, streamingSection = entry.isStreaming)
-            }
+            LocalModelCatalog.visibleMembers(entry, state.installed)
+                .groupBy { it.group }
+                .forEach { (group, specs) ->
+                    Text(
+                        text = group.displayName.uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                    )
+                    specs.forEach { spec ->
+                        ModelRow(spec = spec, state = state, actions = actions, streamingSection = entry.isStreaming)
+                    }
+                }
         }
     }
 }
