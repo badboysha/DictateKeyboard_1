@@ -539,6 +539,7 @@ private fun LegacyActionKey(
  */
 @Composable
 private fun LegacyLanguageKey(modifier: Modifier) {
+    val context = LocalContext.current
     val prefs by FlorisPreferenceStore
     val activeCode by prefs.dictate.activeInputLanguage.collectAsState()
     val selectionRaw by prefs.dictate.inputLanguages.collectAsState()
@@ -550,7 +551,7 @@ private fun LegacyLanguageKey(modifier: Modifier) {
             code = KeyCode.NOOP,
             modifier = Modifier.fillMaxSize(),
             onLongClick = { if (selection.size > 1) menuOpen = true },
-            onClick = { DictateController.cycleLanguage() },
+            onClick = { DictateController.cycleLanguage(context) },
         ) { fg ->
             if (active.code == DictateLanguages.DETECT) {
                 Icon(Icons.Default.Language, contentDescription = stringRes(R.string.dictate__language_detect), tint = fg, modifier = Modifier.size(22.dp))
@@ -572,7 +573,7 @@ private fun LegacyLanguageKey(modifier: Modifier) {
                             else lang.displayName(),
                         )
                     },
-                    onClick = { DictateController.setLanguage(lang.code); menuOpen = false },
+                    onClick = { DictateController.setLanguage(lang.code, context); menuOpen = false },
                 )
             }
         }

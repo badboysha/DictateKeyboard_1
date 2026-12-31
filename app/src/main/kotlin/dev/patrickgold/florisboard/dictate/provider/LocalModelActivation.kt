@@ -158,6 +158,19 @@ object LocalModelActivation {
     }
 
     /**
+     * The dictation language choosing [spec] in the model list means: the active one while
+     * this pack speaks it (Marathi stays Marathi on the Hindi pack), else the pack's primary
+     * language — picking the Hindi pack while English is active makes Hindi active, instead
+     * of leaving the language and the pack pointing at different tongues.
+     */
+    fun languageForPack(spec: LocalModelSpec, activeLanguage: String?): String =
+        if (activeLanguage != null && spec.speaks(activeLanguage)) {
+            activeLanguage.substringBefore('-').lowercase()
+        } else {
+            spec.primaryLanguage
+        }
+
+    /**
      * Makes [spec] *the* model on this phone, in both slots: the same TinyASR pack transcribes
      * one-shot and live, so leaving either slot on an older pick would split the two sections
      * across different packs for no reason.

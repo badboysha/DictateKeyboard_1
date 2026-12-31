@@ -109,6 +109,7 @@ import dev.patrickgold.florisboard.dictate.provider.ConnectionCheckSample
 import dev.patrickgold.florisboard.dictate.provider.ConnectionCheckScope
 import dev.patrickgold.florisboard.dictate.provider.DictateApiException
 import dev.patrickgold.florisboard.dictate.provider.LocalModelActivation
+import dev.patrickgold.florisboard.dictate.DictateController
 import dev.patrickgold.florisboard.dictate.provider.LocalModelCatalog
 import dev.patrickgold.florisboard.dictate.ModelRetirementText
 import dev.patrickgold.florisboard.dictate.provider.ModelCatalog
@@ -1027,6 +1028,20 @@ internal fun ProviderEditorDialog(
         dismissLabel = stringRes(R.string.action__cancel),
         neutralLabel = if (onDelete != null) stringRes(R.string.action__delete) else null,
         onConfirm = {
+            // Choosing a pack here also chooses its language everywhere — Hindi pack
+            // picked while English was active makes Hindi the active language, chip and
+            // both slots included, instead of the pack and the language disagreeing.
+            if (preset?.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE) {
+                LocalModelCatalog.byId(transcriptionModel.trim())?.let { spec ->
+                    DictateController.setLanguage(
+                        LocalModelActivation.languageForPack(
+                            spec,
+                            prefs.dictate.activeInputLanguage.get(),
+                        ),
+                        context,
+                    )
+                }
+            }
             onSave(
                 account.copy(
                     displayName = displayName.trim(),

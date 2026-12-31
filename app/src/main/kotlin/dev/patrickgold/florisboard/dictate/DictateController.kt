@@ -1142,18 +1142,46 @@ object DictateController {
     fun activeLanguage(): DictateLanguage = DictateLanguages.of(prefs.dictate.activeInputLanguage.get())
 
     /** Advances the active language to the next entry in the user's selected subset (no-op if ≤1). */
-    fun cycleLanguage() {
+    fun cycleLanguage(context: Context? = null) {
         val selection = DictateLanguages.parseSelection(prefs.dictate.inputLanguages.get())
         if (selection.size <= 1) return
         val currentCode = prefs.dictate.activeInputLanguage.get()
         val idx = selection.indexOfFirst { it.code == currentCode }
         val next = selection[(idx + 1) % selection.size] // idx == -1 (unknown) → starts at index 0
-        scope.launch { prefs.dictate.activeInputLanguage.set(next.code) }
+        setLanguage(next.code, context)
     }
 
-    /** Sets the active dictation language explicitly (from the recording bar's language picker). */
-    fun setLanguage(code: String) {
-        scope.launch { prefs.dictate.activeInputLanguage.set(code) }
+    /**
+     * Sets the dictation language everywhere at once — the one door every picker goes through
+     * (settings, recording chip, legacy key, floating button, keyboard-layout follow, setup
+     * wizard, model list, shared-file screen). Hindi picked anywhere is Hindi all the way
+     * down: among the selected languages, the active language the chip and summaries read,
+     * the shared-file language, and the downloaded Hindi pack in both the one-shot and the
+     * Live slot. English picked anywhere is English the same way. A pack not downloaded yet
+     * selects nothing and the dictation itself stops with the download message — the old
+     * language never quietly carries on.
+     */
+    fun setLanguage(code: String, context: Context? = null) {
+        scope.launch { applyLanguage(code, context) }
+    }
+
+    private suspend fun applyLanguage(code: String, context: Context?) {
+        val language = DictateLanguages.of(code)
+        prefs.dictate.inputLanguages.set(
+            DictateLanguages.selectionWith(prefs.dictate.inputLanguages.get(), language.code),
+        )
+        prefs.dictate.activeInputLanguage.set(language.code)
+        prefs.dictate.importLanguage.set(language.code)
+        if (context != null && language.code != DictateLanguages.DETECT) {
+            val alignment = LocalModelActivation.alignToLanguage(
+                accounts = prefs.dictate.providerAccounts.get(),
+                language = language.code,
+                isModelInstalled = { LocalModelManager.isInstalled(context, it) },
+            )
+            if (alignment is LocalModelActivation.Alignment.Ready && alignment.changed) {
+                prefs.dictate.providerAccounts.set(alignment.accounts)
+            }
+        }
     }
 
     /**
@@ -1176,14 +1204,14 @@ object DictateController {
      * behaves like the language chip on the recording bar: a batch dictation is sent in the new language, a
      * live one keeps its own.
      */
-    fun followKeyboardLanguage(locale: Locale, previous: Locale? = null) {
+    fun followKeyboardLanguage(locale: Locale, previous: Locale? = null, context: Context? = null) {
         if (!prefs.dictate.languageFollowsKeyboard.get()) return
         val selectionRaw = prefs.dictate.inputLanguages.get()
         val match = DictateLanguages.forKeyboard(locale, selectionRaw) ?: return
         // Compared as the dictation language each side implies, not as locales: Hindi's varnamala and
         // transliteration layouts carry different tags and are still one spoken language.
         if (previous != null && DictateLanguages.forKeyboard(previous, selectionRaw) == match) return
-        if (match.code != prefs.dictate.activeInputLanguage.get()) setLanguage(match.code)
+        if (match.code != prefs.dictate.activeInputLanguage.get()) setLanguage(match.code, context)
     }
 
     /**
@@ -1208,7 +1236,7 @@ object DictateController {
         if (selection.isEmpty()) return
         val current = prefs.dictate.activeInputLanguage.get()
         if (selection.none { it.code == current }) {
-            prefs.dictate.activeInputLanguage.set(selection.first().code)
+            applyLanguage(selection.first().code, null)
         }
     }
 

@@ -91,6 +91,7 @@ import dev.patrickgold.florisboard.app.Routes
 import dev.patrickgold.florisboard.app.settings.dictate.ProviderSetupHandoff
 import dev.patrickgold.florisboard.app.settings.dictate.modelLanguagesAndSize
 import dev.patrickgold.florisboard.app.settings.dictate.providerDisplayName
+import dev.patrickgold.florisboard.dictate.DictateController
 import dev.patrickgold.florisboard.dictate.DictateLanguages
 import dev.patrickgold.florisboard.dictate.provider.LocalModelActivation
 import dev.patrickgold.florisboard.dictate.provider.LocalModelCatalog
@@ -193,17 +194,10 @@ private fun SetupWizard(modifier: Modifier) {
      * or the choice before this one would still be what an online service is told.
      */
     fun speakTo(spec: LocalModelSpec) {
-        scope.launch {
-            val spoken = DictateLanguages.parseSelection(prefs.dictate.inputLanguages.get()).map { it.code } + language
-            prefs.dictate.inputLanguages.set(
-                DictateLanguages.serializeSelection(DictateLanguages.all.filter { it.code in spoken }),
-            )
-            if (!spec.detectsLanguage) {
-                prefs.dictate.activeInputLanguage.set(language)
-            } else if (prefs.dictate.activeInputLanguage.get() != language) {
-                prefs.dictate.activeInputLanguage.set(DictateLanguages.DETECT)
-            }
-        }
+        // TinyASR is told its language, so the wizard's language becomes the dictation
+        // language everywhere at once — selection, active, chip and both pack slots —
+        // through the same door every other picker uses.
+        DictateController.setLanguage(language, context)
     }
 
     fun useModel(spec: LocalModelSpec) {
@@ -430,6 +424,9 @@ private fun SetupWizard(modifier: Modifier) {
         onChooseLanguage = { code ->
             if (code != language) {
                 language = code
+                // Picked here means picked everywhere, even if the wizard is left before
+                // a model is downloaded or used.
+                DictateController.setLanguage(code, context)
                 val picks = LocalModelCatalog.forSetup(code).picks
                 wantedModelId = picks.first().id
                 // Its card has no button left to say so when the model at work is one of them, so this is the

@@ -134,6 +134,22 @@ class DictateLanguageMatchTest : FunSpec({
         }
     }
 
+    context("selectionWith: making a language active puts it among the selected") {
+        test("Hindi picked anywhere joins the selection, catalog order kept") {
+            DictateLanguages.selectionWith("detect,en", "hi") shouldBe "detect,en,hi"
+            DictateLanguages.selectionWith("en", "hi") shouldBe "en,hi"
+        }
+
+        test("English picked anywhere joins the selection") {
+            DictateLanguages.selectionWith("detect,hi", "en") shouldBe "detect,en,hi"
+        }
+
+        test("already selected stays as it is, nothing duplicated") {
+            DictateLanguages.selectionWith("detect,en,hi", "hi") shouldBe "detect,en,hi"
+            DictateLanguages.selectionWith("detect,en,hi", "en") shouldBe "detect,en,hi"
+        }
+    }
+
     context("forImport: the share screen's own language, until then the keyboard's (issue #461)") {
         test("nothing picked on the share screen yet: the active dictation language, as before") {
             DictateLanguages.forImport(importCode = "", activeCode = "hi") shouldBe "hi"

@@ -669,6 +669,7 @@ private fun RecordingAudioDot(paused: Boolean, frozen: Boolean = false) {
  */
 @Composable
 private fun LanguageChip() {
+    val context = LocalContext.current
     val prefs by FlorisPreferenceStore
     val activeCode by prefs.dictate.activeInputLanguage.collectAsState()
     val selectionRaw by prefs.dictate.inputLanguages.collectAsState()
@@ -681,7 +682,7 @@ private fun LanguageChip() {
     Box(modifier = Modifier.fillMaxHeight()) {
         SnyggIconButton(
             elementName = FlorisImeUi.SmartbarActionKey.elementName,
-            onClick = { DictateController.cycleLanguage() },
+            onClick = { DictateController.cycleLanguage(context) },
             onLongClick = { if (selection.size > 1) menuOpen = true },
             modifier = Modifier.fillMaxHeight().aspectRatio(1f),
         ) {
@@ -728,7 +729,7 @@ private fun LanguageChip() {
                         )
                     },
                     onClick = {
-                        DictateController.setLanguage(lang.code)
+                        DictateController.setLanguage(lang.code, context)
                         menuOpen = false
                     },
                 )

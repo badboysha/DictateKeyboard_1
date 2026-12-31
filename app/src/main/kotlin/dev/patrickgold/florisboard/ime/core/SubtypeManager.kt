@@ -232,7 +232,7 @@ class SubtypeManager(context: Context) {
         }
         prefs.localization.activeSubtypeId.set(newActiveSubtype.id)
         activeSubtype = newActiveSubtype
-        DictateController.followKeyboardLanguage(newActiveSubtype.primaryLocale.base, cachedActiveSubtype.primaryLocale.base)
+        DictateController.followKeyboardLanguage(newActiveSubtype.primaryLocale.base, cachedActiveSubtype.primaryLocale.base, appContext)
     }
 
     /**
@@ -256,7 +256,7 @@ class SubtypeManager(context: Context) {
         }
         prefs.localization.activeSubtypeId.set(newActiveSubtype.id)
         activeSubtype = newActiveSubtype
-        DictateController.followKeyboardLanguage(newActiveSubtype.primaryLocale.base, cachedActiveSubtype.primaryLocale.base)
+        DictateController.followKeyboardLanguage(newActiveSubtype.primaryLocale.base, cachedActiveSubtype.primaryLocale.base, appContext)
     }
 
     fun switchToSubtypeById(id: Long) = scope.launch {
@@ -264,7 +264,7 @@ class SubtypeManager(context: Context) {
             val previous = activeSubtype
             activeSubtype = getSubtypeById(id)!!
             prefs.localization.activeSubtypeId.set(id)
-            DictateController.followKeyboardLanguage(activeSubtype.primaryLocale.base, previous.primaryLocale.base)
+            DictateController.followKeyboardLanguage(activeSubtype.primaryLocale.base, previous.primaryLocale.base, appContext)
         }
     }
 }

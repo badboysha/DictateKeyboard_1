@@ -205,6 +205,16 @@ object DictateLanguages {
         languages.joinToString(",") { it.code }
 
     /**
+     * The stored selection with [code] in it, catalog order kept. Making a language active
+     * anywhere also puts it among the selected languages, so the recording chip, the settings
+     * list and the active pick can never disagree about which languages are in play.
+     */
+    fun selectionWith(raw: String, code: String): String {
+        val codes = parseSelection(raw).map { it.code }.toSet() + of(code).code
+        return serializeSelection(all.filter { it.code in codes })
+    }
+
+    /**
      * How many languages are still an *expectation* a model can work with (#99). Six covers anyone who
      * really switches languages mid-dictation; a longer list is a wish list, and free detection serves
      * that better than a wall of hints.

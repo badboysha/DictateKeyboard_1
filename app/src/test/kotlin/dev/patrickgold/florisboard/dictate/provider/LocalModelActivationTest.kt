@@ -253,6 +253,22 @@ class LocalModelActivationTest {
     }
 
     @Test
+    fun `choosing a pack chooses its language everywhere`() {
+        // Hindi pack picked while English is active: Hindi becomes the language.
+        assertEquals("hi", LocalModelActivation.languageForPack(LocalModelCatalog.TINY_ASR_HI, "en"))
+        // English pack picked while Hindi is active: English becomes the language.
+        assertEquals("en", LocalModelActivation.languageForPack(LocalModelCatalog.TINY_ASR_EN, "hi"))
+        // A language the pack already speaks stays itself: Marathi on the Hindi pack,
+        // Russian on the English pack, Tamil pack's Telugu.
+        assertEquals("mr", LocalModelActivation.languageForPack(LocalModelCatalog.TINY_ASR_HI, "mr"))
+        assertEquals("ru", LocalModelActivation.languageForPack(LocalModelCatalog.TINY_ASR_EN, "ru"))
+        assertEquals("te", LocalModelActivation.languageForPack(LocalModelCatalog.TINY_ASR_TA, "te"))
+        assertEquals("ta", LocalModelActivation.languageForPack(LocalModelCatalog.TINY_ASR_TA, "hi"))
+        // Auto-detect active: the pack's primary language takes over.
+        assertEquals("hi", LocalModelActivation.languageForPack(LocalModelCatalog.TINY_ASR_HI, "detect"))
+    }
+
+    @Test
     fun `what can transcribe`() {
         assertFalse(LocalModelActivation.canTranscribe(accountsOf(), openai, installed()))
         assertTrue(LocalModelActivation.canTranscribe(accountsOf(openAiWithKey), openai, installed()))

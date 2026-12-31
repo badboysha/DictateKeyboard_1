@@ -98,9 +98,11 @@ fun LocalModelSection(
     val rowActions = LocalModelActions(
         onSelect = { spec, streamingSection ->
             if (spec.id in installed) {
-                // The section tapped decides the slot; the same pack can hold both.
-                if (streamingSection) onActiveStreamingModelChange(spec.id)
-                else onActiveModelChange(spec.id)
+                // One pack serves both sections, so whichever list it was tapped in, it
+                // becomes the pick in both slots — the one-shot and Live sections can
+                // never sit on different languages.
+                onActiveModelChange(spec.id)
+                onActiveStreamingModelChange(spec.id)
                 // The row says "tap to use", so it had better be the thing that transcribes.
                 onModelChosen()
             }

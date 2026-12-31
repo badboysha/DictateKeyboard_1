@@ -92,6 +92,7 @@ import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import android.widget.Toast
 import dev.patrickgold.florisboard.app.settings.dictate.AudioPlaybackRow
 import dev.patrickgold.florisboard.app.settings.dictate.rememberAudioPlayer
+import dev.patrickgold.florisboard.dictate.DictateController
 import dev.patrickgold.florisboard.dictate.DictateLanguages
 import dev.patrickgold.florisboard.dictate.data.history.DictateHistorySource
 import dev.patrickgold.florisboard.dictate.data.history.DictateHistoryStore
@@ -307,7 +308,9 @@ fun TranscribeShareScreen(uris: List<Uri>, onClose: () -> Unit) {
     fun pickLanguage(code: String) {
         if (code == language) return
         language = code
-        scope.launch { prefs.dictate.importLanguage.set(code) }
+        // The same door as every other picker: this language becomes the dictation
+        // language everywhere, pack included, not only on this screen.
+        DictateController.setLanguage(code, context)
         run()
     }
 

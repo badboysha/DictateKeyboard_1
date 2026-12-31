@@ -43,8 +43,6 @@ import dev.patrickgold.florisboard.app.settings.search.settingsSearchAnchor
 import dev.patrickgold.florisboard.dictate.DictateController
 import dev.patrickgold.florisboard.dictate.DictateLanguages
 import dev.patrickgold.florisboard.dictate.HindiScript
-import dev.patrickgold.florisboard.dictate.provider.LocalModelActivation
-import dev.patrickgold.florisboard.dictate.provider.LocalModelManager
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import dev.patrickgold.florisboard.subtypeManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
@@ -82,21 +80,6 @@ fun DictateLanguagesScreen() = FlorisScreen {
         var showHindiScriptPicker by remember { mutableStateOf(false) }
         val hindiScript by prefs.dictate.hindiScript.collectAsState()
 
-        // The on-device pack follows the active language: picking Hindi selects the
-        // downloaded Hindi pack in both slots right here, instead of leaving the English
-        // pack to misread Hindi speech. A pack not downloaded yet selects nothing — the
-        // dictation itself then stops with the download message.
-        suspend fun alignPackTo(code: String) {
-            val alignment = LocalModelActivation.alignToLanguage(
-                accounts = prefs.dictate.providerAccounts.get(),
-                language = code.takeIf { it != DictateLanguages.DETECT },
-                isModelInstalled = { LocalModelManager.isInstalled(context, it) },
-            )
-            if (alignment is LocalModelActivation.Alignment.Ready && alignment.changed) {
-                prefs.dictate.providerAccounts.set(alignment.accounts)
-            }
-        }
-
         fun saveSelection(codes: Set<String>) {
             // Preserve catalog order and never allow an empty selection.
             val ordered = DictateLanguages.all.filter { it.code in codes }
@@ -108,8 +91,7 @@ fun DictateLanguagesScreen() = FlorisScreen {
                 // "detect" would silently keep dictation on auto-detect and show a phantom globe.
                 val active = prefs.dictate.activeInputLanguage.get()
                 if (ordered.none { it.code == active }) {
-                    prefs.dictate.activeInputLanguage.set(ordered.first().code)
-                    alignPackTo(ordered.first().code)
+                    DictateController.setLanguage(ordered.first().code, context)
                 }
             }
         }
@@ -119,7 +101,7 @@ fun DictateLanguagesScreen() = FlorisScreen {
         fun setFollowsKeyboard(on: Boolean) {
             scope.launch {
                 prefs.dictate.languageFollowsKeyboard.set(on)
-                if (on) DictateController.followKeyboardLanguage(subtypeManager.activeSubtype.primaryLocale.base)
+                if (on) DictateController.followKeyboardLanguage(subtypeManager.activeSubtype.primaryLocale.base, context = context)
             }
         }
 
@@ -209,10 +191,7 @@ fun DictateLanguagesScreen() = FlorisScreen {
 
         if (showActivePicker) {
             fun pick(code: String) {
-                scope.launch {
-                    prefs.dictate.activeInputLanguage.set(code)
-                    alignPackTo(code)
-                }
+                DictateController.setLanguage(code, context)
                 showActivePicker = false
             }
             // Rows spaced like the active-provider pickers: the radio button's own touch target is the

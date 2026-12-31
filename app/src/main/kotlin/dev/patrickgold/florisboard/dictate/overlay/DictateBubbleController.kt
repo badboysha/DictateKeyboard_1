@@ -1323,7 +1323,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                     list.addView(
                         menuItem(name, icon, bold = isActive) {
                             hidePromptMenu()
-                            DictateController.setLanguage(language.code)
+                            DictateController.setLanguage(language.code, context)
                         },
                         rowParams(),
                     )
