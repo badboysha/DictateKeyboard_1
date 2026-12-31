@@ -10,7 +10,6 @@
 
 package dev.patrickgold.florisboard.dictate.translate
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -30,6 +28,8 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,8 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,7 +74,8 @@ private const val SETTINGS_PATH = "settings/translation"
  * The Translation panel, in place of the keys at the AI prompts panel's height: the field's text
  * (selected, or whole) translated into the tapped language, in place, then back to the keyboard.
  *
- * The Offline/Online toggle under the header is the user's control, remembered: offline runs
+ * The small Offline/Online switch in the header corner is the user's control, remembered:
+ * off is offline, on is online. Offline runs
  * every card on the phone's Bergamot packs (manual download, English as pivot), online runs
  * every card as one AI prompt on the user's own key (see [DictateController.translatePanelText])
  * — no credit, no premium, no server of ours, and the app never switches mode by itself. The
@@ -167,13 +166,12 @@ fun TranslationPanel(modifier: Modifier = Modifier) {
                 modifier = Modifier.weight(1f),
                 text = stringRes(R.string.translate__panel_title),
             )
+            ModeSwitch(
+                mode = mode,
+                enabled = busyCode == null,
+                onPick = { prefs.dictate.translationMode.set(it) },
+            )
         }
-
-        ModeToggle(
-            mode = mode,
-            enabled = busyCode == null,
-            onPick = { prefs.dictate.translationMode.set(it) },
-        )
 
         Column(
             modifier = Modifier
@@ -370,12 +368,12 @@ private fun LanguageCard(
 }
 
 /**
- * The user's Offline/Online control: two pills under the header, the picked one filled with the
- * accent. Offline is the packs on the phone, online the user's own AI key — for every language,
- * and the app never flips it by itself.
+ * The user's Offline/Online control: a small switch in the header's right corner, off for the
+ * packs on the phone, on for the user's own AI key — for every language, and the app never
+ * flips it by itself. The label names the current state so there is no guessing.
  */
 @Composable
-private fun ModeToggle(
+private fun ModeSwitch(
     mode: TranslationPanelLanguages.Mode,
     enabled: Boolean,
     onPick: (TranslationPanelLanguages.Mode) -> Unit,
@@ -384,41 +382,39 @@ private fun ModeToggle(
     val prefs by FlorisPreferenceStore
     val accent by prefs.theme.accentColor.collectAsState()
     val inputFeedbackController = LocalInputFeedbackController.current
+    val online = mode == TranslationPanelLanguages.Mode.ONLINE
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        for (option in TranslationPanelLanguages.Mode.entries) {
-            val selected = option == mode
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(36.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(if (selected) accent else Color.Transparent)
-                    .clickable(enabled = enabled && !selected) {
-                        inputFeedbackController.keyPress(TextKeyData.UNSPECIFIED)
-                        onPick(option)
+        Text(
+            text = stringRes(
+                if (online) {
+                    R.string.translate__panel_mode_online
+                } else {
+                    R.string.translate__panel_mode_offline
+                },
+            ),
+            color = style.foreground(),
+            fontSize = 13.sp,
+            maxLines = 1,
+        )
+        Switch(
+            checked = online,
+            enabled = enabled,
+            onCheckedChange = { checked ->
+                inputFeedbackController.keyPress(TextKeyData.UNSPECIFIED)
+                onPick(
+                    if (checked) {
+                        TranslationPanelLanguages.Mode.ONLINE
+                    } else {
+                        TranslationPanelLanguages.Mode.OFFLINE
                     },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringRes(
-                        if (option == TranslationPanelLanguages.Mode.OFFLINE) {
-                            R.string.translate__panel_mode_offline
-                        } else {
-                            R.string.translate__panel_mode_online
-                        },
-                    ),
-                    color = if (selected) Color.White else style.foreground(),
-                    fontSize = 14.sp,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = 1,
                 )
-            }
-        }
+            },
+            colors = SwitchDefaults.colors(checkedTrackColor = accent),
+        )
     }
 }
 
