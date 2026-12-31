@@ -23,6 +23,7 @@ import dev.patrickgold.florisboard.dictate.provider.ProviderAccounts
 import dev.patrickgold.florisboard.dictate.provider.ProviderRegistry
 import dev.patrickgold.florisboard.dictate.provider.ProxyConfig
 import dev.patrickgold.florisboard.dictate.provider.chatModelFor
+import dev.patrickgold.florisboard.dictate.provider.rewordingKeyFor
 import java.net.Proxy
 import java.util.Locale
 import dev.patrickgold.florisboard.ime.core.Subtype
@@ -286,6 +287,28 @@ object DictateLegacyMigrator {
     }
 
     /**
+     * Carries the rewording default from OpenAI to Gemini on installs that never chose a rewording
+     * provider. A saved "openai" with no usable OpenAI key is the old default nobody picked — the
+     * same reading [dev.patrickgold.florisboard.app.settings.dictate.isRewordingSetUp] already
+     * uses — so it moves to Gemini, where a Gemini key already in the keyring then serves rewording
+     * (Live prompt, prompt chips) without a separate pick. An OpenAI account with a key, or a
+     * transcription on OpenAI whose key rewording shares, is a deliberate setup and is left alone,
+     * as is any other provider already chosen. One-time via
+     * `prefs.dictate.rewordingDefaultGeminiMigrated`, so picking OpenAI afterwards sticks.
+     */
+    suspend fun migrateRewordingDefaultToGeminiIfNeeded() {
+        val prefs by FlorisPreferenceStore
+        if (prefs.dictate.rewordingDefaultGeminiMigrated.get()) return
+        prefs.dictate.rewordingDefaultGeminiMigrated.set(true)
+        val target = rewordingDefaultMigrationTarget(
+            currentId = prefs.dictate.rewordingProviderId.get(),
+            accounts = prefs.dictate.providerAccounts.get(),
+            transcriptionId = prefs.dictate.transcriptionProviderId.get(),
+        )
+        if (target != null) prefs.dictate.rewordingProviderId.set(target)
+    }
+
+    /**
      * Removes the live-prompt Smartbar action ([KeyCode.DICTATE_LIVE_PROMPT]) from the saved action
      * arrangement. The live prompt is now a chip inside the prompt panel/row, so it no longer ships as a
      * separate Smartbar button; this strips the action that the earlier injection added (and that the
@@ -444,7 +467,7 @@ object DictateLegacyMigrator {
         if (fallbackId.isNotBlank() && !transcribes(fallbackId)) prefs.dictate.transcriptionFallbackId.set("")
         val rewordingId = prefs.dictate.rewordingProviderId.get()
         if (!isOwnServer(rewordingId) && ProviderRegistry.byId(rewordingId) == null) {
-            prefs.dictate.rewordingProviderId.set(ProviderRegistry.OPENAI.id)
+            prefs.dictate.rewordingProviderId.set(ProviderRegistry.GEMINI.id)
         }
     }
 
@@ -699,4 +722,20 @@ object DictateLegacyMigrator {
             )
         }
     }
+}
+
+/**
+ * Where the one-time rewording-default carry-over should point, or null to leave the choice as it
+ * is: only a saved OpenAI with no key a rewording could actually send with (its own, or the
+ * transcription key it shares when transcription is OpenAI too) counts as the old unchosen default
+ * and moves to Gemini. Anything else — another provider, or OpenAI set up with a key — was chosen.
+ */
+internal fun rewordingDefaultMigrationTarget(
+    currentId: String,
+    accounts: ProviderAccounts,
+    transcriptionId: String,
+): String? {
+    if (currentId != ProviderRegistry.OPENAI.id) return null
+    val key = rewordingKeyFor(accounts.getOrEmpty(currentId), accounts.getOrEmpty(transcriptionId))
+    return if (key.isBlank()) ProviderRegistry.GEMINI.id else null
 }

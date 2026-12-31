@@ -1027,11 +1027,19 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "dictate__enter_long_press_chars",
             default = ".,?!:;-…",
         )
-        // Chat (rewording) provider id – any chat-capable ProviderRegistry id ("openai", "groq",
-        // "openrouter", … or "custom"). Independent from the transcription provider.
+        // Chat (rewording) provider id – any chat-capable ProviderRegistry id ("gemini", "openai",
+        // "groq", "openrouter", … or "custom"). Independent from the transcription provider. Gemini
+        // by default; saved installs still on the old OpenAI default without an OpenAI key are
+        // carried over once, see DictateLegacyMigrator.migrateRewordingDefaultToGeminiIfNeeded.
         val rewordingProviderId = string(
             key = "dictate__rewording_provider_id",
-            default = "openai",
+            default = "gemini",
+        )
+        // One-time guard for that carry-over, so choosing OpenAI later (even before its key is
+        // given) is never flipped back.
+        val rewordingDefaultGeminiMigrated = boolean(
+            key = "dictate__rewording_default_gemini_migrated",
+            default = false,
         )
         // --- DEPRECATED flat rewording credential prefs (migration source only) ------------------
         // Kept solely for the one-time keyring import; live calls read providerAccounts instead.

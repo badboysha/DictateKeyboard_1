@@ -156,6 +156,7 @@ class FlorisApplication : Application() {
             DictateLegacyMigrator.migrateIfNeeded(this@FlorisApplication)
             DictateLegacyMigrator.seedDeviceLanguageIfNeeded()
             DictateLegacyMigrator.migrateProviderKeyringIfNeeded()
+            DictateLegacyMigrator.migrateRewordingDefaultToGeminiIfNeeded()
             DictateLegacyMigrator.removeLivePromptActionIfNeeded(this@FlorisApplication)
             DictateLegacyMigrator.moveLivePromptToOverflowIfNeeded()
             DictateLegacyMigrator.migratePromptsActionIfNeeded(this@FlorisApplication)
