@@ -5328,7 +5328,12 @@ object DictateController {
         // The window around the cursor is enough to tell an empty field and the text's language;
         // the whole text itself is read (and selected) in the job, once the tap may go ahead.
         val preview = selected.ifEmpty { sink.fullText() }
-        when (TranslationPanelLanguages.actionFor(target, preview, HindiScriptConverter.hinglishWords)) {
+        when (
+            TranslationPanelLanguages.actionFor(
+                target, preview,
+                HindiScriptConverter.hinglishWords, HindiScriptConverter.englishWords,
+            )
+        ) {
             TranslationPanelLanguages.Action.EMPTY -> {
                 onOutcome(TranslationPanelOutcome.EMPTY, null)
                 return

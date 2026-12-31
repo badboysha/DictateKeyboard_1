@@ -81,28 +81,66 @@ object TranslationPanelLanguages {
      * user's AI key. [hinglishWords] is the keyboard's own Roman-Hindi list, so short chat
      * spellings count as Hindi here exactly as they do everywhere else.
      */
-    fun actionFor(target: PanelLanguage, text: String, hinglishWords: Set<String>): Action = when {
+    fun actionFor(
+        target: PanelLanguage,
+        text: String,
+        hinglishWords: Set<String>,
+        englishWords: Set<String>,
+    ): Action = when {
         text.isBlank() -> Action.EMPTY
         !target.offline -> Action.AI
         // A third script (Tamil, Arabic, Cyrillic…) is neither side of the offline pair; feeding
         // it to the Hindi⇄English model would only garble it, so even a Basic card goes to the key.
         text.any { it.isLetter() && it.code >= 128 && it !in 'ऀ'..'ॿ' } -> Action.AI
-        target.code == "en" && !looksHindi(text, hinglishWords) -> Action.SAME_LANGUAGE
-        target.code == "hi" && looksHindi(text, hinglishWords) -> Action.SAME_LANGUAGE
+        target.code == "en" && !looksHindi(text, hinglishWords, englishWords) -> Action.SAME_LANGUAGE
+        target.code == "hi" && looksHindi(text, hinglishWords, englishWords) -> Action.SAME_LANGUAGE
         else -> Action.OFFLINE
     }
 
     /**
-     * Whether [text] reads as Hindi: Devanagari anywhere, or enough of its Roman words are known
-     * Hinglish. One known word in a long English sentence ("the kal festival") is not Hindi; one
-     * in a two-word message ("kal meeting") is.
+     * Spellings that are ordinary words in both languages ("to" is तो and the English "to", "me"
+     * is में and the English "me"). They prove nothing either way and are counted for neither
+     * side — counting them as Hindi is what fed a 62-word English text to the Hindi→English
+     * model as Hinglish, because "to … me … to" alone cleared the old two-hit bar.
      */
-    fun looksHindi(text: String, hinglishWords: Set<String>): Boolean {
+    private val AMBIGUOUS = setOf("to", "me", "hi", "na", "do", "so", "us", "is", "in", "a")
+
+    private fun wordsOf(text: String): List<String> =
+        text.lowercase().split(Regex("[^a-z]+")).filter { it.isNotEmpty() }
+
+    private fun hindiHits(words: List<String>, hinglishWords: Set<String>, englishWords: Set<String>) =
+        words.count { it in hinglishWords && it !in englishWords && it !in AMBIGUOUS }
+
+    private fun englishHits(words: List<String>, hinglishWords: Set<String>, englishWords: Set<String>) =
+        words.count { it in englishWords && it !in hinglishWords && it !in AMBIGUOUS }
+
+    /**
+     * Whether [text] reads as Hindi: Devanagari anywhere, or its Roman words are mostly known
+     * Hinglish. Both lists are counted and compared — an absolute hit count is not enough, since
+     * a long English sentence collects a few Hinglish-looking spellings by chance. One known word
+     * in a long English sentence ("the kal festival") is not Hindi; one in a two-word message
+     * ("kal meeting") is.
+     */
+    fun looksHindi(text: String, hinglishWords: Set<String>, englishWords: Set<String>): Boolean {
         if (text.any { it in 'ऀ'..'ॿ' }) return true
-        val words = text.lowercase().split(Regex("[^a-z]+")).filter { it.isNotEmpty() }
+        val words = wordsOf(text)
         if (words.isEmpty()) return false
-        val hits = words.count { it in hinglishWords }
-        return hits >= 2 || hits * 2 >= words.size
+        val hindi = hindiHits(words, hinglishWords, englishWords)
+        if (hindi == 0) return false
+        val english = englishHits(words, hinglishWords, englishWords)
+        return hindi * 2 >= words.size || hindi > english
+    }
+
+    /**
+     * Whether [text] is clearly English, strongly enough that a Hindi→English route must leave it
+     * exactly as it stands instead of converting and translating it into garble. The translate bar
+     * uses this when its source was picked (or persisted) as Hindi but English was typed into it.
+     */
+    fun clearlyEnglish(text: String, hinglishWords: Set<String>, englishWords: Set<String>): Boolean {
+        if (text.any { it in 'ऀ'..'ॿ' }) return false
+        val words = wordsOf(text)
+        val english = englishHits(words, hinglishWords, englishWords)
+        return english >= 2 && english > hindiHits(words, hinglishWords, englishWords) * 2
     }
 
     /** The AI instruction for [target]: short Hinglish understood, only the translation back. */

@@ -52,6 +52,10 @@ object HindiScriptConverter {
     val hinglishWords: Set<String>
         get() = HINGLISH_WORDS.keys
 
+    /** The known-English list, for telling an English text from a Hinglish one before translating. */
+    val englishWords: Set<String>
+        get() = ENGLISH_KEEP
+
     fun convert(text: String, language: String?, script: HindiScript): String {
         if (text.isEmpty() || script == HindiScript.MIXED) return text
         val base = language?.substringBefore('-')?.lowercase()

@@ -20,9 +20,10 @@ import io.kotest.matchers.string.shouldContain
 class TranslationPanelLanguagesTest : FunSpec({
 
     val hinglish = HindiScriptConverter.hinglishWords
+    val english = HindiScriptConverter.englishWords
     fun language(code: String) = TranslationPanelLanguages.languages.first { it.code == code }
     fun action(code: String, text: String) =
-        TranslationPanelLanguages.actionFor(language(code), text, hinglish)
+        TranslationPanelLanguages.actionFor(language(code), text, hinglish, english)
 
     test("basic is Hindi then English, and only basic is offline") {
         TranslationPanelLanguages.byCategory(Category.BASIC).map { it.code } shouldBe
@@ -71,9 +72,37 @@ class TranslationPanelLanguagesTest : FunSpec({
 
     test("one hinglish word in a long english sentence is not hindi") {
         TranslationPanelLanguages.looksHindi(
-            "The kal festival starts tomorrow morning", hinglish,
+            "The kal festival starts tomorrow morning", hinglish, english,
         ) shouldBe false
-        TranslationPanelLanguages.looksHindi("kal meeting", hinglish) shouldBe true
+        TranslationPanelLanguages.looksHindi("kal meeting", hinglish, english) shouldBe true
+    }
+
+    // The phone garble: a long English text tapped on the English card was read as Hinglish
+    // ("to … me … to" cleared the old two-hit bar), converted to Devanagari and translated
+    // back as "Varong … Faeture … Shitch … kompeletya". It must be a same-language no-op on
+    // the panel and a write-through on the bar, never a translation.
+    val longEnglish = "Am I doing something wrong, or does Bare Browser not have this " +
+        "feature? Because if I set it as shown in the image, when I switch to another app " +
+        "or minimise it, it closes completely without me having to remove it from the " +
+        "recent apps list. In other browsers, the tabs close if I remove the app from " +
+        "the recent apps list."
+
+    test("a long english text is already english, not hinglish") {
+        action("en", longEnglish) shouldBe Action.SAME_LANGUAGE
+        action("hi", longEnglish) shouldBe Action.OFFLINE
+        TranslationPanelLanguages.looksHindi(longEnglish, hinglish, english) shouldBe false
+        TranslationPanelLanguages.clearlyEnglish(longEnglish, hinglish, english) shouldBe true
+    }
+
+    test("hinglish and mixed text still read as hindi") {
+        action("en", "Kal meeting me jana hai, report bhi bhejni hai") shouldBe Action.OFFLINE
+        action("en", "E kese ho skta h") shouldBe Action.OFFLINE
+        TranslationPanelLanguages.clearlyEnglish(
+            "Kal meeting me jana hai", hinglish, english,
+        ) shouldBe false
+        TranslationPanelLanguages.clearlyEnglish(
+            "कल meeting में जाना है", hinglish, english,
+        ) shouldBe false
     }
 
     test("the AI prompt names the target and the short hinglish it must understand") {

@@ -388,6 +388,26 @@ class TranslateBarController(
             _state.update { it.copy(status = Status.Idle) }
             return
         }
+        // A picked (or persisted) Hindi source with clearly English text typed into it — or the
+        // reverse — must not reach the model: the Roman→Devanagari conversion below sounds every
+        // English word out as Hindi and the answer comes back garbled ("wrong" → "Varong").
+        // The text already stands in the target language, so it is written through unchanged.
+        val alreadyTarget = when {
+            source == HINDI && current.target == TranslationCatalog.ENGLISH ->
+                TranslationPanelLanguages.clearlyEnglish(
+                    text, HindiScriptConverter.hinglishWords, HindiScriptConverter.englishWords,
+                )
+            source == TranslationCatalog.ENGLISH && current.target == HINDI ->
+                TranslationPanelLanguages.looksHindi(
+                    text, HindiScriptConverter.hinglishWords, HindiScriptConverter.englishWords,
+                )
+            else -> false
+        }
+        if (alreadyTarget) {
+            write(segment, text, text, live)
+            _state.update { it.copy(status = Status.Idle) }
+            return
+        }
         _state.update { it.copy(status = Status.Translating) }
         // The Hindi model reads Devanagari; Roman Hinglish typed as-is is out of vocabulary
         // and came back copied through untranslated, so it is converted first. A Hindi
