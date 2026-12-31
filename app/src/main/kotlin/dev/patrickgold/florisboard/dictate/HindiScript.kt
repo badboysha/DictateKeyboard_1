@@ -57,17 +57,233 @@ object HindiScriptConverter {
         get() = ENGLISH_KEEP
 
     fun convert(text: String, language: String?, script: HindiScript): String {
-        if (text.isEmpty() || script == HindiScript.MIXED) return text
+        if (text.isEmpty()) return text
         val base = language?.substringBefore('-')?.lowercase()
         val hindi = base == "hi" || (base == null || base == DictateLanguages.DETECT) &&
             text.any { it in 'ऀ'..'ॿ' }
         if (!hindi) return text
+        // Every script gets the same cleanup first — common mishearings fixed, English words
+        // the recognizer wrote in Devanagari (बैटरी, चार्ज) put back in Latin for Mixed/Roman,
+        // punctuation spacing tidied — so the three scripts never disagree about the words.
+        val cleaned = cleanupHindi(text, script)
         return when (script) {
-            HindiScript.ROMAN -> toRoman(text)
-            HindiScript.DEVANAGARI -> toDevanagari(text)
-            HindiScript.MIXED -> text
+            HindiScript.ROMAN -> toRoman(cleaned)
+            HindiScript.DEVANAGARI -> toDevanagari(cleaned)
+            HindiScript.MIXED -> cleaned
         }
     }
+
+    /**
+     * Conservative fixes for what Hindi dictation actually gets wrong, applied before the
+     * script conversion so Mixed, Roman and Devanagari all benefit: joined words split
+     * (करदो → कर दो), missing nasal marks restored (नही → नहीं, मे → में), English loanwords
+     * heard in Devanagari put back in Latin (बैटरी → battery) except in the Devanagari
+     * script where they belong, near-miss English spellings corrected (meting → meeting),
+     * brand names capitalised (whatsapp → WhatsApp), and punctuation spacing tidied.
+     * Names, numbers, dates and unknown words are never touched.
+     */
+    private fun cleanupHindi(text: String, script: HindiScript): String {
+        val out = StringBuilder()
+        var i = 0
+        while (i < text.length) {
+            val c = text[i]
+            when {
+                c in 'ऀ'..'ॿ' && !c.isDigit() && c != '।' && c != '॥' -> {
+                    var j = i
+                    while (j < text.length && text[j] in 'ऀ'..'ॿ' && !text[j].isDigit() &&
+                        text[j] != '।' && text[j] != '॥'
+                    ) j++
+                    val word = text.substring(i, j)
+                    out.append(
+                        HINDI_CORRECTIONS[word]
+                            ?: if (script != HindiScript.DEVANAGARI) LOANWORD_ENGLISH[word] ?: word
+                            else word,
+                    )
+                    i = j
+                }
+                c.isLetter() && c.code < 128 -> {
+                    var j = i
+                    while (j < text.length && text[j].isLetter() && text[j].code < 128) j++
+                    val word = text.substring(i, j)
+                    val tail = text.getOrNull(j)
+                    out.append(
+                        if (tail != null && (tail.isDigit() || tail == '\'')) word
+                        else latinCorrection(word, script),
+                    )
+                    i = j
+                }
+                else -> {
+                    out.append(c)
+                    i++
+                }
+            }
+        }
+        var result = out.toString()
+        // A doubled function word is the recognizer stuttering, not emphasis.
+        result = result.replace(Regex("(है|में|को|से|ने|का|की|के)(\\s+)\\1(?![\\p{L}])"), "$1")
+        result = result.replace(
+            Regex("(?i)\\b(hai|me|ko|se|ne|ka|ki|ke)(\\s+)\\1\\b"),
+            "$1",
+        )
+        // Punctuation spacing: no space before, one space after a sentence end.
+        result = result.replace(Regex("\\s+([।,.!?;:])"), "$1")
+        result = result.replace(Regex("([।!?])(?=[\\p{L}])"), "$1 ")
+        result = result.replace(Regex("\\.(?=[A-Zऀ-ॿ])"), ". ")
+        result = result.replace(Regex("[ \\t]{2,}"), " ")
+        return result
+    }
+
+    /** One Latin word in a Hindi transcript, corrected only when the fix is unambiguous. */
+    private fun latinCorrection(word: String, script: HindiScript): String {
+        val lower = word.lowercase()
+        // In the Devanagari script hindi/english/india convert like any other word;
+        // brand names stay Latin in every script.
+        if (script != HindiScript.DEVANAGARI || lower !in setOf("hindi", "english", "india")) {
+            BRAND_WORDS[lower]?.let { return it }
+        }
+        val fixed = ENGLISH_CORRECTIONS[lower] ?: return word
+        return if (word.first().isUpperCase()) {
+            fixed.replaceFirstChar { it.uppercase() }
+        } else {
+            fixed
+        }
+    }
+
+    /** Devanagari spellings the recognizer commonly lands on, and their correct forms. */
+    private val HINDI_CORRECTIONS = mapOf(
+        "नही" to "नहीं", "क्यो" to "क्यों", "हु" to "हूँ", "हू" to "हूँ",
+        "मै" to "मैं", "मे" to "में", "बहूत" to "बहुत", "बोहोत" to "बहुत",
+        "ठिक" to "ठीक", "जलद्दी" to "जल्दी", "धिरे" to "धीरे",
+        "करदो" to "कर दो", "बतादो" to "बता दो", "भेजदो" to "भेज दो",
+        "लेदो" to "ले दो", "देदो" to "दे दो", "रखदो" to "रख दो",
+        "खोलदो" to "खोल दो", "बोलदो" to "बोल दो", "करलो" to "कर लो",
+        "सुनलो" to "सुन लो", "देखलो" to "देख लो", "मतकरो" to "मत करो",
+        "होगया" to "हो गया", "होगयी" to "हो गयी", "होगई" to "हो गई",
+        "आगया" to "आ गया", "आगयी" to "आ गयी", "मिलगया" to "मिल गया",
+        "समझगया" to "समझ गया", "पतानही" to "पता नहीं", "क्याहुआ" to "क्या हुआ",
+        "कैसेहो" to "कैसे हो", "ठीकहै" to "ठीक है", "अच्छाहै" to "अच्छा है",
+        "साथमे" to "साथ में", "बादमे" to "बाद में", "घरमे" to "घर में",
+        "अभीभी" to "अभी भी", "आजभी" to "आज भी", "कलभी" to "कल भी",
+        "बंदकरदो" to "बंद कर दो", "चालूकरदो" to "चालू कर दो",
+    )
+
+    /**
+     * English loanwords the Hindi recognizer writes in Devanagari. In Mixed and Roman output
+     * they go back to Latin, the way the recognizer itself writes inline English; in the
+     * Devanagari script they stay as they are. Words that are also Hindi (बस, लो, टी) are
+     * deliberately absent — guessing those would break real Hindi.
+     */
+    private val LOANWORD_ENGLISH = mapOf(
+        "बैटरी" to "battery", "चार्ज" to "charge", "चार्जर" to "charger",
+        "स्क्रीनशॉट" to "screenshot", "पासवर्ड" to "password", "लॉगिन" to "login",
+        "डाउनलोड" to "download", "अपलोड" to "upload", "अपडेट" to "update",
+        "सेटिंग" to "setting", "सेटिंग्स" to "settings", "कीबोर्ड" to "keyboard",
+        "व्हाट्सएप" to "WhatsApp", "वाट्सएप" to "WhatsApp", "टेलीग्राम" to "Telegram",
+        "यूट्यूब" to "YouTube", "गूगल" to "Google", "जेमिनी" to "Gemini",
+        "ओटीपी" to "OTP", "वाईफाई" to "WiFi", "इंटरनेट" to "internet",
+        "नेटवर्क" to "network", "सिग्नल" to "signal", "रिचार्ज" to "recharge",
+        "बैलेंस" to "balance", "ऑफर" to "offer", "डिस्काउंट" to "discount",
+        "पार्सल" to "parcel", "कूरियर" to "courier", "ऐप" to "app",
+        "वेबसाइट" to "website", "ईमेल" to "email", "लैपटॉप" to "laptop",
+        "कंप्यूटर" to "computer", "मीटिंग" to "meeting", "ऑफिस" to "office",
+        "रिपोर्ट" to "report", "प्रोजेक्ट" to "project", "फोन" to "phone",
+        "मोबाइल" to "mobile", "मैसेज" to "message", "कॉल" to "call",
+        "वीडियो" to "video", "फोटो" to "photo", "कैमरा" to "camera",
+        "फाइल" to "file", "फोल्डर" to "folder", "डॉक्यूमेंट" to "document",
+        "पेमेंट" to "payment", "ऑर्डर" to "order", "डिलीवरी" to "delivery",
+        "अकाउंट" to "account", "कस्टमर" to "customer", "टिकट" to "ticket",
+        "होटल" to "hotel", "प्रॉब्लम" to "problem", "क्वेश्चन" to "question",
+        "आंसर" to "answer", "रिजल्ट" to "result", "रिज़ल्ट" to "result",
+        "एग्जाम" to "exam", "एग्ज़ाम" to "exam", "क्लास" to "class",
+        "टीचर" to "teacher", "स्टूडेंट" to "student", "न्यूज" to "news",
+        "न्यूज़" to "news", "मूवी" to "movie", "सॉन्ग" to "song",
+        "गेम" to "game", "मैच" to "match", "टीम" to "team", "प्लेयर" to "player",
+        "क्रिकेट" to "cricket", "फुटबॉल" to "football", "टाइम" to "time",
+        "डेट" to "date", "नंबर" to "number", "एड्रेस" to "address",
+        "सिटी" to "city", "रोड" to "road", "शॉप" to "shop", "स्टोर" to "store",
+        "फ्री" to "free", "बिजी" to "busy", "बिज़ी" to "busy", "रेडी" to "ready",
+        "सॉरी" to "sorry", "प्लीज" to "please", "प्लीज़" to "please",
+        "थैंक्स" to "thanks", "हेलो" to "hello", "गुड" to "good", "न्यू" to "new",
+        "ओल्ड" to "old", "हॉट" to "hot", "कोल्ड" to "cold", "फास्ट" to "fast",
+        "स्लो" to "slow", "स्टार्ट" to "start", "स्टॉप" to "stop",
+        "ओपन" to "open", "क्लोज" to "close", "क्लोज़" to "close",
+        "सेंड" to "send", "चेक" to "check", "वेट" to "wait", "हेल्प" to "help",
+        "लैंग्वेज" to "language", "इंग्लिश" to "English", "स्कूल" to "school",
+        "कॉलेज" to "college", "हॉस्पिटल" to "hospital", "डॉक्टर" to "doctor",
+        "मार्केट" to "market", "स्टेशन" to "station", "ट्रेन" to "train",
+        "कार" to "car", "बाइक" to "bike", "बैंक" to "bank", "जॉब" to "job",
+        "बिजनेस" to "business", "बिज़नेस" to "business", "प्राइस" to "price",
+        "फैमिली" to "family", "फ्रेंड" to "friend", "पार्टी" to "party",
+        "बर्थडे" to "birthday", "हॉलिडे" to "holiday", "रूम" to "room",
+        "टेबल" to "table", "चेयर" to "chair", "डोर" to "door",
+        "विंडो" to "window", "लाइट" to "light", "फैन" to "fan",
+        "कॉफी" to "coffee", "मॉर्निंग" to "morning", "ईवनिंग" to "evening",
+        "नाइट" to "night", "टुडे" to "today", "टुमारो" to "tomorrow",
+        "वीक" to "week", "मंथ" to "month", "ईयर" to "year",
+        "स्मार्टफोन" to "smartphone", "हेडफोन" to "headphone",
+        "ईयरफोन" to "earphone", "ब्लूटूथ" to "Bluetooth", "स्पीकर" to "speaker",
+        "माइक" to "mic", "गैलरी" to "gallery", "नोटिफिकेशन" to "notification",
+        "अलार्म" to "alarm", "कैलेंडर" to "calendar", "रिमाइंडर" to "reminder",
+        "नोट" to "note", "लिस्ट" to "list", "ग्रुप" to "group",
+        "चैनल" to "channel", "सब्सक्राइब" to "subscribe", "लाइक" to "like",
+        "शेयर" to "share", "कमेंट" to "comment", "पोस्ट" to "post",
+        "स्टोरी" to "story", "रील" to "reel", "लाइव" to "live",
+        "सर्वर" to "server", "क्लाउड" to "cloud", "बैकअप" to "backup",
+        "रिस्टोर" to "restore", "डिलीट" to "delete", "एडिट" to "edit",
+        "सेव" to "save", "कॉपी" to "copy", "पेस्ट" to "paste",
+        "सर्च" to "search", "ब्राउज़र" to "browser", "टैब" to "tab",
+        "लिंक" to "link", "कोड" to "code", "क्यूआर" to "QR",
+        "यूपीआई" to "UPI", "जीमेल" to "Gmail", "क्रोम" to "Chrome",
+        "एंड्रॉयड" to "Android", "आईफोन" to "iPhone", "सैमसंग" to "Samsung",
+        "डेटा" to "data", "स्क्रीन" to "screen", "बटन" to "button",
+    )
+
+    /** Names and acronyms in their real spelling, whatever case they were heard in. */
+    private val BRAND_WORDS = mapOf(
+        "whatsapp" to "WhatsApp", "youtube" to "YouTube", "google" to "Google",
+        "telegram" to "Telegram", "gemini" to "Gemini", "gmail" to "Gmail",
+        "chrome" to "Chrome", "android" to "Android", "iphone" to "iPhone",
+        "samsung" to "Samsung", "otp" to "OTP", "wifi" to "WiFi",
+        "upi" to "UPI", "qr" to "QR", "ai" to "AI", "sim" to "SIM",
+        "tv" to "TV", "hindi" to "Hindi", "english" to "English",
+        "india" to "India", "bluetooth" to "Bluetooth",
+    )
+
+    /** Near-miss English spellings in a Hindi transcript, and the word that was meant. */
+    private val ENGLISH_CORRECTIONS = mapOf(
+        "meting" to "meeting", "meetting" to "meeting", "ofice" to "office",
+        "offise" to "office", "fone" to "phone", "phon" to "phone",
+        "mesage" to "message", "batery" to "battery", "battrey" to "battery",
+        "batri" to "battery", "charj" to "charge", "charg" to "charge",
+        "chargar" to "charger", "repot" to "report", "reprort" to "report",
+        "projct" to "project", "watsapp" to "WhatsApp", "whatsap" to "WhatsApp",
+        "whtsapp" to "WhatsApp", "yutube" to "YouTube", "youtub" to "YouTube",
+        "gugal" to "Google", "googal" to "Google", "telegrm" to "Telegram",
+        "gemni" to "Gemini", "internat" to "internet", "intenet" to "internet",
+        "dawnload" to "download", "downlod" to "download", "uplod" to "upload",
+        "updat" to "update", "seting" to "setting", "screan" to "screen",
+        "scren" to "screen", "keybord" to "keyboard", "languege" to "language",
+        "languge" to "language", "notifcation" to "notification",
+        "calender" to "calendar", "remider" to "reminder",
+        "passward" to "password", "pasword" to "password", "logn" to "login",
+        "screnshot" to "screenshot", "vedio" to "video", "camra" to "camera",
+        "gallary" to "gallery", "blutooth" to "Bluetooth",
+        "hedphone" to "headphone", "spekar" to "speaker", "brouser" to "browser",
+        "serch" to "search", "delet" to "delete", "eddit" to "edit",
+        "copi" to "copy", "bakup" to "backup", "restor" to "restore",
+        "onlin" to "online", "ofline" to "offline", "mobail" to "mobile",
+        "computar" to "computer", "leptop" to "laptop",
+        "hospitel" to "hospital", "docter" to "doctor", "markit" to "market",
+        "stasion" to "station", "tickit" to "ticket", "hotle" to "hotel",
+        "problam" to "problem", "quesion" to "question", "anser" to "answer",
+        "reslt" to "result", "techer" to "teacher", "studnt" to "student",
+        "cricekt" to "cricket", "footbal" to "football", "adres" to "address",
+        "numbr" to "number", "custmer" to "customer", "paymnt" to "payment",
+        "delivry" to "delivery", "acount" to "account", "balence" to "balance",
+        "rechage" to "recharge", "netwrk" to "network", "signel" to "signal",
+        "discout" to "discount", "parsal" to "parcel", "curier" to "courier",
+        "loww" to "low", "charing" to "charging", "battri" to "battery",
+    )
 
     /**
      * Hindi source text prepared for the Bergamot Hindi→English model, which is trained on

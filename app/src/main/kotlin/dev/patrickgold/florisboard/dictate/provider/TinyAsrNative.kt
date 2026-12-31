@@ -43,14 +43,28 @@ internal object TinyAsrNative {
     external fun free(models: Long)
     external fun setThreads(models: Long, threads: Int)
 
-    /** Live streaming session: push audio, read JSON events, finish to flush the open sentence. */
-    external fun sessionNew(models: Long, lang: String): Long
+    /**
+     * Live streaming session: push audio, read JSON events, finish to flush the open sentence.
+     * [beam] is the full-context re-decode width (0 = library default 4; streaming itself is
+     * always greedy).
+     */
+    external fun sessionNew(models: Long, lang: String, beam: Int): Long
+
+    /**
+     * Context biasing from raw text (the library's tinyasr_session_set_context): words in
+     * [title] are favoured most, then [description]; score <= 0 uses the library default.
+     * Common one-piece words are filtered by the library itself.
+     */
+    external fun sessionSetContext(session: Long, title: String?, description: String?, score: Float)
     external fun sessionPush(session: Long, pcm: FloatArray): String
     external fun sessionFinish(session: Long): String
     external fun sessionFree(session: Long)
 
     /** Finished-recording pass: push chunks, drain [fileNext] until it returns null. */
-    external fun fileNew(models: Long, lang: String): Long
+    external fun fileNew(models: Long, lang: String, beam: Int): Long
+
+    /** Context biasing for the file pass, as [sessionSetContext]. */
+    external fun fileSetContext(file: Long, title: String?, description: String?, score: Float)
     external fun filePush(file: Long, pcm: FloatArray)
     external fun fileFinish(file: Long)
     external fun fileNext(file: Long): String?

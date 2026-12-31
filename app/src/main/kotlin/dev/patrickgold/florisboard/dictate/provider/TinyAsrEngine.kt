@@ -126,7 +126,7 @@ internal object TinyAsrEngine {
  */
 internal class TinyAsrLiveSession(models: Long, lang: String) {
 
-    private var session: Long = TinyAsrNative.sessionNew(models, lang)
+    private var session: Long = TinyAsrNative.sessionNew(models, lang, HindiBias.beamFor(lang))
     private val committed = StringBuilder()
     private var partial: String = ""
 
@@ -137,6 +137,7 @@ internal class TinyAsrLiveSession(models: Long, lang: String) {
                 "TinyASR live session could not start: ${TinyAsrNative.lastError()}",
             )
         }
+        HindiBias.applyToSession(session, lang)
     }
 
     val text: String
@@ -213,7 +214,7 @@ internal class TinyAsrLiveSession(models: Long, lang: String) {
  */
 internal class TinyAsrFilePass(models: Long, lang: String) {
 
-    private var file: Long = TinyAsrNative.fileNew(models, lang)
+    private var file: Long = TinyAsrNative.fileNew(models, lang, HindiBias.beamFor(lang))
 
     init {
         if (file == 0L) {
@@ -222,6 +223,7 @@ internal class TinyAsrFilePass(models: Long, lang: String) {
                 "TinyASR transcription could not start: ${TinyAsrNative.lastError()}",
             )
         }
+        HindiBias.applyToFile(file, lang)
     }
 
     fun push(pcm: FloatArray) {
@@ -250,5 +252,50 @@ internal class TinyAsrFilePass(models: Long, lang: String) {
     fun close() {
         if (file != 0L) TinyAsrNative.fileFree(file)
         file = 0L
+    }
+}
+
+/**
+ * Hindi dictation hears two languages at once: Hindi sentences with English words inside
+ * them (meeting, report, battery, WhatsApp). The pack knows both, but without a hint the
+ * English word loses to a Hindi sound-alike. The library's context biasing is that hint —
+ * raw text whose words the decoder favours — so Hindi sessions and file passes are seeded
+ * with the English words Hindi speech actually carries, plus everyday Hindi phrases.
+ * Other languages are untouched. Hindi also decodes with a wider beam (6 against the
+ * library default 4): the full-context pass is many times faster than realtime, and the
+ * wider search is where a code-switched word survives instead of being pruned early.
+ */
+internal object HindiBias {
+
+    private const val TITLE =
+        "WhatsApp Telegram YouTube Google Gemini Gmail Chrome Android iPhone Samsung OTP WiFi " +
+            "UPI QR meeting report office phone battery charge charger screenshot password " +
+            "login download upload update setting settings screen keyboard notification " +
+            "calendar reminder Bluetooth headphone speaker gallery browser search delete " +
+            "edit copy paste backup restore online offline internet network signal recharge " +
+            "balance payment delivery account customer message video photo camera file " +
+            "folder document project laptop computer mobile call time date number address " +
+            "ticket hotel problem question answer result exam class teacher student news " +
+            "movie song game match team player cricket football market station train " +
+            "hospital doctor college school bank job business family friend party birthday"
+
+    private const val DESCRIPTION =
+        "कल meeting में जाना है report भी भेजनी है phone charge कर दो battery low है " +
+            "मुझे call करना है message भेज दो office में काम है घर आ जाओ खाना खा लिया " +
+            "क्या हाल है ठीक है बहुत अच्छा जल्दी करो देर हो गई है मुझे नहीं पता " +
+            "वह कब आएगा तुम कहाँ हो मैं घर में हूँ अभी आता हूँ बाद में बात करते हैं"
+
+    private fun isHindi(lang: String): Boolean =
+        lang.substringBefore('-').equals("hi", ignoreCase = true)
+
+    /** Beam width for the full-context pass: wider for Hindi, library default elsewhere. */
+    fun beamFor(lang: String): Int = if (isHindi(lang)) 6 else 0
+
+    fun applyToSession(session: Long, lang: String) {
+        if (isHindi(lang)) TinyAsrNative.sessionSetContext(session, TITLE, DESCRIPTION, 0f)
+    }
+
+    fun applyToFile(file: Long, lang: String) {
+        if (isHindi(lang)) TinyAsrNative.fileSetContext(file, TITLE, DESCRIPTION, 0f)
     }
 }

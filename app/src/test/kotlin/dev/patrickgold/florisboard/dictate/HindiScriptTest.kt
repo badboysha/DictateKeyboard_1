@@ -167,6 +167,60 @@ class HindiScriptTest : FunSpec({
         HindiScriptConverter.translationInput("likhna samjha karo") shouldBe "लिखना समझा करो"
     }
 
+    // Hindi dictation cleanup: the same fixes land in every script, so the words never
+    // disagree between Mixed, Roman and Devanagari.
+    test("roman hinglish keeps inline english english") {
+        HindiScriptConverter.convert(
+            "कल meeting में जाना है, report भी भेजनी है", "hi", HindiScript.ROMAN,
+        ) shouldBe "Kal meeting me jana hai, report bhi bhejni hai"
+        HindiScriptConverter.convert(
+            "phone charge कर दो, battery low है", "hi", HindiScript.ROMAN,
+        ) shouldBe "Phone charge kar do, battery low hai"
+    }
+
+    test("english heard in devanagari comes back in latin for mixed and roman") {
+        val heard = "फोन चार्ज कर दो, बैटरी low है"
+        HindiScriptConverter.convert(heard, "hi", HindiScript.MIXED) shouldBe
+            "phone charge कर दो, battery low है"
+        HindiScriptConverter.convert(heard, "hi", HindiScript.ROMAN) shouldBe
+            "Phone charge kar do, battery low hai"
+        // In the Devanagari script the loanwords belong in Devanagari and stay.
+        HindiScriptConverter.convert(heard, "hi", HindiScript.DEVANAGARI) shouldBe heard
+    }
+
+    test("names numbers and time survive every script") {
+        val heard = "राहुल को 5:30 बजे call करना है, OTP 123456 मत बताना"
+        HindiScriptConverter.convert(heard, "hi", HindiScript.ROMAN) shouldBe
+            "Rahul ko 5:30 baje call karna hai, OTP 123456 mat batana"
+        HindiScriptConverter.convert(heard, "hi", HindiScript.MIXED) shouldBe heard
+    }
+
+    test("common hindi mishearings are fixed in every script") {
+        val heard = "मै घर मे हु, नही आ सकता, करदो ये काम"
+        HindiScriptConverter.convert(heard, "hi", HindiScript.MIXED) shouldBe
+            "मैं घर में हूँ, नहीं आ सकता, कर दो ये काम"
+        HindiScriptConverter.convert(heard, "hi", HindiScript.ROMAN) shouldBe
+            "Main ghar me hoon, nahi aa sakta, kar do ye kaam"
+    }
+
+    test("near-miss english and brand names are corrected") {
+        HindiScriptConverter.convert(
+            "kal meting me jana hai, repot bhi bhejni hai, whatsapp par bhejo",
+            "hi", HindiScript.DEVANAGARI,
+        ) shouldBe "कल मीटिंग में जाना है, रिपोर्ट भी भेजनी है, WhatsApp पर भेजो"
+        HindiScriptConverter.convert(
+            "मेरा phone चार्ज नहीं हो रहा, batery low है, youtube बंद करो",
+            "hi", HindiScript.ROMAN,
+        ) shouldBe "Mera phone charge nahi ho raha, battery low hai, YouTube band karo"
+    }
+
+    test("punctuation spacing is tidied") {
+        HindiScriptConverter.convert("क्या हाल है ? ठीक है ।", "hi", HindiScript.MIXED) shouldBe
+            "क्या हाल है? ठीक है।"
+        HindiScriptConverter.convert("क्या हाल है ? ठीक है ।", "hi", HindiScript.ROMAN) shouldBe
+            "Kya haal hai? Theek hai."
+    }
+
     test("punctuation and Devanagari digits survive roman") {
         HindiScriptConverter.convert("कुल ५०० रुपये, ठीक है!", "hi", HindiScript.ROMAN) shouldBe
             "Kul 500 rupaye, theek hai!"

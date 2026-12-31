@@ -37,11 +37,15 @@ void tinyasr_set_threads(tinyasr_models *m, uint32_t threads);
 tinyasr_session *tinyasr_session_new(const tinyasr_models *m, const char *lang,
                                      double (*clock)(void), uint32_t beam, int low_cpu,
                                      char *err, size_t err_len);
+void tinyasr_session_set_context(tinyasr_session *s, const char *title,
+                                 const char *description, const char *caption, float score);
 const char *tinyasr_session_push(tinyasr_session *s, const float *pcm, size_t n);
 const char *tinyasr_session_finish(tinyasr_session *s);
 void tinyasr_session_free(tinyasr_session *s);
 tinyasr_file *tinyasr_file_new(const tinyasr_models *m, const char *lang, uint32_t beam,
                                char *err, size_t err_len);
+void tinyasr_file_set_context(tinyasr_file *f, const char *title,
+                              const char *description, const char *caption, float score);
 void tinyasr_file_push(tinyasr_file *f, const float *pcm, size_t n);
 void tinyasr_file_finish(tinyasr_file *f);
 const char *tinyasr_file_next(tinyasr_file *f);
@@ -145,12 +149,13 @@ Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_setThreads(
 
 JNIEXPORT jlong JNICALL
 Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_sessionNew(
-    JNIEnv *env, jobject, jlong models, jstring lang) {
+    JNIEnv *env, jobject, jlong models, jstring lang, jint beam) {
     const char *code = env->GetStringUTFChars(lang, nullptr);
     char err[512] = {};
     // beam 0 = the library default (4); streaming text itself is always greedy.
     tinyasr_session *session = tinyasr_session_new(
-        from_handle<tinyasr_models>(models), code, nullptr, 0, 0, err, sizeof(err));
+        from_handle<tinyasr_models>(models), code, nullptr,
+        static_cast<uint32_t>(beam < 0 ? 0 : beam), 0, err, sizeof(err));
     env->ReleaseStringUTFChars(lang, code);
     if (session == nullptr) g_last_error = err[0] != '\0' ? err : "TinyASR session failed";
     return to_handle(session);
@@ -182,11 +187,12 @@ Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_sessionFree(
 
 JNIEXPORT jlong JNICALL
 Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_fileNew(
-    JNIEnv *env, jobject, jlong models, jstring lang) {
+    JNIEnv *env, jobject, jlong models, jstring lang, jint beam) {
     const char *code = env->GetStringUTFChars(lang, nullptr);
     char err[512] = {};
     tinyasr_file *file = tinyasr_file_new(
-        from_handle<tinyasr_models>(models), code, 0, err, sizeof(err));
+        from_handle<tinyasr_models>(models), code,
+        static_cast<uint32_t>(beam < 0 ? 0 : beam), err, sizeof(err));
     env->ReleaseStringUTFChars(lang, code);
     if (file == nullptr) g_last_error = err[0] != '\0' ? err : "TinyASR file pass failed";
     return to_handle(file);
@@ -219,6 +225,26 @@ JNIEXPORT void JNICALL
 Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_fileFree(
     JNIEnv *, jobject, jlong file) {
     tinyasr_file_free(from_handle<tinyasr_file>(file));
+}
+
+JNIEXPORT void JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_sessionSetContext(
+    JNIEnv *env, jobject, jlong session, jstring title, jstring description, jfloat score) {
+    const char *t = title != nullptr ? env->GetStringUTFChars(title, nullptr) : nullptr;
+    const char *d = description != nullptr ? env->GetStringUTFChars(description, nullptr) : nullptr;
+    tinyasr_session_set_context(from_handle<tinyasr_session>(session), t, d, nullptr, score);
+    if (t != nullptr) env->ReleaseStringUTFChars(title, t);
+    if (d != nullptr) env->ReleaseStringUTFChars(description, d);
+}
+
+JNIEXPORT void JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_fileSetContext(
+    JNIEnv *env, jobject, jlong file, jstring title, jstring description, jfloat score) {
+    const char *t = title != nullptr ? env->GetStringUTFChars(title, nullptr) : nullptr;
+    const char *d = description != nullptr ? env->GetStringUTFChars(description, nullptr) : nullptr;
+    tinyasr_file_set_context(from_handle<tinyasr_file>(file), t, d, nullptr, score);
+    if (t != nullptr) env->ReleaseStringUTFChars(title, t);
+    if (d != nullptr) env->ReleaseStringUTFChars(description, d);
 }
 
 } // extern "C"
