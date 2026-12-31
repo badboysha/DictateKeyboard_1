@@ -16,13 +16,16 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <string>
+#include <vector>
 
 struct tinyasr_models;
 struct tinyasr_vad;
 struct tinyasr_session;
 struct tinyasr_file;
+struct TinylidModel;
 
 extern "C" {
 uint32_t tinyasr_version(void);
@@ -50,6 +53,14 @@ void tinyasr_file_push(tinyasr_file *f, const float *pcm, size_t n);
 void tinyasr_file_finish(tinyasr_file *f);
 const char *tinyasr_file_next(tinyasr_file *f);
 void tinyasr_file_free(tinyasr_file *f);
+
+// tinylid (include/tinylid.h), in the same static library: spoken-language identification,
+// the step Automatic runs before recognition picks its one language.
+TinylidModel *tinylid_load(const uint8_t *model, size_t len);
+void tinylid_free(TinylidModel *m);
+int32_t tinylid_set_vad(TinylidModel *m, const uint8_t *vad, size_t len);
+int32_t tinylid_detect(const TinylidModel *m, const float *audio, size_t n,
+                       const char *candidates, char *lang_out, size_t lang_len, float *p_out);
 }
 
 namespace {
@@ -72,6 +83,24 @@ T *from_handle(jlong handle) {
 template <typename T>
 jlong to_handle(T *ptr) {
     return static_cast<jlong>(reinterpret_cast<intptr_t>(ptr));
+}
+
+// tinylid takes model bytes, not paths (the library copies them), so its two files are read
+// here once at load — a few megabytes, off the audio path.
+bool read_file(const char *path, std::vector<uint8_t> *out) {
+    FILE *f = std::fopen(path, "rb");
+    if (f == nullptr) return false;
+    std::fseek(f, 0, SEEK_END);
+    long size = std::ftell(f);
+    std::fseek(f, 0, SEEK_SET);
+    if (size <= 0) {
+        std::fclose(f);
+        return false;
+    }
+    out->resize(static_cast<size_t>(size));
+    bool ok = std::fread(out->data(), 1, out->size(), f) == out->size();
+    std::fclose(f);
+    return ok;
 }
 
 } // namespace
@@ -245,6 +274,54 @@ Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_fileSetContext(
     tinyasr_file_set_context(from_handle<tinyasr_file>(file), t, d, nullptr, score);
     if (t != nullptr) env->ReleaseStringUTFChars(title, t);
     if (d != nullptr) env->ReleaseStringUTFChars(description, d);
+}
+
+JNIEXPORT jlong JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_lidLoad(
+    JNIEnv *env, jobject, jstring lid_path, jstring vad_path) {
+    const char *lid = env->GetStringUTFChars(lid_path, nullptr);
+    const char *vad = env->GetStringUTFChars(vad_path, nullptr);
+    std::vector<uint8_t> lid_bytes;
+    std::vector<uint8_t> vad_bytes;
+    TinylidModel *model = nullptr;
+    if (read_file(lid, &lid_bytes) && read_file(vad, &vad_bytes)) {
+        model = tinylid_load(lid_bytes.data(), lid_bytes.size());
+        // The VAD is what lets detection hear speech instead of the room around it; without
+        // it the answer is not worth having, so a bad VAD fails the load like a bad model.
+        if (model != nullptr &&
+            tinylid_set_vad(model, vad_bytes.data(), vad_bytes.size()) != 0) {
+            tinylid_free(model);
+            model = nullptr;
+        }
+    }
+    env->ReleaseStringUTFChars(lid_path, lid);
+    env->ReleaseStringUTFChars(vad_path, vad);
+    if (model == nullptr) g_last_error = "tinylid model could not load";
+    return to_handle(model);
+}
+
+JNIEXPORT jstring JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_lidDetect(
+    JNIEnv *env, jobject, jlong lid, jfloatArray pcm, jstring candidates) {
+    const char *codes = env->GetStringUTFChars(candidates, nullptr);
+    jsize count = env->GetArrayLength(pcm);
+    jfloat *samples = env->GetFloatArrayElements(pcm, nullptr);
+    char lang[32] = {};
+    float p = 0.0f;
+    int32_t found = tinylid_detect(from_handle<TinylidModel>(lid), samples,
+                                   static_cast<size_t>(count), codes, lang, sizeof(lang), &p);
+    env->ReleaseFloatArrayElements(pcm, samples, JNI_ABORT);
+    env->ReleaseStringUTFChars(candidates, codes);
+    if (found != 1 || lang[0] == '\0') return nullptr;
+    char out[64];
+    std::snprintf(out, sizeof(out), "%s %f", lang, static_cast<double>(p));
+    return to_jstring(env, out);
+}
+
+JNIEXPORT void JNICALL
+Java_dev_patrickgold_florisboard_dictate_provider_TinyAsrNative_lidFree(
+    JNIEnv *, jobject, jlong lid) {
+    tinylid_free(from_handle<TinylidModel>(lid));
 }
 
 } // extern "C"

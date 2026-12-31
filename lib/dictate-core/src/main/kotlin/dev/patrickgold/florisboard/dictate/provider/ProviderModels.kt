@@ -130,4 +130,11 @@ data class TranscriptionResult(
     val text: String,
     /** The tokens the model spent thinking, where the provider says (Gemini's `generateContent`, #477); else null. */
     val thinkingTokens: Long? = null,
+    /**
+     * The language Automatic heard in the recording, where the engine decided it itself (on-device
+     * language identification among the downloaded packs); null when the language was pinned or
+     * the provider does not say. Script conversion and cleanup follow this language, so Hindi
+     * heard under Automatic lands in the chosen Hindi script and English gets English cleanup.
+     */
+    val detectedLanguage: String? = null,
 )

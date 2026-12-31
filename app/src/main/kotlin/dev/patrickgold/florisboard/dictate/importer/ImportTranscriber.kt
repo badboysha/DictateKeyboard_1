@@ -391,7 +391,7 @@ object ImportTranscriber {
             vocabulary = customWordList(prefs),
             reasoningEffort = transcriptionReasoningWire(account, preset, model),
         )
-        val text = if (onDevice) {
+        val result = if (onDevice) {
             LocalTranscriptionProvider(
                 LocalTranscriptionProvider.modelDir(appContext, model),
                 // Bounded like every other on-device decode (#354), on the same upwards-only terms as the
@@ -405,7 +405,7 @@ object ImportTranscriber {
                     durationMillis(audio) * 3 / 2,
                 ),
                 tighteningSymbols = appContext.transcriptTighteningSymbols(),
-            ).transcribe(request).text.trim()
+            ).transcribe(request)
         } else {
             OpenAiCompatibleClient.from(
                 preset,
@@ -427,12 +427,16 @@ object ImportTranscriber {
                     IMPORT_CALL_TIMEOUT_SECONDS,
                     prefs.dictate.requestTimeout.get().toLong(),
                 ),
-            ).transcribe(request).text.trim()
+            ).transcribe(request)
         }
         // A silent piece can come back as the sample sentence, as on the keyboard (#77): it is nothing said.
+        val text = result.text.trim()
         val echo = DictatePromptDefaults.looksLikeStylePromptEcho(text, transcriptionStyleBasePrompt(prefs, language))
-        // A shared Hindi file lands in the same script a Hindi dictation would.
-        return if (echo) "" else HindiScriptConverter.convert(text, language, prefs.dictate.hindiScript.get())
+        // A shared Hindi file lands in the same script a Hindi dictation would; under Automatic
+        // the language the phone heard in the file decides, as it does for a dictation.
+        return if (echo) "" else HindiScriptConverter.convert(
+            text, result.detectedLanguage ?: language, prefs.dictate.hindiScript.get(),
+        )
     }
 
     /** How long [audio] plays, or 0 when it does not say. */

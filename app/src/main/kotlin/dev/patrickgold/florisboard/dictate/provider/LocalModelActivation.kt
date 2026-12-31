@@ -70,7 +70,7 @@ object LocalModelActivation {
     fun modelInUse(account: ProviderAccount, isModelInstalled: (String) -> Boolean): String {
         // A pick the catalog no longer knows (a removed model) counts as no pick at all.
         val oneShot = account.transcriptionModel
-            .takeIf { LocalModelCatalog.byId(it) != null }
+            .takeIf { it != LocalModelCatalog.TINYLID.id && LocalModelCatalog.byId(it) != null }
             ?: ProviderRegistry.LOCAL.defaultTranscriptionModel.orEmpty()
         if (oneShot.isNotBlank() && isModelInstalled(oneShot)) return oneShot
         return account.realtimeModel.takeIf { it.isNotBlank() && isModelInstalled(it) } ?: oneShot
@@ -140,6 +140,8 @@ object LocalModelActivation {
         activeLanguage: String? = null,
         isModelInstalled: (String) -> Boolean,
     ): Change? {
+        // Language detection transcribes nothing and fills no slot; its download changes no pick.
+        if (modelId == LocalModelCatalog.TINYLID.id) return null
         val spec = LocalModelCatalog.byId(modelId) ?: return null
         val takesOver = !canTranscribe(accounts, activeProviderId, isModelInstalled) ||
             (activeProviderId == insteadOf && activeProviderId != ProviderRegistry.LOCAL.id)

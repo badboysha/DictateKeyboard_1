@@ -194,6 +194,29 @@ object LocalModelCatalog {
     )
 
     /**
+     * Spoken-language identification for Automatic (tinylid, Telegram's own companion model in the
+     * same library): hears the recording and names which of the downloaded packs' languages was
+     * spoken, so Automatic transcribes in that language instead of the previously selected pack's.
+     * Not a transcription pack — it fills no slot and is never selected as one — so it stands
+     * outside [all] and is downloaded on its own row like every pack: manual, size/SHA-verified,
+     * never bundled in the APK. The VAD rides along because tinylid hears only the speech Silero
+     * finds, exactly as the recognizer does.
+     */
+    val TINYLID = LocalModelSpec(
+        id = "tinylid", displayName = "Language detection (Automatic)",
+        punctuates = false, isStreaming = false, family = null, group = LocalModelGroup.BASIC,
+        credit = TINY_ASR_CREDIT,
+        files = listOf(
+            LocalModelFile(
+                "$HF/tinylid.bin.gz", LocalTranscriptionProvider.TINYLID_MODEL, 3_877_996,
+                "40237963d6012b31ac8a62a3efe887f0a1a1a07ed6dd99bf0b3e48b739029876",
+                gunzip = true,
+            ),
+            VAD_FILE,
+        ),
+    )
+
+    /**
      * What the setup wizard offers for [language]: the TinyASR pack that speaks it. A language no
      * pack speaks gets the English pack marked weak, so the wizard says online reads it better
      * before anything is downloaded.
@@ -226,7 +249,9 @@ object LocalModelCatalog {
 
     fun kindOf(id: String): LocalModelKind = byId(id)?.kind ?: LocalModelKind.TINY_ASR
 
-    fun byId(id: String): LocalModelSpec? = all.firstOrNull { it.id == id }
+    /** A pack by id, or the language-detection model — downloads and installs resolve through here. */
+    fun byId(id: String): LocalModelSpec? =
+        if (id == TINYLID.id) TINYLID else all.firstOrNull { it.id == id }
 
     /** The streaming models — every TinyASR pack streams. */
     val streaming: List<LocalModelSpec> get() = all.filter { it.isStreaming }

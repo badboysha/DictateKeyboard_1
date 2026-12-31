@@ -106,9 +106,45 @@ class LocalTranscriptionProvider(
                 )
             }
             decoded.use {
-                val models = TinyAsrEngine.acquire(modelDir, numThreads)
+                // Automatic: hear which language was spoken before choosing the pack that reads
+                // it. The field is every language whose pack is downloaded — download Hindi,
+                // English and Tamil and any of their ten languages can be spoken and typed in
+                // its own tongue. Without the detection model this stops with a download
+                // message; reading the speech in the previously selected pack's language is
+                // the silent wrong-language transcript Automatic used to produce.
+                var effectiveSpec = spec
+                var effectiveDir = modelDir
+                var detectedLanguage: String? = null
+                if (pinned == null) {
+                    val root = modelDir.parentFile ?: modelDir
+                    val installedPacks = LocalModelCatalog.all.filter { pack ->
+                        pack.files.all { File(File(root, pack.id), it.destName).exists() }
+                    }
+                    val candidates = LanguageDetection.candidates(installedPacks)
+                    if (candidates.size > 1) {
+                        val heard = TinyLidEngine.detect(
+                            root,
+                            decoded.slice(0, minOf(decoded.size, DETECT_SAMPLES)),
+                            candidates,
+                        )
+                        detectedLanguage = LanguageDetection.pick(
+                            candidates, heard?.first, heard?.second ?: 0f, spec.primaryLanguage,
+                        )
+                        val pack = LocalModelCatalog.forLanguage(detectedLanguage)
+                        if (pack != null) {
+                            effectiveSpec = pack
+                            effectiveDir = File(root, pack.id)
+                        }
+                    } else {
+                        detectedLanguage = candidates.firstOrNull() ?: spec.primaryLanguage
+                    }
+                }
+                val models = TinyAsrEngine.acquire(effectiveDir, numThreads)
                 try {
-                    val pass = TinyAsrFilePass(models, spec.tinyAsrLanguage(request.language))
+                    val pass = TinyAsrFilePass(
+                        models,
+                        effectiveSpec.tinyAsrLanguage(detectedLanguage ?: request.language),
+                    )
                     try {
                         val parts = StringBuilder()
                         fun drain() {
@@ -129,6 +165,7 @@ class LocalTranscriptionProvider(
                         drain()
                         TranscriptionResult(
                             TranscriptJoin.tighten(parts.toString(), tighteningSymbols).trim(),
+                            detectedLanguage = detectedLanguage,
                         )
                     } finally {
                         pass.close()
@@ -166,10 +203,16 @@ class LocalTranscriptionProvider(
         /** Feed size for the file pass: one second of 16 kHz audio per push. */
         private const val CHUNK_SAMPLES = AudioDecode.TARGET_SAMPLE_RATE
 
+        /** How much of the recording Automatic hears to name its language: tinylid's own 30 s. */
+        private const val DETECT_SAMPLES = 30 * AudioDecode.TARGET_SAMPLE_RATE
+
         const val MODELS_SUBDIR = "dictate-models"
 
         /** The decompressed TinyASR pack file inside a model dir. */
         const val TINY_ASR_MODEL = "model.tzf"
+
+        /** The decompressed tinylid model inside its own dir, for Automatic. */
+        const val TINYLID_MODEL = "tinylid.bin"
 
         /** Silero VAD, downloaded alongside each pack; TinyASR load requires it. */
         const val VAD = "vad.onnx"
@@ -198,6 +241,7 @@ class LocalTranscriptionProvider(
          */
         fun unloadCachedModel() {
             TinyAsrEngine.unload()
+            TinyLidEngine.unload()
         }
 
         private val resident = MutableStateFlow<Set<String>>(emptySet())

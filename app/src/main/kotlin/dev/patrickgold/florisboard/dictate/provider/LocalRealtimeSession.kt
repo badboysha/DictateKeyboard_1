@@ -34,8 +34,15 @@ class LocalRealtimeSession(
     private val modelDir: File,
     private val callbacks: RealtimeCallbacks,
     private val numThreads: Int = 2,
-    /** The user's pinned input language, or null for auto-detect (the pack's primary then). */
+    /**
+     * The user's pinned input language, or null for Automatic: the first seconds are heard by
+     * tinylid among every downloaded pack's languages, then the pack speaking the language it
+     * names streams the rest — Hindi spoken types Hindi, English spoken types English, Tamil
+     * spoken types Tamil, whichever packs are on the phone.
+     */
     private val language: String? = null,
+    /** Told the language Automatic heard, so script conversion follows it from the first word. */
+    private val onLanguageDetected: ((String) -> Unit)? = null,
 ) : RealtimeSession {
 
     private val worker = Executors.newSingleThreadExecutor { r ->
@@ -45,6 +52,17 @@ class LocalRealtimeSession(
     private var session: TinyAsrLiveSession? = null
     private var borrowed = false
     private var lastText = ""
+
+    /**
+     * Automatic before its decision: audio held back while tinylid hears enough speech to name
+     * the language, replayed into the session the moment it opens so no word is lost. Worker
+     * thread only, like everything else that touches the session.
+     */
+    private var detectPending = false
+    private val detectBuffer = mutableListOf<FloatArray>()
+    private var detectSamples = 0
+    private var detectCandidates: List<String> = emptyList()
+    private var detectFallback: String? = null
 
     /** Samples queued but not yet decoded; lets [sendAudio] give up when decoding falls behind. */
     private val pending = AtomicInteger(0)
@@ -75,6 +93,36 @@ class LocalRealtimeSession(
                             "No on-device pack speaks this language"
                         },
                     )
+                }
+                if (pinned == null) {
+                    // Automatic: the field is every downloaded pack's languages. With more than
+                    // one to choose among, hold the audio until tinylid has heard enough speech
+                    // to name the language, then open that language's pack. The detection model
+                    // missing fails the session here — the batch pass then says to download it —
+                    // rather than streaming in the previously selected pack's language.
+                    val root = modelDir.parentFile ?: modelDir
+                    val installedPacks = LocalModelCatalog.all.filter { pack ->
+                        pack.files.all { File(File(root, pack.id), it.destName).exists() }
+                    }
+                    detectCandidates = LanguageDetection.candidates(installedPacks)
+                    detectFallback = spec.primaryLanguage
+                    if (detectCandidates.size > 1) {
+                        if (!TinyLidEngine.isInstalled(root)) {
+                            throw DictateApiException(
+                                DictateApiException.Kind.MODEL_UNAVAILABLE,
+                                "Download ${LocalModelCatalog.TINYLID.displayName} " +
+                                    "to use Automatic on-device",
+                            )
+                        }
+                        detectPending = true
+                        return@execute
+                    }
+                    val only = detectCandidates.firstOrNull() ?: spec.primaryLanguage
+                    onLanguageDetected?.invoke(only)
+                    val models = TinyAsrEngine.acquire(modelDir, numThreads)
+                    borrowed = true
+                    session = TinyAsrLiveSession(models, spec.tinyAsrLanguage(only))
+                    return@execute
                 }
                 val models = TinyAsrEngine.acquire(modelDir, numThreads)
                 borrowed = true
@@ -108,10 +156,64 @@ class LocalRealtimeSession(
     }
 
     private fun feed(samples: FloatArray) {
-        val live = session ?: return
         if (cancelled || failed) return
+        if (detectPending) {
+            // Held, not dropped: the whole buffer replays into the session once the language
+            // is named, so the first words type in the right language instead of being read
+            // by the wrong pack and corrected — or not — at the end.
+            detectBuffer += samples
+            detectSamples += samples.size
+            if (detectSamples >= DETECT_SAMPLES) decideLanguage()
+            return
+        }
+        val live = session ?: return
         try {
             if (live.push(samples)) report(live.text)
+        } catch (t: Throwable) {
+            fail(t)
+        }
+    }
+
+    /**
+     * Automatic's decision, on the worker: tinylid hears the held audio among every downloaded
+     * pack's languages, the pack speaking the language it names opens, and the held audio
+     * replays into it. A short recording decides at the stop with whatever was said.
+     */
+    private fun decideLanguage() {
+        if (!detectPending) return
+        detectPending = false
+        val held = detectBuffer.toList()
+        detectBuffer.clear()
+        detectSamples = 0
+        try {
+            val root = modelDir.parentFile ?: modelDir
+            val heard = if (held.isEmpty()) {
+                null
+            } else {
+                val joined = FloatArray(held.sumOf { it.size })
+                var offset = 0
+                for (chunk in held) {
+                    chunk.copyInto(joined, offset)
+                    offset += chunk.size
+                }
+                TinyLidEngine.detect(root, joined, detectCandidates)
+            }
+            val language = LanguageDetection.pick(
+                detectCandidates, heard?.first, heard?.second ?: 0f, detectFallback,
+            ) ?: return
+            val pack = LocalModelCatalog.forLanguage(language)
+                ?: throw DictateApiException(
+                    DictateApiException.Kind.MODEL_UNAVAILABLE,
+                    "No on-device pack speaks this language",
+                )
+            onLanguageDetected?.invoke(language)
+            val models = TinyAsrEngine.acquire(File(root, pack.id), numThreads)
+            borrowed = true
+            val live = TinyAsrLiveSession(models, pack.tinyAsrLanguage(language))
+            session = live
+            for (chunk in held) {
+                if (live.push(chunk)) report(live.text)
+            }
         } catch (t: Throwable) {
             fail(t)
         }
@@ -129,6 +231,9 @@ class LocalRealtimeSession(
         // Queued frames still decode (the executor is FIFO and only `cancelled` short-circuits
         // them), then finish flushes the open sentence through the accurate final pass.
         worker.execute {
+            // A recording shorter than the detection window still gets its language named,
+            // from whatever was said, before the final pass.
+            if (detectPending && !failed) decideLanguage()
             val live = session
             if (live != null && !failed) {
                 try {
@@ -187,5 +292,12 @@ class LocalRealtimeSession(
     companion object {
         /** Half a minute of audio waiting for the decoder, which a cold model load needs. */
         private const val MAX_PENDING_SAMPLES = 30 * 16_000
+
+        /**
+         * How much speech Automatic hears before naming the language live: enough words to tell
+         * Hindi from English from Tamil apart, short enough that typing starts while the
+         * sentence is still being spoken.
+         */
+        private const val DETECT_SAMPLES = 5 * 16_000 / 2
     }
 }

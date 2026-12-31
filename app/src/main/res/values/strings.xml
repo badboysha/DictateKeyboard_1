@@ -2257,6 +2257,9 @@
     <string name="dictate__local_model_delete_confirm" comment="Confirmation question before deleting a downloaded model. {model} is the model name.">Delete “{model}”? You can download it again later.</string>
     <string name="dictate__local_model_not_installed_error" comment="Error shown when trying to dictate with the on-device provider but no model is downloaded">No on-device model downloaded</string>
     <string name="dictate__local_pack_missing_for_language" comment="Error shown when dictating on-device in a language whose TinyASR pack is not downloaded; tapping it opens the provider settings to download it. {model} is the pack name, {language} the language name.">Download {model} to dictate in {language}</string>
+    <string name="dictate__local_lid_missing_for_automatic" comment="Error shown when dictating on-device with Automatic language but the language-detection model is not downloaded; tapping it opens the provider settings to download it.">Download Language detection (Automatic) to use Automatic on-device</string>
+    <string name="dictate__local_model_lid_summary" comment="Under the language-detection model in the on-device picker: what it does for Automatic dictation.">Hears which language you spoke, among every downloaded pack</string>
+    <string name="dictate__local_model_status_downloaded" comment="Badge on a downloaded on-device helper model that is not itself selected for use">Downloaded</string>
     <plurals name="dictate__local_model_languages" comment="How many languages an on-device model covers, shown under its name when there are too many to name one by one (issue #406). {count} is a number; it is never below six, because up to five are listed instead.">
         <item quantity="one">{count} language</item>
         <item quantity="other">{count} languages</item>

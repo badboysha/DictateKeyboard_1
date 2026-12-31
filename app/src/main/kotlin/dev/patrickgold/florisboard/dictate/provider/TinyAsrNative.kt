@@ -69,4 +69,19 @@ internal object TinyAsrNative {
     external fun fileFinish(file: Long)
     external fun fileNext(file: Long): String?
     external fun fileFree(file: Long)
+
+    /**
+     * Spoken-language identification (tinylid, `include/tinylid.h`, in the same static library):
+     * loads the decompressed `tinylid.bin` plus the Silero VAD it hears speech through. This is
+     * what Automatic runs before recognition — the recognizer itself is always told one language.
+     */
+    external fun lidLoad(lidPath: String, vadPath: String): Long
+
+    /**
+     * Which of [candidates] (comma-separated codes, e.g. "hi,en,ta") is spoken in [pcm], as
+     * "code probability" — the likeliest candidate even when its probability is low. Null when
+     * there is no speech to judge or none of the candidates is known to the model.
+     */
+    external fun lidDetect(lid: Long, pcm: FloatArray, candidates: String): String?
+    external fun lidFree(lid: Long)
 }

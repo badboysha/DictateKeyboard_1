@@ -59,7 +59,7 @@ object LocalModelManager {
      * sit in private storage with no row left to delete them from.
      */
     fun deleteOrphanedModels(context: Context) {
-        val keep = LocalModelCatalog.all.map { it.id }.toSet()
+        val keep = LocalModelCatalog.all.map { it.id }.toSet() + LocalModelCatalog.TINYLID.id
         LocalTranscriptionProvider.modelsRoot(context).listFiles()
             ?.filter { it.isDirectory && it.name !in keep }
             ?.forEach { it.deleteRecursively() }

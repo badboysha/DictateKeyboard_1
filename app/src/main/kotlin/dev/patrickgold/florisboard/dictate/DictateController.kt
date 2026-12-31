@@ -1982,6 +1982,27 @@ object DictateController {
                         endRecognitionWithout("missingPack")
                         return@launch
                     }
+                    // Automatic names the spoken language among every downloaded pack's
+                    // languages, which needs the detection model on the phone. Without it the
+                    // recording stops here with the download message instead of being read in
+                    // the previously selected pack's language.
+                    if (prefs.dictate.activeInputLanguage.get() == DictateLanguages.DETECT &&
+                        LocalModelManager.installedIds(appContext)
+                            .flatMap { LocalModelCatalog.byId(it)?.languages.orEmpty() }
+                            .distinct().size > 1 &&
+                        !LocalModelManager.isInstalled(appContext, LocalModelCatalog.TINYLID.id)
+                    ) {
+                        onPushToTalkTap()
+                        _state.value = UiState.Error(
+                            message = appContext.getString(
+                                R.string.dictate__local_lid_missing_for_automatic,
+                            ),
+                            kind = DictateApiException.Kind.MODEL_UNAVAILABLE,
+                            action = ErrorAction.OPEN_SETTINGS,
+                        )
+                        endRecognitionWithout("missingLid")
+                        return@launch
+                    }
                 }
                 requestAudioFocusIfEnabled(appContext)
                 val audioSource = setupBluetoothIfEnabled(appContext)
@@ -2721,10 +2742,13 @@ object DictateController {
                 // Shared finalize: rewording/formatting + mappings + commit + stats. Reused by the
                 // realtime path (issue #128), which supplies its own already-streamed transcript.
                 val configured = HistoryEngine(account.providerId, historyProviderName, model)
+                // Automatic on-device heard the language itself; history and script conversion
+                // follow what was actually spoken, not the empty pinned slot.
+                val heardLanguage = result.detectedLanguage ?: pinnedLanguage
                 val capture = HistoryCapture(
                     audioFile = audioFile,
                     engine = fallbackModel?.let { configured.fellBackTo(onDeviceHistoryEngine(it)) } ?: configured,
-                    language = historyLanguage,
+                    language = heardLanguage ?: historyLanguage,
                     source = historySource,
                     isReplay = isReplay,
                     replayHistoryId = replayHistoryId,
@@ -2735,7 +2759,7 @@ object DictateController {
                     appContext,
                     // Hindi lands in the script the user picked, whichever engine heard it —
                     // TinyASR on the phone or a cloud provider. English is untouched.
-                    HindiScriptConverter.convert(result.text, pinnedLanguage, prefs.dictate.hindiScript.get()),
+                    HindiScriptConverter.convert(result.text, heardLanguage, prefs.dictate.hindiScript.get()),
                     recordedSeconds,
                     live,
                     // The single call formats while it transcribes; the engine on the phone only transcribes.
@@ -3270,6 +3294,10 @@ object DictateController {
         // write the first words one way and the rest another. Every partial and the final pass go
         // through the same conversion in showLive, so the preview never flips script at the end.
         val hindiScript = prefs.dictate.hindiScript.get()
+        // Automatic on-device names its language a few seconds in, from the recording itself;
+        // conversion follows the heard language from the first word it types. Written from the
+        // session's worker thread, read in showLive.
+        val effectiveLanguage = java.util.concurrent.atomic.AtomicReference(language)
         val closed = CompletableDeferred<Unit>()
         realtimeClosed = closed
         // Type the growing transcript live into the field, applying only the minimal diff each time (#128) —
@@ -3281,7 +3309,7 @@ object DictateController {
             // The command word is judged on the raw transcript below; what the field and the
             // caption see is the chosen Hindi script. The stored transcript is the converted
             // one too, so the final commit continues exactly what the preview showed.
-            val shown = HindiScriptConverter.convert(full, language, hindiScript)
+            val shown = HindiScriptConverter.convert(full, effectiveLanguage.get(), hindiScript)
             _interimText.value = shown
             realtimeTranscript.setLength(0)
             realtimeTranscript.append(shown)
@@ -3364,9 +3392,12 @@ object DictateController {
                 LocalTranscriptionProvider.setIdleUnloadMillis(
                     prefs.dictate.localModelUnloadMinutes.get() * 60_000L,
                 )
-                // TinyASR is told exactly one language: the input-language pref when the pack
-                // speaks it, else the pack's primary (Hindi keeps inline English in Latin).
-                LocalRealtimeSession(localModelDir, callbacks, language = language)
+                // TinyASR is told exactly one language: the pinned pref, or under Automatic the
+                // language tinylid hears among every downloaded pack's languages.
+                LocalRealtimeSession(
+                    localModelDir, callbacks, language = language,
+                    onLanguageDetected = { effectiveLanguage.set(it) },
+                )
             } else {
                 // Where the socket goes when it is not the vendor's default address: a custom endpoint's
                 // own base URL (#249), or the streaming host of the account's data-residency region
@@ -3825,7 +3856,7 @@ object DictateController {
             val segment = transcribeSegmentRaw(appContext, wav, continuity)
                 ?: transcribeSegmentRaw(appContext, wav, continuity)
             if (segment == null && generation == segmentGeneration) segmentIncomplete = true
-            onSegmentResult(appContext, idx, segment?.text ?: "", generation, segment?.fallbackEngine)
+            onSegmentResult(appContext, idx, segment?.text ?: "", generation, segment?.fallbackEngine, segment?.language)
         }
         segmentJobs.add(job)
         job.invokeOnCompletion { segmentJobs.remove(job) }
@@ -3841,13 +3872,15 @@ object DictateController {
         text: String,
         generation: Int,
         fallbackEngine: HistoryEngine? = null,
+        detectedLanguage: String? = null,
     ) {
         val tightening = appContext.transcriptTighteningSymbols()
         // Each segment lands in the chosen Hindi script, so the preview and the assembled
         // dictation read one way throughout. English segments pass through untouched.
         val scripted = HindiScriptConverter.convert(
             text,
-            prefs.dictate.activeInputLanguage.get().takeIf { it != DictateLanguages.DETECT },
+            detectedLanguage
+                ?: prefs.dictate.activeInputLanguage.get().takeIf { it != DictateLanguages.DETECT },
             prefs.dictate.hindiScript.get(),
         )
         val shouldFinish = segmentMutex.withLock {
@@ -4050,7 +4083,7 @@ object DictateController {
     }
 
     /** A segment's raw text, and the fallback that transcribed it when one had to (#457, #455). */
-    private class SegmentText(val text: String, val fallbackEngine: HistoryEngine?)
+    private class SegmentText(val text: String, val fallbackEngine: HistoryEngine?, val language: String? = null)
 
     /**
      * Transcribes one cut segment to RAW text (no formatting/rewording — that runs once at the end). Uses
@@ -4179,7 +4212,7 @@ object DictateController {
                     fallback.provider.transcribe(request.copy(audioFile = wav))
                 }
             }
-            SegmentText(result.text, fallbackEngine)
+            SegmentText(result.text, fallbackEngine, result.detectedLanguage)
         } catch (c: CancellationException) {
             throw c
         } catch (t: Throwable) {

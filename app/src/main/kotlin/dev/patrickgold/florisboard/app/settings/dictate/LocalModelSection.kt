@@ -86,8 +86,11 @@ fun LocalModelSection(
     /** The family whose variants are open over this dialog, or null while the first level is showing. */
     var openFamily by remember { mutableStateOf<LocalModelEntry.Family?>(null) }
 
+    val lidInstalled = remember(refreshTick, installedTick) {
+        LocalModelManager.isInstalled(context, LocalModelCatalog.TINYLID.id)
+    }
     val rowState = LocalModelState(
-        installed = installed,
+        installed = if (lidInstalled) installed + LocalModelCatalog.TINYLID.id else installed,
         downloads = downloads,
         activeModelId = activeModelId,
         activeStreamingModelId = activeStreamingModelId,
@@ -97,7 +100,10 @@ fun LocalModelSection(
     // the delete dialog afterwards has to repair.
     val rowActions = LocalModelActions(
         onSelect = { spec, streamingSection ->
-            if (spec.id in installed) {
+            // Language detection fills no slot; tapping its row selects nothing.
+            if (spec.id == LocalModelCatalog.TINYLID.id) {
+                // no-op
+            } else if (spec.id in installed) {
                 // One pack serves both sections, so whichever list it was tapped in, it
                 // becomes the pick in both slots — the one-shot and Live sections can
                 // never sit on different languages.
@@ -212,6 +218,17 @@ fun LocalModelSection(
 
         // One list: the TinyASR family one-shot, then the same family again under Live.
         ModelRows(LocalModelCatalog.visibleTopLevel(installed), rowState, rowActions) { openFamily = it }
+
+        // Language detection for Automatic: its own download row under the packs, because it
+        // transcribes nothing itself — it names the spoken language among every downloaded
+        // pack so Automatic types in that language.
+        HorizontalDivider(modifier = Modifier.padding(top = 8.dp, bottom = 12.dp))
+        ModelRow(
+            spec = LocalModelCatalog.TINYLID,
+            state = rowState,
+            actions = rowActions,
+            streamingSection = false,
+        )
     }
 
     openFamily?.let { entry ->

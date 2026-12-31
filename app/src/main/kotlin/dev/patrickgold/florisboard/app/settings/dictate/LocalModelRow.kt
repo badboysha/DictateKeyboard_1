@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.patrickgold.florisboard.R
+import dev.patrickgold.florisboard.dictate.provider.LocalModelCatalog
 import dev.patrickgold.florisboard.dictate.provider.LocalModelDownloads
 import dev.patrickgold.florisboard.dictate.provider.LocalModelEntry
 import dev.patrickgold.florisboard.dictate.provider.LocalModelSpec
@@ -127,14 +128,20 @@ internal fun ModelRow(
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RadioButton(
-                selected = isActive,
-                enabled = isInstalled && !downloading,
-                onClick = null,
-                // Left at its own size with the gap spelled out, instead of centred in a 48 dp box: the
-                // gap to the text is the half that was doing something, the leading half was not.
-                modifier = Modifier.padding(end = RADIO_TEXT_GAP),
-            )
+            if (spec.id == LocalModelCatalog.TINYLID.id) {
+                // Language detection is not a pick, so no radio: the spacer keeps its text on
+                // the same line as the packs above it.
+                Column(modifier = Modifier.size(LEADING_SLOT)) {}
+            } else {
+                RadioButton(
+                    selected = isActive,
+                    enabled = isInstalled && !downloading,
+                    onClick = null,
+                    // Left at its own size with the gap spelled out, instead of centred in a 48 dp box: the
+                    // gap to the text is the half that was doing something, the leading half was not.
+                    modifier = Modifier.padding(end = RADIO_TEXT_GAP),
+                )
+            }
             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(text = spec.displayName, style = MaterialTheme.typography.titleSmall)
                 // What the model is stays on the line; only the second half changes with its state. It
@@ -146,11 +153,18 @@ internal fun ModelRow(
                     downloading -> stringRes(R.string.dictate__local_model_downloading)
                         .replace("{percent}", downloadPercent.toString())
                     isActive -> stringRes(R.string.dictate__local_model_status_active)
+                    isInstalled && spec.id == LocalModelCatalog.TINYLID.id ->
+                        stringRes(R.string.dictate__local_model_status_downloaded)
                     isInstalled -> stringRes(R.string.dictate__local_model_status_installed)
                     else -> modelSizeLabel(spec.totalBytes)
                 }
+                val coverage = if (spec.id == LocalModelCatalog.TINYLID.id) {
+                    stringRes(R.string.dictate__local_model_lid_summary)
+                } else {
+                    modelLanguagesLabel(spec)
+                }
                 Text(
-                    text = error ?: "${modelLanguagesLabel(spec)} · $status",
+                    text = error ?: "$coverage · $status",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (error != null) MaterialTheme.colorScheme.error
                     else MaterialTheme.colorScheme.onSurfaceVariant,
