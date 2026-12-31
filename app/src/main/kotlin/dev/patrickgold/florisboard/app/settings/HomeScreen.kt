@@ -205,9 +205,6 @@ fun HomeScreen() = FlorisScreen {
             }
         }
 
-        // Milestone celebrations are shown on the keyboard (Smartbar nudge), consistent with rate/donate
-        // (issue #142) — see DictateController.showMilestoneNudge. Not surfaced here.
-
         PreferenceGroup(title = stringRes(R.string.settings__home__group_dictation)) {
             Preference(
                 icon = Icons.Default.Mic,
@@ -317,7 +314,7 @@ fun HomeScreen() = FlorisScreen {
     }
 }
 
-/** Compact duration for the home stats card / milestone text: `3h`, `3h 12m`, `12m`, `45s`. */
+/** Compact duration for the home stats card: `3h`, `3h 12m`, `12m`, `45s`. */
 private fun homeDuration(totalSeconds: Long): String {
     val s = totalSeconds.coerceAtLeast(0L)
     val h = s / 3600

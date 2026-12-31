@@ -57,7 +57,7 @@ class DictateScreenAwakeTest {
         assertFalse(
             DictateScreenAwake.shouldKeepScreenOn(
                 true,
-                DictateController.UiState.Promo(DictateController.PromoKind.RATE),
+                DictateController.UiState.Promo(DictateController.PromoKind.RETIRING_MODEL),
             ),
         )
     }

@@ -67,13 +67,10 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.EventBusy
-import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.PlayArrow
@@ -81,7 +78,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material.icons.filled.WarningAmber
@@ -1214,10 +1210,9 @@ private fun errorIcon(
 }
 
 /**
- * One-time Smartbar nudge: a tinted icon, a short message and accept (✓) / decline (✗) buttons.
- * Accepting opens the Play Store (rate, 9.7), PayPal (donate, 9.8) or the in-app "What's new" dialog
- * (changelog after an update, 11.9); both buttons mark the nudge as handled so it never reappears.
- * Shown only when idle, replacing the normal Smartbar.
+ * One-time Smartbar notice: the retiring-model warning, with a tinted icon, a short message and
+ * accept / decline buttons. Both buttons mark it as handled so it never reappears. Shown only when
+ * idle, replacing the normal Smartbar.
  */
 @Composable
 private fun PromoContent(kind: DictateController.PromoKind, message: String? = null) {
@@ -1225,30 +1220,11 @@ private fun PromoContent(kind: DictateController.PromoKind, message: String? = n
     val prefs by FlorisPreferenceStore
     val rowStyle = rememberSnyggThemeQuery(FlorisImeUi.SmartbarSharedActionsRow.elementName)
     val accent by prefs.theme.accentColor.collectAsState() // follows the user's keyboard accent.
-    val leadingIcon: Painter = when (kind) {
-        DictateController.PromoKind.RATE -> rememberVectorPainter(Icons.Default.Star)
-        DictateController.PromoKind.DONATE -> rememberVectorPainter(Icons.Default.Favorite)
-        DictateController.PromoKind.CHANGELOG -> rememberVectorPainter(Icons.Default.NewReleases)
-        DictateController.PromoKind.MILESTONE -> rememberVectorPainter(Icons.Default.EmojiEvents)
-        DictateController.PromoKind.RETIRING_MODEL -> rememberVectorPainter(Icons.Default.EventBusy)
-    }
+    val leadingIcon: Painter = rememberVectorPainter(Icons.Default.EventBusy)
     val iconTint = accent
-    // Milestone text is dynamic (which milestone), so it arrives via [message]; the rest map to a res.
-    val messageRes = when (kind) {
-        DictateController.PromoKind.RATE -> R.string.dictate__promo_rate_message
-        DictateController.PromoKind.DONATE -> R.string.dictate__promo_donate_message
-        DictateController.PromoKind.CHANGELOG -> R.string.dictate__promo_changelog_message
-        DictateController.PromoKind.MILESTONE -> R.string.dictate__stats_milestone_title
-        // Names the provider, the model and the date, so it always arrives via [message].
-        DictateController.PromoKind.RETIRING_MODEL -> R.string.dictate__model_retiring_action
-    }
-    val actionRes = when (kind) {
-        DictateController.PromoKind.RATE -> R.string.dictate__promo_rate_action
-        DictateController.PromoKind.DONATE -> R.string.dictate__promo_donate_action
-        DictateController.PromoKind.CHANGELOG -> R.string.dictate__promo_changelog_action
-        DictateController.PromoKind.MILESTONE -> R.string.dictate__promo_milestone_action
-        DictateController.PromoKind.RETIRING_MODEL -> R.string.dictate__model_retiring_action
-    }
+    // Names the provider, the model and the date, so it always arrives via [message].
+    val messageRes = R.string.dictate__model_retiring_action
+    val actionRes = R.string.dictate__model_retiring_action
 
     // Gentle pop-in (fade + slight scale) on top of the Smartbar's own slide transition.
     var shown by remember { mutableStateOf(false) }
@@ -1271,7 +1247,7 @@ private fun PromoContent(kind: DictateController.PromoKind, message: String? = n
                 scaleY = s
             },
     ) {
-        // Tinted leading icon (star = rate, heart = donate, badge = update/changelog).
+        // Tinted leading icon.
         Icon(
             painter = leadingIcon,
             contentDescription = null,
@@ -1289,7 +1265,7 @@ private fun PromoContent(kind: DictateController.PromoKind, message: String? = n
             modifier = Modifier.weight(1f, fill = false),
         )
         Spacer(modifier = Modifier.width(10.dp))
-        // Filled accent pill = primary action (opens Play Store / PayPal / the in-app changelog).
+        // Filled accent pill = primary action (opens the providers settings).
         BarActionPill(text = stringRes(actionRes), onClick = { DictateController.acceptPromo(context) })
         Spacer(modifier = Modifier.width(2.dp))
         // Subtle dismiss.

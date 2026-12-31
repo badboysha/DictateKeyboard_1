@@ -2092,17 +2092,7 @@
     <string name="smartbar__a11y_show_suggestions" comment="Spoken by a screen reader for the arrow at the edge of the Smartbar while it shows the action buttons: tapping it brings the word suggestions back">Show suggestions</string>
     <string name="smartbar__a11y_show_more_actions" comment="Spoken by a screen reader for the Smartbar toggle that opens a second row of action buttons">Show more actions</string>
     <string name="smartbar__a11y_hide_more_actions" comment="Spoken by a screen reader for the Smartbar toggle while the second row of action buttons is open: tapping it closes that row">Hide more actions</string>
-    <string name="dictate__action_yes" comment="Content description for the accept button of the rate/donate nudge">Yes</string>
-    <string name="dictate__action_no" comment="Content description for the decline button of the rate/donate nudge">No, thanks</string>
-    <string name="dictate__promo_rate_message" comment="Smartbar nudge asking the user to rate the app after enough usage. Kept short: the Smartbar has room for two short lines at most.">Enjoying Dictate?</string>
-    <string name="dictate__promo_donate_message" comment="Smartbar nudge asking the user to donate after enough usage. Kept short: the Smartbar has room for two short lines at most.">Support Dictate?</string>
-    <string name="dictate__promo_rate_action" comment="Label of the accent pill button that opens the Play Store to rate the app">Rate</string>
-    <string name="dictate__promo_donate_action" comment="Label of the accent pill button that opens PayPal to donate">Donate</string>
-    <string name="dictate__promo_changelog_message" comment="Smartbar nudge shown after an app update. Kept short: the Smartbar has room for two short lines at most.">Dictate was updated</string>
-    <string name="dictate__promo_changelog_action" comment="Short label of the accent pill button that opens the app's What's new changelog dialog. Must stay short: it sits on one line beside the message.">Details</string>
-    <string name="dictate__promo_milestone_time" comment="Smartbar milestone nudge for saved time; %s is a duration. Keep short (two short lines at most).">Saved %s with Dictate! 🎉</string>
-    <string name="dictate__promo_milestone_count" comment="Smartbar milestone nudge for dictation count; %s is a number. Keep short (two short lines at most).">%s dictations with Dictate! 🎉</string>
-    <string name="dictate__promo_milestone_action" comment="Short label of the accent pill that opens the statistics screen. Must stay short: it sits on one line beside the message.">Stats</string>
+    <string name="dictate__action_no" comment="Content description for the decline button of the retiring-model notice">No, thanks</string>
 
     <!-- Dictate settings screen -->
     <string name="dictate__title" comment="Title of the Dictate settings screen and home tile">Dictate</string>
@@ -2573,11 +2563,6 @@
     <string name="dictate__stats_share" comment="Button to share your statistics">Share</string>
     <string name="dictate__stats_share_text" comment="Shared text; %1$s time saved, %2$s dictations, %3$s words">I’ve saved %1$s with Dictate — %2$s dictations, %3$s words. 🎤</string>
     <string name="dictate__stats_view" comment="Button that opens the statistics screen">View statistics</string>
-    <string name="dictate__stats_milestones_title" comment="Toggle title for one-time milestone celebrations">Milestone celebrations</string>
-    <string name="dictate__stats_milestones_summary" comment="Toggle summary for milestone celebrations">Celebrate once when you reach a saved-time or dictation milestone</string>
-    <string name="dictate__stats_milestone_title" comment="Milestone celebration dialog title">Milestone reached 🎉</string>
-    <string name="dictate__stats_milestone_time" comment="Milestone dialog body for a saved-time milestone; %s is a duration">You’ve saved %s with Dictate — nice work!</string>
-    <string name="dictate__stats_milestone_count" comment="Milestone dialog body for a dictation-count milestone; %s is a number">You’ve reached %s dictations with Dictate!</string>
     <string name="dictate__rewording_summary_on" comment="Summary when rewording is enabled">On – reword, translate and format with AI</string>
     <string name="dictate__rewording_summary_off" comment="Summary when rewording is disabled">Off</string>
     <string name="dictate__rewording_enabled_title" comment="Setting: master toggle for rewording">Enable rewording</string>
@@ -2733,7 +2718,6 @@
     <string name="setup__grant_mic_permission__description" comment="Onboarding: ask for microphone permission for dictation">Dictate needs microphone access to record your voice for transcription.</string>
     <string name="setup__grant_mic_permission__btn" comment="Onboarding button to grant the microphone permission">Grant microphone permission</string>
 
-    <string name="changelog__donate" comment="Tappable invitation to donate, shown on the last page of the what's-new tour">Enjoying Dictate? Tap here to support development ♥</string>
 
     <!-- On-device translation (issue #424). Language names come from the system and need no strings. -->
     <string name="settings__translation__title" comment="Title of the translation settings screen and its entry on the settings home">Translation</string>

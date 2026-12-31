@@ -761,7 +761,7 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "dictate__interrupted_audio_pending",
             default = false,
         )
-        // Recorded seconds of the interrupted audio, re-credited towards the rate/donate nudges on send.
+        // Recorded seconds of the interrupted audio, credited to stats and history on send.
         val interruptedAudioSeconds = long(
             key = "dictate__interrupted_audio_seconds",
             default = 0L,
@@ -829,8 +829,8 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             default = 0L,
         )
         // --- Lifetime dictation statistics (issue #142) ------------------------------------------
-        // Never auto-reset (unlike totalAudioSeconds below, which the rate nudge clears); only the user
-        // can reset them from the stats screen. Updated centrally after each successful dictation.
+        // Never auto-reset; only the user can reset them from the stats screen. Updated centrally
+        // after each successful dictation.
         val statsDictations = long(key = "dictate__stats_dictations", default = 0L)
         val statsWords = long(key = "dictate__stats_words", default = 0L)
         val statsChars = long(key = "dictate__stats_chars", default = 0L)
@@ -844,41 +844,6 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         val statsStreakBest = int(key = "dictate__stats_streak_best", default = 0)
         // Compact rolling per-day word counts for the 7-day chart: "epochDay:words;epochDay:words;…".
         val statsDaily = string(key = "dictate__stats_daily", default = "")
-        // One-time milestone celebrations (issue #142). Only saved-time and dictation-count milestones,
-        // shown once each in the app (never on the keyboard). Toggle lives on the stats screen.
-        val statsMilestonesEnabled = boolean(key = "dictate__stats_milestones_enabled", default = true)
-        val statsMilestoneTimeShown = long(key = "dictate__stats_milestone_time_shown", default = 0L)
-        val statsMilestoneCountShown = long(key = "dictate__stats_milestone_count_shown", default = 0L)
-        // A crossed-but-not-yet-shown milestone, consumed on next app open: "time:<min>" | "count:<n>".
-        val statsPendingMilestone = string(key = "dictate__stats_pending_milestone", default = "")
-
-        // --- Rate / Donate nudges (roadmap 9.7/9.8) ----------------------------------------------
-        // Cumulative seconds of successfully transcribed *recorded* audio, used to gate the one-time
-        // rate/donate prompts. Replaces the legacy usage DB (which was dropped); only this counter
-        // remains. Incremented after each successful mic transcription.
-        val totalAudioSeconds = long(
-            key = "dictate__total_audio_seconds",
-            default = 0L,
-        )
-        // Set once the user has acted on the rate prompt (accepted or declined), so it never reappears.
-        val hasRated = boolean(
-            key = "dictate__has_rated",
-            default = false,
-        )
-        // Set once the user has acted on the donate prompt; accepting/declining donate also sets
-        // hasRated, so a donor is never asked to rate afterwards (mirrors the legacy behavior).
-        val hasDonated = boolean(
-            key = "dictate__has_donated",
-            default = false,
-        )
-        // The app version whose "Dictate was updated" changelog nudge has already been shown on the
-        // keyboard (Smartbar). Set when the user taps or dismisses that nudge, so it appears only once
-        // per update. Empty until the first post-update nudge. Independent of the in-app dialog's
-        // versionLastChangelog bookkeeping, so the two surfaces never suppress each other.
-        val changelogNudgeVersion = string(
-            key = "dictate__changelog_nudge_version",
-            default = "",
-        )
         // The switch-off notices (#503) the user has answered, one Retirement.key per model and date,
         // comma-separated. A new date for the same model is a new key, and so news again.
         val retiringModelsTold = string(
@@ -966,16 +931,6 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "dictate__prompts_layout_row_migrated",
             default = false,
         )
-        // Guard for the one-time re-engagement reset shipped with the 4.0.0 relaunch: existing users
-        // (who had already rated/donated, or whose audio counter was long past the thresholds) are
-        // given the rate & donate nudges one more time so they can react to the new app. Clears
-        // hasRated/hasDonated and resets totalAudioSeconds exactly once. See
-        // DictateLegacyMigrator.reofferRateAndDonateIfNeeded.
-        val promoReengagementDone = boolean(
-            key = "dictate__promo_reengagement_done",
-            default = false,
-        )
-
         // --- Rewording / GPT (roadmap section 4) -------------------------------------------------
         // Master switch for the rewording feature (prompt chips, auto-apply, live prompt). Default
         // on, mirroring the legacy app.

@@ -132,7 +132,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.lib.util.AppVersionUtils
 import dev.patrickgold.florisboard.lib.util.VersionName
-import dev.patrickgold.florisboard.lib.util.launchUrl
 import kotlinx.coroutines.launch
 import org.florisboard.lib.compose.stringRes
 import kotlin.math.PI
@@ -141,9 +140,6 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.sin
-
-/** PayPal donation link, kept in sync with the in-keyboard donate promo (see DictateController). */
-private const val DONATE_URL = "https://paypal.me/DevEmperor"
 
 /**
  * One versioned "What's new" tour. The app keeps an ordered registry ([WHATS_NEW_TOURS]) so that a user
@@ -2509,8 +2505,7 @@ private fun TourFolderDrop() {
 /**
  * A ring closing on a check — the last page.
  *
- * Smaller than the other artwork on purpose: the outro also carries the donation invite, and a
- * full-height picture would push it off the screen on a short phone.
+ * Smaller than the other artwork on purpose, so a short phone still shows the whole outro.
  */
 @Composable
 private fun TourDoneRing() {
@@ -4972,29 +4967,7 @@ private fun PageContent(page: WhatsNewPage) {
         if (page.sections.isNotEmpty()) {
             TourSections(page.sections)
         }
-        // A gentle donation invite on the closing page — for users who enjoyed the app and the update.
-        if (page.kind == PageKind.OUTRO) {
-            DonateInvite()
-        }
     }
-}
-
-@Composable
-private fun DonateInvite() {
-    val context = LocalContext.current
-    Spacer(modifier = Modifier.height(24.dp))
-    Text(
-        text = stringRes(R.string.changelog__donate),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.primary,
-        fontWeight = FontWeight.SemiBold,
-        textAlign = TextAlign.Center,
-        modifier = Modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f))
-            .clickable { context.launchUrl(DONATE_URL) }
-            .padding(horizontal = 18.dp, vertical = 12.dp),
-    )
 }
 
 @Composable

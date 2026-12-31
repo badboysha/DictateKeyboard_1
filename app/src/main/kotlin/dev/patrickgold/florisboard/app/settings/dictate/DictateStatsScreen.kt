@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.Celebration
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Mic
@@ -64,7 +63,6 @@ import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.dictate.data.stats.DictateStats
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
-import dev.patrickgold.florisboard.lib.compose.SwitchRow
 import dev.patrickgold.jetpref.datastore.model.collectAsState
 import kotlinx.coroutines.launch
 import java.text.DateFormat
@@ -101,7 +99,6 @@ fun DictateStatsScreen() = FlorisScreen {
         val streakCurrent by prefs.dictate.statsStreakCurrent.collectAsState()
         val streakBest by prefs.dictate.statsStreakBest.collectAsState()
         val daily by prefs.dictate.statsDaily.collectAsState()
-        val milestonesEnabled by prefs.dictate.statsMilestonesEnabled.collectAsState()
         val context = LocalContext.current
 
         var showResetDialog by remember { mutableStateOf(false) }
@@ -159,21 +156,6 @@ fun DictateStatsScreen() = FlorisScreen {
             ) {
                 Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text("  " + stringRes(R.string.dictate__stats_share))
-            }
-
-            // --- Milestone celebrations toggle (opt-out, lives on this page) ---
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            ) {
-                SwitchRow(
-                    title = stringRes(R.string.dictate__stats_milestones_title),
-                    summary = stringRes(R.string.dictate__stats_milestones_summary),
-                    icon = Icons.Default.Celebration,
-                    checked = milestonesEnabled,
-                    onCheckedChange = { scope.launch { prefs.dictate.statsMilestonesEnabled.set(it) } },
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                )
             }
 
             // --- Tracking-since + reset ---

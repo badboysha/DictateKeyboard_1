@@ -33,7 +33,6 @@ import android.media.MediaRecorder
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import dev.patrickgold.florisboard.BuildConfig
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisAppActivity
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
@@ -112,7 +111,6 @@ import dev.patrickgold.florisboard.dictate.translate.TranslationPanelLanguages
 import dev.patrickgold.florisboard.dictate.translate.TranslationProtocol
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.keyboardManager
-import dev.patrickgold.florisboard.lib.util.AppVersionUtils
 import org.florisboard.lib.kotlin.curlyFormat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -137,7 +135,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import java.io.File
-import java.text.NumberFormat
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
@@ -252,8 +249,8 @@ object DictateController {
          */
         data class Interrupted(val seconds: Long) : UiState
         /**
-         * A one-time Smartbar nudge (roadmap 9.7/9.8). [message] overrides the kind's static text for
-         * nudges whose text is dynamic (the [PromoKind.MILESTONE] celebration, issue #142).
+         * A one-time Smartbar notice. [message] carries its dynamic text (the retiring-model
+         * warning names the provider, model and date).
          */
         data class Promo(val kind: PromoKind, val message: String? = null) : UiState
     }
@@ -291,12 +288,8 @@ object DictateController {
         SET_UP_REWORDING,
     }
 
-    /**
-     * Which one-time nudge is being shown. RATE/DONATE are usage-gated (see [maybePromptForReview]);
-     * CHANGELOG is shown right after an app update (see [maybePromptChangelog]) and opens the in-app
-     * "What's new" dialog instead of a web page.
-     */
-    enum class PromoKind { RATE, DONATE, CHANGELOG, MILESTONE, RETIRING_MODEL }
+    /** Which one-time notice is being shown. Only the retiring-model warning remains. */
+    enum class PromoKind { RETIRING_MODEL }
 
     /**
      * Where the active dictation's output goes: the keyboard editor ([OutputTarget.IME]) or the
@@ -304,13 +297,6 @@ object DictateController {
      * dictation starts (the mic-tap entry points carry their source); the two never drive concurrently.
      */
     enum class OutputTarget { IME, OVERLAY, RECOGNITION_SERVICE }
-
-    /**
-     * Temporary debug switch to preview the "Dictate was updated" Smartbar nudge. When true, the nudge
-     * is offered on every keyboard open (the real version gate never triggers on debug builds, whose
-     * version name carries an unparseable suffix). MUST be false for any committed/shipped build.
-     */
-    private const val DEBUG_FORCE_CHANGELOG_NUDGE = false
 
     private val prefs by FlorisPreferenceStore
 
@@ -885,12 +871,6 @@ object DictateController {
 
     /** How long the key shows a lock after latching, before dissolving into its ordinary icon. */
     private const val PUSH_TO_TALK_LOCK_FLASH_MS = 750L
-
-    // Cumulative recorded audio after which the rate / donate nudges appear (roadmap 9.7/9.8).
-    // Jannis, 2026-11-05: 3 and 5 minutes put the two asks a couple of dictations apart in somebody's
-    // first days, so they now leave a real stretch of use between them.
-    private const val RATE_THRESHOLD_SECONDS = 300L    // 5 min
-    private const val DONATE_THRESHOLD_SECONDS = 600L  // 10 min
 
     /**
      * Hold-to-record (issue #235), the walkie-talkie alternative to the tap-toggle [onMicClick]. The
@@ -2213,8 +2193,8 @@ object DictateController {
         recorder = null
         _livePromptActive.value = false
         unregisterScreenOffReceiver()
-        // Capture the recorded length before leaving the Recording state, to credit the usage counter
-        // that gates the rate/donate nudges (roadmap 9.7/9.8). Includes any carried-over seconds.
+        // Capture the recorded length before leaving the Recording state, for stats and history.
+        // Includes any carried-over seconds.
         val recordedSeconds = recordedSecondsOf(_state.value)
         val recorderStopStartedNanos = SystemClock.elapsedRealtimeNanos()
         val audioFile = activeRecorder?.stop()
@@ -3080,7 +3060,6 @@ object DictateController {
                 rememberLastDictation(appContext, outputText)
                 if (capture?.isReplay != true) {
                     DictateStats.recordDictation(prefs, outputText, recordedSeconds)
-                    if (recordedSeconds > 0L) creditAudioSeconds(recordedSeconds)
                 }
                 recordHistory(appContext, outputText, originalForHistory, recordedSeconds, capture, reworded = isLive)
                 discardRetainedAudio()
@@ -3121,7 +3100,6 @@ object DictateController {
         }
         if (capture?.isReplay != true) {
             DictateStats.recordDictation(prefs, dictated, recordedSeconds)
-            if (recordedSeconds > 0L) creditAudioSeconds(recordedSeconds)
         }
         recordHistory(appContext, dictated, originalForHistory, recordedSeconds, capture, reworded = isLive)
         discardRetainedAudio()
@@ -3131,14 +3109,13 @@ object DictateController {
             return
         }
         _state.value = UiState.Idle
-        // Both nudges are Smartbar chips: they can only be seen, tapped and dismissed on the keyboard.
-        // Arming one after a dictation that did not come from the keyboard parked the state machine in a
-        // state nothing outside the keyboard can clear — which, for the floating button, meant it read
-        // "a dictation is running" and stayed on screen over every app for good (#339). The nudges are
-        // not lost: the keyboard asks for them again on every open, and a milestone stays pending until
-        // it is actually shown.
-        if (outputTarget == OutputTarget.IME && !showMilestoneNudge(appContext)) {
-            maybePromptForReview(appContext)
+        // The retiring-model notice is a Smartbar chip: it can only be seen, tapped and dismissed on
+        // the keyboard. Arming it after a dictation that did not come from the keyboard parked the
+        // state machine in a state nothing outside the keyboard can clear — which, for the floating
+        // button, meant it read "a dictation is running" and stayed on screen over every app for
+        // good (#339). It is not lost: the keyboard asks again on every open.
+        if (outputTarget == OutputTarget.IME) {
+            maybeWarnRetiringModel(appContext)
         }
     }
 
@@ -5146,31 +5123,6 @@ object DictateController {
         )
     }
 
-    // --- Rate / Donate nudges (roadmap 9.7/9.8) -------------------------------------------------
-
-    /**
-     * Shows a one-time rate or donate nudge in the Smartbar once the user has accumulated enough
-     * transcribed audio, mirroring the legacy app: rate after [RATE_THRESHOLD_SECONDS], donate after
-     * [DONATE_THRESHOLD_SECONDS]. Each is shown until acted on (a flag is then set); accepting or
-     * declining donate also marks rate as done, so a donor is never asked to rate. No-op unless idle.
-     * Called when the keyboard appears so it never interrupts an in-flight recording/transcription.
-     */
-    fun maybePromptForReview(context: Context) {
-        if (_state.value !is UiState.Idle) return
-        // A model being switched off comes first: it is the nudge about the app about to stop working,
-        // and asking someone to rate Dictate minutes before that is poor timing.
-        if (maybeWarnRetiringModel(context)) return
-        // Before rate/donate: those stay until answered, so somebody who never answers them would never
-        // get to see this one.
-        val total = prefs.dictate.totalAudioSeconds.get()
-        val kind = when {
-            total > DONATE_THRESHOLD_SECONDS && !prefs.dictate.hasDonated.get() -> PromoKind.DONATE
-            total > RATE_THRESHOLD_SECONDS && total <= DONATE_THRESHOLD_SECONDS && !prefs.dictate.hasRated.get() -> PromoKind.RATE
-            else -> return
-        }
-        _state.value = UiState.Promo(kind)
-    }
-
     /** The [dev.patrickgold.florisboard.dictate.provider.Retirement.key] of the switch-off notice on show. */
     private var shownRetirementKey: String? = null
 
@@ -5184,7 +5136,8 @@ object DictateController {
      * field follows the preset, and the presets never default to a retiring model (ModelCatalogTest). The notice
      * keeps showing after the date for someone who has not answered it, since by then it explains the failures.
      */
-    private fun maybeWarnRetiringModel(context: Context): Boolean {
+    fun maybeWarnRetiringModel(context: Context): Boolean {
+        if (_state.value !is UiState.Idle) return false
         val accounts = prefs.dictate.providerAccounts.get()
         val transcription = transcriptionAccount()
         val rewording = rewordingAccount()
@@ -5213,110 +5166,43 @@ object DictateController {
     }
 
     /**
-     * If a saved-time / dictation-count milestone is pending (issue #142), shows it as a one-time Smartbar
-     * celebration and returns true (consuming the pending marker). Returns false — leaving anything pending
-     * intact — when idle-state is not held or nothing is pending / celebrations are off.
-     */
-    private suspend fun showMilestoneNudge(context: Context): Boolean {
-        if (_state.value !is UiState.Idle) return false
-        val milestone = DictateStats.consumePendingMilestone(prefs) ?: return false
-        _state.value = UiState.Promo(PromoKind.MILESTONE, message = milestoneMessage(context, milestone))
-        return true
-    }
-
-    /** Short, single-line celebration text for the milestone nudge (kept compact for the Smartbar). */
-    private fun milestoneMessage(context: Context, milestone: DictateStats.Milestone): String = when (milestone.kind) {
-        DictateStats.Milestone.Kind.TIME_MINUTES ->
-            context.getString(R.string.dictate__promo_milestone_time, "${milestone.value / 60}h")
-        DictateStats.Milestone.Kind.DICTATIONS ->
-            context.getString(R.string.dictate__promo_milestone_count, NumberFormat.getIntegerInstance().format(milestone.value))
-    }
-
-    /**
-     * Shows a one-time "Dictate was updated" nudge in the Smartbar right after an app update, so users
-     * who rarely open the settings still learn about new versions and can jump straight to the changelog.
-     * Tapping it opens the app, where the "What's new" dialog appears (it shares the same
-     * [AppVersionUtils.shouldShowChangelog] gate). A dedicated per-version flag
-     * ([dev.patrickgold.florisboard.app.AppPrefs.Dictate.changelogNudgeVersion]) keeps the keyboard nudge
-     * from reappearing without suppressing the in-app dialog, and vice versa. No-op unless idle.
-     */
-    fun maybePromptChangelog(context: Context) {
-        if (_state.value !is UiState.Idle) return
-        if (!DEBUG_FORCE_CHANGELOG_NUDGE) {
-            if (!AppVersionUtils.shouldShowChangelog(context, prefs)) return
-            if (prefs.dictate.changelogNudgeVersion.get() == BuildConfig.VERSION_NAME) return
-        }
-        _state.value = UiState.Promo(PromoKind.CHANGELOG)
-    }
-
-    /**
-     * Acts on the active promo and marks it done: RATE/DONATE open the Play Store / PayPal page,
-     * CHANGELOG opens the app (which then shows the "What's new" dialog). No-op otherwise.
+     * Acts on the active notice and marks it done: the retiring-model warning opens the providers
+     * settings, where another model is chosen. No-op otherwise.
      */
     fun acceptPromo(context: Context) {
         val kind = (_state.value as? UiState.Promo)?.kind ?: return
         runCatching {
-            val intent = when (kind) {
-                PromoKind.RATE -> Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://play.google.com/store/apps/details?id=net.devemperor.dictate"))
-                PromoKind.DONATE -> Intent(Intent.ACTION_VIEW, Uri.parse("https://paypal.me/DevEmperor"))
-                PromoKind.CHANGELOG -> Intent(context, FlorisAppActivity::class.java)
-                PromoKind.MILESTONE -> Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse("ui://florisboard/settings/dictate/stats"),
-                    context,
-                    FlorisAppActivity::class.java,
-                ).addCategory(Intent.CATEGORY_BROWSABLE)
-                // The providers list rather than a model being swapped in: the replacement may cost
-                // something else, and the dialog names it under the field where the choice is made.
-                PromoKind.RETIRING_MODEL -> Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse("ui://florisboard/settings/dictate/providers"),
-                    context,
-                    FlorisAppActivity::class.java,
-                ).addCategory(Intent.CATEGORY_BROWSABLE)
-            }
+            // The providers list rather than a model being swapped in: the replacement may cost
+            // something else, and the dialog names it under the field where the choice is made.
+            val intent = Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("ui://florisboard/settings/dictate/providers"),
+                context,
+                FlorisAppActivity::class.java,
+            ).addCategory(Intent.CATEGORY_BROWSABLE)
             context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
         markPromoDone(kind)
         _state.value = UiState.Idle
     }
 
-    /** Dismisses the active promo without opening anything, but still marks it done. No-op otherwise. */
+    /** Dismisses the active notice without opening anything, but still marks it done. No-op otherwise. */
     fun declinePromo() {
         val kind = (_state.value as? UiState.Promo)?.kind ?: return
         markPromoDone(kind)
         _state.value = UiState.Idle
     }
 
-    /** Persists the "handled" flags: declining/accepting donate also marks rate as done. */
+    /** Persists the "handled" flag for the retiring-model warning. */
     private fun markPromoDone(kind: PromoKind) {
         scope.launch {
             when (kind) {
-                PromoKind.RATE -> prefs.dictate.hasRated.set(true)
-                PromoKind.DONATE -> {
-                    prefs.dictate.hasDonated.set(true)
-                    prefs.dictate.hasRated.set(true)
-                }
-                // Remember this version so the keyboard nudge shows only once per update. The in-app
-                // dialog stays governed by versionLastChangelog, so tapping/dismissing here never hides it.
-                PromoKind.CHANGELOG -> prefs.dictate.changelogNudgeVersion.set(BuildConfig.VERSION_NAME)
-                // The milestone was already consumed when shown; nothing further to persist.
-                PromoKind.MILESTONE -> Unit
                 PromoKind.RETIRING_MODEL -> shownRetirementKey?.let { key ->
                     val told = prefs.dictate.retiringModelsTold.get().split(',').filter { it.isNotBlank() }
                     prefs.dictate.retiringModelsTold.set((told + key).distinct().joinToString(","))
                 }
             }
         }
-    }
-
-    /**
-     * Adds [seconds] to the cumulative audio counter that gates the nudges. Suspends until the new value
-     * is written to the in-memory cache, so a [maybePromptForReview] called right after sees the update.
-     */
-    private suspend fun creditAudioSeconds(seconds: Long) {
-        prefs.dictate.totalAudioSeconds.set(prefs.dictate.totalAudioSeconds.get() + seconds)
     }
 
     // --- Rewording / GPT engine (roadmap section 4) ---------------------------------------------
@@ -5336,7 +5222,7 @@ object DictateController {
         target: OutputTarget? = null,
     ) {
         // A nudge is a notice, not work: it must not swallow an action the user asked for. Left over from
-        // #339, where a rate/donate chip parked the state machine and the floating button's long-press
+        // #339, where a notice chip parked the state machine and the floating button's long-press
         // menu quietly did nothing. Interrupted stays out — an offer of kept audio hangs on it.
         if (_state.value !is UiState.Idle && _state.value !is UiState.Error &&
             _state.value !is UiState.Promo
