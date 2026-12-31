@@ -213,6 +213,8 @@ fun TranslationPanel(modifier: Modifier = Modifier) {
                         TranslationPanelLanguages.Category.INDIAN,
                     ),
                     busyCode = busyCode,
+                    mode = mode,
+                    installed = installed,
                     onPick = ::onPick,
                 )
             }
@@ -229,6 +231,8 @@ fun TranslationPanel(modifier: Modifier = Modifier) {
                         TranslationPanelLanguages.Category.INTERNATIONAL,
                     ),
                     busyCode = busyCode,
+                    mode = mode,
+                    installed = installed,
                     onPick = ::onPick,
                 )
             }
