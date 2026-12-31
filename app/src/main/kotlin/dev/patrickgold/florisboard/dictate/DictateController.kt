@@ -103,7 +103,9 @@ import dev.patrickgold.florisboard.dictate.provider.rewordingKeyFor
 import dev.patrickgold.florisboard.dictate.provider.singleCallApplies
 import dev.patrickgold.florisboard.dictate.recognition.RecognitionSink
 import dev.patrickgold.florisboard.dictate.snippet.SnippetTriggers
+import dev.patrickgold.florisboard.dictate.translate.TranslationCatalog
 import dev.patrickgold.florisboard.dictate.translate.TranslationEngineClient
+import dev.patrickgold.florisboard.dictate.translate.TranslationLanguageNames
 import dev.patrickgold.florisboard.dictate.translate.TranslationModelManager
 import dev.patrickgold.florisboard.dictate.translate.TranslationPanelLanguages
 import dev.patrickgold.florisboard.dictate.translate.TranslationProtocol
@@ -5293,15 +5295,16 @@ object DictateController {
 
     /** How a Translation-panel tap ended; the panel toasts/closes on it, see [translatePanelText]. */
     enum class TranslationPanelOutcome {
-        DONE, EMPTY, SAME_LANGUAGE, NEEDS_SETUP, PACK_MISSING, FAILED, BUSY,
+        DONE, EMPTY, SAME_LANGUAGE, NEEDS_SETUP, PACK_MISSING, OFFLINE_UNAVAILABLE, FAILED, BUSY,
     }
 
     /**
      * Translates the field's text into [target] for the Translation panel, in place: the selection
      * when there is one, the whole field otherwise — the same read/replace a `requiresSelection`
-     * prompt does. Hindi ⇄ English runs on the phone (Bergamot, no key, no internet); every other
-     * language is one rewording request on the user's own provider key. There is no credit and no
-     * server of ours in either route.
+     * prompt does. [mode] is the user's Offline/Online toggle and is obeyed exactly: offline is
+     * the Bergamot packs on the phone (English as pivot, no key, no internet, never a silent
+     * online fallback), online is one rewording request on the user's own provider key (never a
+     * pack). There is no credit and no server of ours in either route.
      *
      * The old text is only ever replaced by a finished, non-blank translation: an empty field, a
      * missing key/pack, a network/quota failure and a blank answer all leave the field exactly as
@@ -5312,6 +5315,7 @@ object DictateController {
     fun translatePanelText(
         context: Context,
         target: TranslationPanelLanguages.PanelLanguage,
+        mode: TranslationPanelLanguages.Mode,
         onOutcome: (TranslationPanelOutcome, String?) -> Unit,
     ) {
         if (_state.value !is UiState.Idle && _state.value !is UiState.Error &&
@@ -5328,12 +5332,11 @@ object DictateController {
         // The window around the cursor is enough to tell an empty field and the text's language;
         // the whole text itself is read (and selected) in the job, once the tap may go ahead.
         val preview = selected.ifEmpty { sink.fullText() }
-        when (
-            TranslationPanelLanguages.actionFor(
-                target, preview,
-                HindiScriptConverter.hinglishWords, HindiScriptConverter.englishWords,
-            )
-        ) {
+        val route = TranslationPanelLanguages.routeFor(
+            target, preview, mode,
+            HindiScriptConverter.hinglishWords, HindiScriptConverter.englishWords,
+        )
+        when (route.action) {
             TranslationPanelLanguages.Action.EMPTY -> {
                 onOutcome(TranslationPanelOutcome.EMPTY, null)
                 return
@@ -5342,9 +5345,27 @@ object DictateController {
                 onOutcome(TranslationPanelOutcome.SAME_LANGUAGE, null)
                 return
             }
+            TranslationPanelLanguages.Action.OFFLINE_UNAVAILABLE -> {
+                onOutcome(TranslationPanelOutcome.OFFLINE_UNAVAILABLE, null)
+                return
+            }
             TranslationPanelLanguages.Action.OFFLINE -> {
-                if ("hi" !in TranslationModelManager.installed(appContext).value) {
-                    onOutcome(TranslationPanelOutcome.PACK_MISSING, null)
+                val installed = TranslationModelManager.installed(appContext).value
+                val missing = TranslationCatalog.requiredLanguages(route.sourceCode, target.code)
+                    .filter { it !in installed }
+                if (missing.isNotEmpty()) {
+                    // Name each missing pack with its download size, so the tap that cannot run
+                    // still tells the user exactly what downloading would cost.
+                    val names = missing.joinToString(", ") { code ->
+                        val pack = TranslationCatalog.language(code)
+                        val size = pack?.let { " (${(it.downloadBytes / 1_000_000.0).toInt()} MB)" } ?: ""
+                        TranslationLanguageNames.of(code) + size
+                    }
+                    onOutcome(
+                        TranslationPanelOutcome.PACK_MISSING,
+                        appContext.getString(R.string.translate__missing)
+                            .curlyFormat("language" to names),
+                    )
                     return
                 }
             }
@@ -5360,7 +5381,7 @@ object DictateController {
                 }
             }
         }
-        if (!target.offline) warmUpRewordingServer()
+        if (route.action == TranslationPanelLanguages.Action.AI) warmUpRewordingServer()
         _state.value = UiState.Rewording(target.name)
         rewordJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
@@ -5376,8 +5397,8 @@ object DictateController {
                 } else {
                     selected
                 }
-                val translated = if (target.offline) {
-                    offlinePanelTranslation(appContext, target, source)
+                val translated = if (route.action == TranslationPanelLanguages.Action.OFFLINE) {
+                    offlinePanelTranslation(appContext, route.sourceCode, target, source)
                 } else {
                     requestReword(TranslationPanelLanguages.promptFor(target), source)
                 }
@@ -5424,7 +5445,7 @@ object DictateController {
             } finally {
                 rewordJob = null
                 // The panel is a one-shot: the engine process ends with it, as when the bar closes.
-                if (target.offline) TranslationEngineClient.release(appContext)
+                if (route.action == TranslationPanelLanguages.Action.OFFLINE) TranslationEngineClient.release(appContext)
             }
         }
     }
@@ -5436,16 +5457,16 @@ object DictateController {
     ) : Exception(message)
 
     /**
-     * Hindi ⇄ English on the phone for the panel, with the translate bar's own conversions: Roman
-     * Hinglish becomes Devanagari before the model sees it, and a Hindi result lands in the script
-     * chosen for Hindi dictation.
+     * On the phone for the panel, through English where neither side is English (the engine's
+     * pivot route), with the translate bar's own conversions: Roman Hinglish becomes Devanagari
+     * before the model sees it, and a Hindi result lands in the script chosen for Hindi dictation.
      */
     private suspend fun offlinePanelTranslation(
         appContext: Context,
+        from: String,
         target: TranslationPanelLanguages.PanelLanguage,
         source: String,
     ): String {
-        val from = if (target.code == "en") "hi" else "en"
         val input = if (from == "hi") HindiScriptConverter.translationInput(source) else source
         return when (val result = TranslationEngineClient.translate(appContext, from, target.code, input)) {
             is TranslationEngineClient.Result.Translated ->

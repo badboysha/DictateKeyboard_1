@@ -15,22 +15,27 @@ package dev.patrickgold.florisboard.dictate.translate
  * and translates the text already standing in the app's field (selected, or the whole field) into
  * the tapped language, in place.
  *
- * Only [Category.BASIC] runs on the phone: Hindi ⇄ English through the Bergamot pack, no internet
- * and no key, exactly like the translate bar. Every other language is a name on a card and nothing
- * more — the translation is one AI prompt on the user's own provider key, so there is no pack to
- * download, no credit and no server of ours in between.
+ * Every language works both ways, and the user picks which with the panel's Offline/Online toggle
+ * ([Mode], remembered): offline is a Bergamot pack on the phone (manual download, English as the
+ * pivot — Hindi text to Tamil runs Hindi→English→Tamil), online is one AI prompt on the user's own
+ * provider key. The app never switches mode by itself. The two exceptions are Punjabi and Assamese:
+ * Mozilla ships no model for them, so offline they say so and only online translates them.
  */
 object TranslationPanelLanguages {
 
     enum class Category { BASIC, INDIAN, INTERNATIONAL }
+
+    /** Which engine the panel uses; the user's toggle, remembered across panel opens. */
+    enum class Mode { OFFLINE, ONLINE }
 
     data class PanelLanguage(
         val code: String,
         val name: String,
         val category: Category,
     ) {
-        /** On-device (Bergamot Hindi ⇄ English); everything else needs the user's AI key. */
-        val offline: Boolean get() = category == Category.BASIC
+        /** A Bergamot pack exists for this language (English rides in every other pack). */
+        val offlinePack: Boolean
+            get() = code == TranslationCatalog.ENGLISH || TranslationCatalog.language(code) != null
     }
 
     val languages: List<PanelLanguage> = listOf(
@@ -73,29 +78,95 @@ object TranslationPanelLanguages {
         languages.filter { it.category == category }
 
     /** What tapping a card should do with [text], before any key/pack check. */
-    enum class Action { EMPTY, SAME_LANGUAGE, OFFLINE, AI }
+    enum class Action { EMPTY, SAME_LANGUAGE, OFFLINE, AI, OFFLINE_UNAVAILABLE }
+
+    /** The route for a tap: what to do, and the language the text was read as. */
+    data class Route(val action: Action, val sourceCode: String)
 
     /**
-     * The route for [target] and the field's [text]: nothing to translate, already in the target
-     * language (only the offline pair can be told apart this cheaply), the on-device pair, or the
-     * user's AI key. [hinglishWords] is the keyboard's own Roman-Hindi list, so short chat
-     * spellings count as Hindi here exactly as they do everywhere else.
+     * The route for [target] and the field's [text] in [mode]. The source language is read from
+     * the text itself (script first, then the Hinglish/English word lists); the same language on
+     * both sides is a no-op in either mode, never a garble. Offline never falls back to the key
+     * and online never touches a pack — the toggle is the user's, full stop.
      */
-    fun actionFor(
+    fun routeFor(
         target: PanelLanguage,
         text: String,
+        mode: Mode,
         hinglishWords: Set<String>,
         englishWords: Set<String>,
-    ): Action = when {
-        text.isBlank() -> Action.EMPTY
-        !target.offline -> Action.AI
-        // A third script (Tamil, Arabic, Cyrillic…) is neither side of the offline pair; feeding
-        // it to the Hindi⇄English model would only garble it, so even a Basic card goes to the key.
-        text.any { it.isLetter() && it.code >= 128 && it !in 'ऀ'..'ॿ' } -> Action.AI
-        target.code == "en" && !looksHindi(text, hinglishWords, englishWords) -> Action.SAME_LANGUAGE
-        target.code == "hi" && looksHindi(text, hinglishWords, englishWords) -> Action.SAME_LANGUAGE
-        else -> Action.OFFLINE
+    ): Route {
+        if (text.isBlank()) return Route(Action.EMPTY, TranslationCatalog.ENGLISH)
+        val source = detectSource(text, hinglishWords, englishWords)
+        return when {
+            source == target.code -> Route(Action.SAME_LANGUAGE, source)
+            mode == Mode.ONLINE -> Route(Action.AI, source)
+            !target.offlinePack || TranslationCatalog.route(source, target.code) == null ->
+                Route(Action.OFFLINE_UNAVAILABLE, source)
+            else -> Route(Action.OFFLINE, source)
+        }
     }
+
+    /**
+     * The language [text] is read as, for routing: its script where the script names one language
+     * (Bengali, Tamil, Thai, Greek…), Devanagari or mostly-Hinglish Roman as Hindi, other Roman as
+     * English. Arabic script is split by its tell-tale letters (Urdu ے ھ ڑ, Persian گ چ پ ژ,
+     * otherwise Arabic), Cyrillic by Ukrainian's і ї є ґ (otherwise Russian), and Marathi reads as
+     * Hindi — same script, and the Hindi pack is the one on the phone.
+     */
+    fun detectSource(text: String, hinglishWords: Set<String>, englishWords: Set<String>): String {
+        for (ch in text) {
+            val code = when (ch) {
+                in '\u0980'..'\u09FF' -> "bn"
+                in '\u0A80'..'\u0AFF' -> "gu"
+                in '\u0B80'..'\u0BFF' -> "ta"
+                in '\u0C00'..'\u0C7F' -> "te"
+                in '\u0C80'..'\u0CFF' -> "kn"
+                in '\u0D00'..'\u0D7F' -> "ml"
+                in '\u0E00'..'\u0E7F' -> "th"
+                in '\u0370'..'\u03FF' -> "el"
+                in '\u3040'..'\u30FF' -> "ja"
+                in '\uAC00'..'\uD7AF' -> "ko"
+                in '\u4E00'..'\u9FFF' -> "zh"
+                else -> null
+            }
+            if (code != null) return code
+        }
+        if (text.any { it in '\u0600'..'\u06FF' }) return when {
+            text.any { it in "ےھڑٹڈ" } -> "ur"
+            text.any { it in "گچپژ" } -> "fa"
+            else -> "ar"
+        }
+        if (text.any { it in '\u0400'..'\u04FF' }) {
+            return if (text.any { it in "іїєґІЇЄҐ" }) "uk" else "ru"
+        }
+        if (looksHindi(text, hinglishWords, englishWords)) return "hi"
+        // Roman script alone does not name a language: a Spanish text read as English would be
+        // blocked as "already English" on the English card and garbled on every other. The
+        // common Latin-script languages are told apart by their stopwords, two clear hits
+        // beating English; anything else Roman is English, as before.
+        val words = wordsOf(text)
+        val english = englishHits(words, hinglishWords, englishWords)
+        val latin = LATIN_STOPWORDS.maxByOrNull { (_, stops) -> words.count { it in stops } }
+        if (latin != null) {
+            val hits = words.count { it in latin.value }
+            if (hits >= 2 && hits > english) return latin.key
+        }
+        return "en"
+    }
+
+    private val LATIN_STOPWORDS: Map<String, Set<String>> = mapOf(
+        "es" to setOf("el", "la", "los", "las", "una", "que", "por", "para", "con", "esto"),
+        "fr" to setOf("le", "les", "des", "une", "est", "je", "tu", "vous", "avec", "pour"),
+        "de" to setOf("der", "die", "das", "und", "ist", "ich", "nicht", "ein", "eine", "mit"),
+        "pt" to setOf("os", "as", "um", "uma", "que", "para", "com", "voce", "isso"),
+        "it" to setOf("il", "lo", "gli", "una", "che", "per", "con", "sono", "questo"),
+        "nl" to setOf("het", "een", "van", "ik", "niet", "dat", "met", "voor"),
+        "id" to setOf("yang", "dan", "saya", "tidak", "ini", "untuk", "dengan"),
+        "sv" to setOf("och", "det", "jag", "inte", "att", "med", "som"),
+        "tr" to setOf("bir", "ve", "ben", "sen", "icin", "degil", "bu"),
+        "pl" to setOf("nie", "sie", "jak", "czy", "jest", "dla", "tego"),
+    )
 
     /**
      * Spellings that are ordinary words in both languages ("to" is तो and the English "to", "me"

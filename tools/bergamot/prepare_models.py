@@ -5,22 +5,16 @@
 Mirrors Mozilla's released translation models for the on-device translator (issue #424) and writes
 the catalog the app downloads from.
 
-For Hindi (hi→en and en→hi — English is the pivot,
-and Hindi is the only language this app ships), this
+For every panel language Mozilla ships in both directions (English is the pivot;
+Punjabi and Assamese have no Mozilla model and stay online-only), this
 
   1. downloads the three .gz files of each direction from Mozilla's registry into build/models/,
   2. checks the model against the hash Mozilla publishes (the shortlist and vocab carry none),
   3. records the size and SHA-256 of each .gz exactly as it will be served, plus its unpacked size,
-  4. writes TranslationModels.kt into lib/dictate-core, pointing at the GitHub release named below.
+  4. writes TranslationModels.kt into lib/dictate-core, pointing at Mozilla's bucket.
 
-The .gz files are uploaded to that release unchanged; build/upload-list.txt names exactly the ones the
-catalog uses (build/models/ also holds any language skipped as a duplicate):
-
-    xargs -a tools/bergamot/build/upload-list.txt gh release upload translation-models-v1
-
-Why a release of our own rather than Mozilla's bucket: every other download in the app (speech models,
-keyboard language packs, trigram tables) is a release asset of this repository, pinned by hash in a
-catalog like this one, and Mozilla's paths name a training run that a newer model replaces.
+The catalog points straight at Mozilla's bucket: each path names its training run, so it stays
+pinned exactly as verified here, and no mirror release of ours has to be uploaded or kept in step.
 
 Usage:  tools/bergamot/prepare_models.py            (resumes: files already downloaded are kept)
 """
@@ -33,13 +27,16 @@ import urllib.request
 from pathlib import Path
 
 REGISTRY = "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/db/models.json"
-RELEASE = "translation-models-v1"
+MOZILLA = "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data"
 # Firefox for Android ships "Release Android" where one exists (a smaller model than the desktop
 # one), then "Release". Anything else — no status, Nightly, desktop-only — Mozilla has not shipped
 # to phones, so neither do we.
 STATUS_PREFERENCE = ["Release Android", "Release"]
-# Hindi/Hinglish/English only: English is the pivot, Hindi is the one mirrored language.
-LANGUAGES = {"hi"}
+# The Translation panel's languages with a Mozilla model in both directions. English is the
+# pivot and needs no pack; Punjabi (pa) and Assamese (as) have no Mozilla model at all.
+LANGUAGES = {"hi", "bn", "gu", "kn", "ml", "mr", "ta", "te", "ur",
+             "es", "fr", "de", "ja", "ko", "ar", "ru", "pt", "it", "zh", "nl", "tr", "pl",
+             "id", "vi", "th", "fa", "uk", "sv", "el"}
 # The Kotlin roles, and the registry key each comes from.
 ROLES = {"model": "MODEL", "lexicalShortlist": "SHORTLIST", "vocab": "VOCAB", "srcVocab": "SOURCE_VOCAB", "trgVocab": "TARGET_VOCAB"}
 
@@ -55,11 +52,15 @@ def fetch(url: str) -> bytes:
 
 
 def pick(models: dict, direction: str):
-    for status in STATUS_PREFERENCE:
-        for entry in models.get(direction, []):
-            if entry.get("releaseStatus") == status:
-                return entry
-    return None
+    # The tiny architecture where Mozilla released one: half the download and the RAM of
+    # base-memory, which matters when a route loads two models on a 6 GB phone.
+    released = [e for e in models.get(direction, []) if e.get("releaseStatus") in STATUS_PREFERENCE]
+    for architecture in ("tiny", "base-memory"):
+        for status in STATUS_PREFERENCE:
+            for entry in released:
+                if entry.get("architecture") == architecture and entry.get("releaseStatus") == status:
+                    return entry
+    return released[0] if released else None
 
 
 def mirror(base_url: str, spec: dict) -> dict:
@@ -76,7 +77,8 @@ def mirror(base_url: str, spec: dict) -> dict:
         target.unlink()
         sys.exit(f"hash mismatch for {name} — deleted, run again")
     return {
-        "asset": name,
+        "asset": spec["path"],
+        "name": name,
         "file": name.removesuffix(".gz"),
         "download": len(packed),
         "sha256": hashlib.sha256(packed).hexdigest(),
@@ -137,7 +139,7 @@ def main() -> None:
         "",
         "import dev.patrickgold.florisboard.dictate.translate.TranslationModelFile.Role",
         "",
-        f"internal const val TRANSLATION_MODELS_RELEASE = \"https://github.com/DevEmperor/DictateKeyboard/releases/download/{RELEASE}\"",
+        f"internal const val TRANSLATION_MODELS_BASE = \"{MOZILLA}\"",
         "",
         "internal val TRANSLATION_LANGUAGES: List<TranslationLanguage> = listOf(",
     ]
@@ -148,7 +150,7 @@ def main() -> None:
         for f in direction["files"]:
             out.append(
                 f"            TranslationModelFile(Role.{f['role']}, \"{f['file']}\", "
-                f"\"$TRANSLATION_MODELS_RELEASE/{f['asset']}\", {f['download']}, {f['installed']}, \"{f['sha256']}\"),"
+                f"\"$TRANSLATION_MODELS_BASE/{f['asset']}\", {f['download']}, {f['installed']}, \"{f['sha256']}\"),"
             )
         out.append("        ))")
         return "\n".join(out)
@@ -162,12 +164,9 @@ def main() -> None:
     lines.append(")")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines) + "\n")
-    assets = [CACHE / f["asset"] for _, ds in languages for d in ds for f in d["files"]]
-    (HERE / "build" / "upload-list.txt").write_text("".join(f"{path}\n" for path in assets))
-
     total = sum(f["download"] for _, ds in languages for d in ds for f in d["files"])
     count = sum(len(d["files"]) for _, ds in languages for d in ds)
-    print(f"{len(languages)} languages, {count} files, {total / 1e9:.2f} GB to upload → {OUT.relative_to(REPO)}", file=sys.stderr)
+    print(f"{len(languages)} languages, {count} files, {total / 1e9:.2f} GB of packs → {OUT.relative_to(REPO)}", file=sys.stderr)
 
 
 if __name__ == "__main__":

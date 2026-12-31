@@ -38,6 +38,7 @@ import dev.patrickgold.florisboard.dictate.DictateRecordingAnimation
 import dev.patrickgold.florisboard.dictate.DictateReasoningEffort
 import dev.patrickgold.florisboard.dictate.data.mappings.DictateMappings
 import dev.patrickgold.florisboard.dictate.gif.GifContentFilter
+import dev.patrickgold.florisboard.dictate.translate.TranslationPanelLanguages
 import dev.patrickgold.florisboard.dictate.gif.GifHistory
 import dev.patrickgold.florisboard.dictate.overlay.BubbleAnchors
 import dev.patrickgold.florisboard.dictate.overlay.BubbleApps
@@ -915,6 +916,13 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         val hindiScript = enum(
             key = "dictate__hindi_script",
             default = HindiScript.MIXED,
+        )
+        // The Translation panel's Offline/Online toggle, remembered: offline is the Bergamot
+        // packs on the phone, online the user's own AI provider key. Offline by default, as
+        // Hindi ⇄ English always was — no key and no internet needed to start.
+        val translationMode = enum(
+            key = "dictate__translation_mode",
+            default = TranslationPanelLanguages.Mode.OFFLINE,
         )
         val languageFollowsKeyboard = boolean(
             key = "dictate__language_follows_keyboard",

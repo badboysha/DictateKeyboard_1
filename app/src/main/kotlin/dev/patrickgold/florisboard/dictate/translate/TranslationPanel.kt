@@ -10,6 +10,7 @@
 
 package dev.patrickgold.florisboard.dictate.translate
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -30,12 +32,15 @@ import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,10 +76,11 @@ private const val SETTINGS_PATH = "settings/translation"
  * The Translation panel, in place of the keys at the AI prompts panel's height: the field's text
  * (selected, or whole) translated into the tapped language, in place, then back to the keyboard.
  *
- * Basic Hindi/English runs on the phone; every other card is one AI prompt on the user's own key
- * (see [DictateController.translatePanelText]) — no credit, no premium, no server of ours. The old
- * type-to-translate bar keeps its route as the row under Basic, so live typing translation is not
- * lost to the panel.
+ * The Offline/Online toggle under the header is the user's control, remembered: offline runs
+ * every card on the phone's Bergamot packs (manual download, English as pivot), online runs
+ * every card as one AI prompt on the user's own key (see [DictateController.translatePanelText])
+ * — no credit, no premium, no server of ours, and the app never switches mode by itself. The
+ * old type-to-translate bar keeps its route as the row under Basic in offline mode.
  */
 @Composable
 fun TranslationPanel(modifier: Modifier = Modifier) {
@@ -82,6 +88,8 @@ fun TranslationPanel(modifier: Modifier = Modifier) {
     val keyboardManager by context.keyboardManager()
     val prefs by FlorisPreferenceStore
     val accent by prefs.theme.accentColor.collectAsState()
+    val mode by prefs.dictate.translationMode.collectAsState()
+    val installed by TranslationModelManager.installed(context).collectAsState()
     val scrollState = rememberScrollState()
     // The card whose translation is running: it alone shows the spinner, and the whole panel
     // (back included) waits — a half-finished replace must not race a second tap.
@@ -96,7 +104,7 @@ fun TranslationPanel(modifier: Modifier = Modifier) {
     fun onPick(language: TranslationPanelLanguages.PanelLanguage) {
         if (busyCode != null) return
         busyCode = language.code
-        DictateController.translatePanelText(context, language) { outcome, message ->
+        DictateController.translatePanelText(context, language, mode) { outcome, message ->
             busyCode = null
             when (outcome) {
                 DictateController.TranslationPanelOutcome.DONE -> backToKeyboard()
@@ -112,12 +120,18 @@ fun TranslationPanel(modifier: Modifier = Modifier) {
                     DictateController.openRewordingSetup(context)
                 }
                 DictateController.TranslationPanelOutcome.PACK_MISSING -> {
+                    // The message names each missing pack with its download size.
                     context.showShortToastSync(
-                        context.getString(R.string.translate__missing)
-                            .curlyFormat("language" to TranslationLanguageNames.of("hi")),
+                        message ?: context.getString(R.string.translate__missing)
+                            .curlyFormat("language" to language.name),
                     )
                     FlorisImeService.launchSettings(SETTINGS_PATH)
                 }
+                DictateController.TranslationPanelOutcome.OFFLINE_UNAVAILABLE ->
+                    context.showShortToastSync(
+                        context.getString(R.string.translate__panel_offline_unavailable)
+                            .curlyFormat("language" to language.name),
+                    )
                 DictateController.TranslationPanelOutcome.FAILED ->
                     context.showShortToastSync(message ?: context.getString(R.string.translate__failed))
                 DictateController.TranslationPanelOutcome.BUSY -> Unit
@@ -155,6 +169,12 @@ fun TranslationPanel(modifier: Modifier = Modifier) {
             )
         }
 
+        ModeToggle(
+            mode = mode,
+            enabled = busyCode == null,
+            onPick = { prefs.dictate.translationMode.set(it) },
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -173,10 +193,14 @@ fun TranslationPanel(modifier: Modifier = Modifier) {
                     TranslationPanelLanguages.Category.BASIC,
                 ),
                 busyCode = busyCode,
+                mode = mode,
+                installed = installed,
                 onPick = ::onPick,
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            TypeToTranslateRow(enabled = busyCode == null) { keyboardManager.openTranslateBar() }
+            if (mode == TranslationPanelLanguages.Mode.OFFLINE) {
+                Spacer(modifier = Modifier.height(8.dp))
+                TypeToTranslateRow(enabled = busyCode == null) { keyboardManager.openTranslateBar() }
+            }
 
             Spacer(modifier = Modifier.height(10.dp))
             SectionHeading(
@@ -253,6 +277,8 @@ private fun SectionHeading(text: String, expanded: Boolean?, onToggle: (() -> Un
 private fun LanguageGrid(
     languages: List<TranslationPanelLanguages.PanelLanguage>,
     busyCode: String?,
+    mode: TranslationPanelLanguages.Mode,
+    installed: Set<String>,
     onPick: (TranslationPanelLanguages.PanelLanguage) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -265,6 +291,8 @@ private fun LanguageGrid(
                     LanguageCard(
                         language = language,
                         busy = busyCode == language.code,
+                        mode = mode,
+                        installed = installed,
                         modifier = Modifier.weight(1f),
                         onClick = { onPick(language) },
                     )
@@ -279,6 +307,8 @@ private fun LanguageGrid(
 private fun LanguageCard(
     language: TranslationPanelLanguages.PanelLanguage,
     busy: Boolean,
+    mode: TranslationPanelLanguages.Mode,
+    installed: Set<String>,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -310,16 +340,83 @@ private fun LanguageCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (language.offline) {
-                        Text(
-                            text = stringRes(R.string.translate__panel_offline),
-                            color = accent,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                        )
+                    // The badge says what a tap will use in this mode: the pack on the phone,
+                    // a pack still to download (with its size), online-only where Mozilla has
+                    // no model, or the user's key in online mode.
+                    val badge = when {
+                        mode == TranslationPanelLanguages.Mode.ONLINE ->
+                            stringRes(R.string.translate__panel_online)
+                        !language.offlinePack ->
+                            stringRes(R.string.translate__panel_online_only)
+                        language.code == TranslationCatalog.ENGLISH || language.code in installed ->
+                            stringRes(R.string.translate__panel_offline)
+                        else -> {
+                            val pack = TranslationCatalog.language(language.code)
+                            val size = pack?.let { (it.downloadBytes / 1_000_000.0).toInt() } ?: 0
+                            stringRes(R.string.translate__panel_download, "size" to "$size MB")
+                        }
                     }
+                    Text(
+                        text = badge,
+                        color = accent,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * The user's Offline/Online control: two pills under the header, the picked one filled with the
+ * accent. Offline is the packs on the phone, online the user's own AI key — for every language,
+ * and the app never flips it by itself.
+ */
+@Composable
+private fun ModeToggle(
+    mode: TranslationPanelLanguages.Mode,
+    enabled: Boolean,
+    onPick: (TranslationPanelLanguages.Mode) -> Unit,
+) {
+    val style = rememberSnyggThemeQuery(FlorisImeUi.SmartbarActionTile.elementName)
+    val prefs by FlorisPreferenceStore
+    val accent by prefs.theme.accentColor.collectAsState()
+    val inputFeedbackController = LocalInputFeedbackController.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for (option in TranslationPanelLanguages.Mode.entries) {
+            val selected = option == mode
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(36.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(if (selected) accent else Color.Transparent)
+                    .clickable(enabled = enabled && !selected) {
+                        inputFeedbackController.keyPress(TextKeyData.UNSPECIFIED)
+                        onPick(option)
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringRes(
+                        if (option == TranslationPanelLanguages.Mode.OFFLINE) {
+                            R.string.translate__panel_mode_offline
+                        } else {
+                            R.string.translate__panel_mode_online
+                        },
+                    ),
+                    color = if (selected) Color.White else style.foreground(),
+                    fontSize = 14.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    maxLines = 1,
+                )
             }
         }
     }

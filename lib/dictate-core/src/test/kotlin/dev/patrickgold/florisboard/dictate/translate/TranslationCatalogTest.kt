@@ -56,41 +56,56 @@ class TranslationCatalogTest : FunSpec({
         }
     }
 
-    test("every file is a release asset of our own, with a size and a SHA-256 to check it against") {
+    test("every file is pinned on Mozilla's bucket, with a size and a SHA-256 to check it against") {
         val files = TranslationCatalog.languages.flatMap { it.directions }.flatMap { it.files }
         for (file in files) {
-            file.url shouldStartWith "https://github.com/DevEmperor/DictateKeyboard/releases/download/"
-            file.url shouldBe "$TRANSLATION_MODELS_RELEASE/${file.fileName}.gz"
+            file.url shouldStartWith "$TRANSLATION_MODELS_BASE/models/"
+            file.url.endsWith("/${file.fileName}.gz") shouldBe true
             (file.downloadBytes > 0) shouldBe true
             (file.installedBytes > file.downloadBytes) shouldBe true
             file.sha256 shouldMatch Regex("[0-9a-f]{64}")
         }
-        // Release assets share one flat namespace: two files with one name would overwrite each other.
         files.map { it.url }.distinct().size shouldBe files.size
     }
 
-    test("only Hindi and English route") {
-        TranslationCatalog.codes shouldContainExactly listOf("en", "hi")
+    test("every panel language but Punjabi and Assamese has a pack") {
+        TranslationCatalog.languages.map { it.code }.toSet() shouldBe setOf(
+            "hi", "bn", "gu", "kn", "ml", "mr", "ta", "te", "ur",
+            "es", "fr", "de", "ja", "ko", "ar", "ru", "pt", "it", "zh", "nl", "tr", "pl",
+            "id", "vi", "th", "fa", "uk", "sv", "el",
+        )
+        TranslationCatalog.language("pa") shouldBe null
+        TranslationCatalog.language("as") shouldBe null
+    }
+
+    test("routes pivot through English") {
         TranslationCatalog.route("hi", "hi")!!.shouldBeEmpty()
         TranslationCatalog.route("hi", "en")!!.map { it.id } shouldContainExactly listOf("hi-en")
         TranslationCatalog.route("en", "hi")!!.map { it.id } shouldContainExactly listOf("en-hi")
-        TranslationCatalog.route("de", "en") shouldBe null
-        TranslationCatalog.route("en", "de") shouldBe null
+        // Hindi text to Tamil: two models, Hindi→English then English→Tamil.
+        TranslationCatalog.route("hi", "ta")!!.map { it.id } shouldContainExactly listOf("hi-en", "en-ta")
+        TranslationCatalog.route("ta", "en")!!.map { it.id } shouldContainExactly listOf("ta-en")
+        TranslationCatalog.route("pa", "en") shouldBe null
+        TranslationCatalog.route("en", "as") shouldBe null
     }
 
     test("English is never something to download") {
         TranslationCatalog.requiredLanguages("hi", "en") shouldBe setOf("hi")
         TranslationCatalog.requiredLanguages("en", "hi") shouldBe setOf("hi")
+        TranslationCatalog.requiredLanguages("hi", "ta") shouldBe setOf("hi", "ta")
+        TranslationCatalog.requiredLanguages("en", "ta") shouldBe setOf("ta")
     }
 
-    test("a detected language maps onto the catalog, removed languages do not") {
+    test("a detected language maps onto the catalog, unpackaged languages do not") {
         TranslationCatalog.codeFor("en") shouldBe "en"
         TranslationCatalog.codeFor("en-GB") shouldBe "en"
         TranslationCatalog.codeFor("hi") shouldBe "hi"
         TranslationCatalog.codeFor("hi-Deva") shouldBe "hi"
         TranslationCatalog.codeFor("hi-IN") shouldBe "hi"
-        TranslationCatalog.codeFor("de") shouldBe null
-        TranslationCatalog.codeFor("zh-Hant") shouldBe null
+        TranslationCatalog.codeFor("de") shouldBe "de"
+        TranslationCatalog.codeFor("de-DE") shouldBe "de"
+        TranslationCatalog.codeFor("pa") shouldBe null
+        TranslationCatalog.codeFor("as") shouldBe null
         TranslationCatalog.codeFor("xx") shouldBe null
         TranslationCatalog.codeFor("") shouldBe null
     }

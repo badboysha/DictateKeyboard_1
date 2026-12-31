@@ -60,8 +60,10 @@ data class TranslationLanguage(
 }
 
 /**
- * The on-device translator's languages (issue #424): Mozilla's Firefox Translations models, mirrored
- * to a release of this repository by `tools/bergamot/prepare_models.py`, which also generates the list.
+ * The on-device translator's languages (issue #424): Mozilla's Firefox Translations models, pinned
+ * to Mozilla's own bucket by `tools/bergamot/prepare_models.py`, which also generates the list.
+ * Every Translation-panel language with a Mozilla model in both directions is here; Punjabi and
+ * Assamese have none and stay online-only.
  *
  * English is the hub. It needs no download of its own — every language's pack already carries the
  * directions to and from it — and every pair without English on one side runs through it in two steps.
@@ -100,8 +102,8 @@ object TranslationCatalog {
 
     /**
      * The catalog code for a detected or system [languageTag], or `null` when the catalog has none:
-     * English and Hindi only, so `hi-Deva` and `hi-IN` are Hindi and everything else is `null` —
-     * a stored or detected removed language falls back instead of crashing.
+     * `hi-Deva` and `hi-IN` are Hindi, `de-DE` is German, and a language without a pack (Punjabi,
+     * Assamese) is `null` — a stored or detected unpackaged language falls back instead of crashing.
      */
     fun codeFor(languageTag: String): String? {
         val language = languageTag.replace('_', '-').split('-').firstOrNull()?.lowercase() ?: return null

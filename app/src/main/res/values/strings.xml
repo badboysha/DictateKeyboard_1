@@ -2736,7 +2736,7 @@
 
     <!-- On-device translation (issue #424). Language names come from the system and need no strings. -->
     <string name="settings__translation__title" comment="Title of the translation settings screen and its entry on the settings home">Translation</string>
-    <string name="translate__settings_intro" comment="The one line at the top of the translation settings. Say where the feature is opened: use the same word for the Smartbar as settings__smartbar__title and for the button as quick_action__translate.">Hindi and English translate right on your phone. Other languages in the panel use your own AI key. Open it with Translate in the Smartbar.</string>
+    <string name="translate__settings_intro" comment="The one line at the top of the translation settings. Say where the feature is opened: use the same word for the Smartbar as settings__smartbar__title and for the button as quick_action__translate.">Every language translates on your phone with a downloaded pack, or online with your own AI key — you pick in the panel. Open it with Translate in the Smartbar.</string>
     <string name="translate__group_installed" comment="Settings group: the translation languages already on the phone">Downloaded</string>
     <string name="translate__group_available" comment="Settings group: the translation languages that can be downloaded">Available</string>
     <string name="translate__english_included" comment="Subtitle of the English row: English needs no download, every language carries it">Always included</string>
@@ -2753,12 +2753,18 @@
     <string name="translate__failed">Translation failed</string>
     <string name="translate__unsupported">Translation is not available on this device</string>
     <string name="translate__panel_title" comment="Title of the Translation panel inside the keyboard">Translation</string>
-    <string name="translate__panel_basic" comment="Translation panel section: the on-device Hindi/English pair">Basic Languages</string>
-    <string name="translate__panel_indian" comment="Translation panel section: Indian languages, translated with the user's AI key">Indian Languages</string>
-    <string name="translate__panel_international" comment="Translation panel section: other languages, translated with the user's AI key">International Languages</string>
-    <string name="translate__panel_offline" comment="Badge on the Hindi/English cards: works on this device, no internet or key">OFFLINE</string>
+    <string name="translate__panel_basic" comment="Translation panel section: Hindi and English">Basic Languages</string>
+    <string name="translate__panel_indian" comment="Translation panel section: Indian languages">Indian Languages</string>
+    <string name="translate__panel_international" comment="Translation panel section: other languages">International Languages</string>
+    <string name="translate__panel_offline" comment="Badge on a language card in offline mode: pack on this device, no internet or key">OFFLINE</string>
     <string name="translate__panel_empty" comment="Toast: the Translation panel was tapped with nothing in the field">Type something first, then translate</string>
     <string name="translate__panel_same" comment="Toast: the field text is already in the tapped language. {language} is e.g. Hindi">Already in {language}</string>
-    <string name="translate__panel_needs_key" comment="Toast before the AI setup opens: other languages need the user's own Gemini/API key">Add your Gemini key for this language</string>
+    <string name="translate__panel_needs_key" comment="Toast before the AI setup opens: online mode needs the user's own Gemini/API key">Add your Gemini key for this language</string>
     <string name="translate__panel_type" comment="Row in the Translation panel opening the old type-to-translate bar (offline)">Type to translate (offline)</string>
+    <string name="translate__panel_mode_offline" comment="Translation panel toggle: translate with packs on this device">Offline</string>
+    <string name="translate__panel_mode_online" comment="Translation panel toggle: translate with the user's own AI key">Online</string>
+    <string name="translate__panel_online" comment="Badge on a language card in online mode: uses the user's own AI key">ONLINE</string>
+    <string name="translate__panel_online_only" comment="Badge on a language card with no offline pack, in offline mode">ONLINE ONLY</string>
+    <string name="translate__panel_download" comment="Badge on a language card whose offline pack is not downloaded yet. {size} is e.g. 38 MB">DOWNLOAD · {size}</string>
+    <string name="translate__panel_offline_unavailable" comment="Toast: no offline pack exists for this language, online mode can translate it. {language} is e.g. Punjabi">No offline pack for {language} — use Online</string>
 </resources>

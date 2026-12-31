@@ -13,6 +13,7 @@ package dev.patrickgold.florisboard.dictate.translate
 import dev.patrickgold.florisboard.dictate.HindiScriptConverter
 import dev.patrickgold.florisboard.dictate.translate.TranslationPanelLanguages.Action
 import dev.patrickgold.florisboard.dictate.translate.TranslationPanelLanguages.Category
+import dev.patrickgold.florisboard.dictate.translate.TranslationPanelLanguages.Mode
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -22,13 +23,16 @@ class TranslationPanelLanguagesTest : FunSpec({
     val hinglish = HindiScriptConverter.hinglishWords
     val english = HindiScriptConverter.englishWords
     fun language(code: String) = TranslationPanelLanguages.languages.first { it.code == code }
-    fun action(code: String, text: String) =
-        TranslationPanelLanguages.actionFor(language(code), text, hinglish, english)
+    fun route(code: String, text: String, mode: Mode = Mode.OFFLINE) =
+        TranslationPanelLanguages.routeFor(language(code), text, mode, hinglish, english)
+    fun action(code: String, text: String, mode: Mode = Mode.OFFLINE) = route(code, text, mode).action
 
-    test("basic is Hindi then English, and only basic is offline") {
+    test("basic is Hindi then English, and all but Punjabi/Assamese have an offline pack") {
         TranslationPanelLanguages.byCategory(Category.BASIC).map { it.code } shouldBe
             listOf("hi", "en")
-        TranslationPanelLanguages.languages.count { it.offline } shouldBe 2
+        TranslationPanelLanguages.languages.filter { !it.offlinePack }.map { it.code } shouldBe
+            listOf("pa", "as")
+        TranslationPanelLanguages.languages.count { it.offlinePack } shouldBe 30
     }
 
     test("indian and international sections hold the rest, codes unique") {
@@ -59,15 +63,47 @@ class TranslationPanelLanguagesTest : FunSpec({
         action("hi", "Kya tum mujhe jaante ho") shouldBe Action.SAME_LANGUAGE
     }
 
-    test("every non-basic card is the AI route, hinglish included") {
-        action("ta", "Kya tum mujhe jaante ho") shouldBe Action.AI
-        action("es", "Do you know me") shouldBe Action.AI
-        action("ur", "कल meeting में जाना है") shouldBe Action.AI
+    test("offline mode runs every packaged language on the phone, through English") {
+        // Hindi/Hinglish source to Tamil: hi→en→ta chain, never the key.
+        route("ta", "Kya tum mujhe jaante ho") shouldBe
+            TranslationPanelLanguages.Route(Action.OFFLINE, "hi")
+        route("ta", "Do you know me") shouldBe
+            TranslationPanelLanguages.Route(Action.OFFLINE, "en")
+        route("es", "Do you know me") shouldBe
+            TranslationPanelLanguages.Route(Action.OFFLINE, "en")
+        // A Tamil text to English is read as Tamil and routed ta→en, not garbled as Hindi.
+        route("en", "என்னை உங்களுக்குத் தெரியுமா") shouldBe
+            TranslationPanelLanguages.Route(Action.OFFLINE, "ta")
+        route("hi", "هل تعرفني") shouldBe
+            TranslationPanelLanguages.Route(Action.OFFLINE, "ar")
+        route("ta", "என்னை உங்களுக்குத் தெரியுமா") shouldBe
+            TranslationPanelLanguages.Route(Action.SAME_LANGUAGE, "ta")
     }
 
-    test("a third script never feeds the offline pair") {
-        action("en", "என்னை உங்களுக்குத் தெரியுமா") shouldBe Action.AI
-        action("hi", "هل تعرفني") shouldBe Action.AI
+    test("online mode runs every language on the key, Hindi and English included") {
+        action("ta", "Kya tum mujhe jaante ho", Mode.ONLINE) shouldBe Action.AI
+        action("en", "Kya tum mujhe jaante ho", Mode.ONLINE) shouldBe Action.AI
+        action("hi", "Do you know me", Mode.ONLINE) shouldBe Action.AI
+        action("pa", "Do you know me", Mode.ONLINE) shouldBe Action.AI
+        // Same language is still a no-op online, never a paid garble.
+        action("en", "Do you know me", Mode.ONLINE) shouldBe Action.SAME_LANGUAGE
+    }
+
+    test("Punjabi and Assamese have no offline pack and say so, never silently online") {
+        action("pa", "Do you know me") shouldBe Action.OFFLINE_UNAVAILABLE
+        action("as", "Kya tum mujhe jaante ho") shouldBe Action.OFFLINE_UNAVAILABLE
+    }
+
+    test("script tells the source apart where Roman cannot") {
+        TranslationPanelLanguages.detectSource("আপনি কি আমাকে চেনেন", hinglish, english) shouldBe "bn"
+        TranslationPanelLanguages.detectSource("Ви мене знаєте", hinglish, english) shouldBe "uk"
+        TranslationPanelLanguages.detectSource("Вы меня знаете", hinglish, english) shouldBe "ru"
+        TranslationPanelLanguages.detectSource("کیا آپ مجھے جانتے ہیں", hinglish, english) shouldBe "ur"
+        // Roman Spanish is Spanish, not English: it routes es→en offline and is a no-op on Spanish.
+        route("en", "¿Me conoces? Esto es para ti") shouldBe
+            TranslationPanelLanguages.Route(Action.OFFLINE, "es")
+        action("es", "¿Me conoces? Esto es para ti") shouldBe Action.SAME_LANGUAGE
+        TranslationPanelLanguages.detectSource("آیا گفتگو می‌کنی", hinglish, english) shouldBe "fa"
     }
 
     test("one hinglish word in a long english sentence is not hindi") {
