@@ -36,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +59,7 @@ import dev.patrickgold.florisboard.ime.text.keyboard.TextKeyData
 import dev.patrickgold.florisboard.ime.theme.FlorisImeUi
 import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.jetpref.datastore.model.collectAsState
+import kotlinx.coroutines.launch
 import org.florisboard.lib.android.showShortToastSync
 import org.florisboard.lib.kotlin.curlyFormat
 import org.florisboard.lib.compose.stringRes
@@ -91,6 +93,7 @@ fun TranslationPanel(modifier: Modifier = Modifier) {
     val mode by prefs.dictate.translationMode.collectAsState()
     val installed by TranslationModelManager.installed(context).collectAsState()
     val scrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
     // The card whose translation is running: it alone shows the spinner, and the whole panel
     // (back included) waits — a half-finished replace must not race a second tap.
     var busyCode by remember { mutableStateOf<String?>(null) }
@@ -170,7 +173,7 @@ fun TranslationPanel(modifier: Modifier = Modifier) {
             ModeSwitch(
                 mode = mode,
                 enabled = busyCode == null,
-                onPick = { prefs.dictate.translationMode.set(it) },
+                onPick = { scope.launch { prefs.dictate.translationMode.set(it) } },
             )
         }
 
