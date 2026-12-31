@@ -260,8 +260,16 @@ internal class TinyAsrFilePass(models: Long, lang: String) {
  * them (meeting, report, battery, WhatsApp). The pack knows both, but without a hint the
  * English word loses to a Hindi sound-alike. The library's context biasing is that hint —
  * raw text whose words the decoder favours — so Hindi sessions and file passes are seeded
- * with the English words Hindi speech actually carries, plus everyday Hindi phrases.
- * Other languages are untouched. Hindi also decodes with a wider beam (6 against the
+ * with the English words Hindi speech actually carries, plus everyday Hindi phrases in
+ * both scripts Hindi is actually written in: Devanagari and Roman Hinglish (kal, abhi,
+ * nahi, chahiye, kese, skta, wala), because the Roman script setting is where much of
+ * that speech lands. One seed serves all three script settings: the recognizer's native
+ * transcript is always Mixed and the script conversion happens afterwards, so the spoken
+ * words being favoured are the same whichever script they are finally written in — and a
+ * Roman word the decoder does emit converts back to Devanagari through the same
+ * dictionary the Devanagari script already uses. The English words stay in the title,
+ * favoured most; the Hindi phrases sit in the description, so neither side drowns the
+ * other. Other languages are untouched. Hindi also decodes with a wider beam (6 against the
  * library default 4): the full-context pass is many times faster than realtime, and the
  * wider search is where a code-switched word survives instead of being pruned early.
  */
@@ -285,6 +293,22 @@ internal object HindiBias {
             "क्या हाल है ठीक है बहुत अच्छा जल्दी करो देर हो गई है मुझे नहीं पता " +
             "वह कब आएगा तुम कहाँ हो मैं घर में हूँ अभी आता हूँ बाद में बात करते हैं"
 
+    /**
+     * The same everyday Hindi in Roman Hinglish, the way it is typed and the way the Roman
+     * script setting writes it — including the short forms that spelling actually uses
+     * (e, kese, skta), which the transcript cleanup then writes out in full (ye, kaise,
+     * sakta). Kept to the common words and phrases: a longer list would slow the decoder's
+     * favouring and start drowning the English title words.
+     */
+    private const val ROMAN_DESCRIPTION =
+        "kal meeting me jana hai report bhi bhejni hai phone charge kar do battery low hai " +
+            "mujhe call karna hai message bhej do office me kaam hai ghar aa jao khana kha liya " +
+            "kya haal hai theek hai bahut accha jaldi karo der ho gayi hai mujhe nahi pata " +
+            "vo kab aayega tum kahan ho main ghar me hoon abhi aata hoon baad me baat karte hain " +
+            "e kese ho skta hai aaj phir chahiye bhejna batao dekho suno wala wali wale " +
+            "tumhe aapko kyun kaun lekin subah shaam hoga hogi aayega jayega ruk jao chalo " +
+            "bata dena kar lena ho jayega nahi hoga"
+
     private fun isHindi(lang: String): Boolean =
         lang.substringBefore('-').equals("hi", ignoreCase = true)
 
@@ -292,10 +316,14 @@ internal object HindiBias {
     fun beamFor(lang: String): Int = if (isHindi(lang)) 6 else 0
 
     fun applyToSession(session: Long, lang: String) {
-        if (isHindi(lang)) TinyAsrNative.sessionSetContext(session, TITLE, DESCRIPTION, 0f)
+        if (isHindi(lang)) {
+            TinyAsrNative.sessionSetContext(session, TITLE, "$DESCRIPTION $ROMAN_DESCRIPTION", 0f)
+        }
     }
 
     fun applyToFile(file: Long, lang: String) {
-        if (isHindi(lang)) TinyAsrNative.fileSetContext(file, TITLE, DESCRIPTION, 0f)
+        if (isHindi(lang)) {
+            TinyAsrNative.fileSetContext(file, TITLE, "$DESCRIPTION $ROMAN_DESCRIPTION", 0f)
+        }
     }
 }

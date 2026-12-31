@@ -119,6 +119,11 @@ object HindiScriptConverter {
             }
         }
         var result = out.toString()
+        // A lone Roman "e" before a Hindi word is "ye" in chat spelling ("e kese ho skta
+        // hai"); anywhere else it is left alone, it may be the letter itself.
+        result = result.replace(
+            Regex("(?i)\\be(?=\\s+(?:kaise|kya|bhi|to|hi|wala|wali|wale|hai|nahi)\\b)"),
+        ) { if (it.value.first().isUpperCase()) "Ye" else "ye" }
         // A doubled function word is the recognizer stuttering, not emphasis.
         result = result.replace(Regex("(है|में|को|से|ने|का|की|के)(\\s+)\\1(?![\\p{L}])"), "$1")
         result = result.replace(
@@ -141,13 +146,41 @@ object HindiScriptConverter {
         if (script != HindiScript.DEVANAGARI || lower !in setOf("hindi", "english", "india")) {
             BRAND_WORDS[lower]?.let { return it }
         }
-        val fixed = ENGLISH_CORRECTIONS[lower] ?: return word
+        // Roman Hindi first: a joined or chat-spelled Hindi word (kardo, kese, nahin) is
+        // written out the way natural Hinglish writes it (kar do, kaise, nahi) in every
+        // script — the Devanagari conversion then takes it from there. English words are
+        // not in that list, so inline English stays English.
+        val fixed = ROMAN_HINDI_CORRECTIONS[lower] ?: ENGLISH_CORRECTIONS[lower] ?: return word
         return if (word.first().isUpperCase()) {
             fixed.replaceFirstChar { it.uppercase() }
         } else {
             fixed
         }
     }
+
+    /**
+     * Roman Hindi as the recognizer lands on it, and the natural Hinglish spelling: joined
+     * words split (kardo → kar do, hogaya → ho gaya), chat short forms written out
+     * (kese → kaise, skta → sakta, nhi → nahi), and nahin/mein settled on the spellings
+     * the Roman conversion itself produces (nahi, me), so a sentence reads the same
+     * whether the recognizer wrote it in Devanagari or in Roman.
+     */
+    private val ROMAN_HINDI_CORRECTIONS = mapOf(
+        "nahin" to "nahi", "nhi" to "nahi", "mein" to "me",
+        "kese" to "kaise", "skta" to "sakta", "skte" to "sakte", "skti" to "sakti",
+        "kardo" to "kar do", "batado" to "bata do", "bhejdo" to "bhej do",
+        "dedo" to "de do", "rakhdo" to "rakh do", "kholdo" to "khol do",
+        "boldo" to "bol do", "karlo" to "kar lo", "sunlo" to "sun lo",
+        "dekhlo" to "dekh lo", "matkaro" to "mat karo",
+        "hogaya" to "ho gaya", "hogyi" to "ho gayi", "hogayi" to "ho gayi",
+        "aagaya" to "aa gaya", "aagyi" to "aa gayi", "milgaya" to "mil gaya",
+        "samajhgaya" to "samajh gaya", "patanahi" to "pata nahi",
+        "kyahua" to "kya hua", "kaiseho" to "kaise ho",
+        "theekhai" to "theek hai", "acchahai" to "accha hai",
+        "saathme" to "saath me", "baadme" to "baad me", "gharme" to "ghar me",
+        "abhibhi" to "abhi bhi", "aajbhi" to "aaj bhi", "kalbhi" to "kal bhi",
+        "bandkardo" to "band kar do", "chalukardo" to "chalu kar do",
+    )
 
     /** Devanagari spellings the recognizer commonly lands on, and their correct forms. */
     private val HINDI_CORRECTIONS = mapOf(
@@ -642,6 +675,23 @@ object HindiScriptConverter {
                     ) j++
                     val word = romanWord(text.substring(i, j))
                     out.append(if (sentenceStart) word.replaceFirstChar { it.uppercase() } else word)
+                    sentenceStart = false
+                    i = j
+                }
+                c.isLetter() && c.code < 128 -> {
+                    var j = i
+                    while (j < text.length && text[j].isLetter() && text[j].code < 128) j++
+                    val word = text.substring(i, j)
+                    // A Roman word opening a sentence is capitalised like a converted one;
+                    // a word carrying its own capitals (WhatsApp, OTP, iPhone) is left as
+                    // it arrived.
+                    out.append(
+                        if (sentenceStart && word.all { it.isLowerCase() }) {
+                            word.replaceFirstChar { it.uppercase() }
+                        } else {
+                            word
+                        },
+                    )
                     sentenceStart = false
                     i = j
                 }

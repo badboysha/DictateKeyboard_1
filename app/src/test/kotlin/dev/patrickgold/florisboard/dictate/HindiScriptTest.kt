@@ -214,6 +214,37 @@ class HindiScriptTest : FunSpec({
         ) shouldBe "Mera phone charge nahi ho raha, battery low hai, YouTube band karo"
     }
 
+    // Roman Hindi is half the dictation: a transcript that arrives in Roman (the biasing
+    // now seeds Roman words too) is cleaned up in Roman, and the same words land the same
+    // in every script.
+    test("a roman transcript stays roman, inline english stays english") {
+        HindiScriptConverter.convert(
+            "kal meeting me jana hai, report bhi bhejni hai", "hi", HindiScript.ROMAN,
+        ) shouldBe "Kal meeting me jana hai, report bhi bhejni hai"
+        HindiScriptConverter.convert(
+            "phone charge kar do, battery low hai", "hi", HindiScript.ROMAN,
+        ) shouldBe "Phone charge kar do, battery low hai"
+    }
+
+    test("chat short forms are written out in full, in every script") {
+        HindiScriptConverter.convert("e kese ho skta hai", "hi", HindiScript.ROMAN) shouldBe
+            "Ye kaise ho sakta hai"
+        HindiScriptConverter.convert("e kese ho skta hai", "hi", HindiScript.MIXED) shouldBe
+            "ye kaise ho sakta hai"
+        HindiScriptConverter.convert("e kese ho skta hai", "hi", HindiScript.DEVANAGARI) shouldBe
+            "यह कैसे हो सकता है"
+    }
+
+    test("joined roman words split and nahin settles on nahi") {
+        HindiScriptConverter.convert(
+            "phone charge kardo, battery low hai, mujhe nahin pata hogaya kya",
+            "hi", HindiScript.ROMAN,
+        ) shouldBe "Phone charge kar do, battery low hai, mujhe nahi pata ho gaya kya"
+        HindiScriptConverter.convert(
+            "kal kardo ye kaam", "hi", HindiScript.DEVANAGARI,
+        ) shouldBe "कल कर दो यह काम"
+    }
+
     test("punctuation spacing is tidied") {
         HindiScriptConverter.convert("क्या हाल है ? ठीक है ।", "hi", HindiScript.MIXED) shouldBe
             "क्या हाल है? ठीक है।"
