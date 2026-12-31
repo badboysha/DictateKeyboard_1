@@ -269,9 +269,11 @@ internal class TinyAsrFilePass(models: Long, lang: String) {
  * Roman word the decoder does emit converts back to Devanagari through the same
  * dictionary the Devanagari script already uses. The English words stay in the title,
  * favoured most; the Hindi phrases sit in the description, so neither side drowns the
- * other. Other languages are untouched. Hindi also decodes with a wider beam (6 against the
- * library default 4): the full-context pass is many times faster than realtime, and the
- * wider search is where a code-switched word survives instead of being pruned early.
+ * other. English sessions get their own seed the same way, so whichever of the two languages
+ * is chosen it is read at its best; other languages are untouched. Hindi and English also
+ * decode with a wider beam (6 against the library default 4): the full-context pass is many
+ * times faster than realtime, and the wider search is where a code-switched word survives
+ * instead of being pruned early.
  */
 internal object HindiBias {
 
@@ -309,21 +311,56 @@ internal object HindiBias {
             "tumhe aapko kyun kaun lekin subah shaam hoga hogi aayega jayega ruk jao chalo " +
             "bata dena kar lena ho jayega nahi hoga"
 
+    /**
+     * English gets the same treatment in its own direction: the brands and everyday words an
+     * English dictation in India actually carries, plus the names and places that otherwise
+     * lose to a sound-alike. Kept apart from the Hindi seed on purpose — an English session
+     * favoured toward Hindi phrases would hear them where they were never said.
+     */
+    private const val ENGLISH_TITLE =
+        "WhatsApp Telegram YouTube Google Gemini Gmail Chrome Android iPhone Samsung OTP WiFi " +
+            "UPI QR India Delhi Mumbai Hindi English meeting report office phone battery charge " +
+            "screenshot password login download upload update settings keyboard notification " +
+            "calendar reminder Bluetooth headphone browser online offline internet payment " +
+            "delivery account message video photo camera document laptop computer"
+
+    private const val ENGLISH_DESCRIPTION =
+        "Please send me the report by tomorrow morning. I will call you when I reach home. " +
+            "The meeting is at five in the evening. My phone battery is low, please charge it. " +
+            "I have sent the message on WhatsApp. Let me know if you need anything else. " +
+            "Thank you very much, see you tomorrow. I am going to the office now."
+
     private fun isHindi(lang: String): Boolean =
         lang.substringBefore('-').equals("hi", ignoreCase = true)
 
-    /** Beam width for the full-context pass: wider for Hindi, library default elsewhere. */
-    fun beamFor(lang: String): Int = if (isHindi(lang)) 6 else 0
+    private fun isEnglish(lang: String): Boolean =
+        lang.substringBefore('-').equals("en", ignoreCase = true)
+
+    /**
+     * Beam width for the full-context pass: wider for Hindi and English, the two languages this
+     * keyboard is dictated in, library default elsewhere.
+     */
+    fun beamFor(lang: String): Int = if (isHindi(lang) || isEnglish(lang)) 6 else 0
 
     fun applyToSession(session: Long, lang: String) {
-        if (isHindi(lang)) {
-            TinyAsrNative.sessionSetContext(session, TITLE, "$DESCRIPTION $ROMAN_DESCRIPTION", 0f)
+        when {
+            isHindi(lang) -> TinyAsrNative.sessionSetContext(
+                session, TITLE, "$DESCRIPTION $ROMAN_DESCRIPTION", 0f,
+            )
+            isEnglish(lang) -> TinyAsrNative.sessionSetContext(
+                session, ENGLISH_TITLE, ENGLISH_DESCRIPTION, 0f,
+            )
         }
     }
 
     fun applyToFile(file: Long, lang: String) {
-        if (isHindi(lang)) {
-            TinyAsrNative.fileSetContext(file, TITLE, "$DESCRIPTION $ROMAN_DESCRIPTION", 0f)
+        when {
+            isHindi(lang) -> TinyAsrNative.fileSetContext(
+                file, TITLE, "$DESCRIPTION $ROMAN_DESCRIPTION", 0f,
+            )
+            isEnglish(lang) -> TinyAsrNative.fileSetContext(
+                file, ENGLISH_TITLE, ENGLISH_DESCRIPTION, 0f,
+            )
         }
     }
 }

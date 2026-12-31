@@ -30,8 +30,9 @@ enum class HindiScript {
 /**
  * Converts a Hindi transcript between the three [HindiScript]s.
  *
- * Only Hindi is touched: an English dictation comes back exactly as it was, whatever the
- * setting says. Auto-detect counts as Hindi when the transcript actually carries Devanagari,
+ * Only Hindi is script-converted: an English dictation is never converted, whatever the
+ * setting says, and gets only its own conservative cleanup ([cleanupEnglish]). Auto-detect
+ * counts as Hindi when the transcript actually carries Devanagari,
  * which is how a cloud provider answering Hindi under "detect" still gets the chosen script,
  * while an English answer under "detect" is left alone.
  *
@@ -61,7 +62,12 @@ object HindiScriptConverter {
         val base = language?.substringBefore('-')?.lowercase()
         val hindi = base == "hi" || (base == null || base == DictateLanguages.DETECT) &&
             text.any { it in 'ऀ'..'ॿ' }
-        if (!hindi) return text
+        if (!hindi) {
+            // English chosen is read as English at its best: brand spellings, near-miss words
+            // and punctuation spacing are tidied, and nothing Hindi-shaped ever touches it —
+            // no Roman Hindi corrections, no script conversion, whatever the setting says.
+            return if (base == "en") cleanupEnglish(text) else text
+        }
         // Every script gets the same cleanup first — common mishearings fixed, English words
         // the recognizer wrote in Devanagari (बैटरी, चार्ज) put back in Latin for Mixed/Roman,
         // punctuation spacing tidied — so the three scripts never disagree about the words.
@@ -136,6 +142,58 @@ object HindiScriptConverter {
         result = result.replace(Regex("\\.(?=[A-Zऀ-ॿ])"), ". ")
         result = result.replace(Regex("[ \\t]{2,}"), " ")
         return result
+    }
+
+    /**
+     * Conservative fixes for an English transcript, the mirror of [cleanupHindi]: brand names
+     * in their real spelling (whatsapp → WhatsApp, otp → OTP), near-miss words corrected
+     * (meting → meeting), a lone "i" capitalised, contractions written with their apostrophe,
+     * and punctuation spacing tidied. Names, numbers and unknown words are never touched, and
+     * no Hindi correction runs here — an English sentence keeps every word it arrived with.
+     */
+    private fun cleanupEnglish(text: String): String {
+        val out = StringBuilder()
+        var i = 0
+        while (i < text.length) {
+            val c = text[i]
+            if (c.isLetter() && c.code < 128) {
+                var j = i
+                while (j < text.length && text[j].isLetter() && text[j].code < 128) j++
+                val word = text.substring(i, j)
+                val tail = text.getOrNull(j)
+                out.append(
+                    if (tail != null && (tail.isDigit() || tail == '\'')) {
+                        word
+                    } else {
+                        englishCorrection(word)
+                    },
+                )
+                i = j
+            } else {
+                out.append(c)
+                i++
+            }
+        }
+        var result = out.toString()
+        result = result.replace(Regex("\\s+([,.!?;:])"), "$1")
+        result = result.replace(Regex("([,;:])(?=[A-Za-z])"), "$1 ")
+        result = result.replace(Regex("([!?])(?=[\\p{L}])"), "$1 ")
+        result = result.replace(Regex("\\.(?=[A-Z])"), ". ")
+        result = result.replace(Regex("[ \\t]{2,}"), " ")
+        return result
+    }
+
+    /** One word in an English transcript, corrected only when the fix is unambiguous. */
+    private fun englishCorrection(word: String): String {
+        val lower = word.lowercase()
+        BRAND_WORDS[lower]?.let { return it }
+        if (lower == "i") return "I"
+        val fixed = ENGLISH_CORRECTIONS[lower] ?: return word
+        return if (word.first().isUpperCase()) {
+            fixed.replaceFirstChar { it.uppercase() }
+        } else {
+            fixed
+        }
     }
 
     /** One Latin word in a Hindi transcript, corrected only when the fix is unambiguous. */
@@ -316,6 +374,12 @@ object HindiScriptConverter {
         "rechage" to "recharge", "netwrk" to "network", "signel" to "signal",
         "discout" to "discount", "parsal" to "parcel", "curier" to "courier",
         "loww" to "low", "charing" to "charging", "battri" to "battery",
+        // Contractions heard without their apostrophe. Only the ones that are not also a
+        // plain word of their own — "lets", "wont" as a noun and the like stay untouched.
+        "dont" to "don't", "cant" to "can't", "isnt" to "isn't", "didnt" to "didn't",
+        "doesnt" to "doesn't", "couldnt" to "couldn't", "shouldnt" to "shouldn't",
+        "wouldnt" to "wouldn't", "havent" to "haven't", "hasnt" to "hasn't",
+        "wasnt" to "wasn't", "werent" to "weren't", "im" to "I'm", "ive" to "I've",
     )
 
     /**

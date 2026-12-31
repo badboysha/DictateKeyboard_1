@@ -363,6 +363,10 @@ object DictateController {
         outputTarget == OutputTarget.OVERLAY && !livePromptArmed && !prefs.dictate.realtimeHidePreview.get()
 
     private var realtimeSession: RealtimeSession? = null
+    // The language the open stream was bound to at its start (null = auto-detect). The recording
+    // bar's chip can move mid-recording; the stream cannot, so the stop compares the two and
+    // redoes the whole recording in the new language when they differ ([LiveLanguageChange]).
+    private var realtimeSessionLanguage: String? = null
     private val realtimeFinal = StringBuilder()      // accumulated finalized segments
     @Volatile private var realtimeFailed = false     // stream errored → fall back to batch on stop
     private var realtimeClosed: CompletableDeferred<Unit>? = null
@@ -435,6 +439,10 @@ object DictateController {
     // segmented and realtime are mutually exclusive). All formatting/rewording runs ONCE at the end via
     // finalizeAndCommit(finalizeViaComposing=true), which replaces the preview with the finished text.
     private var segmentedActive = false
+    // The language the long-form dictation started in (null = auto-detect), for the same
+    // mid-recording change rule the live stream follows ([LiveLanguageChange]): segments cut
+    // before a switch were read in the old language, so the end redoes the whole recording.
+    private var segmentedStartLanguage: String? = null
     private var segmentNextIndex = 0          // next index to assign to a cut segment (cut order)
     private var segmentCommitIndex = 0        // next index expected by the ordered commit drain
     private val segmentResults = HashMap<Int, String>()  // index -> raw text, buffered until in-order
@@ -1734,6 +1742,7 @@ object DictateController {
         realtimeCancelled = true
         realtimeSession?.cancel()
         realtimeSession = null
+        realtimeSessionLanguage = null
         realtimeClosed = null
         _interimText.value = ""
         realtimeContext?.let { ctx -> runCatching { sink(ctx).clearDictationPreview(realtimeShown.toString()) } }
@@ -2036,6 +2045,7 @@ object DictateController {
                 realtimeCancelled = true
                 realtimeSession?.cancel()
                 realtimeSession = null
+                realtimeSessionLanguage = null
                 realtimeClosed = null
                 segmentVad?.release()
                 segmentVad = null
@@ -3219,6 +3229,7 @@ object DictateController {
                 ?: if (preset.isCustom) "" else return null
         }
         val language = prefs.dictate.activeInputLanguage.get().takeIf { it != DictateLanguages.DETECT }
+        realtimeSessionLanguage = language
         realtimeFinal.setLength(0)
         realtimeFailed = false
         realtimeCancelled = false
@@ -3444,6 +3455,8 @@ object DictateController {
     private fun stopRealtimeAndFinalize(context: Context) {
         val session = realtimeSession
         realtimeSession = null
+        val sessionLanguage = realtimeSessionLanguage
+        realtimeSessionLanguage = null
         realtimeContext = null
         val activeRecorder = recorder
         recorder = null
@@ -3489,16 +3502,38 @@ object DictateController {
                 // buffer only if the stream produced nothing at all.
                 val transcript = realtimeTranscript.toString().trim().ifEmpty { realtimeFinal.toString().trim() }
                 _interimText.value = ""
+                // The language chip moved while recording: the stream kept reading in the language
+                // it opened with, so honour the switch the way a one-shot dictation does and redo
+                // the whole recording in the new language — Hindi switched to gets the Hindi pack,
+                // biasing, beam and script cleanup, English switched to gets the English ones.
+                // Only a missing pack for the new language keeps the streamed text, with the
+                // download notice, rather than taking the preview away and leaving nothing.
+                val currentLanguage = prefs.dictate.activeInputLanguage.get()
+                    .takeIf { it != DictateLanguages.DETECT }
+                val missingPack = if (sessionLanguage != currentLanguage) {
+                    missingPackForLanguageChange(appContext, currentLanguage)
+                } else {
+                    null
+                }
+                val languageDecision = LiveLanguageChange.decide(
+                    sessionLanguage = sessionLanguage,
+                    currentLanguage = currentLanguage,
+                    newPackMissing = missingPack != null,
+                    hasAudio = wavFile != null && wavFile.exists() && wavFile.length() > 0L,
+                )
+                val redoInNewLanguage =
+                    languageDecision == LiveLanguageChange.Decision.REDO_IN_NEW_LANGUAGE
                 // A stream cut before its end — still delivering at the cap, or its backlog stuck on the
                 // phone — is missing words, and half a dictation is worse than the wait: the recording is
                 // complete, so transcribe that instead.
-                if (realtimeFailed || !tailComplete || transcript.isEmpty()) {
+                if (realtimeFailed || !tailComplete || transcript.isEmpty() || redoInNewLanguage) {
                     Log.i(
                         LATENCY_LOG_TAG,
                         "phase=realtimeFallback reason=" + when {
                             realtimeFailed -> "streamFailed"
                             tail == RealtimeTailWatch.Outcome.STALLED -> "stalled"
                             !tailComplete -> "tailCap"
+                            redoInNewLanguage -> "languageChanged"
                             else -> "emptyTranscript"
                         },
                     )
@@ -3526,12 +3561,20 @@ object DictateController {
                     engine = HistoryEngine(
                         rtAccount.providerId, rtAccount.displayName.ifBlank { rtPreset.displayName }, rtModel,
                     ),
-                    language = prefs.dictate.activeInputLanguage.get().takeIf { it != DictateLanguages.DETECT } ?: "",
+                    // The language the stream actually read in, which is the session's own when a
+                    // mid-recording switch could not be honoured for want of its pack.
+                    language = sessionLanguage ?: "",
                     source = DictateHistorySource.REALTIME,
                 )
                 finalizeAndCommit(
                     appContext, transcript, recordedSeconds, live, alreadyFormatted = false,
                     finalizeViaComposing = true, capture = rtCapture, handedOver = realtimeHandedOver,
+                    endNotice = missingPack
+                        ?.takeIf {
+                            languageDecision ==
+                                LiveLanguageChange.Decision.KEEP_WITH_MISSING_PACK_NOTICE
+                        }
+                        ?.let { missingPackError(appContext, it) },
                 )
                 wavFile?.delete()
             } catch (c: CancellationException) {
@@ -3570,6 +3613,8 @@ object DictateController {
 
     private fun initSegmented(appContext: Context) {
         segmentedActive = true
+        segmentedStartLanguage = prefs.dictate.activeInputLanguage.get()
+            .takeIf { it != DictateLanguages.DETECT }
         segmentNextIndex = 0
         segmentCommitIndex = 0
         segmentResults.clear()
@@ -3603,6 +3648,7 @@ object DictateController {
     private fun resetSegmentedState() {
         segmentGeneration++
         segmentedActive = false
+        segmentedStartLanguage = null
         segmentNextIndex = 0
         segmentCommitIndex = 0
         segmentResults.clear()
@@ -3853,11 +3899,32 @@ object DictateController {
         val fallbackEngine = segmentFallbackEngine
         val partlyAsConfigured = segmentAnsweredAsConfigured
         val refusedBy = segmentRefusedBy
+        // The language chip moved while recording: the segments cut before the switch were read
+        // in the old language, so the end redoes the whole recording in the new one, exactly as
+        // the live stream does ([LiveLanguageChange]). A trash-button stop is the user keeping
+        // what landed, so it never redoes; a missing pack for the new language keeps the
+        // assembled text and says which pack to download instead.
+        val startLanguage = segmentedStartLanguage
+        val currentLanguage = prefs.dictate.activeInputLanguage.get()
+            .takeIf { it != DictateLanguages.DETECT }
+        val missingPack = if (!abandoned && startLanguage != currentLanguage) {
+            missingPackForLanguageChange(appContext, currentLanguage)
+        } else {
+            null
+        }
+        val languageDecision = LiveLanguageChange.decide(
+            sessionLanguage = startLanguage,
+            currentLanguage = currentLanguage,
+            newPackMissing = missingPack != null,
+            hasAudio = !abandoned && audioFiles.isNotEmpty(),
+        )
+        val redoInNewLanguage =
+            languageDecision == LiveLanguageChange.Decision.REDO_IN_NEW_LANGUAGE
         resetSegmentedState()
         // A gap keeps the whole recording, retention or not: the text that came through is in the field, and
         // the recording is the only way to the part that did not. A name of its own, because the resend chip
         // may hold on to it while the next long-form dictation merges its own.
-        val mergedWav = if ((keepAudio || incomplete) && audioFiles.isNotEmpty()) {
+        val mergedWav = if ((keepAudio || incomplete || redoInNewLanguage) && audioFiles.isNotEmpty()) {
             val merged = File(appContext.cacheDir, "dictate_seg_merged_${SystemClock.elapsedRealtimeNanos()}.wav")
             if (withContext(Dispatchers.IO) { AudioConcat.concat(audioFiles, merged) } && merged.exists() && merged.length() > 0L) {
                 merged
@@ -3870,6 +3937,15 @@ object DictateController {
         val configured = HistoryEngine(account.providerId, account.displayName.ifBlank { preset.displayName }, model)
         val language = prefs.dictate.activeInputLanguage.get().takeIf { it != DictateLanguages.DETECT } ?: ""
         val source = if (outputTarget == OutputTarget.OVERLAY) DictateHistorySource.OVERLAY else DictateHistorySource.KEYBOARD
+        if (redoInNewLanguage && mergedWav != null) {
+            // Take the old-language preview back out and let the batch path commit fresh from
+            // the merged recording in the new language; what the user edited stays theirs.
+            val handed = withdrawPreview(appContext)
+            realtimeTranscript.setLength(0)
+            _interimText.value = ""
+            transcribe(appContext, mergedWav, recordedSeconds, gate = false, handedOver = handed)
+            return
+        }
         if (assembled.isEmpty()) {
             runCatching { sink(appContext).clearDictationPreview(realtimeShown.toString()) }
             realtimeShown.setLength(0)
@@ -3892,7 +3968,13 @@ object DictateController {
         }
         // Text with a gap in it ends on a notice instead of the plain end, and its entry keeps the recording so
         // the ↻ in the History panel can transcribe the whole of it again. A sensitive field keeps nothing (#383).
-        val endNotice = if (incomplete) {
+        val endNotice = if (missingPack != null &&
+            languageDecision == LiveLanguageChange.Decision.KEEP_WITH_MISSING_PACK_NOTICE
+        ) {
+            // The switch could not be honoured: the assembled text stays and the notice names
+            // the pack whose download would let the new language read the next dictation.
+            missingPackError(appContext, missingPack)
+        } else if (incomplete) {
             val inHistory = mergedWav != null && prefs.dictate.historyEnabled.get() &&
                 !isSensitiveDictationField(appContext)
             UiState.Error(
@@ -4649,6 +4731,7 @@ object DictateController {
         realtimeCancelled = true
         realtimeSession?.cancel()
         realtimeSession = null
+        realtimeSessionLanguage = null
         realtimeClosed = null
         _interimText.value = ""
         realtimeContext?.let { ctx -> runCatching { sink(ctx).clearDictationPreview(realtimeShown.toString()) } }
@@ -6029,6 +6112,23 @@ object DictateController {
     /** The aligned on-device model id for [language], or null when its pack is not downloaded. */
     private fun alignedLocalModelId(context: Context, language: String?): String? =
         (localPackAlignment(context, language) as? LocalModelActivation.Alignment.Ready)?.modelId
+
+    /**
+     * The missing pack standing in the way of redoing a live dictation in [language], the one
+     * switched to mid-recording — or null when the redo may proceed. Asking also lines the pack
+     * pick up with the new language, so the batch redo and the next dictation read with the pack
+     * that speaks it. A cloud provider has no pack and never blocks the redo.
+     */
+    private fun missingPackForLanguageChange(
+        context: Context,
+        language: String?,
+    ): LocalModelActivation.Alignment.MissingPack? {
+        if (language == null) return null
+        if (presetFor(transcriptionAccount()).transcriptionApi != TranscriptionApi.LOCAL_ONDEVICE) {
+            return null
+        }
+        return localPackAlignment(context, language) as? LocalModelActivation.Alignment.MissingPack
+    }
 
     /** The stop-and-download error for a language whose TinyASR pack is not on the phone. */
     private fun missingPackError(

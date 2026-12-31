@@ -70,6 +70,32 @@ class HindiScriptTest : FunSpec({
         HindiScriptConverter.convert(english, "en", HindiScript.DEVANAGARI) shouldBe english
     }
 
+    // English chosen is read as English at its best: its own cleanup, never Hindi's.
+    test("english cleanup fixes brands, near-miss words and punctuation") {
+        HindiScriptConverter.convert(
+            "Send the repot on whatsapp ,the meting is at 5 .", "en", HindiScript.ROMAN,
+        ) shouldBe "Send the report on WhatsApp, the meeting is at 5."
+    }
+
+    test("english cleanup writes contractions and a lone i properly") {
+        HindiScriptConverter.convert(
+            "i dont know why it isnt charging", "en", HindiScript.ROMAN,
+        ) shouldBe "I don't know why it isn't charging"
+    }
+
+    test("english cleanup never applies hindi corrections") {
+        // "mein", "kese" and "nahin" are Roman Hindi corrections; in an English dictation
+        // they are whatever the speaker said and stay exactly as they arrived.
+        val english = "Mein kese nahin is how it was written"
+        HindiScriptConverter.convert(english, "en", HindiScript.ROMAN) shouldBe english
+    }
+
+    test("hindi in roman script still gets the full hindi cleanup") {
+        HindiScriptConverter.convert(
+            "कल meeting में जाना है, report भी भेजनी है", "hi", HindiScript.ROMAN,
+        ) shouldBe "Kal meeting me jana hai, report bhi bhejni hai"
+    }
+
     test("auto-detect follows the script that actually arrived") {
         HindiScriptConverter.convert(mixed, "detect", HindiScript.ROMAN) shouldBe
             "Kal meeting me jana hai"
