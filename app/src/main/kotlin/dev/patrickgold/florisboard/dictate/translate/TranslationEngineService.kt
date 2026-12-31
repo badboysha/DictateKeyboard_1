@@ -44,8 +44,12 @@ class TranslationEngineService : Service() {
     /** The directions of the route last used, by id. Anything else is freed before a new load. */
     private val loaded = LinkedHashMap<String, Long>()
 
-    /** One request per keystroke, one engine call per changed line (issue #433). */
-    private val lines = LineTranslator()
+    /**
+     * One request per keystroke, one engine call per changed sentence: the text is cut into
+     * sentence pieces with links/emoji held back verbatim ([TranslationText]), and pieces
+     * already translated are remembered.
+     */
+    private val chunks = ChunkTranslator()
 
     override fun onCreate() {
         super.onCreate()
@@ -101,7 +105,7 @@ class TranslationEngineService : Service() {
         }
         if (engine == 0L) engine = BergamotNative.createEngine(0)
         val models = load(route)
-        return lines.translate(route.joinToString("+") { it.id }, text) { missing ->
+        return chunks.translate(route.joinToString("+") { it.id }, text) { missing ->
             val input = Array(missing.size) { missing[it].toByteArray() }
             val output = if (models.size == 1) {
                 BergamotNative.translate(engine, models[0], input)

@@ -140,11 +140,18 @@ class HindiScriptTest : FunSpec({
             "tmko pta h vo kaha h" to "तुमको पता है वह कहाँ है",
             "apko kl aana h" to "आपको कल आना है",
             "vo uthnge to hm chlnge" to "वह उठेंगे तो हम चलेंगे",
-            "bazaar se sabzi lana h" to "बाज़ार से सब्ज़ी लेना है",
+            "bazaar se sabzi lana h" to "बाज़ार से सब्ज़ी लाना है",
         )
         for ((input, expected) in cases) {
             HindiScriptConverter.translationInput(input) shouldBe expected
         }
+    }
+
+    test("common infinitives the dictionary missed now convert and match short forms") {
+        HindiScriptConverter.translationInput("ye setting bdlna h, bazaar se sabzi lana h") shouldBe
+            "यह setting बदलना है, बाज़ार से सब्ज़ी लाना है"
+        HindiScriptConverter.translationInput("mujhe paani peena h, phir sona h") shouldBe
+            "मुझे पानी पीना है, फिर सोना है"
     }
 
     test("fuzzy matching never rewrites English, names or acronyms") {

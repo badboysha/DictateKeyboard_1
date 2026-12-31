@@ -17,7 +17,13 @@ import dev.patrickgold.florisboard.dictate.translate.TranslationModelFile.Role
  *
  * The decoder settings are the ones Firefox uses for exactly these models
  * (`translations-engine.worker.mjs` in mozilla/translations): greedy search, int8 GEMM, the lexical
- * shortlist — tuned for speed on a CPU, which is also what a phone wants.
+ * shortlist — tuned for speed on a CPU, which is also what a phone wants. Greedy is not a
+ * compromise here: these are distilled student models, trained to put their best answer first,
+ * and Mozilla evaluates them at beam 1 — a wider beam costs phone time and battery for the same
+ * words. The one change from Firefox is `max-length-factor`: 2.0 can cut a translation that
+ * legitimately runs long (a short Hindi sentence into a fuller English one) off mid-thought,
+ * so it is Marian's own default 3.0; it only ever costs time on output that would have been
+ * truncated. Sentence-length input is prepared before it gets here ([TranslationText]).
  */
 object BergamotConfig {
     /** [path] maps a file of the direction to where it is installed. */
@@ -44,7 +50,7 @@ object BergamotConfig {
         "max-length-break" to "128",
         "mini-batch-words" to "1024",
         "workspace" to "128",
-        "max-length-factor" to "2.0",
+        "max-length-factor" to "3.0",
         "skip-cost" to "true",
         "cpu-threads" to "0",
         "quiet" to "true",

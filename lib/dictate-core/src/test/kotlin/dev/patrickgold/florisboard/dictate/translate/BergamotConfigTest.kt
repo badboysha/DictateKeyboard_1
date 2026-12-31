@@ -35,6 +35,8 @@ class BergamotConfigTest : FunSpec({
         yaml shouldContain "shortlist:\n  - \"/models/de-en/lex.50.50.deen.s2t.bin\"\n  - false\n"
         yaml shouldContain "gemm-precision: int8shiftAlphaAll\n"
         yaml shouldContain "beam-size: 1\n"
+        // A translation that legitimately runs long is not cut off mid-thought.
+        yaml shouldContain "max-length-factor: 3.0\n"
     }
 
     test("separate vocabularies go in source, target order") {
