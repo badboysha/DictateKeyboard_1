@@ -103,6 +103,10 @@ import dev.patrickgold.florisboard.dictate.provider.rewordingKeyFor
 import dev.patrickgold.florisboard.dictate.provider.singleCallApplies
 import dev.patrickgold.florisboard.dictate.recognition.RecognitionSink
 import dev.patrickgold.florisboard.dictate.snippet.SnippetTriggers
+import dev.patrickgold.florisboard.dictate.translate.TranslationEngineClient
+import dev.patrickgold.florisboard.dictate.translate.TranslationModelManager
+import dev.patrickgold.florisboard.dictate.translate.TranslationPanelLanguages
+import dev.patrickgold.florisboard.dictate.translate.TranslationProtocol
 import dev.patrickgold.florisboard.ime.text.key.KeyVariation
 import dev.patrickgold.florisboard.keyboardManager
 import dev.patrickgold.florisboard.lib.util.AppVersionUtils
@@ -5284,6 +5288,181 @@ object DictateController {
             } finally {
                 rewordJob = null
             }
+        }
+    }
+
+    /** How a Translation-panel tap ended; the panel toasts/closes on it, see [translatePanelText]. */
+    enum class TranslationPanelOutcome {
+        DONE, EMPTY, SAME_LANGUAGE, NEEDS_SETUP, PACK_MISSING, FAILED, BUSY,
+    }
+
+    /**
+     * Translates the field's text into [target] for the Translation panel, in place: the selection
+     * when there is one, the whole field otherwise — the same read/replace a `requiresSelection`
+     * prompt does. Hindi ⇄ English runs on the phone (Bergamot, no key, no internet); every other
+     * language is one rewording request on the user's own provider key. There is no credit and no
+     * server of ours in either route.
+     *
+     * The old text is only ever replaced by a finished, non-blank translation: an empty field, a
+     * missing key/pack, a network/quota failure and a blank answer all leave the field exactly as
+     * it was. The pack/key checks run before the whole field is selected, so a refused tap does
+     * not even move the user's selection. [onOutcome] is called once, on the main thread, with a
+     * ready-to-toast message where the outcome needs words beyond its name.
+     */
+    fun translatePanelText(
+        context: Context,
+        target: TranslationPanelLanguages.PanelLanguage,
+        onOutcome: (TranslationPanelOutcome, String?) -> Unit,
+    ) {
+        if (_state.value !is UiState.Idle && _state.value !is UiState.Error &&
+            _state.value !is UiState.Promo
+        ) {
+            onOutcome(TranslationPanelOutcome.BUSY, null)
+            return
+        }
+        claimKeyboardOutput()
+        val appContext = context.applicationContext
+        val sink = sink(appContext)
+        val selected = sink.selectedText()
+        val wholeField = selected.isEmpty()
+        // The window around the cursor is enough to tell an empty field and the text's language;
+        // the whole text itself is read (and selected) in the job, once the tap may go ahead.
+        val preview = selected.ifEmpty { sink.fullText() }
+        when (TranslationPanelLanguages.actionFor(target, preview, HindiScriptConverter.hinglishWords)) {
+            TranslationPanelLanguages.Action.EMPTY -> {
+                onOutcome(TranslationPanelOutcome.EMPTY, null)
+                return
+            }
+            TranslationPanelLanguages.Action.SAME_LANGUAGE -> {
+                onOutcome(TranslationPanelOutcome.SAME_LANGUAGE, null)
+                return
+            }
+            TranslationPanelLanguages.Action.OFFLINE -> {
+                if ("hi" !in TranslationModelManager.installed(appContext).value) {
+                    onOutcome(TranslationPanelOutcome.PACK_MISSING, null)
+                    return
+                }
+            }
+            TranslationPanelLanguages.Action.AI -> when (currentRewordingBlocker()) {
+                null -> Unit
+                RewordingBlocker.NO_KEY -> {
+                    onOutcome(TranslationPanelOutcome.NEEDS_SETUP, null)
+                    return
+                }
+                RewordingBlocker.NO_MODEL -> {
+                    onOutcome(TranslationPanelOutcome.FAILED, noRewordingModelMessage(appContext))
+                    return
+                }
+            }
+        }
+        if (!target.offline) warmUpRewordingServer()
+        _state.value = UiState.Rewording(target.name)
+        rewordJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                val source = if (wholeField) {
+                    sink.selectWholeField() ?: run {
+                        _state.value = UiState.Idle
+                        onOutcome(
+                            TranslationPanelOutcome.FAILED,
+                            appContext.getString(R.string.dictate__error_prompt_field_unreadable),
+                        )
+                        return@launch
+                    }
+                } else {
+                    selected
+                }
+                val translated = if (target.offline) {
+                    offlinePanelTranslation(appContext, target, source)
+                } else {
+                    requestReword(TranslationPanelLanguages.promptFor(target), source)
+                }
+                if (translated.isBlank()) {
+                    _state.value = UiState.Idle
+                    onOutcome(
+                        TranslationPanelOutcome.FAILED,
+                        appContext.getString(R.string.translate__failed),
+                    )
+                    return@launch
+                }
+                val replaced = selectionToReplace(sink)
+                val committed = writeToSink(sink, translated)
+                if (!committed) {
+                    _state.value = UiState.Idle
+                    onOutcome(
+                        TranslationPanelOutcome.FAILED,
+                        appContext.getString(R.string.translate__failed),
+                    )
+                    return@launch
+                }
+                rememberInsertion(appContext, listOf(translated), replaced)
+                _state.value = UiState.Idle
+                onOutcome(TranslationPanelOutcome.DONE, null)
+            } catch (e: CancellationException) {
+                _state.value = UiState.Idle
+                onOutcome(TranslationPanelOutcome.FAILED, null)
+                throw e
+            } catch (e: PanelTranslationException) {
+                _state.value = UiState.Idle
+                onOutcome(e.outcome, e.message)
+            } catch (e: DictateApiException) {
+                _state.value = UiState.Idle
+                onOutcome(
+                    TranslationPanelOutcome.FAILED,
+                    appContext.getString(errorMessageRes(e.kind, Stage.REWORDING)),
+                )
+            } catch (t: Throwable) {
+                _state.value = UiState.Idle
+                onOutcome(
+                    TranslationPanelOutcome.FAILED,
+                    appContext.getString(R.string.translate__failed),
+                )
+            } finally {
+                rewordJob = null
+                // The panel is a one-shot: the engine process ends with it, as when the bar closes.
+                if (target.offline) TranslationEngineClient.release(appContext)
+            }
+        }
+    }
+
+    /** A refused offline panel translation, carrying the outcome the panel should show. */
+    private class PanelTranslationException(
+        val outcome: TranslationPanelOutcome,
+        message: String? = null,
+    ) : Exception(message)
+
+    /**
+     * Hindi ⇄ English on the phone for the panel, with the translate bar's own conversions: Roman
+     * Hinglish becomes Devanagari before the model sees it, and a Hindi result lands in the script
+     * chosen for Hindi dictation.
+     */
+    private suspend fun offlinePanelTranslation(
+        appContext: Context,
+        target: TranslationPanelLanguages.PanelLanguage,
+        source: String,
+    ): String {
+        val from = if (target.code == "en") "hi" else "en"
+        val input = if (from == "hi") HindiScriptConverter.translationInput(source) else source
+        return when (val result = TranslationEngineClient.translate(appContext, from, target.code, input)) {
+            is TranslationEngineClient.Result.Translated ->
+                if (target.code == "hi") {
+                    HindiScriptConverter.convert(result.text, "hi", prefs.dictate.hindiScript.get())
+                } else {
+                    result.text
+                }
+            is TranslationEngineClient.Result.Failed -> throw PanelTranslationException(
+                outcome = if (result.error == TranslationProtocol.ERROR_NOT_INSTALLED) {
+                    TranslationPanelOutcome.PACK_MISSING
+                } else {
+                    TranslationPanelOutcome.FAILED
+                },
+                message = appContext.getString(
+                    if (result.error == TranslationProtocol.ERROR_UNSUPPORTED_DEVICE) {
+                        R.string.translate__unsupported
+                    } else {
+                        R.string.translate__failed
+                    },
+                ),
+            )
         }
     }
 

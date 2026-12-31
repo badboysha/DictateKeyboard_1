@@ -1648,15 +1648,27 @@ class KeyboardManager(context: Context) : InputKeyEventReceiver {
     }
 
     /**
-     * Opens or closes the translate bar (issue #424), which sits above the Smartbar like a search and
-     * leaves the layout below for typing. Only one thing can take the keys at a time, so any open search
-     * is closed first — the order in [onInputKeyUp] would otherwise decide silently which one gets them.
+     * The Smartbar's Translate button: opens the Translation panel (a language grid in place of the
+     * keys) that translates the text already in the field. While the old translate bar is open the
+     * button still closes it, as it always did — the bar itself now opens from inside the panel
+     * ([openTranslateBar]), so typing a translation live keeps its route.
      */
     fun toggleTranslate() {
         if (translateQuery.value != null) {
             closeTranslate()
             return
         }
+        closeInternalFields()
+        activeState.isActionsOverflowVisible = false
+        activeState.imeUiMode = ImeUiMode.TRANSLATION
+    }
+
+    /**
+     * Opens the translate bar (issue #424), which sits above the Smartbar like a search and leaves
+     * the layout below for typing. Only one thing can take the keys at a time, so any open search
+     * is closed first — the order in [onInputKeyUp] would otherwise decide silently which one gets them.
+     */
+    fun openTranslateBar() {
         closeEmojiSearch(returnToMedia = false)
         closeGifSearch(returnToPanel = false)
         closeStickerSearch(returnToPanel = false)

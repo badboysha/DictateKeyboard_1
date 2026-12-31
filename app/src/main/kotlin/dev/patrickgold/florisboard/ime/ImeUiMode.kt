@@ -37,7 +37,14 @@ enum class ImeUiMode(val value: Int) {
      * region over it. Nothing about it is persisted — the session lives in
      * [dev.patrickgold.florisboard.dictate.scan.ScanController] and dies with the keyboard window.
      */
-    SCAN(8);
+    SCAN(8),
+
+    /**
+     * The Translation panel: a language grid in place of the keys that translates the field's text
+     * in place — Hindi ⇄ English on the phone, every other language on the user's own AI key.
+     * Value 9 still fits the four-bit region in KeyboardState.
+     */
+    TRANSLATION(9);
 
     companion object {
         fun fromInt(int: Int) = entries.firstOrNull { it.value == int } ?: TEXT

@@ -66,6 +66,7 @@ import dev.patrickgold.florisboard.dictate.scan.ScanPanel
 import dev.patrickgold.florisboard.dictate.sticker.StickerPanel
 import dev.patrickgold.florisboard.dictate.ui.DictateHistoryLayout
 import dev.patrickgold.florisboard.dictate.ui.DictateHoldOverlay
+import dev.patrickgold.florisboard.dictate.translate.TranslationPanel
 import dev.patrickgold.florisboard.dictate.ui.DictateInputLayout
 import dev.patrickgold.florisboard.dictate.ui.LegacyDictateLayout
 import dev.patrickgold.florisboard.dictate.ui.LegacyLayoutState
@@ -309,6 +310,7 @@ private fun ImeInnerWindow() {
                 // The scan panel shows a photograph, and a photograph has no reading direction to
                 // mirror — the actual one keeps the header's back arrow pointing the way out.
                 ImeUiMode.SCAN -> PanelSlot { ScanPanel() }
+                ImeUiMode.TRANSLATION -> PanelSlot { TranslationPanel() }
             }
             ImeSystemUiFloating()
         }
