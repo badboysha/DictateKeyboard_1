@@ -105,10 +105,17 @@ class AutomationTest {
     @Test
     fun `the manifest listens for exactly the commands there are`() {
         val manifest = File("src/main/AndroidManifest.xml").readText()
-        val declared = Regex("net\\.devemperor\\.dictate\\.action\\.\\w+").findAll(manifest).map { it.value }.toList()
-        assertEquals(AutomationCommand.entries.map { it.action }, declared)
-        for (command in AutomationCommand.entries) assertEquals(command, AutomationCommand.of(command.action))
-        assertNull(AutomationCommand.of("net.devemperor.dictate.action.SOMETHING"))
+        val declared = Regex("net\\.(?:Vedemperor\\.indictate|devemperor\\.dictate)\\.action\\.\\w+")
+            .findAll(manifest).map { it.value }.toList()
+        assertEquals(
+            AutomationCommand.entries.map { it.action } + AutomationCommand.entries.map { it.legacyAction },
+            declared,
+        )
+        for (command in AutomationCommand.entries) {
+            assertEquals(command, AutomationCommand.of(command.action))
+            assertEquals(command, AutomationCommand.of(command.legacyAction))
+        }
+        assertNull(AutomationCommand.of("net.Vedemperor.indictate.action.SOMETHING"))
         assertNull(AutomationCommand.of(null))
     }
 

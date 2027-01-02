@@ -105,10 +105,13 @@ import dev.patrickgold.florisboard.lib.FlorisLocale
 
 object Restore {
     const val MIN_VERSION_CODE = 64
-    // Dictate's own application id (base, without the .debug/.beta variant suffixes) — a backup whose
-    // metadata package starts with this is a genuine Dictate backup, not a "third-party" one. Was still
-    // the upstream FlorisBoard id after the fork, which made every Dictate backup falsely warn.
-    const val PACKAGE_NAME = "net.devemperor.dictate"
+    // INDictate's own application id (base, without the .debug/.beta variant suffixes) — a backup whose
+    // metadata package starts with this is a genuine backup of this app, not a "third-party" one.
+    const val PACKAGE_NAME = "net.Vedemperor.indictate"
+
+    // The application id before the INDictate rename. Backups taken under it are this app's own too and
+    // must restore without the different-vendor warning — that restore is how settings move across.
+    const val LEGACY_PACKAGE_NAME = "net.devemperor.dictate"
     const val BACKUP_ARCHIVE_FILE_NAME = "backup.zip"
     // The plain archive inside a password-protected one (issue #470), deleted again once it is unpacked.
     const val DECRYPTED_ARCHIVE_FILE_NAME = "decrypted_backup.zip"
@@ -131,7 +134,8 @@ private fun CacheManager.BackupAndRestoreWorkspace.readArchive(archive: FsFile) 
         metadata.versionCode != BuildConfig.VERSION_CODE -> {
             R.string.backup_and_restore__restore__metadata_warn_different_version
         }
-        !metadata.packageName.startsWith(Restore.PACKAGE_NAME) -> {
+        !metadata.packageName.startsWith(Restore.PACKAGE_NAME) &&
+            !metadata.packageName.startsWith(Restore.LEGACY_PACKAGE_NAME) -> {
             R.string.backup_and_restore__restore__metadata_warn_different_vendor
         }
         else -> null

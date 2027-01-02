@@ -147,11 +147,11 @@ fun DictateStatsScreen() = FlorisScreen {
             // --- 7-day activity chart ---
             ActivityCard(bars = DictateStats.activity(daily))
 
-            // --- Share (only here, with a Play Store link so friends can find Dictate) ---
+            // --- Share (only here; no store link — INDictate is not on the Play Store) ---
             val shareBody = stringRes(R.string.dictate__stats_share_text)
                 .format(savedText, formatCount(dictations), formatCount(words))
             FilledTonalButton(
-                onClick = { shareStats(context, "$shareBody\n\n$PLAY_STORE_URL") },
+                onClick = { shareStats(context, shareBody) },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -325,7 +325,6 @@ private fun ActivityCard(bars: List<DictateStats.DayBar>) {
 
 // --- helpers --------------------------------------------------------------------------------------
 
-private const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=net.devemperor.dictate"
 private val BAR_MAX_HEIGHT = 64.dp
 
 private fun shareStats(context: android.content.Context, text: String) {

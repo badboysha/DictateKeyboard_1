@@ -50,7 +50,10 @@ class AutomationReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val command = AutomationCommand.of(intent.action) ?: return
         // Someone else's extras: a parcel that cannot be read is a command without a key.
-        val key = runCatching { intent.getStringExtra(AutomationCommand.EXTRA_KEY) }.getOrNull()
+        val key = runCatching {
+            intent.getStringExtra(AutomationCommand.EXTRA_KEY)
+                ?: intent.getStringExtra(AutomationCommand.LEGACY_EXTRA_KEY)
+        }.getOrNull()
         val app by context.appContext()
         val pending = goAsync()
         scope.launch {

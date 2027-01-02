@@ -153,7 +153,7 @@ class ModelDownloadService : Service() {
     companion object {
         private const val CHANNEL_ID = "dictate_model_downloads"
         private const val NOTIF_ID = 4207
-        private const val ACTION_CANCEL = "dev.devemperor.dictate.CANCEL_MODEL_DOWNLOAD"
+        private const val ACTION_CANCEL = "net.Vedemperor.indictate.CANCEL_MODEL_DOWNLOAD"
         private const val EXTRA_MODEL_ID = "model_id"
 
         /** Starts the foreground service so an in-progress download keeps running in the background. */
