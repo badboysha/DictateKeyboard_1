@@ -18,26 +18,26 @@ package dev.patrickgold.florisboard.dictate.automation
 enum class AutomationCommand(val action: String, val legacyAction: String) {
     /** Exactly a tap on the microphone. The one a single key needs. */
     TOGGLE(
-        "net.Vedemperor.indictate.action.TOGGLE_DICTATION",
+        "net.vedemperor.indictate.action.TOGGLE_DICTATION",
         "net.devemperor.dictate.action.TOGGLE_DICTATION",
     ),
     START(
-        "net.Vedemperor.indictate.action.START_DICTATION",
+        "net.vedemperor.indictate.action.START_DICTATION",
         "net.devemperor.dictate.action.START_DICTATION",
     ),
     STOP(
-        "net.Vedemperor.indictate.action.STOP_DICTATION",
+        "net.vedemperor.indictate.action.STOP_DICTATION",
         "net.devemperor.dictate.action.STOP_DICTATION",
     ),
     CANCEL(
-        "net.Vedemperor.indictate.action.CANCEL_DICTATION",
+        "net.vedemperor.indictate.action.CANCEL_DICTATION",
         "net.devemperor.dictate.action.CANCEL_DICTATION",
     ),
     ;
 
     companion object {
         /** The string extra that carries the entry's key; see [AutomationApps]. */
-        const val EXTRA_KEY = "net.Vedemperor.indictate.extra.KEY"
+        const val EXTRA_KEY = "net.vedemperor.indictate.extra.KEY"
 
         /** The pre-rename extra key, still read so old automation setups keep working. */
         const val LEGACY_EXTRA_KEY = "net.devemperor.dictate.extra.KEY"

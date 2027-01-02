@@ -34,6 +34,6 @@ class ExampleInstrumentedTest {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         // The fork's applicationId, not the upstream namespace. Debug builds carry the ".debug" suffix.
-        assertEquals("net.Vedemperor.indictate", appContext.packageName.removeSuffix(".debug"))
+        assertEquals("net.vedemperor.indictate", appContext.packageName.removeSuffix(".debug"))
     }
 }

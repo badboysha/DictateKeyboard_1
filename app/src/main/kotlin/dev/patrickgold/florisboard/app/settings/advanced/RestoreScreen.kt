@@ -107,7 +107,7 @@ object Restore {
     const val MIN_VERSION_CODE = 64
     // INDictate's own application id (base, without the .debug/.beta variant suffixes) — a backup whose
     // metadata package starts with this is a genuine backup of this app, not a "third-party" one.
-    const val PACKAGE_NAME = "net.Vedemperor.indictate"
+    const val PACKAGE_NAME = "net.vedemperor.indictate"
 
     // The application id before the INDictate rename. Backups taken under it are this app's own too and
     // must restore without the different-vendor warning — that restore is how settings move across.
