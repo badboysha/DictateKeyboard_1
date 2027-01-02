@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Adjust
 import androidx.compose.material.icons.filled.Animation
 import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.SettingsRemote
 import androidx.compose.material.icons.filled.SettingsVoice
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Segment
@@ -55,6 +56,7 @@ import androidx.compose.material.icons.filled.ModelTraining
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Spellcheck
+import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.ViewAgenda
@@ -92,10 +94,12 @@ import dev.patrickgold.florisboard.dictate.audio.AudioSpeedUp
 import dev.patrickgold.florisboard.dictate.audio.DictateAudioSource
 import dev.patrickgold.florisboard.dictate.data.prompts.DictatePromptDefaults
 import dev.patrickgold.florisboard.dictate.provider.ProviderAccounts
+import dev.patrickgold.florisboard.dictate.provider.ProviderListing
 import dev.patrickgold.florisboard.dictate.provider.ProviderRegistry
 import dev.patrickgold.florisboard.dictate.provider.RewordingBlocker
 import dev.patrickgold.florisboard.dictate.provider.rewordingBlocker
 import dev.patrickgold.florisboard.dictate.provider.rewordingKeyFor
+import dev.patrickgold.florisboard.dictate.rememberLanguageProviders
 import dev.patrickgold.florisboard.lib.compose.FlorisScreen
 import org.florisboard.lib.compose.florisDialogScroll
 import org.florisboard.lib.compose.stringRes
@@ -161,9 +165,13 @@ fun DictateScreen() = FlorisScreen {
 
             val selectionRaw by prefs.dictate.inputLanguages.collectAsState()
             val detectLabel = stringRes(R.string.dictate__language_detect)
-            val languagesSummary = remember(selectionRaw, detectLabel) {
-                DictateLanguages.parseSelection(selectionRaw).joinToString(", ") {
-                    if (it.code == DictateLanguages.DETECT) detectLabel else it.displayName()
+            val languageProviders = rememberLanguageProviders()
+            val languagesSummary = remember(selectionRaw, detectLabel, languageProviders, accounts) {
+                DictateLanguages.parseSelection(selectionRaw).joinToString(", ") { language ->
+                    val name = if (language.code == DictateLanguages.DETECT) detectLabel else language.displayName()
+                    // The row above names the active provider. A language that goes elsewhere says so here (#541).
+                    val own = languageProviders.ownIdFor(language.code)
+                    if (own == null) name else "$name (${ProviderListing.displayNameOf(own, accounts)})"
                 }
             }
             Preference(
@@ -221,6 +229,14 @@ fun DictateScreen() = FlorisScreen {
                 title = stringRes(R.string.dictate__floating_button_enable_title),
                 summary = stringRes(R.string.dictate__floating_button_enable_summary),
                 onClick = { navController.navigate(Routes.Settings.DictateFloatingButton) },
+            )
+            // Beside the button rather than on its page: the commands press the open keyboard's microphone as well.
+            Preference(
+                icon = Icons.Default.SettingsRemote,
+                modifier = Modifier.settingsSearchAnchor("dictate__automation_title"),
+                title = stringRes(R.string.dictate__automation_title),
+                summary = stringRes(R.string.dictate__automation_summary),
+                onClick = { navController.navigate(Routes.Settings.DictateAutomation) },
             )
             // Its own category (issue #199), kept out of Output because it changes the whole keyboard rather than
             // how text is inserted.
@@ -381,6 +397,24 @@ fun DictateRecordingScreen() = FlorisScreen {
                     onDismiss = { showLongformDialog = false },
                 )
             }
+            DialogSliderPreference(
+                prefs.dictate.stopAfterPauseSeconds,
+                icon = Icons.Default.StopCircle,
+                modifier = Modifier.settingsSearchAnchor("dictate__stop_after_pause_title"),
+                title = stringRes(R.string.dictate__stop_after_pause_title),
+                valueLabel = { stopAfterPauseLabel(it) },
+                // In long-form a pause ends a part, if anything, and never the dictation.
+                summary = {
+                    if (it > 0 && longformMode.isEnabled) {
+                        stringRes(R.string.dictate__stop_after_pause_not_longform, "seconds" to it)
+                    } else {
+                        stopAfterPauseLabel(it)
+                    }
+                },
+                min = 0,
+                max = 5,
+                stepIncrement = 1,
+            )
         }
 
         PreferenceGroup(title = stringRes(R.string.dictate__recording_group_mic)) {
@@ -422,34 +456,46 @@ fun DictateRecordingScreen() = FlorisScreen {
         }
 
         PreferenceGroup(title = stringRes(R.string.dictate__recording_group_during)) {
-            ListPreference(
+            TilePickerPreference(
                 prefs.dictate.recordingAnimation,
                 icon = Icons.Default.Animation,
                 modifier = Modifier.settingsSearchAnchor("dictate__recording_animation_title"),
                 title = stringRes(R.string.dictate__recording_animation_title),
-                entries = listPrefEntries {
-                    entry(
-                        key = DictateRecordingAnimation.STATIC,
-                        label = stringRes(R.string.dictate__recording_animation_static_label),
-                        description = stringRes(R.string.dictate__recording_animation_static_description),
-                    )
-                    entry(
-                        key = DictateRecordingAnimation.PULSE,
-                        label = stringRes(R.string.dictate__recording_animation_pulse_label),
-                        description = stringRes(R.string.dictate__recording_animation_pulse_description),
-                    )
-                    entry(
-                        key = DictateRecordingAnimation.LEVEL,
-                        label = stringRes(R.string.dictate__recording_animation_level_label),
-                        description = stringRes(R.string.dictate__recording_animation_level_description),
-                    )
-                    entry(
-                        key = DictateRecordingAnimation.WAVE,
-                        label = stringRes(R.string.dictate__recording_animation_wave_label),
-                        description = stringRes(R.string.dictate__recording_animation_wave_description),
-                    )
-                },
-            )
+                stageHeight = 84.dp,
+                rows = listOf(
+                    listOf(
+                        LookTile(
+                            DictateRecordingAnimation.PULSE,
+                            stringRes(R.string.dictate__recording_animation_pulse_label),
+                            stringRes(R.string.dictate__recording_animation_pulse_description),
+                        ),
+                        LookTile(
+                            DictateRecordingAnimation.STATIC,
+                            stringRes(R.string.dictate__recording_animation_static_label),
+                            stringRes(R.string.dictate__recording_animation_static_description),
+                        ),
+                    ),
+                    listOf(
+                        LookTile(
+                            DictateRecordingAnimation.LEVEL,
+                            stringRes(R.string.dictate__recording_animation_level_label),
+                            stringRes(R.string.dictate__recording_animation_level_description),
+                        ),
+                        LookTile(
+                            DictateRecordingAnimation.WAVE,
+                            stringRes(R.string.dictate__recording_animation_wave_label),
+                            stringRes(R.string.dictate__recording_animation_wave_description),
+                        ),
+                    ),
+                    listOf(
+                        LookTile(
+                            DictateRecordingAnimation.GLOW,
+                            stringRes(R.string.dictate__recording_animation_glow_label),
+                            stringRes(R.string.dictate__recording_animation_glow_description),
+                        ),
+                    ),
+                ),
+            ) { RecordingIndicatorPreview(it) }
             SwitchPreference(
                 prefs.dictate.audioFocus,
                 icon = Icons.Default.VolumeOff,
@@ -701,6 +747,11 @@ private fun longformModeSummary(mode: DictateLongformMode, seconds: Int): String
     DictateLongformMode.AUTO -> stringRes(R.string.dictate__longform_autosplit_title) + " · " +
         stringRes(R.string.dictate__longform_autosplit_value, "seconds" to "$seconds")
 }
+
+@Composable
+private fun stopAfterPauseLabel(seconds: Int): String =
+    if (seconds <= 0) stringRes(R.string.dictate__longform_mode_off)
+    else stringRes(R.string.dictate__longform_autosplit_value, "seconds" to seconds)
 
 /** The single dialog holding all long-form settings: the mode, plus the pause length when auto (#170). */
 @Composable

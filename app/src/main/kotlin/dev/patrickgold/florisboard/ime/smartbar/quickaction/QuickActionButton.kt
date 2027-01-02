@@ -84,6 +84,7 @@ import dev.patrickgold.jetpref.datastore.model.collectAsState
 import dev.patrickgold.florisboard.dictate.ui.DictateHoldTouch
 import dev.patrickgold.florisboard.dictate.ui.HoldCancelTravel
 import dev.patrickgold.florisboard.dictate.ui.HoldLockTravel
+import dev.patrickgold.florisboard.dictate.ui.StopCountdownRing
 import dev.patrickgold.florisboard.ime.input.LocalInputFeedbackController
 import dev.patrickgold.florisboard.ime.keyboard.ComputingEvaluator
 import androidx.compose.material.icons.Icons
@@ -669,6 +670,13 @@ fun QuickActionButton(
                         imageVector = badge.icon,
                     )
                 }
+            }
+            if (reportsMicBounds) {
+                StopCountdownRing(
+                    shape = rememberSnyggThemeQuery(elementName, attributes, selector).shape(),
+                    color = rememberSnyggThemeQuery(iconElementName, attributes, selector).foreground(),
+                    modifier = Modifier.matchParentSize(),
+                )
             }
         }
     }

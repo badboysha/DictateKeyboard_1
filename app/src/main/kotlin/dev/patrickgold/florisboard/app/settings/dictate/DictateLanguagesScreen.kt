@@ -37,6 +37,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.key
+import dev.patrickgold.florisboard.app.LocalNavController
+import dev.patrickgold.florisboard.app.Routes
+import dev.patrickgold.florisboard.dictate.provider.LanguageProviders
+import dev.patrickgold.florisboard.dictate.provider.LocalModelManager
+import dev.patrickgold.florisboard.dictate.provider.ProviderListing
+import dev.patrickgold.florisboard.dictate.rememberLanguageProviders
+import dev.patrickgold.jetpref.datastore.ui.Preference
+import dev.patrickgold.jetpref.datastore.ui.PreferenceGroup
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.florisboard.app.settings.search.settingsSearchAnchor
@@ -157,6 +168,21 @@ fun DictateLanguagesScreen() = FlorisScreen {
             secondaryText = stringRes(hindiScriptLabelRes(hindiScript)),
         )
 
+        // Issue #541. One row per language with the provider its dictations go to.
+        val ownLanguages = remember(selection) {
+            DictateLanguages.sortedForDisplay(selection.filter { it.code != DictateLanguages.DETECT })
+        }
+        if (ownLanguages.isNotEmpty()) {
+            PreferenceGroup(
+                modifier = Modifier.settingsSearchAnchor("dictate__languages_providers"),
+                title = stringRes(R.string.dictate__languages_providers),
+            ) {
+                ownLanguages.forEach { language ->
+                    key(language.code) { LanguageProviderPreference(language) }
+                }
+            }
+        }
+
         if (showLanguagesPicker) {
             // Fixed for as long as the dialog is open: auto-detect and the user's own languages on top, so
             // what is on can be seen and taken off without scrolling, then everything else. A row never
@@ -249,6 +275,76 @@ fun DictateLanguagesScreen() = FlorisScreen {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * The provider that transcribes [language], with its logo: the active one, or its own (issue #541). A tap in
+ * the dialog is the choice, as in the active-language picker on this screen.
+ *
+ * A provider that is no longer set up is not ticked any more, because the dictation does not go to it either.
+ * The pick itself stays stored until another one is made, see [LanguageProviders].
+ */
+@Composable
+private fun LanguageProviderPreference(language: DictateLanguage) {
+    val prefs by FlorisPreferenceStore
+    val context = LocalContext.current
+    val navController = LocalNavController.current
+    val scope = rememberCoroutineScope()
+    val accounts by prefs.dictate.providerAccounts.collectAsState()
+    val providers = rememberLanguageProviders()
+    val ownId = providers.ownIdFor(language.code)
+    val id = ownId ?: providers.mainId
+    var open by remember { mutableStateOf(false) }
+
+    val activeLabel = stringRes(
+        R.string.dictate__languages_provider_active,
+        "provider" to ProviderListing.displayNameOf(providers.mainId, accounts),
+    )
+    Preference(
+        icon = if (accounts[id]?.isCustom == true) Icons.Default.Dns else providerIcon(id),
+        title = language.displayName(),
+        summary = if (ownId == null) activeLabel else ProviderListing.displayNameOf(ownId, accounts),
+        onClick = { open = true },
+    )
+
+    if (open) {
+        fun pick(picked: String) {
+            scope.launch {
+                prefs.dictate.languageProviders.set(
+                    LanguageProviders.with(prefs.dictate.languageProviders.get(), language.code, picked),
+                )
+            }
+            open = false
+        }
+        JetPrefAlertDialog(
+            title = language.displayName(),
+            dismissLabel = stringRes(R.string.action__cancel),
+            onDismiss = { open = false },
+        ) {
+            Column {
+                ProviderRadioList(
+                    entries = listOf("" to activeLabel) +
+                        ProviderListing.transcriptionChoices(accounts, selectedId = "") {
+                            LocalModelManager.isInstalled(context, it)
+                        },
+                    selected = ownId.orEmpty(),
+                    onSelect = { pick(it) },
+                    onAddProvider = {
+                        open = false
+                        navController.navigate(Routes.Settings.DictateProvidersAdd)
+                    },
+                )
+                // The one thing the list cannot say, and the first question of somebody who leaves the
+                // language to the model: why this provider is never asked.
+                Text(
+                    modifier = Modifier.padding(top = 8.dp),
+                    text = stringRes(R.string.dictate__languages_provider_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

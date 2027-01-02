@@ -56,18 +56,21 @@ Derived from the Leipzig Corpora Collection (Wortschatz), used under CC BY.
 ----------------------------------------------------------
 Downloaded on demand into <filesDir>/dictate-models/<model>/ ; no audio ever leaves the device.
 
-  - TinyASR (Hindi/Marathi/Urdu and English/Russian/Ukrainian packs) — © Telegram Messenger,
-    Apache-2.0. https://huggingface.co/TelegramMessenger/TinyASR
-    Library: https://github.com/dkaraush/tinyasr (Apache-2.0). Models trained primarily on
-    YODAS v3 (ESPnet, CC BY 3.0). One pack transcribes both live, while you speak, and
-    one-shot, after you stop.
+  - TinyASR (19 packs covering 32 languages) — © Telegram Messenger, Apache-2.0.
+    https://huggingface.co/TelegramMessenger/TinyASR
+    Downloaded unmodified from there, with tinylid, which tells the spoken language apart and is
+    made from the encoder of OpenAI's Whisper tiny (MIT License). Trained primarily on YODAS v3
+    (ESPnet, CC BY 3.0), https://huggingface.co/datasets/espnet/yodas3
+    One pack transcribes both live, while you speak, and one-shot, after you stop. TinyASR runs
+    on its own engine, © Telegram, Apache-2.0, built from https://github.com/dkaraush/tinyasr
+    with the standalone-VAD exposure in tools/tinyasr-vad.patch.
 
 4. Supporting on-device models
 -------------------------------
 
   - Silero VAD — detects speech for TinyASR and to skip silent recordings.
     © Silero Team, MIT License. https://github.com/snakers4/silero-vad
-5. Emoji names and keywords (emoji search, emoji suggestions)
+6. Emoji names and keywords (emoji search, emoji suggestions)
 -------------------------------------------------------------
 Files: ime/media/emoji/annotations/<lang>.txt  (bundled, English and Hindi)
 

@@ -71,7 +71,6 @@ import androidx.compose.material.icons.filled.SpaceBar
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -546,6 +545,7 @@ private fun LegacyLanguageKey(modifier: Modifier) {
     val selection = remember(selectionRaw) { DictateLanguages.parseSelection(selectionRaw) }
     val active = remember(activeCode) { DictateLanguages.of(activeCode) }
     var menuOpen by remember { mutableStateOf(false) }
+    HoldPauseWhile(menuOpen)
     Box(modifier = modifier) {
         ThemedKey(
             code = KeyCode.NOOP,
@@ -565,16 +565,9 @@ private fun LegacyLanguageKey(modifier: Modifier) {
             onDismissRequest = { menuOpen = false },
             properties = PopupProperties(focusable = false),
         ) {
-            selection.forEach { lang ->
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            if (lang.code == DictateLanguages.DETECT) stringRes(R.string.dictate__language_detect)
-                            else lang.displayName(),
-                        )
-                    },
-                    onClick = { DictateController.setLanguage(lang.code, context); menuOpen = false },
-                )
+            LanguageMenuItems(selection) { language ->
+                DictateController.setLanguage(language.code, context)
+                menuOpen = false
             }
         }
     }
@@ -723,14 +716,16 @@ private fun LegacyRecordRow(
                                 }
                             }
                         }
-                        Box(
-                            modifier = Modifier
-                                .size(12.dp)
-                                .alpha(if (recording.paused) 0.4f else 1f)
-                                .clip(CircleShape)
-                                .background(Color(0xFFD32F2F)),
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
+                        if (animation != DictateRecordingAnimation.GLOW) {
+                            Box(
+                                modifier = Modifier
+                                    .size(12.dp)
+                                    .alpha(if (recording.paused) 0.4f else 1f)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFFD32F2F)),
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                        }
                         Text(text = formatElapsed(elapsedMs), color = onAccent, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                         // Long-form: how many cut segments are transcribing in the background right now (#170).
                         if (segmentsInFlight > 0) {
@@ -775,6 +770,7 @@ private fun LegacyRecordRow(
                     }
                 }
             }
+            StopCountdownRing(LegacyKeyShape, onAccent, Modifier.matchParentSize(), inset = 2.dp, stroke = 3.dp)
         }
 
         // Right slot: backspace when idle; while recording, the "Next segment" cut button in long-form

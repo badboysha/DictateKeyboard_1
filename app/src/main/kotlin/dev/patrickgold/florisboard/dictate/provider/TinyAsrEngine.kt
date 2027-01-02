@@ -11,6 +11,7 @@
 package dev.patrickgold.florisboard.dictate.provider
 
 import dev.patrickgold.florisboard.dictate.TranscriptJoin
+import dev.patrickgold.florisboard.dictate.audio.SpeechGate
 import org.json.JSONArray
 import java.io.File
 import java.util.concurrent.Executors
@@ -115,6 +116,211 @@ internal object TinyAsrEngine {
     }
 }
 
+/** One word the recognizer wrote, with when it was said (seconds from the recording's start). */
+internal data class TimedWord(val text: String, val start: Float, val end: Float, val join: Boolean = false)
+
+/** The timed words of one JSON word array; a bare string is a word without times. */
+internal fun timedWords(words: org.json.JSONArray?): List<TimedWord> {
+    if (words == null) return emptyList()
+    val out = mutableListOf<TimedWord>()
+    for (i in 0 until words.length()) {
+        val obj = words.optJSONObject(i)
+        val text = obj?.optString("text") ?: words.optString(i)
+        if (text.isBlank()) continue
+        out += TimedWord(
+            text = text,
+            start = obj?.optDouble("start", 0.0)?.toFloat() ?: 0f,
+            end = obj?.optDouble("end", 0.0)?.toFloat() ?: 0f,
+            join = obj?.optBoolean("join", false) ?: false,
+        )
+    }
+    return out
+}
+
+/** Timed words as running text, joined the way every other transcript piece is. */
+internal fun joinTimedWords(words: List<TimedWord>): String {
+    val out = StringBuilder()
+    for (word in words) {
+        if (word.text.isNotBlank()) {
+            TranscriptJoin.appendPiece(out, word.text, TranscriptJoin.DEFAULT_TIGHTENING_SYMBOLS)
+        }
+    }
+    return out.toString()
+}
+
+/**
+ * Official's rescue (2027-01-01), in Kotlin over this fork's JNI: TinyASR sometimes stops writing
+ * in the middle of a recording, and the same seconds decoded by themselves, with a little silence
+ * before them, come out right. Every stretch of speech is checked against the times of the words;
+ * a stretch with no word is decoded again on its own and spliced in. A dictation that loses its
+ * second half is worse than one with a wrong word. If the VAD cannot run, nothing is rescued and
+ * the transcript stands as it was.
+ */
+internal class TinyAsrRescue(
+    private val models: Long,
+    private val lang: String,
+    private val customWords: List<String>,
+    vadFile: File,
+) {
+    private val vad: SpeechGate.TinyVad? = SpeechGate.TinyVad.create(vadFile)
+
+    fun close() {
+        runCatching { vad?.release() }
+    }
+
+    private fun speech(audio: FloatArray): BooleanArray? {
+        val detector = vad ?: return null
+        detector.reset()
+        val chunks = audio.size / CHUNK
+        val out = BooleanArray(chunks)
+        var on = false
+        val window = FloatArray(CHUNK)
+        for (i in 0 until chunks) {
+            audio.copyInto(window, 0, i * CHUNK, (i + 1) * CHUNK)
+            val p = detector.prob(window)
+            if (p < 0f) return null
+            on = p > 0.5f || (on && p > 0.35f)
+            out[i] = on
+        }
+        return out
+    }
+
+    private fun decode(audio: FloatArray, beamOverride: Int? = null): List<TimedWord> {
+        val pass = TinyAsrFilePass(models, lang, customWords, beamOverride)
+        try {
+            pass.push(audio)
+            pass.finish()
+            while (pass.next() != null) {
+                // Drained for its timed words.
+            }
+            return pass.words.toList()
+        } finally {
+            pass.close()
+        }
+    }
+
+    /**
+     * [words] with what was said between them and not written: at least [least] seconds of speech.
+     * [audio] starts at [start] seconds, as the words count; only up to [until] is looked at.
+     */
+    fun complete(
+        audio: FloatArray,
+        start: Float,
+        words: List<TimedWord>,
+        until: Float,
+        least: Float,
+    ): List<TimedWord> {
+        val heard = speech(audio) ?: return words
+        val lost = lostStretches(heard, start, words, until, least)
+        if (lost.isEmpty()) return words
+        val out = words.toMutableList()
+        for ((from, to) in lost) {
+            val lead = (LEAD * RATE).toInt()
+            val pieceAudio = cut(audio, from - start - 0.1f, to - start + 0.1f)
+            val piece = FloatArray(lead + pieceAudio.size + lead)
+            pieceAudio.copyInto(piece, lead)
+            var found = decode(piece).toMutableList()
+            if (found.isEmpty()) {
+                // The two searches fail on different recordings.
+                val beam = HindiBias.beamFor(lang)
+                found = decode(piece, beamOverride = if (beam == 1) 0 else 1).toMutableList()
+            }
+            if (found.isEmpty()) continue
+            val shifted = found.map { word ->
+                word.copy(
+                    start = (word.start + from - 0.1f - LEAD).coerceIn(from, to),
+                    end = (word.end + from - 0.1f - LEAD).coerceIn(from, to),
+                )
+            }.toMutableList()
+            val at = out.indexOfFirst { it.start >= from }.takeIf { it >= 0 } ?: out.size
+            // The end of the word before it may have been heard a second time.
+            if (at > 0 && sameWord(shifted.first().text, out[at - 1].text)) shifted.removeAt(0)
+            out.addAll(at, shifted)
+        }
+        return out
+    }
+
+    companion object {
+        /** Speech without a word that counts as lost. Longer than the slack in the word times. */
+        const val LOST = 0.9f
+
+        /** The same for a recording with no word at all, which may be a single "yes". */
+        const val LOST_ALL = 0.2f
+
+        private const val RATE = 16_000f
+        private const val CHUNK = 512
+        private const val CHUNK_SECONDS = CHUNK / RATE
+        private const val LEAD = 0.3f
+
+        /** When the sound of a word is over: never sooner than such a word can be said. */
+        fun sounded(word: TimedWord): Float {
+            val least = word.text.filter { it.isLetterOrDigit() }
+                .sumOf { if (wide(it)) 0.16 else 0.06 }.toFloat()
+            return maxOf(word.end, word.start + least)
+        }
+
+        private fun wide(c: Char): Boolean =
+            c in '\u3000'..'\u30FF' || c in '\u3400'..'\u4DBF' ||
+                c in '\u4E00'..'\u9FFF' || c in '\uFF00'..'\uFFEF'
+
+        private fun sameWord(a: String, b: String): Boolean {
+            fun plain(s: String) = s.filter { it.isLetterOrDigit() }.lowercase()
+            return plain(a) == plain(b)
+        }
+
+        private fun cut(audio: FloatArray, from: Float, to: Float): FloatArray {
+            fun at(t: Float) = (t.coerceAtLeast(0f) * RATE).toInt().coerceAtMost(audio.size)
+            val a = at(from)
+            val b = maxOf(at(to), a)
+            return audio.copyOfRange(a, b)
+        }
+
+        private fun ends(speech: BooleanArray, from: Int, to: Int): Pair<Float, Float>? {
+            var first = -1
+            var last = -1
+            for (i in from until to) {
+                if (speech[i]) {
+                    if (first < 0) first = i
+                    last = i
+                }
+            }
+            if (first < 0) return null
+            return (first - from) * CHUNK_SECONDS to (last + 1 - from) * CHUNK_SECONDS
+        }
+
+        /** The stretches, from first to last speech, where no word was written. */
+        internal fun lostStretches(
+            speech: BooleanArray,
+            start: Float,
+            words: List<TimedWord>,
+            until: Float,
+            least: Float,
+        ): List<Pair<Float, Float>> {
+            val gaps = mutableListOf<Pair<Float, Float>>()
+            var from = start
+            for (word in words) {
+                gaps += from to word.start
+                from = sounded(word)
+            }
+            gaps += from to until
+            val out = mutableListOf<Pair<Float, Float>>()
+            for ((gapFrom, gapTo) in gaps) {
+                fun index(t: Float) = (((t - start) / CHUNK_SECONDS).coerceAtLeast(0f).toInt())
+                    .coerceAtMost(speech.size)
+                val a = index(gapFrom)
+                val b = index(gapTo)
+                if (b <= a) continue
+                val (first, last) = ends(speech, a, b) ?: continue
+                val amount = (a until b).count { speech[it] } * CHUNK_SECONDS
+                if (amount < least) continue
+                val base = start + a * CHUNK_SECONDS
+                out += (base + first) to (base + last)
+            }
+            return out
+        }
+    }
+}
+
 /**
  * One live TinyASR session and the transcript it has settled so far.
  *
@@ -124,11 +330,22 @@ internal object TinyAsrEngine {
  * ship, `replace`. [text] is committed words plus the current partial — the whole transcript,
  * which is what the live preview wants.
  */
-internal class TinyAsrLiveSession(models: Long, lang: String) {
+internal class TinyAsrLiveSession(
+    private val models: Long,
+    private val lang: String,
+    private val customWords: List<String> = emptyList(),
+    vadFile: File? = null,
+) {
 
     private var session: Long = TinyAsrNative.sessionNew(models, lang, HindiBias.beamFor(lang))
     private val committed = StringBuilder()
     private var partial: String = ""
+
+    // Rescue: the audio behind the last final word is kept, to look for words that were lost.
+    private val rescue: TinyAsrRescue? = vadFile?.let { TinyAsrRescue(models, lang, customWords, it) }
+    private var keptAudio = FloatArray(0)
+    private var droppedSamples = 0
+    private var lastCommitEnd = 0f
 
     init {
         if (session == 0L) {
@@ -137,7 +354,7 @@ internal class TinyAsrLiveSession(models: Long, lang: String) {
                 "TinyASR live session could not start: ${TinyAsrNative.lastError()}",
             )
         }
-        HindiBias.applyToSession(session, lang)
+        HindiBias.applyToSession(session, lang, customWords)
     }
 
     val text: String
@@ -146,12 +363,36 @@ internal class TinyAsrLiveSession(models: Long, lang: String) {
     /** Feeds 16 kHz mono float audio; returns true when [text] changed. */
     fun push(pcm: FloatArray): Boolean {
         if (session == 0L || pcm.isEmpty()) return false
+        if (rescue != null) keptAudio += pcm
         return applyEvents(TinyAsrNative.sessionPush(session, pcm))
     }
 
     /** Flushes the open sentence (the accurate final pass) and returns the whole transcript. */
     fun finish(): String {
-        if (session != 0L) applyEvents(TinyAsrNative.sessionFinish(session))
+        if (session != 0L) {
+            // Whoever taps stop does it right behind the last word, and without a pause there
+            // TinyASR takes the sentence for broken off and ends it in "...".
+            val silence = FloatArray(6_400)
+            if (rescue != null) keptAudio += silence
+            applyEvents(TinyAsrNative.sessionPush(session, silence))
+            applyEvents(TinyAsrNative.sessionFinish(session))
+            // What was said behind the last final word, or all of it if there was none.
+            val rescue = rescue
+            if (rescue != null && keptAudio.isNotEmpty()) {
+                val start = droppedSamples / 16_000f
+                val end = (droppedSamples + keptAudio.size) / 16_000f
+                val least = if (lastCommitEnd == 0f) TinyAsrRescue.LOST_ALL else TinyAsrRescue.LOST
+                val rest = runCatching {
+                    rescue.complete(keptAudio, start, emptyList(), end, least)
+                }.getOrDefault(emptyList())
+                val piece = joinTimedWords(rest)
+                if (piece.isNotBlank()) {
+                    TranscriptJoin.appendPiece(
+                        committed, piece, TranscriptJoin.DEFAULT_TIGHTENING_SYMBOLS,
+                    )
+                }
+            }
+        }
         partial = ""
         return committed.toString().trim()
     }
@@ -159,6 +400,8 @@ internal class TinyAsrLiveSession(models: Long, lang: String) {
     fun close() {
         if (session != 0L) TinyAsrNative.sessionFree(session)
         session = 0L
+        runCatching { rescue?.close() }
+        keptAudio = FloatArray(0)
     }
 
     private fun applyEvents(json: String): Boolean {
@@ -170,12 +413,16 @@ internal class TinyAsrLiveSession(models: Long, lang: String) {
             when (event.optString("type")) {
                 "partial" -> partial = joinWords(event.optJSONArray("open"), event.optJSONArray("tail"))
                 "commit" -> {
-                    appendWords(committed, event.optJSONArray("words"))
+                    val words = timedWords(event.optJSONArray("words"))
+                    val completed = completeCommit(words)
+                    appendWords(committed, completed)
                     partial = ""
                 }
                 "replace" -> {
                     committed.setLength(0)
-                    appendWords(committed, event.optJSONArray("words"))
+                    val words = timedWords(event.optJSONArray("words"))
+                    appendWords(committed, words)
+                    words.lastOrNull()?.let { lastCommitEnd = TinyAsrRescue.sounded(it) }
                     partial = ""
                 }
                 // "eou" only reports the pause; the commit that follows carries the words.
@@ -184,11 +431,33 @@ internal class TinyAsrLiveSession(models: Long, lang: String) {
         return text != before
     }
 
-    private fun appendWords(out: StringBuilder, words: JSONArray?) {
-        val piece = joinWords(words)
+    private fun appendWords(out: StringBuilder, words: List<TimedWord>) {
+        val piece = joinTimedWords(words)
         if (piece.isNotBlank()) {
             TranscriptJoin.appendPiece(out, piece, TranscriptJoin.DEFAULT_TIGHTENING_SYMBOLS)
         }
+    }
+
+    /** A commit with its lost stretches rescued, and the kept audio trimmed behind it. */
+    private fun completeCommit(words: List<TimedWord>): List<TimedWord> {
+        val end = words.lastOrNull()?.let { TinyAsrRescue.sounded(it) } ?: return words
+        val rescue = rescue
+        val completed = if (rescue == null || keptAudio.isEmpty()) {
+            words
+        } else {
+            runCatching {
+                rescue.complete(
+                    keptAudio, droppedSamples / 16_000f, words, end, TinyAsrRescue.LOST,
+                )
+            }.getOrDefault(words)
+        }
+        lastCommitEnd = end
+        val keepFrom = (end * 16_000f).toInt().coerceIn(droppedSamples, droppedSamples + keptAudio.size)
+        if (keepFrom > droppedSamples) {
+            keptAudio = keptAudio.copyOfRange(keepFrom - droppedSamples, keptAudio.size)
+            droppedSamples = keepFrom
+        }
+        return completed
     }
 
     private fun joinWords(vararg arrays: JSONArray?): String {
@@ -212,9 +481,17 @@ internal class TinyAsrLiveSession(models: Long, lang: String) {
  * hour-long recording never sits in RAM. [next] returns null when more audio is needed (or, after
  * [finish], when everything is drained).
  */
-internal class TinyAsrFilePass(models: Long, lang: String) {
+internal class TinyAsrFilePass(
+    models: Long,
+    lang: String,
+    customWords: List<String> = emptyList(),
+    beamOverride: Int? = null,
+) {
 
-    private var file: Long = TinyAsrNative.fileNew(models, lang, HindiBias.beamFor(lang))
+    private var file: Long = TinyAsrNative.fileNew(models, lang, beamOverride ?: HindiBias.beamFor(lang))
+
+    /** Every timed word drained so far, for the rescue check against the speech. */
+    val words = mutableListOf<TimedWord>()
 
     init {
         if (file == 0L) {
@@ -223,7 +500,7 @@ internal class TinyAsrFilePass(models: Long, lang: String) {
                 "TinyASR transcription could not start: ${TinyAsrNative.lastError()}",
             )
         }
-        HindiBias.applyToFile(file, lang)
+        HindiBias.applyToFile(file, lang, customWords)
     }
 
     fun push(pcm: FloatArray) {
@@ -239,14 +516,9 @@ internal class TinyAsrFilePass(models: Long, lang: String) {
         if (file == 0L) return null
         val json = TinyAsrNative.fileNext(file) ?: return null
         val pieces = JSONArray(json)
-        val out = StringBuilder()
-        for (i in 0 until pieces.length()) {
-            val piece = pieces.optJSONObject(i)?.optString("text").orEmpty()
-            if (piece.isNotBlank()) {
-                TranscriptJoin.appendPiece(out, piece, TranscriptJoin.DEFAULT_TIGHTENING_SYMBOLS)
-            }
-        }
-        return out.toString().ifBlank { null }
+        val drained = timedWords(pieces)
+        words += drained
+        return joinTimedWords(drained).ifBlank { null }
     }
 
     fun close() {
@@ -342,25 +614,35 @@ internal object HindiBias {
      */
     fun beamFor(lang: String): Int = if (isHindi(lang) || isEnglish(lang)) 6 else 0
 
-    fun applyToSession(session: Long, lang: String) {
-        when {
-            isHindi(lang) -> TinyAsrNative.sessionSetContext(
-                session, TITLE, "$DESCRIPTION $ROMAN_DESCRIPTION", 0f,
-            )
-            isEnglish(lang) -> TinyAsrNative.sessionSetContext(
-                session, ENGLISH_TITLE, ENGLISH_DESCRIPTION, 0f,
-            )
+    /**
+     * How strongly the user's own custom words are favoured, per letter group. Official measured
+     * 2027-01-01: the library default 1.3 left names misheard, 2.0 wrote them right without
+     * inventing unsaid words, 2.5 began to invent. The seed alone keeps the library default;
+     * only a dictation carrying custom words runs at the stronger score, custom words first.
+     */
+    private const val CUSTOM_WORD_SCORE = 2.0f
+
+    private fun contextFor(lang: String, customWords: List<String>): Triple<String, String?, Float>? {
+        val custom = customWords.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        val seed = when {
+            isHindi(lang) -> TITLE to "$DESCRIPTION $ROMAN_DESCRIPTION"
+            isEnglish(lang) -> ENGLISH_TITLE to ENGLISH_DESCRIPTION
+            else -> null
+        }
+        if (custom.isEmpty()) return seed?.let { Triple(it.first, it.second, 0f) }
+        val title = (custom + listOfNotNull(seed?.first)).joinToString(" ")
+        return Triple(title, seed?.second, CUSTOM_WORD_SCORE)
+    }
+
+    fun applyToSession(session: Long, lang: String, customWords: List<String> = emptyList()) {
+        contextFor(lang, customWords)?.let { (title, description, score) ->
+            TinyAsrNative.sessionSetContext(session, title, description, score)
         }
     }
 
-    fun applyToFile(file: Long, lang: String) {
-        when {
-            isHindi(lang) -> TinyAsrNative.fileSetContext(
-                file, TITLE, "$DESCRIPTION $ROMAN_DESCRIPTION", 0f,
-            )
-            isEnglish(lang) -> TinyAsrNative.fileSetContext(
-                file, ENGLISH_TITLE, ENGLISH_DESCRIPTION, 0f,
-            )
+    fun applyToFile(file: Long, lang: String, customWords: List<String> = emptyList()) {
+        contextFor(lang, customWords)?.let { (title, description, score) ->
+            TinyAsrNative.fileSetContext(file, title, description, score)
         }
     }
 }

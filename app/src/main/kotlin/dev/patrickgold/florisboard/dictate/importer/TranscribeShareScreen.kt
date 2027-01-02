@@ -93,6 +93,7 @@ import android.widget.Toast
 import dev.patrickgold.florisboard.app.settings.dictate.AudioPlaybackRow
 import dev.patrickgold.florisboard.app.settings.dictate.rememberAudioPlayer
 import dev.patrickgold.florisboard.dictate.DictateController
+import dev.patrickgold.florisboard.dictate.ActiveTranscription
 import dev.patrickgold.florisboard.dictate.DictateLanguages
 import dev.patrickgold.florisboard.dictate.data.history.DictateHistorySource
 import dev.patrickgold.florisboard.dictate.data.history.DictateHistoryStore
@@ -108,6 +109,8 @@ import dev.patrickgold.florisboard.dictate.provider.TranscriptionApi
 import dev.patrickgold.florisboard.dictate.provider.chatModelFor
 import dev.patrickgold.florisboard.dictate.provider.rewordingBlocker
 import dev.patrickgold.florisboard.dictate.provider.rewordingKeyFor
+import dev.patrickgold.florisboard.dictate.report.ProblemLog
+import dev.patrickgold.florisboard.dictate.report.engineForReport
 import dev.patrickgold.florisboard.dictate.rewordingReasoningWire
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -205,9 +208,9 @@ fun TranscribeShareScreen(uris: List<Uri>, onClose: () -> Unit) {
         scope.launch { progress = update }
     }
 
-    /** Reads the configured transcription provider into the two things the step list shows about it. */
+    /** Reads the provider this file's language goes to into the two things the step list shows about it. */
     fun refreshProvider() {
-        val account = ImportTranscriber.accountFor(prefs)
+        val account = ImportTranscriber.accountFor(context, prefs, language)
         val preset = ImportTranscriber.presetFor(account)
         providerLabel = account.displayName.ifBlank { preset.displayName }
         onDeviceProvider = preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE
@@ -226,7 +229,7 @@ fun TranscribeShareScreen(uris: List<Uri>, onClose: () -> Unit) {
         searching = false
         query = ""
         val lang = language
-        val account = ImportTranscriber.accountFor(prefs)
+        val account = ImportTranscriber.accountFor(context, prefs, lang)
         refreshProvider()
         if (account.apiKey.isBlank() && account.requiresCredential) {
             // Checked before the file is touched: failing at the upload would say the same thing three
@@ -265,7 +268,7 @@ fun TranscribeShareScreen(uris: List<Uri>, onClose: () -> Unit) {
                 // export (issue #379) turned the same omission into files appearing on someone's disk.
                 withContext(Dispatchers.IO) {
                     if (prefs.dictate.historyEnabled.get()) runCatching {
-                        val account = ImportTranscriber.accountFor(prefs)
+                        val account = ImportTranscriber.accountFor(context, prefs, lang)
                         val preset = ImportTranscriber.presetFor(account)
                         DictateHistoryStore.record(
                             context = context,
@@ -288,6 +291,11 @@ fun TranscribeShareScreen(uris: List<Uri>, onClose: () -> Unit) {
             } catch (e: ImportTranscriber.NoSpeechException) {
                 error = context.getString(R.string.dictate__no_speech_detected)
             } catch (e: Exception) {
+                ProblemLog.add(
+                    "transcription, shared file", e,
+                    ImportTranscriber.accountFor(context, prefs, lang)
+                        .let { engineForReport(it, ImportTranscriber.modelFor(context, it, lang)) },
+                )
                 error = e.message ?: context.getString(R.string.dictate__file_read_error)
             } finally {
                 // A language switch cancels this run and starts the next before this block gets to run.
@@ -908,7 +916,7 @@ private suspend fun rewordWith(context: Context, prompt: PromptModel, promptBody
         account.isCustom -> ProviderRegistry.custom(account.customBaseUrl, realtime = account.customRealtime)
         else -> ProviderRegistry.byId(account.providerId) ?: ProviderRegistry.OPENAI
     }
-    val apiKey = rewordingKeyFor(account, accounts.getOrEmpty(prefs.dictate.transcriptionProviderId.get()))
+    val apiKey = rewordingKeyFor(account, ActiveTranscription.mainAccount(prefs))
     when (rewordingBlocker(account, preset, apiKey)) {
         RewordingBlocker.NO_KEY -> throw RewordingNotSetUpException()
         RewordingBlocker.NO_MODEL -> throw IllegalStateException(

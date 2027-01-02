@@ -318,6 +318,10 @@ object SpeechGate {
     /** Below this much removed silence, trimming isn't worth the re-encode (issue #232). */
     private const val MIN_TRIM_MS = 500
 
+    /** A detector of its own for a running recording, which the caller releases; null if there is none to be had. */
+    internal fun createVad(context: Context, threads: Int): TinyVad? =
+        ensureVadModel(context.applicationContext)?.let { createVad(it) }
+
     private fun createVad(model: File): TinyVad? = TinyVad.create(model)
 
     private fun elapsedMillis(startedNanos: Long): Long =

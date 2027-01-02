@@ -453,6 +453,7 @@ private fun SetupWizard(modifier: Modifier) {
             }
         },
         onOpenEditor = ::openEditor,
+        onOpenAllModels = { openEditor(ProviderRegistry.LOCAL.id) },
         onDownloadModel = { spec ->
             page = null
             download(spec)

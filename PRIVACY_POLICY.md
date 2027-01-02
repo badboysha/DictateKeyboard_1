@@ -1,7 +1,7 @@
 # Privacy Policy for Dictate Keyboard
 
 **Effective date:** 31 August 2026
-**Last updated:** 6 October 2026
+**Last updated:** 1 January 2027
 
 This Privacy Policy explains how **Dictate Keyboard** (the "App", application ID
 `net.devemperor.dictate`) handles your information. The App is developed and
@@ -206,9 +206,10 @@ If you use the GIF panel, the search terms you type there are sent to **KLIPY**
 yourself. The feature is unavailable until you configure that key, and nothing is
 sent to KLIPY unless you open the panel and search.
 
-### 3.3 Downloads from GitHub
+### 3.3 Downloads from GitHub and Hugging Face
 Some files the App needs are too large to ship inside it. It downloads them from
-the releases of its own repository on **GitHub** (a Microsoft company):
+the releases of its own repository on **GitHub** (a Microsoft company), and
+TinyASR speech packs from **Hugging Face** (Hugging Face, Inc.):
 
 - on-device recognition models and offline translation models, when you tap to
   download one;
@@ -217,9 +218,10 @@ the releases of its own repository on **GitHub** (a Microsoft company):
 - the community prompt library, each time you open it.
 
 These are plain file downloads. Nothing about you, your dictations or your typing
-is sent with them. As with any download, GitHub sees your IP address and which
-file was requested. See
-https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.
+is sent with them. As with any download, GitHub and Hugging Face see your IP
+address and which file was requested. See
+https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+and https://huggingface.co/privacy.
 
 
 ## 4. Permissions and why they are used

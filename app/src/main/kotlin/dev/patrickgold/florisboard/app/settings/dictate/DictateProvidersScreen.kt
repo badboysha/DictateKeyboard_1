@@ -97,6 +97,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.filled.Translate
+import dev.patrickgold.florisboard.dictate.DictateLanguages
+import dev.patrickgold.florisboard.dictate.rememberLanguageProviders
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.settings.search.settingsSearchAnchor
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
@@ -190,12 +193,17 @@ fun DictateProvidersScreen() = FlorisScreen {
         val activeRewordingId by prefs.dictate.rewordingProviderId.collectAsState()
         val storedFallbackId by prefs.dictate.transcriptionFallbackId.collectAsState()
         val scope = rememberCoroutineScope()
+        val languageProviders = rememberLanguageProviders()
+        val inputLanguagesRaw by prefs.dictate.inputLanguages.collectAsState()
+        val languageProviderIds = remember(languageProviders, inputLanguagesRaw) {
+            DictateLanguages.parseSelection(inputLanguagesRaw).mapNotNull { languageProviders.ownIdFor(it.code) }.toSet()
+        }
         val isInstalled: (String) -> Boolean = { LocalModelManager.isInstalled(context, it) }
         // The fallback that would actually take over (#455), the same answer the dictation path gets: a
         // choice that is the active provider, or no longer set up, stands down and reads as off.
         val effectiveFallbackId = TranscriptionFallback.effectiveId(
             storedFallbackId,
-            activeTranscriptionId,
+            listOf(activeTranscriptionId) + languageProviderIds,
             ProviderListing.transcriptionChoices(accounts, selectedId = "", isInstalled).map { it.first },
         )
 
@@ -259,6 +267,7 @@ fun DictateProvidersScreen() = FlorisScreen {
                 // already reads as Off, and offering it again would offer something that does nothing.
                 fallbackChoices = ProviderListing.transcriptionChoices(accounts, selectedId = "", isInstalled),
                 effectiveFallbackId = effectiveFallbackId,
+                languageProviderIds = languageProviderIds,
             )
             // When the active transcription provider runs single-call multimodal (#130), rewording happens
             // inside that one call, so the rewording provider here is currently unused — surfaced as a
@@ -282,6 +291,7 @@ fun DictateProvidersScreen() = FlorisScreen {
             val noKey = stringRes(R.string.dictate__providers_status_no_key)
             val activeIds = setOfNotNull(
                 activeTranscriptionId,
+                *languageProviderIds.toTypedArray(),
                 activeRewordingId.takeIf { rewordingSetUp },
                 effectiveFallbackId,
             )
@@ -301,6 +311,7 @@ fun DictateProvidersScreen() = FlorisScreen {
                             activeTranscriptionId,
                             activeRewordingId.takeIf { rewordingSetUp }.orEmpty(),
                             effectiveFallbackId,
+                            languageProviderIds,
                         )
                     }
                 } else {
@@ -555,6 +566,7 @@ private fun TranscriptionProviderPreference(
     entries: List<Pair<String, String>>,
     fallbackChoices: List<Pair<String, String>>,
     effectiveFallbackId: String?,
+    languageProviderIds: Set<String>,
 ) {
     val prefs by FlorisPreferenceStore
     val navController = LocalNavController.current
@@ -583,9 +595,10 @@ private fun TranscriptionProviderPreference(
     if (open) {
         var sel by remember { mutableStateOf(selectedId) }
         var fallback by remember { mutableStateOf(effectiveFallbackId ?: TranscriptionFallback.OFF) }
-        val selectionIsLocal = ProviderRegistry.byId(sel)?.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE
-        // A provider cannot fall back onto itself: picking the fallback above turns it off below.
-        val shownFallback = if (fallback == sel) TranscriptionFallback.OFF else fallback
+        val inUse = languageProviderIds + sel
+        val usableFallbacks = fallbackChoices.filter { (id, _) -> id !in inUse }
+        val offersFallback = inUse.any { it != ProviderRegistry.LOCAL.id }
+        val shownFallback = if (usableFallbacks.any { it.first == fallback }) fallback else TranscriptionFallback.OFF
         JetPrefAlertDialog(
             title = stringRes(R.string.dictate__providers_active_transcription),
             confirmLabel = stringRes(R.string.action__ok),
@@ -593,7 +606,7 @@ private fun TranscriptionProviderPreference(
             onConfirm = {
                 scope.launch {
                     prefs.dictate.transcriptionProviderId.set(sel)
-                    if (!selectionIsLocal) prefs.dictate.transcriptionFallbackId.set(shownFallback)
+                    if (offersFallback) prefs.dictate.transcriptionFallbackId.set(shownFallback)
                 }
                 open = false
             },
@@ -609,11 +622,11 @@ private fun TranscriptionProviderPreference(
                         navController.navigate(Routes.Settings.DictateProvidersAdd)
                     },
                 )
-                if (!selectionIsLocal) {
+                if (offersFallback) {
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                     FallbackField(
                         choices = listOf(TranscriptionFallback.OFF to stringRes(R.string.dictate__fallback_off)) +
-                            fallbackChoices.filter { it.first != sel },
+                            usableFallbacks,
                         selected = shownFallback,
                         onSelect = { fallback = it },
                     )
@@ -625,7 +638,7 @@ private fun TranscriptionProviderPreference(
 
 /** The scrolling radio list of the transcription picker, with "Add a provider" at its foot. */
 @Composable
-private fun ProviderRadioList(
+internal fun ProviderRadioList(
     entries: List<Pair<String, String>>,
     selected: String,
     onSelect: (String) -> Unit,
@@ -711,13 +724,21 @@ private fun FallbackField(
  * that is set up but not in use.
  */
 @Composable
-private fun ActiveRoleIcons(id: String, transcriptionId: String, rewordingId: String, fallbackId: String?) {
+private fun ActiveRoleIcons(id: String, transcriptionId: String, rewordingId: String, fallbackId: String?, languageProviderIds: Set<String>) {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         val tint = MaterialTheme.colorScheme.onSurfaceVariant
         if (id == transcriptionId) {
             Icon(
                 imageVector = Icons.Default.Mic,
                 contentDescription = stringRes(R.string.dictate__providers_active_transcription),
+                modifier = Modifier.size(20.dp),
+                tint = tint,
+            )
+        }
+        if (id in languageProviderIds) {
+            Icon(
+                imageVector = Icons.Default.Translate,
+                contentDescription = stringRes(R.string.dictate__languages_providers),
                 modifier = Modifier.size(20.dp),
                 tint = tint,
             )

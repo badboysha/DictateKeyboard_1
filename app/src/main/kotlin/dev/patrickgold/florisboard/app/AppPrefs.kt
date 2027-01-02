@@ -40,6 +40,8 @@ import dev.patrickgold.florisboard.dictate.data.mappings.DictateMappings
 import dev.patrickgold.florisboard.dictate.gif.GifContentFilter
 import dev.patrickgold.florisboard.dictate.translate.TranslationPanelLanguages
 import dev.patrickgold.florisboard.dictate.gif.GifHistory
+import dev.patrickgold.florisboard.dictate.automation.AutomationApps
+import dev.patrickgold.florisboard.dictate.overlay.BubbleAnchor
 import dev.patrickgold.florisboard.dictate.overlay.BubbleAnchors
 import dev.patrickgold.florisboard.dictate.overlay.BubbleApps
 import dev.patrickgold.florisboard.dictate.provider.DictateProxyType
@@ -317,6 +319,14 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         val transcriptionProviderId = string(
             key = "dictate__transcription_provider_id",
             default = "openai",
+        )
+
+        // The languages with a transcription provider of their own (issue #541), as "de=groq,hi=custom:<uuid>";
+        // every other language, and "detect", goes to the one above. Empty on every install that never used it.
+        // Read through ActiveTranscription, never directly. See LanguageProviders.
+        val languageProviders = string(
+            key = "dictate__language_providers",
+            default = "",
         )
 
         // The provider that takes over a dictation the active transcription provider cannot handle, as a
@@ -612,6 +622,18 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             default = BubbleAnchors.Empty,
             serializer = BubbleAnchors.Serializer,
         )
+        // While a keyboard is on screen, the button sits on its top edge and goes where that goes (issue
+        // #541). Without one it is back at its own place.
+        val floatingButtonDockToKeyboard = boolean(
+            key = "dictate__floating_button_dock_to_keyboard",
+            default = false,
+        )
+        // Where on that edge: one place for all apps, since the keyboard is the same one in all of them.
+        val floatingButtonDockPosition = custom(
+            key = "dictate__floating_button_dock_position",
+            default = BubbleAnchor.DockDefault,
+            serializer = BubbleAnchor.Serializer,
+        )
         // Which apps the button may appear over (issue #392). ALL by default, so the setting changes
         // nothing until someone opens it. Note the load order: the accessibility service can connect
         // before the preference store has finished loading, so the first value the bubble sees is this
@@ -685,6 +707,14 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
             key = "dictate__floating_button_menu_settings",
             default = false,
         )
+        // The apps that may start and stop a dictation from outside (issue #540), each with the key it has to send.
+        // Empty by default, and empty means that no command is obeyed. Left out of a backup without credentials,
+        // see BackupRedaction.
+        val automationApps = custom(
+            key = "dictate__automation_apps",
+            default = AutomationApps.Empty,
+            serializer = AutomationApps.Serializer,
+        )
         // --- Output behavior (roadmap section 10) ------------------------------------------------
         // Press Enter / trigger the editor action automatically after committing a transcription.
         val autoEnter = boolean(
@@ -727,6 +757,12 @@ abstract class FlorisPreferenceModel : PreferenceModel() {
         val longformAutoSplitSeconds = int(
             key = "dictate__longform_auto_split_seconds",
             default = 3,
+        )
+        // End a recording by itself after this many seconds without speech (issue #541), 0 = never. Keyboard and
+        // floating button, also in real-time; not in long-form, where a pause ends a part and not the dictation.
+        val stopAfterPauseSeconds = int(
+            key = "dictate__stop_after_pause_seconds",
+            default = 0,
         )
         // Speed of the typewriter animation when instantOutput is off (1 = slow … 10 = fast).
         val outputSpeed = int(

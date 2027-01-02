@@ -61,7 +61,6 @@ import dev.patrickgold.florisboard.app.settings.dictate.ProviderSetupHandoff
 import dev.patrickgold.florisboard.app.settings.dictate.modelLanguagesAndSize
 import dev.patrickgold.florisboard.app.settings.dictate.providerIcon
 import dev.patrickgold.florisboard.dictate.DictateLanguages
-import dev.patrickgold.florisboard.dictate.provider.LocalModelCatalog
 import dev.patrickgold.florisboard.dictate.provider.LocalModelDownloads
 import dev.patrickgold.florisboard.dictate.provider.LocalModelManager
 import dev.patrickgold.florisboard.dictate.provider.LocalModelSpec
@@ -109,6 +108,7 @@ internal fun FlorisStepLayoutScope.SetupPageContent(
     onOpenPage: (SetupPage) -> Unit,
     onSaveKey: (providerId: String, key: String) -> Unit,
     onOpenEditor: (target: String) -> Unit,
+    onOpenAllModels: () -> Unit,
     onDownloadModel: (LocalModelSpec) -> Unit,
     onUseModel: (LocalModelSpec) -> Unit,
 ) = when (page) {
@@ -128,7 +128,7 @@ internal fun FlorisStepLayoutScope.SetupPageContent(
         activeModelId = activeModelId,
         onDownload = onDownloadModel,
         onUse = onUseModel,
-        onOpenAllModels = { onOpenEditor(ProviderRegistry.LOCAL.id) },
+        onOpenAllModels = onOpenAllModels,
     )
 }
 

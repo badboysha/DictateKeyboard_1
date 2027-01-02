@@ -15,6 +15,7 @@ import android.media.MediaMetadataRetriever
 import android.util.Log
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceModel
+import dev.patrickgold.florisboard.dictate.ActiveTranscription
 import dev.patrickgold.florisboard.dictate.DictateLanguages
 import dev.patrickgold.florisboard.dictate.HindiScriptConverter
 import dev.patrickgold.florisboard.dictate.TranscriptJoin
@@ -136,7 +137,7 @@ object ImportTranscriber {
         onProgress: (ImportProgress) -> Unit = {},
     ): String = withContext(Dispatchers.IO) {
         val appContext = context.applicationContext
-        val account = accountFor(prefs)
+        val account = accountFor(appContext, prefs, language)
         val preset = presetFor(account)
         val onDevice = preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE
         // On-device, the pack follows the file's language like dictation does: the downloaded
@@ -453,8 +454,8 @@ object ImportTranscriber {
     }
 
     /** The provider this import uses: the one configured for transcription, like every other path. */
-    fun accountFor(prefs: FlorisPreferenceModel): ProviderAccount =
-        prefs.dictate.providerAccounts.get().getOrEmpty(prefs.dictate.transcriptionProviderId.get())
+    fun accountFor(context: Context, prefs: FlorisPreferenceModel, language: String): ProviderAccount =
+        ActiveTranscription.account(context, prefs, language)
 
     /**
      * The model it transcribes with, which on the phone itself depends on what is on disk —

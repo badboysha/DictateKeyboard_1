@@ -49,6 +49,12 @@ object LocalModelManager {
     fun inUse(context: Context, account: ProviderAccount): String =
         LocalModelActivation.modelInUse(account) { isInstalled(context, it) }
 
+    /** [inUse] for a dictation in [language]: the downloaded pack speaking it, else the pick. */
+    fun inUse(context: Context, account: ProviderAccount, language: String?): String {
+        val pack = LocalModelCatalog.forLanguage(language?.takeIf { it != "detect" })
+        return if (pack != null && isInstalled(context, pack.id)) pack.id else inUse(context, account)
+    }
+
     /** Ids of all catalog models currently installed on disk. */
     fun installedIds(context: Context): List<String> =
         LocalModelCatalog.all.map { it.id }.filter { isInstalled(context, it) }

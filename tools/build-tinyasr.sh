@@ -13,7 +13,7 @@
 # NDK (ANDROID_NDK_HOME, or $ANDROID_HOME/ndk/*, or sdkmanager installs the pinned one).
 set -euo pipefail
 
-PINNED_COMMIT="c2e03f26442ab2e4b9e14c3919a85eede2f86d84"
+PINNED_COMMIT="82df8aaa266baacd80f54f80459028dd24e55b31"
 REPO_URL="https://github.com/dkaraush/tinyasr"
 NDK_VERSION="29.0.14206865"
 API_LEVEL=26

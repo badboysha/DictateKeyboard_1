@@ -144,6 +144,7 @@ class LocalTranscriptionProvider(
                     val pass = TinyAsrFilePass(
                         models,
                         effectiveSpec.tinyAsrLanguage(detectedLanguage ?: request.language),
+                        request.vocabulary,
                     )
                     try {
                         val parts = StringBuilder()
@@ -163,8 +164,41 @@ class LocalTranscriptionProvider(
                         }
                         pass.finish()
                         drain()
+                        // Rescue: speech the pass wrote nothing for is decoded again on its own
+                        // and spliced in (official 2027-01-01). Only while the recording is
+                        // short enough to hold whole; a shared hour keeps the streamed pass.
+                        var text = parts.toString()
+                        if (decoded.size <= RESCUE_MAX_SAMPLES) {
+                            checkDeadline()
+                            val lang = effectiveSpec.tinyAsrLanguage(detectedLanguage ?: request.language)
+                            val rescue = TinyAsrRescue(
+                                models, lang, request.vocabulary,
+                                File(effectiveDir, VAD),
+                            )
+                            try {
+                                val words = pass.words.toList()
+                                val timed = words.isEmpty() || words.any { it.end > 0f }
+                                if (timed) {
+                                    val audio = decoded.slice(0, decoded.size)
+                                    val least = if (words.isEmpty()) {
+                                        TinyAsrRescue.LOST_ALL
+                                    } else {
+                                        TinyAsrRescue.LOST
+                                    }
+                                    val completed = runCatching {
+                                        rescue.complete(
+                                            audio, 0f, words, decoded.size / 16_000f, least,
+                                        )
+                                    }.getOrDefault(words)
+                                    val rescued = joinTimedWords(completed)
+                                    if (rescued.isNotBlank()) text = rescued
+                                }
+                            } finally {
+                                rescue.close()
+                            }
+                        }
                         TranscriptionResult(
-                            TranscriptJoin.tighten(parts.toString(), tighteningSymbols).trim(),
+                            TranscriptJoin.tighten(text, tighteningSymbols).trim(),
                             detectedLanguage = detectedLanguage,
                         )
                     } finally {
@@ -202,6 +236,9 @@ class LocalTranscriptionProvider(
     companion object {
         /** Feed size for the file pass: one second of 16 kHz audio per push. */
         private const val CHUNK_SAMPLES = AudioDecode.TARGET_SAMPLE_RATE
+
+        /** Rescue holds the recording whole: five minutes, the in-memory decode bound. */
+        private const val RESCUE_MAX_SAMPLES = 5 * 60 * AudioDecode.TARGET_SAMPLE_RATE
 
         /** How much of the recording Automatic hears to name its language: tinylid's own 30 s. */
         private const val DETECT_SAMPLES = 30 * AudioDecode.TARGET_SAMPLE_RATE

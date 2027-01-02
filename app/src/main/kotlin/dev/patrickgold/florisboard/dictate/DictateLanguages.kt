@@ -100,12 +100,14 @@ object DictateLanguages {
      * bar cycles through, so it does not change with the language the phone happens to be set to.
      */
     fun sortedForDisplay(languages: List<DictateLanguage>, locale: Locale = Locale.getDefault()): List<DictateLanguage> {
-        val collator = Collator.getInstance(locale)
         val (detect, rest) = languages.partition { it.code == DETECT }
-        return detect + rest
-            .map { it to it.displayName(locale) }
-            .sortedWith { a, b -> collator.compare(a.second, b.second) }
-            .map { it.first }
+        return detect + sortedByName(rest.map { it to it.displayName(locale) }, locale).map { it.first }
+    }
+
+    /** Anything with a name, in the order of the alphabet of [locale]. */
+    fun <T> sortedByName(named: List<Pair<T, String>>, locale: Locale = Locale.getDefault()): List<Pair<T, String>> {
+        val collator = Collator.getInstance(locale)
+        return named.sortedWith { a, b -> collator.compare(a.second, b.second) }
     }
 
     /**

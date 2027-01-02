@@ -43,6 +43,8 @@ class LocalRealtimeSession(
     private val language: String? = null,
     /** Told the language Automatic heard, so script conversion follows it from the first word. */
     private val onLanguageDetected: ((String) -> Unit)? = null,
+    /** The user's custom words, favoured by the decoder like every other provider's vocabulary. */
+    private val customWords: List<String> = emptyList(),
 ) : RealtimeSession {
 
     private val worker = Executors.newSingleThreadExecutor { r ->
@@ -121,12 +123,12 @@ class LocalRealtimeSession(
                     onLanguageDetected?.invoke(only)
                     val models = TinyAsrEngine.acquire(modelDir, numThreads)
                     borrowed = true
-                    session = TinyAsrLiveSession(models, spec.tinyAsrLanguage(only))
+                    session = TinyAsrLiveSession(models, spec.tinyAsrLanguage(only), customWords, File(modelDir, LocalTranscriptionProvider.VAD))
                     return@execute
                 }
                 val models = TinyAsrEngine.acquire(modelDir, numThreads)
                 borrowed = true
-                session = TinyAsrLiveSession(models, spec.tinyAsrLanguage(language))
+                session = TinyAsrLiveSession(models, spec.tinyAsrLanguage(language), customWords, File(modelDir, LocalTranscriptionProvider.VAD))
             } catch (t: Throwable) {
                 fail(t)
             }
@@ -209,7 +211,7 @@ class LocalRealtimeSession(
             onLanguageDetected?.invoke(language)
             val models = TinyAsrEngine.acquire(File(root, pack.id), numThreads)
             borrowed = true
-            val live = TinyAsrLiveSession(models, pack.tinyAsrLanguage(language))
+            val live = TinyAsrLiveSession(models, pack.tinyAsrLanguage(language), customWords, File(File(root, pack.id), LocalTranscriptionProvider.VAD))
             session = live
             for (chunk in held) {
                 if (live.push(chunk)) report(live.text)

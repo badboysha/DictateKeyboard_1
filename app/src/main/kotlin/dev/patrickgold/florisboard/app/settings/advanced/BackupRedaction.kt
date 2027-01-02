@@ -59,6 +59,8 @@ object BackupRedaction {
         "gif__klipy_api_key",
         "dictate__api_key",
         "dictate__rewording_api_key",
+        // The keys other apps send to start a dictation (#540). An entry is nothing without its key.
+        "dictate__automation_apps",
         // Not a credential, but it belongs with them: the KLIPY customer id is a stable per-install
         // identifier sent to the provider; two devices sharing one would fuse two people's history
         // there, and it is regenerated on first use, so dropping it costs nothing.

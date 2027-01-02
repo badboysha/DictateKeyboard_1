@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.PinDrop
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PhotoSizeSelectSmall
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.VerticalAlignBottom
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -229,44 +230,57 @@ fun DictateFloatingButtonScreen() = FlorisScreen {
                 onClick = { navController.navigate(Routes.Settings.DictateFloatingButtonApps) },
             )
 
-            ListPreference(
+            TilePickerPreference(
                 prefs.dictate.floatingButtonDesign,
                 icon = Icons.Default.Brush,
                 modifier = Modifier.settingsSearchAnchor("dictate__floating_button_design_title"),
                 title = stringRes(R.string.dictate__floating_button_design_title),
-                entries = listPrefEntries {
-                    entry(
-                        DictateFloatingButtonDesign.PILL,
-                        stringRes(R.string.dictate__floating_button_design_pill),
-                        stringRes(R.string.dictate__floating_button_design_pill_summary),
-                    )
-                    entry(
-                        DictateFloatingButtonDesign.RING,
-                        stringRes(R.string.dictate__floating_button_design_ring),
-                        stringRes(R.string.dictate__floating_button_design_ring_summary),
-                    )
-                    entry(
-                        DictateFloatingButtonDesign.ORB,
-                        stringRes(R.string.dictate__floating_button_design_orb),
-                        stringRes(R.string.dictate__floating_button_design_orb_summary),
-                    )
-                    entry(
-                        DictateFloatingButtonDesign.CLOUD,
-                        stringRes(R.string.dictate__floating_button_design_cloud),
-                        stringRes(R.string.dictate__floating_button_design_cloud_summary),
-                    )
-                    entry(
-                        DictateFloatingButtonDesign.AURORA,
-                        stringRes(R.string.dictate__floating_button_design_aurora),
-                        stringRes(R.string.dictate__floating_button_design_aurora_summary),
-                    )
-                    entry(
-                        DictateFloatingButtonDesign.LATTICE,
-                        stringRes(R.string.dictate__floating_button_design_lattice),
-                        stringRes(R.string.dictate__floating_button_design_lattice_summary),
-                    )
-                },
-            )
+                stageHeight = 84.dp,
+                rows = listOf(
+                    // A row to itself: it is the only one that gets wider.
+                    listOf(
+                        LookTile(
+                            DictateFloatingButtonDesign.PILL,
+                            stringRes(R.string.dictate__floating_button_design_pill),
+                            stringRes(R.string.dictate__floating_button_design_pill_summary),
+                        ),
+                    ),
+                    listOf(
+                        LookTile(
+                            DictateFloatingButtonDesign.RING,
+                            stringRes(R.string.dictate__floating_button_design_ring),
+                            stringRes(R.string.dictate__floating_button_design_ring_summary),
+                        ),
+                        LookTile(
+                            DictateFloatingButtonDesign.ORB,
+                            stringRes(R.string.dictate__floating_button_design_orb),
+                            stringRes(R.string.dictate__floating_button_design_orb_summary),
+                        ),
+                        LookTile(
+                            DictateFloatingButtonDesign.CLOUD,
+                            stringRes(R.string.dictate__floating_button_design_cloud),
+                            stringRes(R.string.dictate__floating_button_design_cloud_summary),
+                        ),
+                    ),
+                    listOf(
+                        LookTile(
+                            DictateFloatingButtonDesign.AURORA,
+                            stringRes(R.string.dictate__floating_button_design_aurora),
+                            stringRes(R.string.dictate__floating_button_design_aurora_summary),
+                        ),
+                        LookTile(
+                            DictateFloatingButtonDesign.LATTICE,
+                            stringRes(R.string.dictate__floating_button_design_lattice),
+                            stringRes(R.string.dictate__floating_button_design_lattice_summary),
+                        ),
+                        LookTile(
+                            DictateFloatingButtonDesign.VOICE_RING,
+                            stringRes(R.string.dictate__floating_button_design_voice_ring),
+                            stringRes(R.string.dictate__floating_button_design_voice_ring_summary),
+                        ),
+                    ),
+                ),
+            ) { ButtonDesignPreview(it) }
 
             ListPreference(
                 prefs.dictate.floatingButtonSize,
@@ -296,6 +310,15 @@ fun DictateFloatingButtonScreen() = FlorisScreen {
                 title = stringRes(R.string.dictate__floating_button_snap_title),
                 summaryOn = stringRes(R.string.dictate__floating_button_snap_summary_on),
                 summaryOff = stringRes(R.string.dictate__floating_button_snap_summary_off),
+            )
+
+            SwitchPreference(
+                prefs.dictate.floatingButtonDockToKeyboard,
+                icon = Icons.Default.VerticalAlignBottom,
+                modifier = Modifier.settingsSearchAnchor("dictate__floating_button_dock_title"),
+                title = stringRes(R.string.dictate__floating_button_dock_title),
+                summaryOn = stringRes(R.string.dictate__floating_button_dock_summary_on),
+                summaryOff = stringRes(R.string.dictate__floating_button_dock_summary_off),
             )
 
             ColorPickerPreference(

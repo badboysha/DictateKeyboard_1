@@ -82,7 +82,6 @@ import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -418,10 +417,12 @@ private fun RecordingContent(state: DictateController.UiState.Recording, live: B
                         }
                     }
                 }
-                // Always there, red for "recording". In WAVE mode it stands still: two mic-reactive things on
-                // one bar would only compete.
-                RecordingAudioDot(paused = state.paused, frozen = ptt.discarding)
-                Spacer(modifier = Modifier.width(8.dp))
+                // Red for "recording". In WAVE mode it stands still: two mic-reactive things on one bar would
+                // only compete. In GLOW the whole keyboard says it (see DictateVoiceLight).
+                if (animation != DictateRecordingAnimation.GLOW) {
+                    RecordingAudioDot(paused = state.paused, frozen = ptt.discarding)
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
                 // Wide enough for any second of the first ten minutes, so nothing twitches with the digits, and
                 // no wider: the empty rest put what one sees of the clock beside the middle.
                 SnyggText(text = formatElapsed(elapsedMs), modifier = Modifier.widthIn(min = 28.dp))
@@ -672,6 +673,7 @@ private fun LanguageChip() {
     val selection = remember(selectionRaw) { DictateLanguages.parseSelection(selectionRaw) }
     val active = remember(activeCode) { DictateLanguages.of(activeCode) }
     var menuOpen by remember { mutableStateOf(false) }
+    HoldPauseWhile(menuOpen)
 
     // Use the same SnyggIconButton as the cancel/pause buttons so the press ripple and footprint
     // are identical; the dropdown is anchored to the wrapping box.
@@ -713,22 +715,9 @@ private fun LanguageChip() {
             onDismissRequest = { menuOpen = false },
             properties = PopupProperties(focusable = false),
         ) {
-            selection.forEach { lang ->
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            if (lang.code == DictateLanguages.DETECT) {
-                                stringRes(R.string.dictate__language_detect)
-                            } else {
-                                lang.displayName()
-                            }
-                        )
-                    },
-                    onClick = {
-                        DictateController.setLanguage(lang.code, context)
-                        menuOpen = false
-                    },
-                )
+            LanguageMenuItems(selection) { language ->
+                DictateController.setLanguage(language.code, context)
+                menuOpen = false
             }
         }
     }

@@ -1188,7 +1188,7 @@
     <string name="about__based_on_floris__summary" comment="Preference summary crediting the upstream project">A fork of FlorisBoard by Patrick Goldinger and contributors, Apache 2.0. Tap to open it.</string>
     <string name="about__made_by" comment="Personal signature shown under the app name in the About header" translatable="false">Made with ❤️ by A-kay Raz</string>
     <string name="about__feedback__title" comment="Preference title">Feedback &amp; support</string>
-    <string name="about__feedback__summary" comment="Preference summary">Send an email with questions, bugs or ideas</string>
+    <string name="about__feedback__summary" comment="Preference summary">Send an email with questions or ideas</string>
     <string name="about__feedback__email" translatable="false">contact@devemperor.net</string>
     <string name="about__feedback__subject" comment="Default subject line of the feedback email" translatable="false">Dictate Feedback</string>
     <string name="about__privacy_policy__title" comment="Preference title">Privacy policy</string>
@@ -2239,7 +2239,7 @@
     <string name="dictate__local_models_live_header" comment="Group heading above the on-device models that transcribe while you speak (issue #233)">Live (streaming)</string>
     <string name="dictate__local_models_live_summary" comment="Explainer under the live model group heading: these models need the real-time switch under Recording (issue #233)">These type while you speak. Turn on “Real-time transcription” under Recording to use them.</string>
     <string name="dictate__local_longpress_send_title" comment="Search-index label for the on-device long-press-send checkbox (issue #228)">Long-press send for local model</string>
-    <string name="dictate__local_longpress_send_summary" comment="Checkbox explainer in the on-device model dialog: holding send (while recording) or stop (while a cloud request runs) transcribes with the local model (issues #228/#270)">Hold send while recording — or stop while it uploads — to use this model instead of the cloud.</string>
+    <string name="dictate__local_longpress_send_summary" comment="Checkbox explainer in the on-device model dialog: holding send (while recording) or stop (while a cloud request runs) transcribes with the local model (issues #228/#270)">Hold send, or stop during an upload, to transcribe on this phone instead</string>
     <string name="dictate__local_unload_after" comment="Slider label: free the on-device model from RAM after {n} minutes idle">Unload idle model after {n} min</string>
     <string name="dictate__local_unload_pressure" comment="Slider label at 0: free the on-device model only when the system is low on memory">Unload idle model only under memory pressure</string>
     <string name="dictate__local_model_status_active" comment="Badge on the on-device model that is currently selected for use">Active</string>
@@ -2755,4 +2755,86 @@
     <string name="translate__panel_online_only" comment="Badge on a language card with no offline pack, in offline mode">ONLINE ONLY</string>
     <string name="translate__panel_download" comment="Badge on a language card whose offline pack is not downloaded yet. {size} is e.g. 38 MB">DOWNLOAD · {size}</string>
     <string name="translate__panel_offline_unavailable" comment="Toast: no offline pack exists for this language, online mode can translate it. {language} is e.g. Punjabi">No offline pack for {language} — use Online</string>
+    <string name="settings__search__keywords__automation" comment="NOT SHOWN ANYWHERE — extra search terms that lead to the page where apps like Key Mapper and Tasker are allowed to start and stop a dictation. Translate as the words people in your language would actually type when looking for it, separated by spaces. Do not translate word for word, and keep the names key mapper, tasker, intent and broadcast.">key mapper tasker macrodroid automate intent broadcast automation shortcut hardware button mouse remote</string>
+    <string name="settings__search__keywords__report_problem" comment="NOT SHOWN ANYWHERE — extra search terms that lead to the page about__report__title. Translate as the words people in your language would actually type when looking for it, separated by spaces. Do not translate word for word.">bug error problem report crash not working help support contact feedback email log</string>
+    <string name="about__report__title" comment="Row on the About page and title of the page behind it, where an email about a problem is put together">Report a problem</string>
+    <string name="about__report__summary" comment="Summary of the row about__report__title">An email with the details that help to find the cause</string>
+    <string name="report__what_went_wrong" comment="Label of the text field for the description of the problem">What went wrong?</string>
+    <string name="report__what_i_said" comment="Label of an optional text field: the words the user dictated">What did you say?</string>
+    <string name="report__what_appeared" comment="Label of an optional text field: the text the app wrote instead">What appeared?</string>
+    <string name="report__added_to_email" comment="Heading above the parts of the problem report the app fills in. Each has a checkbox">Added to the email</string>
+    <string name="report__part_phone" comment="Part of the problem report: phone model, Android version, app version">Phone and app</string>
+    <string name="report__part_dictation" comment="Part of the problem report: provider, model, language and modes of the dictation">Dictation settings</string>
+    <string name="report__part_state" comment="Part of the problem report: whether the microphone, the keyboard and the floating button are switched on">What is switched on</string>
+    <string name="report__part_problems" comment="Part of the problem report: the last errors with their time">Recent problems</string>
+    <string name="report__write_email" comment="Button that opens the email app of the user with the report in it. It does not send anything yet">Write email</string>
+    <string name="report__no_mail_app" comment="Message when the phone has no email app. {address} is an email address">No email app found. The report was copied, please send it to {address}</string>
+    <string name="dictate__floating_button_design_voice_ring" comment="Floating-button style option: threads of light in a ring that the voice bends">Voice ring</string>
+    <string name="dictate__floating_button_design_voice_ring_summary" comment="Description of the voice ring floating-button style">Threads of light on a dark disc that your voice bends; while working, the light runs around</string>
+    <string name="dictate__floating_button_dock_title" comment="Toggle: the floating button sits on the top edge of whatever keyboard is open, instead of at its own place on the screen">Dock to keyboard</string>
+    <string name="dictate__floating_button_dock_summary_on" comment="Summary when docking to the keyboard is on">The button sits on the top edge of the keyboard and moves with it.</string>
+    <string name="dictate__floating_button_dock_summary_off" comment="Summary when docking to the keyboard is off">The button keeps its own place on the screen.</string>
+    <string name="dictate__notice_no_field_clipboard" comment="Notice (not an error) after a dictation that was started by another app while no text field was selected">No text field is selected. The text is on your clipboard.</string>
+    <string name="dictate__automation_title" comment="Settings page, and its row on the Dictate page: apps like Key Mapper or Tasker that may start and stop a dictation">Control from other apps</string>
+    <string name="dictate__automation_summary" comment="Summary of the row dictate__automation_title. Key Mapper and Tasker are app names">Start and stop a dictation with Key Mapper or Tasker</string>
+    <string name="dictate__automation_empty" comment="Shown on the page while no app has been added">Add an app such as Key Mapper or Tasker. It can then start and stop a dictation, for example with a button on your mouse.</string>
+    <string name="dictate__automation_add" comment="Button, row and dialog title: allow one more app to send commands">Add app</string>
+    <string name="dictate__automation_needs_button" comment="Warning above the list of apps; tapping it opens the floating button settings">The floating button is off. Until you turn it on, other apps can only start a dictation while the Dictate keyboard is open.</string>
+    <string name="dictate__automation_name" comment="Label of the text field with the name of an added app">Name</string>
+    <string name="dictate__automation_group_command" comment="Group heading above the four commands to choose from">What it should do</string>
+    <string name="dictate__automation_command_toggle" comment="Command: starts a dictation, or stops the running one and inserts the text">Start or stop</string>
+    <string name="dictate__automation_command_start" comment="Command: starts a dictation">Start</string>
+    <string name="dictate__automation_command_stop" comment="Command: stops the running dictation and inserts its text">Stop and insert the text</string>
+    <string name="dictate__automation_command_cancel" comment="Command: ends the running dictation without inserting anything">Stop and discard</string>
+    <string name="dictate__automation_group_values" comment="Group heading above the values that have to be copied into the other app">Enter this in the other app</string>
+    <string name="dictate__automation_value_type" comment="Label of the value Broadcast receiver: the type of the intent">Type</string>
+    <string name="dictate__automation_value_action" comment="Label: the action of the intent. Technical term, as Key Mapper and Tasker call it">Action</string>
+    <string name="dictate__automation_value_package" comment="Label: the package of the intent. Technical term, as Key Mapper and Tasker call it">Package</string>
+    <string name="dictate__automation_value_extra_name" comment="Label: the name of the extra of the intent. Extra is a technical term">Extra: name</string>
+    <string name="dictate__automation_value_extra_value" comment="Label: the value of the extra of the intent, a secret key. Extra is a technical term">Extra: value</string>
+    <string name="dictate__automation_value_extra_tasker" comment="Label: name and value of the extra in one line, which is how the app Tasker wants it">Extra for Tasker</string>
+    <string name="dictate__automation_delete_message" comment="Question before deleting an added app; {name} is its name">{name} will no longer be able to start or stop a dictation.</string>
+    <string name="dictate__automation_button_off" comment="Toast: another app asked for a dictation, but the floating button is off and the Dictate keyboard is closed">Turn on Dictate’s floating button to start a dictation from here</string>
+    <string name="dictate__automation_app_excluded" comment="Toast: another app asked for a dictation, but the user has taken the floating button out of the app in front">Dictate’s floating button is turned off for this app, so no dictation starts here</string>
+    <string name="dictate__local_models_title" comment="Title of the page that lists the speech models that run on the phone itself">On-device models</string>
+    <string name="dictate__local_models_installed_group" comment="Group heading above the models that are downloaded; the space they take follows, e.g. On this phone · 482 MB">On this phone</string>
+    <string name="dictate__local_models_search" comment="Placeholder of the search field above the list of speech models">Search models and languages</string>
+    <string name="dictate__local_models_all_languages" comment="Filter chip: models for any language">All languages</string>
+    <string name="dictate__local_models_recommended" comment="Group heading. {language} is the name of a language, e.g. German">Recommended for {language}</string>
+    <string name="dictate__local_models_others" comment="Group heading below the recommended models. {language} is the name of a language, e.g. German">More models for {language}</string>
+    <string name="dictate__local_models_all" comment="Group heading above the list of every speech model there is">All models</string>
+    <string name="dictate__local_models_none" comment="Shown when the search or the filters leave no speech model">No matching model</string>
+    <string name="dictate__local_models_options_group" comment="Group heading above the settings at the end of the page with the speech models">Options</string>
+    <string name="dictate__local_models_other_provider" comment="Note above the downloaded models while an online service transcribes. {provider} is its name, e.g. Groq">At the moment {provider} transcribes, not this phone.</string>
+    <string name="dictate__local_models_dictate_here" comment="Button that makes the phone transcribe instead of an online service">Transcribe on this phone</string>
+    <string name="dictate__local_models_filter_small" comment="Filter chip for small models. {size} is a file size, e.g. 100 MB">Up to {size}</string>
+    <string name="dictate__local_model_live" comment="Short name for text that appears while you are still speaking. Filter chip, and a property of a speech model; also used in: Active for live text">Live text</string>
+    <string name="dictate__local_model_live_summary" comment="Explains the property Live text of a speech model">Writes while you speak, when real-time transcription is on</string>
+    <string name="dictate__local_models_other_test" comment="Footnote below the list, for percentages with a * behind them">Measured with other recordings, so only roughly comparable</string>
+    <string name="dictate__local_model_punctuation" comment="A property of a speech model">Punctuation</string>
+    <string name="dictate__local_model_punctuation_yes" comment="Explains the property Punctuation of a speech model">Writes punctuation and capital letters</string>
+    <string name="dictate__local_model_punctuation_no" comment="Explains the property Punctuation of a speech model that has none">Writes neither punctuation nor capital letters</string>
+    <string name="dictate__local_model_told_language" comment="Property of a speech model that cannot recognise the language by itself">Has to be told the language</string>
+    <string name="dictate__local_model_told_language_summary" comment="What to do with a speech model that cannot recognise the language by itself. Two short lines at most">Pick it when dictating, otherwise the model expects English</string>
+    <string name="dictate__local_model_replaced" comment="Title of a row on the page of an older speech model; the name of the newer one stands below it">Replaced by a better model</string>
+    <string name="dictate__local_model_errors" comment="Tiny caption under a percentage such as 5 %: this many words come out wrong. Ten letters at most">errors</string>
+    <string name="dictate__local_model_error_words" comment="How good a speech model is in a language. {n} is a number from 1 to 100">About {n} of 100 words wrong</string>
+    <string name="dictate__local_model_error_characters" comment="Like dictate__local_model_error_words, for languages written without spaces, such as Chinese. {n} is a number from 1 to 100">About {n} of 100 characters wrong</string>
+    <string name="dictate__local_model_error_unknown" comment="Shown where nobody has published how good a speech model is in a language">Error rate not known</string>
+    <string name="dictate__local_model_error_rates" comment="Group heading above the list of languages with the share of words a speech model gets wrong">Error rate</string>
+    <string name="dictate__local_model_measured" comment="Where the error rates come from. {test} is the name of a collection of recordings, e.g. FLEURS; who measured it stands below">Measured with {test}</string>
+    <string name="dictate__local_model_source" comment="{host} is the address of a website, e.g. huggingface.co">Downloaded from {host}</string>
+    <string name="dictate__local_model_status_active_for" comment="Status of a speech model that is only used for something. {what} is a list of languages (Active for Polish, German) or the words of dictate__local_model_live (Active for Live text)">Active for {what}</string>
+    <string name="dictate__local_model_update_available" comment="Status of a downloaded speech model that exists in a newer version">Update available</string>
+    <string name="dictate__local_model_action_update" comment="Button that downloads the newer version of a speech model">Update</string>
+    <string name="dictate__local_model_action_use" comment="Short button that makes a downloaded speech model the one that is used">Use</string>
+    <string name="dictate__local_model_language_added" comment="Short message after downloading a model for a language that was not among those of dictate__languages_title. {language} is its name">{language} is now one of your transcription languages</string>
+    <string name="dictate__local_unload_title" comment="Title of the setting that frees the memory of the on-device model after a while">Unload idle model</string>
+    <string name="dictate__recording_animation_glow_label" comment="Option: a light at the bottom of the keyboard that rises with the voice">Follows your voice (Glow)</string>
+    <string name="dictate__recording_animation_glow_description" comment="Option description">A light rises from the bottom of the keyboard as you speak and runs around it until the text is there</string>
+    <string name="dictate__stop_after_pause_title" comment="Setting: end a recording by itself once the speaker has been silent for a while. Its value is Off or a number of seconds">Stop after a pause</string>
+    <string name="dictate__stop_after_pause_not_longform" comment="Value of the setting Stop after a pause while long-form dictation is switched on, where it does not apply. {seconds} is 1 to 5">{seconds} s, but not in long-form dictation</string>
+    <string name="dictate__languages_providers" comment="Group title in Settings → Dictate → Transcription languages: one row per selected language, each with the provider that transcribes it. Also the screen-reader name of the small icon next to such a provider. Keep it short.">Provider per language</string>
+    <string name="dictate__languages_provider_active" comment="Choice and summary for a language without a provider of its own: it goes to the one active for transcription. {provider} is its name, like OpenAI.">Active provider ({provider})</string>
+    <string name="dictate__languages_provider_hint" comment="One line under the provider list of one language. The quoted words must match the language option “Detect automatically”.">Only while this language is active, not with “Detect automatically”.</string>
 </resources>

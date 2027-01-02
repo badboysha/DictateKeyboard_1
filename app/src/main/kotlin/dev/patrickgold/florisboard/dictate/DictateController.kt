@@ -44,12 +44,14 @@ import dev.patrickgold.florisboard.dictate.audio.AudioEncode
 import dev.patrickgold.florisboard.dictate.audio.AudioSpeedUp
 import dev.patrickgold.florisboard.dictate.audio.BluetoothMicRouter
 import dev.patrickgold.florisboard.dictate.audio.LiveSpeechSplitter
+import dev.patrickgold.florisboard.dictate.audio.PauseListener
 import dev.patrickgold.florisboard.dictate.audio.MicRoute
 import dev.patrickgold.florisboard.dictate.audio.MicSwap
 import dev.patrickgold.florisboard.dictate.audio.Pcm16Resampler
 import dev.patrickgold.florisboard.dictate.audio.RecordingController
 import dev.patrickgold.florisboard.dictate.audio.RouteReopen
 import dev.patrickgold.florisboard.dictate.audio.SpeechGate
+import dev.patrickgold.florisboard.dictate.automation.AutomationRoute
 import dev.patrickgold.florisboard.dictate.data.prompts.CommandTrigger
 import dev.patrickgold.florisboard.dictate.data.prompts.DictatePromptDefaults
 import dev.patrickgold.florisboard.dictate.data.prompts.PromptModel
@@ -71,6 +73,7 @@ import dev.patrickgold.florisboard.dictate.field.seamCaseOf
 import dev.patrickgold.florisboard.dictate.provider.ChatRequest
 import dev.patrickgold.florisboard.dictate.provider.DictateApiException
 import dev.patrickgold.florisboard.dictate.provider.LocalModelActivation
+import dev.patrickgold.florisboard.dictate.provider.LanguageProviders
 import dev.patrickgold.florisboard.dictate.provider.LocalModelCatalog
 import dev.patrickgold.florisboard.dictate.provider.LocalModelManager
 import dev.patrickgold.florisboard.dictate.provider.LocalRealtimeSession
@@ -102,7 +105,11 @@ import dev.patrickgold.florisboard.dictate.provider.rewordingBlocker
 import dev.patrickgold.florisboard.dictate.provider.rewordingKeyFor
 import dev.patrickgold.florisboard.dictate.provider.singleCallApplies
 import dev.patrickgold.florisboard.dictate.recognition.RecognitionSink
+import dev.patrickgold.florisboard.dictate.report.ProblemLog
+import dev.patrickgold.florisboard.dictate.report.ProblemReport
+import dev.patrickgold.florisboard.dictate.report.engineForReport
 import dev.patrickgold.florisboard.dictate.snippet.SnippetTriggers
+import dev.patrickgold.florisboard.dictate.transcriptTighteningSymbols
 import dev.patrickgold.florisboard.dictate.translate.TranslationCatalog
 import dev.patrickgold.florisboard.dictate.translate.TranslationEngineClient
 import dev.patrickgold.florisboard.dictate.translate.TranslationLanguageNames
@@ -356,6 +363,13 @@ object DictateController {
     private val realtimeFinal = StringBuilder()      // accumulated finalized segments
     @Volatile private var realtimeFailed = false     // stream errored → fall back to batch on stop
     private var realtimeClosed: CompletableDeferred<Unit>? = null
+
+    /**
+     * What the open session was started with. It runs to its end that way, while a tap on the language chip
+     * may already have moved the next dictation to another language and with it another provider (#541).
+     */
+    private class RealtimeRun(val account: ProviderAccount, val model: String, val language: String?)
+    private var realtimeRun: RealtimeRun? = null
     private var realtimeContext: Context? = null     // app context to edit the field's provisional text
     private val realtimeShown = StringBuilder()       // text currently committed to the field this session
     /** The transcript [realtimeShown] was last written from: what the user sees, and takes over by editing it. */
@@ -505,6 +519,19 @@ object DictateController {
 
     /** Whether that pending release sends the recording, or drops it as too short to be a dictation (#422). */
     @Volatile private var pttStopSends = true
+
+    /** Ends the running recording after a pause (issue #541), or null when nothing but the user does. */
+    private var pauseListener: PauseListener? = null
+
+    private val _stopCountdown = MutableStateFlow(0f)
+    /** How far a stop after a pause has come, 0..1: the microphone shows it, and talking on takes it back. */
+    val stopCountdown: StateFlow<Float> = _stopCountdown.asStateFlow()
+
+    /** True while a menu of the recording is open: whoever is choosing something is not done yet. */
+    @Volatile var recordingMenuOpen = false
+
+    /** When a pause last ended a recording, as [SystemClock.elapsedRealtime]. */
+    private var endedByPauseAtMs = 0L
 
     private val _audioLevel = MutableStateFlow(0f)
     /**
@@ -835,6 +862,11 @@ object DictateController {
 
     /** How a [transcribe] ended that passed its dictation on to the fallback provider: not at all, yet. */
     private const val OUTCOME_HANDED_OVER = "fallback"
+
+    // "No speech detected" on the screen, told apart in the problem report (#541): the app's own check found the
+    // recording silent and sent nothing, or it was sent and nothing came back.
+    private const val PROBLEM_SILENT_RECORDING = "no speech found in the recording, nothing sent"
+    private const val PROBLEM_EMPTY_ANSWER = "sent, but the answer was empty"
     // Realtime (#128, #372, #447): how often the wait after finish() reads the session's backlog and the
     // time of the last text. The rules themselves are RealtimeTailWatch's; the session's own close wakes
     // the wait at once, so this only sets how promptly silence and a drained queue are noticed.
@@ -869,6 +901,9 @@ object DictateController {
      */
     private const val HELD_STOP_MATCH_CHARS = 64
 
+    /** How long after a stop by itself a tap still counts as meant for the recording; see [hasJustStoppedItself]. */
+    private const val STOPPED_ITSELF_GRACE_MS = 800L
+
     /** How long the key shows a lock after latching, before dissolving into its ordinary icon. */
     private const val PUSH_TO_TALK_LOCK_FLASH_MS = 750L
 
@@ -893,7 +928,7 @@ object DictateController {
         endDiscard()
         // Idempotent: the gesture layer can be torn down and restarted mid-press (a recomposition with a
         // new pointerInput key), and re-entering here would otherwise start a second recording.
-        if (_pushToTalkPhase.value.fingerDown || !canStartRecording()) return false
+        if (_pushToTalkPhase.value.fingerDown || !canStartRecording() || hasJustStoppedItself()) return false
         pttStopPending = false
         clearSlide()
         setPushToTalk(phase = PushToTalkPhase.PRESSED, lockFlash = false)
@@ -1073,6 +1108,7 @@ object DictateController {
      */
     fun onMicClick(context: Context, target: OutputTarget = OutputTarget.IME) {
         endDiscard()
+        if (hasJustStoppedItself()) return
         when (_state.value) {
             is UiState.Recording -> stopAndTranscribe(context)
             // Tapping the mic while transcribing or rewording aborts it (the button shows a stop icon,
@@ -1087,6 +1123,45 @@ object DictateController {
         }
     }
 
+    /** Returns once a start that is under way has become a recording or come to nothing; at once without one. */
+    suspend fun awaitStart() {
+        startJob?.join()
+    }
+
+    /** How far the current dictation is, for a command from another app (#540), whoever started it. */
+    fun dictationForAutomation(): AutomationRoute.Dictation = when {
+        startJob?.isCompleted == false && _state.value !is UiState.Recording -> AutomationRoute.Dictation.STARTING
+        else -> when (_state.value) {
+            is UiState.Recording ->
+                if (discardingBar) AutomationRoute.Dictation.NONE else AutomationRoute.Dictation.RECORDING
+            is UiState.Transcribing, is UiState.Rewording -> AutomationRoute.Dictation.SENDING
+            else -> AutomationRoute.Dictation.NONE
+        }
+    }
+
+    /**
+     * The stop command of another app (#540). One that outruns the recorder is kept until there is something to
+     * stop, like a finger lifted early: with a start on pressing a key and a stop on letting go of it, dropping it
+     * would leave the microphone open for someone who believes they closed it.
+     */
+    fun stopFromAutomation(context: Context) {
+        if (dictationForAutomation() == AutomationRoute.Dictation.STARTING) {
+            pttStopSends = true
+            pttStopPending = true
+        } else if (_state.value is UiState.Recording && !discardingBar) {
+            stopAndTranscribe(context)
+        }
+    }
+
+    /** The cancel command of another app (#540): the bin while recording, the stop button after it. */
+    fun cancelFromAutomation(context: Context) {
+        when (_state.value) {
+            is UiState.Transcribing -> stopTranscription(context)
+            is UiState.Rewording -> cancelRewording()
+            else -> cancelOrDiscardSegment(context)
+        }
+    }
+
     /**
      * Toggles a prompt in the recording-time queue (ROW layout): while a recording/transcription is in
      * flight, tapping a prompt chip enqueues it (or removes it if already queued) instead of applying it
@@ -1096,6 +1171,7 @@ object DictateController {
     fun togglePendingPrompt(prompt: PromptModel) {
         if (_state.value !is UiState.Recording && _state.value !is UiState.Transcribing) return
         if (!prompt.isPersisted()) return
+        restartPause()
         val current = _pendingPrompts.value
         _pendingPrompts.value = if (current.any { it.id == prompt.id }) {
             current.filterNot { it.id == prompt.id }
@@ -1108,6 +1184,7 @@ object DictateController {
     fun togglePause() {
         val current = _state.value as? UiState.Recording ?: return
         val rec = recorder ?: return
+        restartPause()
         if (current.paused) {
             rec.resume()
             _state.value = current.copy(startedAtMs = SystemClock.elapsedRealtime(), paused = false)
@@ -1128,6 +1205,7 @@ object DictateController {
         val currentCode = prefs.dictate.activeInputLanguage.get()
         val idx = selection.indexOfFirst { it.code == currentCode }
         val next = selection[(idx + 1) % selection.size] // idx == -1 (unknown) → starts at index 0
+        restartPause()
         setLanguage(next.code, context)
     }
 
@@ -1165,11 +1243,25 @@ object DictateController {
     }
 
     /**
-     * Makes [id] the active transcription provider, from the keyboard's own picker (issue #431). On this
-     * scope rather than the panel's, which leaves composition the moment the choice closes it.
+     * Has [id] transcribe from now on, from the keyboard's own picker (issue #431). On this scope rather than
+     * the panel's, which leaves composition the moment the choice closes it.
+     *
+     * While the active language has a provider of its own (issue #541), the pick changes that one. Setting the
+     * active provider instead would leave this language where it is, so the tap would seem to do nothing, and
+     * would move every other language.
      */
-    fun setTranscriptionProvider(id: String) {
-        scope.launch { prefs.dictate.transcriptionProviderId.set(id) }
+    fun setTranscriptionProvider(context: Context, id: String) {
+        val language = prefs.dictate.activeInputLanguage.get()
+        val ownProvider = ActiveTranscription.providers(context.applicationContext, prefs).ownIdFor(language) != null
+        scope.launch {
+            if (ownProvider) {
+                prefs.dictate.languageProviders.set(
+                    LanguageProviders.with(prefs.dictate.languageProviders.get(), language, id),
+                )
+            } else {
+                prefs.dictate.transcriptionProviderId.set(id)
+            }
+        }
     }
 
     /**
@@ -1199,8 +1291,10 @@ object DictateController {
      * generation, Soniox, Gemini) — the user's own selection while auto-detect is active, nothing
      * otherwise. See [DictateLanguages.expectedLanguages] (issue #99).
      */
-    private fun expectedLanguages(): List<String> = DictateLanguages.expectedLanguages(
-        activeCode = prefs.dictate.activeInputLanguage.get(),
+    private fun expectedLanguages(
+        language: String = prefs.dictate.activeInputLanguage.get(),
+    ): List<String> = DictateLanguages.expectedLanguages(
+        activeCode = language,
         selectionRaw = prefs.dictate.inputLanguages.get(),
     )
 
@@ -1304,6 +1398,87 @@ object DictateController {
     private fun stageOf(state: UiState): Stage =
         if (state is UiState.Rewording) Stage.REWORDING else Stage.TRANSCRIPTION
 
+    /** Where the current dictation was started, the way the problem report calls it (issue #541). */
+    private fun surfaceForReport(): String = when (outputTarget) {
+        OutputTarget.IME -> "keyboard"
+        OutputTarget.OVERLAY -> "floating button"
+        OutputTarget.RECOGNITION_SERVICE -> "voice input for another app"
+    }
+
+    /**
+     * Remembers a failure for the problem report (issue #541): when, what kind, and with which engine. Nothing the
+     * provider wrote is kept, see [dev.patrickgold.florisboard.dictate.report.ProblemEvent].
+     */
+    private fun noteProblem(step: String, problem: String, engine: String? = null, outcome: String? = null) =
+        ProblemLog.add("$step, ${surfaceForReport()}", problem, engine, outcome)
+
+    private fun noteProblem(step: String, failure: Throwable, engine: String?, outcome: String? = null) =
+        ProblemLog.add("$step, ${surfaceForReport()}", failure, engine, outcome)
+
+    /** [account] and [model] are those of the transcription; a rewording has its own. */
+    private fun noteProblem(
+        stage: Stage,
+        failure: Throwable,
+        account: ProviderAccount? = null,
+        model: String = "",
+        onDevice: Boolean = false,
+        outcome: String? = null,
+    ) {
+        val engine = when {
+            stage == Stage.REWORDING -> rewordingAccount().let { engineForReport(it, chatModelFor(it, presetFor(it))) }
+            onDevice -> engineForReport(localTranscriptionAccount(), model)
+            else -> account?.let { engineForReport(it, model) }
+        }
+        noteProblem(stage.name.lowercase(), failure, engine, outcome)
+    }
+
+    /** How dictation is set up right now, for the problem report (issue #541): names and switches, no contents. */
+    fun setupForReport(context: Context): List<String> {
+        val account = transcriptionAccount(context)
+        val providers = ActiveTranscription.providers(context, prefs)
+        val ownProviders = DictateLanguages.parseSelection(prefs.dictate.inputLanguages.get()).mapNotNull { language ->
+            val own = providers.ownIdFor(language.code) ?: return@mapNotNull null
+            "${language.code}: ${engineForReport(prefs.dictate.providerAccounts.get().getOrEmpty(own), "")}"
+        }
+        val rewording = rewordingAccount()
+        val fallback = fallbackIdFor(context, account)?.let { prefs.dictate.providerAccounts.get().getOrEmpty(it) }
+        fun transcriber(of: ProviderAccount) = engineForReport(of, transcriptionModelFor(context, of, presetFor(of)))
+        return listOf(
+            "Transcription: ${transcriber(account)}" +
+                (if (account.apiKey.isBlank() && requiresKey(account)) " (no API key)" else "") +
+                (if (account.transcriptionViaChat) " (as a chat request)" else ""),
+            "Fallback: ${fallback?.let(::transcriber) ?: "none"}",
+            "Rewording: " + if (!prefs.dictate.rewordingEnabled.get()) "off" else {
+                engineForReport(rewording, chatModelFor(rewording, presetFor(rewording))) +
+                    when (currentRewordingBlocker()) {
+                        RewordingBlocker.NO_KEY -> " (no API key)"
+                        RewordingBlocker.NO_MODEL -> " (no model)"
+                        null -> ""
+                    }
+            },
+            "Language: " + prefs.dictate.activeInputLanguage.get()
+                .let { if (it == DictateLanguages.DETECT) "detected by the model" else it },
+            "Languages with a provider of their own: " + ownProviders.joinToString(", ").ifEmpty { "none" },
+            "Real-time: " + if (isRealtimeActive(context)) "on, ${realtimeEngineForReport(context)}" else "off",
+            "Long-form: " + when (prefs.dictate.longformMode.get()) {
+                DictateLongformMode.OFF -> "off"
+                DictateLongformMode.MANUAL -> "split by hand"
+                DictateLongformMode.AUTO -> "split after ${prefs.dictate.longformAutoSplitSeconds.get()} s of silence"
+            },
+            "Stops after a pause: " + prefs.dictate.stopAfterPauseSeconds.get().let { if (it > 0) "of $it s" else "no" },
+            "Automatic formatting: " + if (prefs.dictate.autoFormattingEnabled.get()) "on" else "off",
+            "Prompts applied by themselves: ${promptsDb(context.applicationContext).getAll().count { it.autoApply }}",
+        )
+    }
+
+    /** The provider and model a real-time dictation runs on, for the problem report. */
+    private fun realtimeEngineForReport(context: Context): String {
+        val account = transcriptionAccount(context)
+        val model = localStreamingModelDir(context)?.name
+            ?: account.realtimeModel.ifBlank { presetFor(account).defaultRealtimeModel.orEmpty() }
+        return engineForReport(account, model)
+    }
+
     /**
      * Enters (or updates) [UiState.Transcribing], keeping the clock that the wait actually started with
      * (issue #355).
@@ -1375,7 +1550,7 @@ object DictateController {
         val localAccount = prefs.dictate.providerAccounts.get().getOrEmpty(ProviderRegistry.LOCAL.id)
         val localModel = transcriptionModelFor(context, localAccount, ProviderRegistry.LOCAL)
         val ready = localModel.isNotBlank() && LocalModelManager.isInstalled(context, localModel)
-        return !(ready && fallbackIdFor(context, transcriptionAccount()) == ProviderRegistry.LOCAL.id)
+        return !(ready && fallbackIdFor(context, transcriptionAccount(context)) == ProviderRegistry.LOCAL.id)
     }
 
     /**
@@ -1414,7 +1589,7 @@ object DictateController {
      */
     private fun retiredModelError(context: Context, e: DictateApiException, stage: Stage): Pair<String, String?>? {
         if (e.kind != DictateApiException.Kind.MODEL_UNAVAILABLE) return null
-        val account = if (stage == Stage.REWORDING) rewordingAccount() else transcriptionAccount()
+        val account = if (stage == Stage.REWORDING) rewordingAccount() else transcriptionAccount(context)
         val preset = presetFor(account)
         val model = if (stage == Stage.REWORDING) {
             chatModelFor(account, preset)
@@ -1942,6 +2117,8 @@ object DictateController {
         // that was cancelled but is still unwinding counts as well, because its cleanup would otherwise reach
         // the recorder of the start that followed it.
         if (startJob?.isCompleted == false) return
+        // A stop meant for a start that then failed is not one for this recording.
+        pttStopPending = false
         val appContext = context.applicationContext
         // Before the credential check, not after: a missing key on the very first dictation is an error
         // a screen reader has to speak (#159), and the observer only hears what happens once it runs.
@@ -1960,7 +2137,7 @@ object DictateController {
         // A server that has to be woken (#189) gets the length of this dictation to do it in: the
         // transcription server whenever its own switch is on, the rewording server when a rewording
         // will follow.
-        warmUp(transcriptionAccount())
+        warmUp(transcriptionAccount(appContext))
         if (rewordingWillFollow()) warmUpRewordingServer()
         // The same head start for the on-device engine (#449): its model loads while the user speaks.
         preloadLocalModel(appContext)
@@ -1973,7 +2150,7 @@ object DictateController {
                 // session, the preload and the batch pass read the pick — and stop here with a
                 // download message when that language's pack is not on the phone, instead of
                 // recording speech another language's pack would misread.
-                if (presetFor(transcriptionAccount()).transcriptionApi ==
+                if (presetFor(transcriptionAccount(appContext)).transcriptionApi ==
                     TranscriptionApi.LOCAL_ONDEVICE
                 ) {
                     alignLocalPackToLanguage(appContext)?.let { missing ->
@@ -2020,13 +2197,18 @@ object DictateController {
                         .also { it.start() }
                 } else null
                 // The mic PCM tap: the realtime session (batch mode), the VAD splitter (auto-split), or none.
-                val pcmSink: ((ByteArray, Int) -> Unit)? = when {
+                val sink: ((ByteArray, Int) -> Unit)? = when {
                     // Off the main thread: opening the stream builds an HTTP client and a WebSocket, and
                     // doing that inline stalled the UI thread long enough for Android to cancel the
                     // in-flight touch — which killed push-to-talk ~90 ms into a hold (#235).
                     !segmented -> withContext(Dispatchers.IO) { openRealtimeSession(appContext) }
                     segmentVad != null -> { val v = segmentVad!!; { pcm, len -> v.feed(pcm, len) } }
                     else -> null
+                }
+                val pause = listenForPause(appContext, segmented)
+                val pcmSink: ((ByteArray, Int) -> Unit)? = if (pause == null) sink else { pcm, len ->
+                    pause.feed(pcm, len)
+                    sink?.invoke(pcm, len)
                 }
                 routeSwaps = 0
                 // Nothing should be left here by now. If anything ever is, it is a microphone that nobody
@@ -2050,6 +2232,7 @@ object DictateController {
                     scope.launch { SpeechGate.prewarm(appContext) }
                 }
                 _state.value = UiState.Recording(SystemClock.elapsedRealtime(), accumulatedMs = seedAccumulatedMs)
+                ProblemLog.lastDictation = System.currentTimeMillis() to surfaceForReport()
                 startAudioLevelSampling()
                 // Highlight the live-prompt chip for the duration of a live-prompt recording.
                 _livePromptActive.value = livePromptArmed
@@ -2078,6 +2261,7 @@ object DictateController {
                 realtimeClosed = null
                 segmentVad?.release()
                 segmentVad = null
+                releasePauseListener()
                 _livePromptActive.value = false
                 cleanupAudioRouting()
                 // Cancelled by [cancelRecording] rather than failed: the user ended the start, and that is
@@ -2085,6 +2269,7 @@ object DictateController {
                 if (!isActive) return@launch
                 // The finger may still be on the mic, but there is nothing under it any more.
                 onPushToTalkTap()
+                noteProblem("recording", "could not start, ${ProblemReport.scrub(t.message.orEmpty())}")
                 _state.value = UiState.Error(
                     // Most common cause is the missing RECORD_AUDIO permission (granted in onboarding).
                     appContext.getString(R.string.dictate__error_recording_failed, t.message ?: ""),
@@ -2109,6 +2294,8 @@ object DictateController {
     private fun startAudioLevelSampling() {
         audioLevelJob?.cancel()
         val smoother = AudioLevelSmoother()
+        // This recording's own: the next one may already have begun when the loop below finds out that it is over.
+        val listener = pauseListener
         audioLevelJob = scope.launch {
             while (_state.value is UiState.Recording) {
                 val recording = _state.value as UiState.Recording
@@ -2122,7 +2309,69 @@ object DictateController {
             }
             _audioLevel.value = smoother.reset()
             _audioPeak.tryEmit(smoother.peak)
+            if (pauseListener === listener) releasePauseListener()
         }
+    }
+
+    /**
+     * Starts listening for the pause that ends this recording (issue #541), or returns null when nothing but the user
+     * is to end it. Not in long-form, where a pause ends a part and not the dictation, and not for another app's voice
+     * input, which has a rule of its own ([dev.patrickgold.florisboard.dictate.recognition.RecognitionSession]).
+     */
+    private fun listenForPause(appContext: Context, segmented: Boolean): PauseListener? {
+        releasePauseListener()
+        val seconds = prefs.dictate.stopAfterPauseSeconds.get()
+        if (seconds <= 0 || segmented || outputTarget == OutputTarget.RECOGNITION_SERVICE) return null
+        lateinit var listener: PauseListener
+        listener = PauseListener(
+            context = appContext,
+            pauseMs = seconds * 1000,
+            isHeld = ::isPauseHeld,
+            onCountdown = { progress ->
+                scope.launch {
+                    if (pauseListener === listener) _stopCountdown.value = if (isPauseHeld()) 0f else progress
+                }
+            },
+            onPause = { scope.launch { if (pauseListener === listener) stopAfterPause(appContext) } },
+        )
+        pauseListener = listener
+        return listener
+    }
+
+    /** Silence that means something else: a finger on the microphone, a paused recording, a menu being read. */
+    private fun isPauseHeld(): Boolean =
+        _pushToTalkPhase.value.fingerDown || recordingMenuOpen || (_state.value as? UiState.Recording)?.paused == true
+
+    private fun stopAfterPause(appContext: Context) {
+        if (_state.value !is UiState.Recording || discardingBar) return
+        // Held at the very last moment, after the listener had decided: the recording goes on, and is ended by hand.
+        if (isPauseHeld()) {
+            _stopCountdown.value = 0f
+            return
+        }
+        Log.i(LATENCY_LOG_TAG, "phase=pauseStop afterSeconds=${prefs.dictate.stopAfterPauseSeconds.get()}")
+        endedByPauseAtMs = SystemClock.elapsedRealtime()
+        stopAndTranscribe(appContext)
+    }
+
+    /**
+     * Whether a pause has ended a recording this very moment. A tap that arrives now was meant to do the same. Taken
+     * at its word it would be a tap on the stop button of the transcription, and throw away what was just said.
+     */
+    fun hasJustStoppedItself(): Boolean =
+        endedByPauseAtMs != 0L && SystemClock.elapsedRealtime() - endedByPauseAtMs < STOPPED_ITSELF_GRACE_MS
+
+    private fun releasePauseListener() {
+        pauseListener?.release()
+        pauseListener = null
+        recordingMenuOpen = false
+        _stopCountdown.value = 0f
+    }
+
+    /** The user did something with the running recording, so the pause begins anew. */
+    private fun restartPause() {
+        pauseListener?.restart()
+        _stopCountdown.value = 0f
     }
 
     /**
@@ -2233,6 +2482,7 @@ object DictateController {
                 transcribe(context, carry, carryOverSeconds, forceLocal = forceLocal, latencyTrace = latencyTrace)
             } else {
                 carry?.delete()
+                noteProblem("recording", "no audio recorded")
                 _state.value = UiState.Error(context.getString(R.string.dictate__error_no_audio))
                 endRecognitionWithout("noSpeech")
             }
@@ -2345,10 +2595,15 @@ object DictateController {
         refusedBy: RefusedProvider? = null,
     ) {
         logLatency(latencyTrace, "transcribeEntered")
-        val account = fallbackAccount ?: if (forceLocal) localTranscriptionAccount() else transcriptionAccount()
+        val appContext = context.applicationContext
+        // Read once, because it picks the provider (#541): switched while the audio is still being
+        // prepared, it would otherwise go out as the hint for one language to the provider of another.
+        // A mid-recording switch still lands here, since this runs after the stop.
+        val languageCode = prefs.dictate.activeInputLanguage.get()
+        val account = fallbackAccount
+            ?: if (forceLocal) localTranscriptionAccount() else transcriptionAccount(appContext, languageCode)
         val apiKey = account.apiKey
         val preset = presetFor(account)
-        val appContext = context.applicationContext
         // On-device, the pack follows the pinned language (see alignLocalPackToLanguage): the
         // aligned pack is the model, and a missing pack stops below with a download message.
         // This also covers the long-press local send and a fallback handed to the phone, whose
@@ -2361,12 +2616,12 @@ object DictateController {
         val missingPack = localAlignment as? LocalModelActivation.Alignment.MissingPack
         val model = (localAlignment as? LocalModelActivation.Alignment.Ready)?.modelId
             ?: transcriptionModelFor(
-                appContext, account, preset, ProviderRegistry.OPENAI.defaultTranscriptionModel.orEmpty(),
+                appContext, account, preset, ProviderRegistry.OPENAI.defaultTranscriptionModel.orEmpty(), languageCode,
             )
         // History metadata (issue #140), resolved once so the success (capture) and EVERY failure path —
         // including the early returns below (no key / model not downloaded) — log the same info.
         val historyProviderName = account.displayName.ifBlank { preset.displayName }
-        val historyLanguage = prefs.dictate.activeInputLanguage.get().takeIf { it != DictateLanguages.DETECT } ?: ""
+        val historyLanguage = languageCode.takeIf { it != DictateLanguages.DETECT } ?: ""
         val historySource = if (outputTarget == OutputTarget.OVERLAY) DictateHistorySource.OVERLAY else source
         // Logs the failed dictation with its audio (safety net, issue #140) unless this is a replay, then
         // drops the cache file. Async so the early-return callers don't block.
@@ -2385,6 +2640,7 @@ object DictateController {
         }
 
         if (apiKey.isBlank() && requiresKey(account)) {
+            noteProblem("transcription", "no API key", engineForReport(account, model))
             _state.value = missingCredentialError(context)
             logFailureAndDrop()
             return
@@ -2402,6 +2658,7 @@ object DictateController {
         if (preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE &&
             !LocalModelManager.isInstalled(appContext, model)
         ) {
+            noteProblem("transcription", "model not downloaded", engineForReport(account, model))
             _state.value = UiState.Error(
                 message = context.getString(R.string.dictate__local_model_not_installed_error),
                 kind = DictateApiException.Kind.UNKNOWN,
@@ -2511,6 +2768,7 @@ object DictateController {
                         }
                         if (skipSilent && hasSpeech == false) {
                             outcome = "noSpeech"
+                            noteProblem("transcription", PROBLEM_SILENT_RECORDING)
                             _state.value = UiState.Error(
                                 message = appContext.getString(R.string.dictate__no_speech_detected),
                                 action = ErrorAction.NONE,
@@ -2524,6 +2782,7 @@ object DictateController {
                         logLatency(latencyTrace, "speechGateCompleted", gateStartedNanos)
                         if (!hasSpeech) {
                             outcome = "noSpeech"
+                            noteProblem("transcription", PROBLEM_SILENT_RECORDING)
                             _state.value = UiState.Error(
                                 message = appContext.getString(R.string.dictate__no_speech_detected),
                                 action = ErrorAction.NONE,
@@ -2623,7 +2882,7 @@ object DictateController {
                     }
                 }
                 // Null for "detect" so the provider auto-detects; otherwise the chosen code.
-                val pinnedLanguage = prefs.dictate.activeInputLanguage.get().takeIf { it != DictateLanguages.DETECT }
+                val pinnedLanguage = languageCode.takeIf { it != DictateLanguages.DETECT }
                 val request = TranscriptionRequest(
                     audioFile = uploadFile,
                     model = model,
@@ -2631,10 +2890,14 @@ object DictateController {
                     language = if (chatAudio) null else pinnedLanguage,
                     // Auto-detect on a model that hints a list of languages: name the user's own instead
                     // of detecting from the whole world (#99). Everything else ignores this.
-                    expectedLanguages = if (chatAudio) emptyList() else expectedLanguages(),
+                    expectedLanguages = if (chatAudio) emptyList() else expectedLanguages(languageCode),
                     // Non-chat: style/punctuation prompt biases recognition (roadmap 2.4 / 4.11).
                     // Chat-audio: the full instruction (language + style + all auto-formatting) in one go.
-                    prompt = if (chatAudio) buildChatAudioInstruction(appContext) else transcriptionStylePrompt(prefs),
+                    prompt = if (chatAudio) {
+                        buildChatAudioInstruction(appContext, languageCode)
+                    } else {
+                        transcriptionStylePrompt(prefs, languageCode)
+                    },
                     // The same words one by one, for the providers that take a list (#466). Single-call has
                     // them in its instruction already.
                     vocabulary = if (chatAudio) emptyList() else customWordList(prefs),
@@ -2642,16 +2905,8 @@ object DictateController {
                 )
                 val providerStartedNanos = SystemClock.elapsedRealtimeNanos()
                 val result = if (preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE) {
-                    // On-device (issue #104): no HTTP client, no key; transcribe locally via sherpa-onnx.
-                    // Tell the recognizer cache how long it may stay resident once idle (RAM unload).
-                    LocalTranscriptionProvider.setIdleUnloadMillis(
-                        prefs.dictate.localModelUnloadMinutes.get() * 60_000L,
-                    )
-                    LocalTranscriptionProvider(
-                        LocalTranscriptionProvider.modelDir(appContext, model),
-                        timeoutMillis = localTimeoutMillis(),
-                        tighteningSymbols = appContext.transcriptTighteningSymbols(),
-                    ).transcribe(request)
+                    // On-device (issue #104): no HTTP client, no key.
+                    onDevice(appContext, model).transcribe(request)
                 } else {
                     try {
                         val client = OpenAiCompatibleClient.from(
@@ -2692,11 +2947,8 @@ object DictateController {
                         // Offline fallback (#104): the cloud call failed because we're offline (after its
                         // retries), or was refused — transcribe on-device with the downloaded model instead
                         // of erroring.
-                        val fallback = (if (fallbackId == ProviderRegistry.LOCAL.id) localFallbackProvider(appContext, e) else null)
+                        val fallback = (if (fallbackId == ProviderRegistry.LOCAL.id) localFallbackProvider(appContext, e, languageCode) else null)
                             ?: throw e
-                        LocalTranscriptionProvider.setIdleUnloadMillis(
-                            prefs.dictate.localModelUnloadMinutes.get() * 60_000L,
-                        )
                         // Sped-up audio (#272) is for the provider that charges by the second, not for the
                         // engine on this phone: the fallback gets the recording as it was.
                         setTranscribing(localModel = fallback.model)
@@ -2707,6 +2959,10 @@ object DictateController {
                         fallbackModel = fallback.model
                         steppedInFor = RefusedProvider(account, e)
                         Log.i(LATENCY_LOG_TAG, "phase=fallback to=local kind=${e.kind} http=${e.httpStatus}")
+                        noteProblem(
+                            "transcription", e, engineForReport(account, model),
+                            outcome = "on-device, ${fallback.model} took over",
+                        )
                         // The language as a field of its own: a single-call request carries it in its
                         // instruction, which the engine on the phone does not read.
                         fallback.provider.transcribe(
@@ -2729,6 +2985,11 @@ object DictateController {
                     !chatAudio && DictatePromptDefaults.looksLikeStylePromptEcho(result.text, transcriptionStyleBasePrompt(prefs))
                 ) {
                     outcome = if (nothingHeard) "noSpeech" else "promptEcho"
+                    noteProblem(
+                        "transcription",
+                        if (nothingHeard) PROBLEM_EMPTY_ANSWER else "the answer was only the style prompt",
+                        engineForReport(account, model),
+                    )
                     // Nothing was said, so nothing failed: take the placeholder (#358) back out rather
                     // than leaving a red row offering to re-transcribe silence.
                     pendingHistoryId?.let { DictateHistoryStore.deleteById(appContext, it) }
@@ -2791,6 +3052,10 @@ object DictateController {
                     "phase=fallback to=${presetFor(h.account).id} kind=${h.error.kind} http=${h.error.httpStatus} " +
                         "cause=${h.error.cause?.javaClass?.simpleName}",
                 )
+                noteProblem(
+                    "transcription", h.error, engineForReport(account, model),
+                    outcome = "${engineForReport(h.account, "")} took over",
+                )
                 livePromptArmed = live
                 unwindingTranscribeJob = coroutineContext[Job]
                 transcribe(
@@ -2810,6 +3075,7 @@ object DictateController {
                 // Read before anything below touches the state: this block catches the provider call as
                 // well as the live prompt's rewording inside finalizeAndCommit (issue #284).
                 val stage = stageOf(_state.value)
+                noteProblem(stage, e, account, fallbackModel ?: model, onDevice = ranOnDevice)
                 _pendingPrompts.value = emptyList()
                 // Safety net (issue #140): log the failed dictation with its audio so it can be recovered
                 // later; not for replays (the entry already exists) and not when the row written at send
@@ -2836,6 +3102,7 @@ object DictateController {
             } catch (t: Throwable) {
                 outcome = "unexpectedError"
                 val stage = stageOf(_state.value)
+                noteProblem(stage, t, account, fallbackModel ?: model, onDevice = ranOnDevice)
                 _pendingPrompts.value = emptyList()
                 if (replayHistoryId == null && pendingHistoryId == null) {
                     pendingHistoryId = recordFailedHistory(appContext, audioFile, account.providerId, historyProviderName, model, historyLanguage, recordedSeconds, historySource, sensitiveField)
@@ -3151,12 +3418,25 @@ object DictateController {
      * Returns whether it handled a failure, so callers can `if (reportOverlayInsertFailure(...)) return`.
      * Only ever true for [OutputTarget.OVERLAY] — the keyboard writes through its own InputConnection
      * and cannot silently no-op, and the recognition service has no field of its own.
+     *
+     * Without a field there was nothing to refuse the text (#540): a dictation can be started by a key while no
+     * field is selected, and the clipboard is then where it is expected. Said as a notice, not as a failure.
      */
-    private fun reportOverlayInsertFailure(context: Context, committed: Boolean, text: String): Boolean {
+    private suspend fun reportOverlayInsertFailure(context: Context, committed: Boolean, text: String): Boolean {
         if (committed || outputTarget != OutputTarget.OVERLAY || text.isEmpty()) return false
         copyToSystemClipboard(context, text)
+        // Off the main thread like every other accessibility round trip (see [writeToSink]).
+        val hasField = withContext(Dispatchers.IO) { DictateAccessibilityService.hasField() }
+        noteProblem("writing the text", if (hasField) "not accepted by the app" else "no text field", outcome = "copied instead")
         _state.value = UiState.Error(
-            message = context.getString(R.string.dictate__error_overlay_insert_clipboard),
+            message = context.getString(
+                if (hasField) {
+                    R.string.dictate__error_overlay_insert_clipboard
+                } else {
+                    R.string.dictate__notice_no_field_clipboard
+                },
+            ),
+            neutral = !hasField,
         )
         return true
     }
@@ -3176,9 +3456,9 @@ object DictateController {
     // --- Real-time streaming (issue #128) -------------------------------------------------------
 
     /** The realtime wire API to use for the active transcription account, or null if realtime shouldn't run. */
-    private fun realtimeApiForActiveAccount(): RealtimeApi? {
+    private fun realtimeApiForActiveAccount(context: Context): RealtimeApi? {
         if (!prefs.dictate.realtimeTranscription.get()) return null
-        val account = transcriptionAccount()
+        val account = transcriptionAccount(context)
         val preset = presetFor(account)
         // A server of the user's own usually has no key at all (#249), so requiring one here would switch
         // streaming off for exactly the case it was asked for. Cloud providers still need theirs.
@@ -3193,7 +3473,7 @@ object DictateController {
      */
     private fun localStreamingModelDir(context: Context): File? {
         if (!prefs.dictate.realtimeTranscription.get()) return null
-        val account = transcriptionAccount()
+        val account = transcriptionAccount(context)
         if (presetFor(account).transcriptionApi != TranscriptionApi.LOCAL_ONDEVICE) return null
         // The pack speaking the pinned language is the live model, whatever the slots held:
         // alignment selects it in both slots, so live and one-shot read with the same pack.
@@ -3223,9 +3503,9 @@ object DictateController {
      * provider supports realtime or (with [context]) an on-device streaming model is installed. Without a
      * context only the cloud case can be answered, since the local check has to look at the filesystem.
      */
-    fun isRealtimeActive(context: Context? = null): Boolean =
-        realtimeApiForActiveAccount() != null ||
-            (context != null && localStreamingModelDir(context.applicationContext) != null)
+    fun isRealtimeActive(context: Context): Boolean =
+        realtimeApiForActiveAccount(context.applicationContext) != null ||
+            localStreamingModelDir(context.applicationContext) != null
 
     /** True while a real-time streaming recording is actually in progress (a session is open). */
     fun isRealtimeRecording(): Boolean = realtimeSession != null
@@ -3245,8 +3525,8 @@ object DictateController {
         // On-device live model (#233) wins over the cloud lookup: the local provider has no API key, so
         // realtimeApiForActiveAccount() would reject it before ever getting here.
         val localModelDir = localStreamingModelDir(appContext)
-        val api = if (localModelDir != null) null else realtimeApiForActiveAccount() ?: return null
-        val account = transcriptionAccount()
+        val api = if (localModelDir != null) null else realtimeApiForActiveAccount(appContext) ?: return null
+        val account = transcriptionAccount(appContext)
         val preset = presetFor(account)
         val model = if (localModelDir != null) {
             localModelDir.name
@@ -3258,6 +3538,7 @@ object DictateController {
                 ?: if (preset.isCustom) "" else return null
         }
         val language = prefs.dictate.activeInputLanguage.get().takeIf { it != DictateLanguages.DETECT }
+        realtimeRun = RealtimeRun(account, model, language)
         realtimeSessionLanguage = language
         realtimeFinal.setLength(0)
         realtimeFailed = false
@@ -3397,6 +3678,7 @@ object DictateController {
                 LocalRealtimeSession(
                     localModelDir, callbacks, language = language,
                     onLanguageDetected = { effectiveLanguage.set(it) },
+                    customWords = customWordList(prefs),
                 )
             } else {
                 // Where the socket goes when it is not the vendor's default address: a custom endpoint's
@@ -3493,6 +3775,8 @@ object DictateController {
         realtimeSession = null
         val sessionLanguage = realtimeSessionLanguage
         realtimeSessionLanguage = null
+        val run = realtimeRun
+        realtimeRun = null
         realtimeContext = null
         val activeRecorder = recorder
         recorder = null
@@ -3563,16 +3847,21 @@ object DictateController {
                 // phone — is missing words, and half a dictation is worse than the wait: the recording is
                 // complete, so transcribe that instead.
                 if (realtimeFailed || !tailComplete || transcript.isEmpty() || redoInNewLanguage) {
-                    Log.i(
-                        LATENCY_LOG_TAG,
-                        "phase=realtimeFallback reason=" + when {
-                            realtimeFailed -> "streamFailed"
-                            tail == RealtimeTailWatch.Outcome.STALLED -> "stalled"
-                            !tailComplete -> "tailCap"
-                            redoInNewLanguage -> "languageChanged"
-                            else -> "emptyTranscript"
-                        },
-                    )
+                    val reason = when {
+                        realtimeFailed -> "streamFailed"
+                        tail == RealtimeTailWatch.Outcome.STALLED -> "stalled"
+                        !tailComplete -> "tailCap"
+                        redoInNewLanguage -> "languageChanged"
+                        else -> "emptyTranscript"
+                    }
+                    Log.i(LATENCY_LOG_TAG, "phase=realtimeFallback reason=$reason")
+                    if (!redoInNewLanguage) {
+                        noteProblem(
+                            "real-time", reason,
+                            run?.let { engineForReport(it.account, it.model) } ?: realtimeEngineForReport(appContext),
+                            outcome = "transcribed from the recording",
+                        )
+                    }
                     // Drop the live provisional text; the batch path commits fresh from the WAV. With the
                     // preview hidden there is nothing in the field to take back, and realtimeShown says so.
                     // What the user has edited stays, and the batch text leaves out what they took (#421).
@@ -3582,20 +3871,21 @@ object DictateController {
                         livePromptArmed = live
                         transcribe(context, wavFile, recordedSeconds, gate = false, handedOver = handedOver)
                     } else {
+                        noteProblem("recording", "no audio recorded")
                         _state.value = UiState.Error(appContext.getString(R.string.dictate__error_no_audio))
                     }
                     return@launch
                 }
                 // History (issue #140): capture the metadata + WAV before deleting the cache file, so
                 // audio retention (if on) can copy it in during finalize; then drop the cache original.
-                val rtAccount = transcriptionAccount()
-                val rtPreset = presetFor(rtAccount)
-                val rtModel = rtAccount.realtimeModel.takeIf { it.isNotBlank() }
-                    ?: rtPreset.defaultRealtimeModel ?: ""
+                // Named after the session that produced the words, whatever is picked for the next one.
+                val rtAccount = run?.account ?: transcriptionAccount(appContext)
                 val rtCapture = HistoryCapture(
                     audioFile = wavFile?.takeIf { it.exists() && it.length() > 0L },
                     engine = HistoryEngine(
-                        rtAccount.providerId, rtAccount.displayName.ifBlank { rtPreset.displayName }, rtModel,
+                        rtAccount.providerId,
+                        rtAccount.displayName.ifBlank { presetFor(rtAccount).displayName },
+                        run?.model.orEmpty(),
                     ),
                     // The language the stream actually read in, which is the session's own when a
                     // mid-recording switch could not be honoured for want of its pack.
@@ -3645,7 +3935,7 @@ object DictateController {
             outputTarget != OutputTarget.RECOGNITION_SERVICE &&
             !livePromptArmed &&
             !isRealtimeActive(context) &&
-            !transcriptionAccount().transcriptionViaChat
+            !transcriptionAccount(context).transcriptionViaChat
 
     private fun initSegmented(appContext: Context) {
         segmentedActive = true
@@ -3733,6 +4023,8 @@ object DictateController {
         // Manual cuts reset the analyzer at call time so audio queued after this point belongs to the next
         // turn. Automatic cuts already reset atomically inside LiveSpeechSplitter before invoking us.
         if (!splitterAlreadyReset) segmentVad?.notifyCut()
+        // The language the segment was spoken in, which the chip may leave before the audio is sent (#541).
+        val language = prefs.dictate.activeInputLanguage.get()
         scope.launch {
             val assigned = segmentMutex.withLock {
                 if (!segmentedActive || _state.value !is UiState.Recording) return@withLock null
@@ -3746,7 +4038,7 @@ object DictateController {
             } ?: return@launch
             val (idx, wav) = assigned
             if (wav != null && wav.exists() && wav.length() > 0L) {
-                launchSegmentTranscription(appContext, idx, wav, generation)
+                launchSegmentTranscription(appContext, idx, wav, generation, language)
             } else {
                 // Nothing captured since the last cut (e.g. a double tap): keep the index sequence
                 // contiguous so the ordered drain never stalls.
@@ -3787,6 +4079,7 @@ object DictateController {
         _segmentedRecording.value = false
         setTranscribing()
         val generation = segmentGeneration
+        val language = prefs.dictate.activeInputLanguage.get()
         scope.launch {
             val assigned = segmentMutex.withLock {
                 val i = segmentNextIndex++
@@ -3807,7 +4100,7 @@ object DictateController {
             }
             val (idx, wav) = assigned
             if (!discardFinal && wav != null && wav.exists() && wav.length() > 0L) {
-                launchSegmentTranscription(appContext, idx, wav, generation)
+                launchSegmentTranscription(appContext, idx, wav, generation, language)
             } else {
                 onSegmentResult(appContext, idx, "", generation)
             }
@@ -3846,15 +4139,22 @@ object DictateController {
         }
     }
 
-    private fun launchSegmentTranscription(appContext: Context, idx: Int, wav: File, generation: Int) {
+    /** Sends segment [idx] off, spoken in [language], which decides who gets it and what it is told (#541). */
+    private fun launchSegmentTranscription(
+        appContext: Context,
+        idx: Int,
+        wav: File,
+        generation: Int,
+        language: String = prefs.dictate.activeInputLanguage.get(),
+    ) {
         val job = scope.launch {
             // Best-effort cross-segment continuity: bias the recognizer with what's been said so far.
             val continuity = realtimeTranscript.toString()
             // One retry before giving up. A still-failed segment leaves a gap in the text, and marks the
             // dictation incomplete, so the end keeps the whole recording (see [finalizeSegmentedEnd]). The WAV
             // stays until that end either way: it is merged there or deleted with the rest.
-            val segment = transcribeSegmentRaw(appContext, wav, continuity)
-                ?: transcribeSegmentRaw(appContext, wav, continuity)
+            val segment = transcribeSegmentRaw(appContext, wav, continuity, language)
+                ?: transcribeSegmentRaw(appContext, wav, continuity, language)
             if (segment == null && generation == segmentGeneration) segmentIncomplete = true
             onSegmentResult(appContext, idx, segment?.text ?: "", generation, segment?.fallbackEngine, segment?.language)
         }
@@ -3921,7 +4221,7 @@ object DictateController {
      * floating button there is no preview ([segmentsHeldBack]), so the replace is the one insert.
      */
     private suspend fun finalizeSegmentedEnd(appContext: Context) {
-        val account = transcriptionAccount()
+        val account = transcriptionAccount(appContext)
         val preset = presetFor(account)
         val model = transcriptionModelFor(appContext, account, preset)
         val assembled = realtimeTranscript.toString().trim()
@@ -3993,6 +4293,7 @@ object DictateController {
             }
             mergedWav?.delete()
             // Every segment came back empty, which is not a success either (#448).
+            if (handedOver.isEmpty()) noteProblem("transcription", PROBLEM_EMPTY_ANSWER)
             _state.value = if (handedOver.isEmpty()) {
                 UiState.Error(
                     message = appContext.getString(R.string.dictate__no_speech_detected),
@@ -4097,6 +4398,7 @@ object DictateController {
         appContext: Context,
         wav: File,
         continuity: String,
+        languageCode: String,
         fallbackAccount: ProviderAccount? = null,
     ): SegmentText? {
         // Silence gate (issue #93): skip a segment that is just silence — e.g. the trailing pause before a
@@ -4106,11 +4408,10 @@ object DictateController {
         if (prefs.dictate.skipSilentRecordings.get() && !SpeechGate.hasSpeech(appContext, wav)) {
             return SegmentText("", null)
         }
-        val account = fallbackAccount ?: transcriptionAccount()
+        val account = fallbackAccount ?: transcriptionAccount(appContext, languageCode)
         val apiKey = account.apiKey
         val preset = presetFor(account)
-        val segmentLanguage = prefs.dictate.activeInputLanguage.get()
-            .takeIf { it != DictateLanguages.DETECT }
+        val segmentLanguage = languageCode.takeIf { it != DictateLanguages.DETECT }
         val model = if (preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE &&
             segmentLanguage != null
         ) {
@@ -4118,7 +4419,7 @@ object DictateController {
             alignedLocalModelId(appContext, segmentLanguage) ?: return null
         } else {
             transcriptionModelFor(
-                appContext, account, preset, ProviderRegistry.OPENAI.defaultTranscriptionModel.orEmpty(),
+                appContext, account, preset, ProviderRegistry.OPENAI.defaultTranscriptionModel.orEmpty(), languageCode,
             )
         }
         val fallbackId = if (fallbackAccount != null || preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE) {
@@ -4126,8 +4427,8 @@ object DictateController {
         } else {
             fallbackIdFor(appContext, account)
         }
-        val language = prefs.dictate.activeInputLanguage.get().takeIf { it != DictateLanguages.DETECT }
-        val style = transcriptionStylePrompt(prefs)
+        val language = languageCode.takeIf { it != DictateLanguages.DETECT }
+        val style = transcriptionStylePrompt(prefs, languageCode)
         val prompt = continuity.takeLast(200).trim().let { if (it.isEmpty()) style else "$it $style".trim() }
         // Time compression (issue #272): every segment is billed on its own, so the speed-up belongs here
         // too — this is where a long dictation's duration actually adds up. Segments are transcribed
@@ -4153,20 +4454,14 @@ object DictateController {
         }
         val request = TranscriptionRequest(
             audioFile = packed ?: toUpload, model = model, language = language, prompt = prompt,
-            expectedLanguages = expectedLanguages(), vocabulary = customWordList(prefs),
+            expectedLanguages = expectedLanguages(languageCode), vocabulary = customWordList(prefs),
             reasoningEffort = transcriptionReasoningWire(account, preset, model),
         )
         var fallbackEngine: HistoryEngine? = null
         return try {
             val result = if (preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE) {
                 if (!LocalModelManager.isInstalled(appContext, model)) return null
-                withContext(Dispatchers.IO) {
-                    LocalTranscriptionProvider(
-                        LocalTranscriptionProvider.modelDir(appContext, model),
-                        timeoutMillis = localTimeoutMillis(),
-                        tighteningSymbols = appContext.transcriptTighteningSymbols(),
-                    ).transcribe(request)
-                }
+                withContext(Dispatchers.IO) { onDevice(appContext, model).transcribe(request) }
             } else {
                 if (apiKey.isBlank() && requiresKey(account)) return null
                 try {
@@ -4199,13 +4494,21 @@ object DictateController {
                             LATENCY_LOG_TAG,
                             "phase=fallback segment to=${presetFor(other).id} kind=${e.kind} http=${e.httpStatus}",
                         )
+                        noteProblem(
+                            "transcription of a part", e, engineForReport(account, model),
+                            outcome = "${engineForReport(other, "")} took over",
+                        )
                         segmentRefusedBy = RefusedProvider(account, e)
-                        return transcribeSegmentRaw(appContext, wav, continuity, fallbackAccount = other)
+                        return transcribeSegmentRaw(appContext, wav, continuity, languageCode, fallbackAccount = other)
                             ?.let { SegmentText(it.text, historyEngineOf(appContext, other)) }
                     }
-                    val fallback = (if (fallbackId == ProviderRegistry.LOCAL.id) localFallbackProvider(appContext, e) else null)
+                    val fallback = (if (fallbackId == ProviderRegistry.LOCAL.id) localFallbackProvider(appContext, e, languageCode) else null)
                         ?: throw e
                     Log.i(LATENCY_LOG_TAG, "phase=fallback segment to=local kind=${e.kind} http=${e.httpStatus}")
+                    noteProblem(
+                        "transcription of a part", e, engineForReport(account, model),
+                        outcome = "on-device, ${fallback.model} took over",
+                    )
                     fallbackEngine = onDeviceHistoryEngine(fallback.model)
                     segmentRefusedBy = RefusedProvider(account, e)
                     // On-device gets the segment as recorded, never the sped-up (#272) or packed copy.
@@ -4218,6 +4521,7 @@ object DictateController {
         } catch (t: Throwable) {
             // For the message the end shows when nothing at all came through.
             segmentFailureKind = (t as? DictateApiException)?.kind ?: DictateApiException.Kind.UNKNOWN
+            noteProblem("transcription of a part", t, engineForReport(account, model))
             null
         } finally {
             spedUp?.let { runCatching { it.delete() } }
@@ -5164,26 +5468,29 @@ object DictateController {
      * true if it did (#503). Without it the first sign is a failed dictation on the day, which reads as a
      * broken app: #449's reporter still had a model picked under 5.x that Google had closed long before.
      *
-     * Only models the user chose count, and only where they are used: the active transcription account, its
-     * streaming model while real-time is on, the rewording account and the transcription fallback. An empty
-     * field follows the preset, and the presets never default to a retiring model (ModelCatalogTest). The notice
-     * keeps showing after the date for someone who has not answered it, since by then it explains the failures.
+     * Only models the user chose count, and only where they are used: the transcription accounts of the
+     * languages in use, their streaming models while real-time is on, the rewording account and the
+     * transcription fallback. An empty field follows the preset, and the presets never default to a retiring
+     * model (ModelCatalogTest). The notice keeps showing after the date for someone who has not answered it,
+     * since by then it explains the failures.
      */
     fun maybeWarnRetiringModel(context: Context): Boolean {
         if (_state.value !is UiState.Idle) return false
         val accounts = prefs.dictate.providerAccounts.get()
-        val transcription = transcriptionAccount()
+        val transcribing = transcriptionAccountsInUse(context)
         val rewording = rewordingAccount()
-        val fallback = fallbackIdFor(context, transcription)
+        val fallback = transcribing.firstNotNullOfOrNull { fallbackIdFor(context, it) }
             ?.takeIf { it != ProviderRegistry.LOCAL.id }
             ?.let { accounts.getOrEmpty(it) }
         fun chosen(account: ProviderAccount, model: String) = presetFor(account).id to model
-        val inUse = listOfNotNull(
-            chosen(transcription, transcription.transcriptionModel),
-            if (prefs.dictate.realtimeTranscription.get()) chosen(transcription, transcription.realtimeModel) else null,
-            chosen(rewording, rewording.chatModel),
-            fallback?.let { chosen(it, it.transcriptionModel) },
-        )
+        val inUse = buildList {
+            transcribing.forEach { account ->
+                add(chosen(account, account.transcriptionModel))
+                if (prefs.dictate.realtimeTranscription.get()) add(chosen(account, account.realtimeModel))
+            }
+            add(chosen(rewording, rewording.chatModel))
+            fallback?.let { add(chosen(it, it.transcriptionModel)) }
+        }
         val told = prefs.dictate.retiringModelsTold.get().split(',').filter { it.isNotBlank() }.toSet()
         val (providerId, retirement) = ModelCatalog.nextToTell(inUse, told) ?: return false
         val provider = ProviderRegistry.byId(providerId)?.displayName ?: providerId
@@ -5365,8 +5672,10 @@ object DictateController {
             } catch (e: CancellationException) {
                 throw e // stop button pressed: cancelRewording already reset the state, leave the field as-is
             } catch (e: DictateApiException) {
+                noteProblem(Stage.REWORDING, e)
                 _state.value = apiError(e, appContext, canResend = false, stage = Stage.REWORDING)
             } catch (t: Throwable) {
+                noteProblem(Stage.REWORDING, t)
                 _state.value = UiState.Error(
                     message = appContext.getString(R.string.dictate__error_rewording_failed),
                     kind = DictateApiException.Kind.UNKNOWN,
@@ -5620,6 +5929,7 @@ object DictateController {
             throw c // the stop button (issue #192) is not a failure and has nothing to report
         } catch (t: Throwable) {
             if (swallowedRewording == null) swallowedRewording = t
+            noteProblem(Stage.REWORDING, t, outcome = "text kept as dictated")
             text
         }
 
@@ -5791,7 +6101,7 @@ object DictateController {
      * fails to load here is loaded, and reported, by the transcription itself.
      */
     private fun preloadLocalModel(appContext: Context) {
-        val account = transcriptionAccount()
+        val account = transcriptionAccount(appContext)
         val preset = presetFor(account)
         if (preset.transcriptionApi != TranscriptionApi.LOCAL_ONDEVICE) return
         if (localStreamingModelDir(appContext) != null) return
@@ -5804,10 +6114,10 @@ object DictateController {
             transcriptionModelFor(appContext, account, preset)
         }
         if (!LocalModelManager.isInstalled(appContext, model)) return
-        LocalTranscriptionProvider.setIdleUnloadMillis(prefs.dictate.localModelUnloadMinutes.get() * 60_000L)
+        val engine = onDevice(appContext, model)
         scope.launch {
             val startedAt = SystemClock.elapsedRealtime()
-            LocalTranscriptionProvider(LocalTranscriptionProvider.modelDir(appContext, model)).preload(language)
+            engine.preload(language)
             Log.i(LATENCY_LOG_TAG, "phase=localPreload model=$model ms=${SystemClock.elapsedRealtime() - startedAt}")
         }
     }
@@ -5954,9 +6264,8 @@ object DictateController {
      * auto-formatting rules and the user's auto-apply prompts. The client prepends a "transcribe, return
      * only the text" preamble.
      */
-    private suspend fun buildChatAudioInstruction(context: Context): String {
+    private suspend fun buildChatAudioInstruction(context: Context, langCode: String): String {
         val parts = mutableListOf<String>()
-        val langCode = prefs.dictate.activeInputLanguage.get()
         if (langCode != DictateLanguages.DETECT) {
             // Source-language hint only (not an output directive) so it never fights a "translate to X"
             // rewording prompt — the weaker models otherwise just echo the spoken language.
@@ -5966,7 +6275,7 @@ object DictateController {
         // Everything from here on is an *instruction*, and the wrapper this ends up inside tells the
         // model they "may change the wording or even the language".
         val instructionsFrom = parts.size
-        transcriptionStylePrompt(prefs)?.takeIf { it.isNotBlank() }?.let { parts.add(it) }
+        transcriptionStylePrompt(prefs, langCode)?.takeIf { it.isNotBlank() }?.let { parts.add(it) }
         // Formatting/rewording is folded in only when the user has rewording enabled (mirrors
         // postProcessTranscript's gating), so single-call output matches the two-call output.
         if (prefs.dictate.rewordingEnabled.get()) {
@@ -5998,10 +6307,20 @@ object DictateController {
         return parts.joinToString("\n\n")
     }
 
-    /** The active transcription provider's stored credentials (keyring). */
-    private fun transcriptionAccount(): ProviderAccount {
-        val id = prefs.dictate.transcriptionProviderId.get()
-        return prefs.dictate.providerAccounts.get().getOrEmpty(id)
+    /** Stored credentials (keyring) of the provider that transcribes [language], the active one if not named. */
+    private fun transcriptionAccount(
+        context: Context,
+        language: String = prefs.dictate.activeInputLanguage.get(),
+    ): ProviderAccount = ActiveTranscription.account(context, prefs, language)
+
+    /**
+     * Every account a dictation can go to, over all the languages the user dictates in (issue #541): what a
+     * notice about a provider has to look at, rather than only the one the language of the moment uses.
+     */
+    private fun transcriptionAccountsInUse(context: Context): List<ProviderAccount> {
+        val accounts = prefs.dictate.providerAccounts.get()
+        val languages = DictateLanguages.parseSelection(prefs.dictate.inputLanguages.get()).map { it.code }
+        return ActiveTranscription.providers(context, prefs).idsInUse(languages).map { accounts.getOrEmpty(it) }
     }
 
     /**
@@ -6012,7 +6331,7 @@ object DictateController {
         prefs.dictate.providerAccounts.get().getOrEmpty(ProviderRegistry.LOCAL.id)
 
     /**
-     * The transcription model to run for [account], which on the phone itself is one of two picks:
+     * The transcription model to run for [account], which on the phone itself depends on the [language]:
      * [LocalModelManager.inUse].
      */
     private fun transcriptionModelFor(
@@ -6020,10 +6339,22 @@ object DictateController {
         account: ProviderAccount,
         preset: ProviderPreset,
         fallback: String = "",
+        language: String = prefs.dictate.activeInputLanguage.get(),
     ): String = if (preset.transcriptionApi == TranscriptionApi.LOCAL_ONDEVICE) {
-        LocalModelManager.inUse(context, account)
+        LocalModelManager.inUse(context, account, language)
     } else {
         account.transcriptionModel.takeIf { it.isNotBlank() } ?: preset.defaultTranscriptionModel ?: fallback
+    }
+
+    /** The engine of this phone with [model], set up as every dictation here needs it. */
+    private fun onDevice(context: Context, model: String): LocalTranscriptionProvider {
+        // Tell the recognizer cache how long it may stay resident once idle (RAM unload).
+        LocalTranscriptionProvider.setIdleUnloadMillis(prefs.dictate.localModelUnloadMinutes.get() * 60_000L)
+        return LocalTranscriptionProvider(
+            LocalTranscriptionProvider.modelDir(context, model),
+            timeoutMillis = localTimeoutMillis(),
+            tighteningSymbols = context.transcriptTighteningSymbols(),
+        )
     }
 
     /**
@@ -6071,7 +6402,7 @@ object DictateController {
         language: String?,
     ): LocalModelActivation.Alignment.MissingPack? {
         if (language == null) return null
-        if (presetFor(transcriptionAccount()).transcriptionApi != TranscriptionApi.LOCAL_ONDEVICE) {
+        if (presetFor(transcriptionAccount(context, language ?: DictateLanguages.DETECT)).transcriptionApi != TranscriptionApi.LOCAL_ONDEVICE) {
             return null
         }
         return localPackAlignment(context, language) as? LocalModelActivation.Alignment.MissingPack
@@ -6099,7 +6430,8 @@ object DictateController {
     }
 
     /** Effective rewording key — see [rewordingKeyFor] for when the transcription key may stand in. */
-    private fun rewordingApiKey(): String = rewordingKeyFor(rewordingAccount(), transcriptionAccount())
+    private fun rewordingApiKey(): String =
+        rewordingKeyFor(rewordingAccount(), ActiveTranscription.mainAccount(prefs))
 
     /** What stops a rewording from being sent, if anything: the condition [requestRewordRaw] refuses on. */
     private fun currentRewordingBlocker(): RewordingBlocker? {
@@ -6510,9 +6842,9 @@ object DictateController {
      * here; this only moves the moment of truth to before anyone has said anything.
      */
     private fun refuseIfNoCredential(context: Context): Boolean {
-        val account = prefs.dictate.providerAccounts.get()
-            .getOrEmpty(prefs.dictate.transcriptionProviderId.get())
+        val account = transcriptionAccount(context)
         if (account.apiKey.isNotBlank() || !requiresKey(account)) return false
+        noteProblem("transcription", "no API key", engineForReport(account, ""))
         _state.value = missingCredentialError(context)
         return true
     }
@@ -6540,9 +6872,7 @@ object DictateController {
      */
     private fun fallbackIdFor(context: Context, account: ProviderAccount): String? {
         val accounts = prefs.dictate.providerAccounts.get()
-        val setUp = ProviderListing.transcriptionChoices(accounts, selectedId = "") {
-            LocalModelManager.isInstalled(context, it)
-        }.map { it.first }
+        val setUp = ProviderListing.setUpTranscriptionIds(accounts) { LocalModelManager.isInstalled(context, it) }
         return TranscriptionFallback.effectiveId(prefs.dictate.transcriptionFallbackId.get(), account.providerId, setUp)
     }
 
@@ -6611,26 +6941,21 @@ object DictateController {
     private fun localFallbackProvider(
         context: Context,
         error: DictateApiException,
+        languageCode: String = prefs.dictate.activeInputLanguage.get(),
     ): LocalFallback? {
         if (!TranscriptionFallback.takesOver(ProviderRegistry.LOCAL.id, error)) return null
         val localAccount = prefs.dictate.providerAccounts.get().getOrEmpty(ProviderRegistry.LOCAL.id)
         // The fallback reads in the pinned language or not at all: its pack missing leaves
         // the cloud error standing instead of typing another language's reading.
-        val language = prefs.dictate.activeInputLanguage.get()
-            .takeIf { it != DictateLanguages.DETECT }
+        val language = languageCode.takeIf { it != DictateLanguages.DETECT }
         val localModel = if (language != null) {
             alignedLocalModelId(context, language) ?: return null
         } else {
-            transcriptionModelFor(context, localAccount, ProviderRegistry.LOCAL)
+            transcriptionModelFor(context, localAccount, ProviderRegistry.LOCAL, language = languageCode)
                 .takeIf { it.isNotBlank() } ?: return null
         }
         if (!LocalModelManager.isInstalled(context, localModel)) return null
-        val provider = LocalTranscriptionProvider(
-            LocalTranscriptionProvider.modelDir(context, localModel),
-            timeoutMillis = localTimeoutMillis(),
-            tighteningSymbols = context.transcriptTighteningSymbols(),
-        )
-        return LocalFallback(provider, localModel)
+        return LocalFallback(onDevice(context, localModel), localModel)
     }
 
     /** The engine [localFallbackProvider] hands a failed request to, and the model it runs (#457). */

@@ -18,13 +18,15 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.graphics.Canvas
-import android.graphics.Paint
+import android.graphics.ColorFilter
+import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Point
-import android.graphics.RadialGradient
+import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.Shader
+import android.graphics.Region
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
@@ -58,11 +60,14 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.text.buildSpannedString
+import androidx.core.text.scale
 import androidx.core.view.ViewCompat
 import androidx.core.widget.TextViewCompat
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisAppActivity
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
+import dev.patrickgold.florisboard.dictate.ActiveTranscription
 import dev.patrickgold.florisboard.dictate.DictateController
 import dev.patrickgold.florisboard.dictate.DictateLanguages
 import dev.patrickgold.florisboard.dictate.DictateScreenAwake
@@ -74,12 +79,12 @@ import dev.patrickgold.florisboard.dictate.DictateFloatingButtonSize
 import dev.patrickgold.florisboard.dictate.PushToTalkPhase
 import dev.patrickgold.florisboard.dictate.audio.BluetoothMicRouter
 import dev.patrickgold.florisboard.dictate.audio.MicRoute
+import dev.patrickgold.florisboard.dictate.automation.AutomationRoute
 import dev.patrickgold.florisboard.dictate.data.prompts.PromptModel
 import dev.patrickgold.florisboard.dictate.data.prompts.PromptsDatabaseHelper
 import dev.patrickgold.florisboard.dictate.data.prompts.snippetBody
-import dev.patrickgold.florisboard.dictate.ui.AudioReactiveCloudOrbView
-import dev.patrickgold.florisboard.dictate.ui.DictateAuroraOrbView
-import dev.patrickgold.florisboard.dictate.ui.DictateLatticeSphereView
+import dev.patrickgold.florisboard.dictate.ui.STOP_RING_STEP_MS
+import dev.patrickgold.florisboard.dictate.ui.StopRing
 import dev.patrickgold.florisboard.lib.devtools.flogDebug
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -87,12 +92,17 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.abs
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 
 /**
  * Owns the floating dictation button (issue #88): a small draggable bubble shown over other apps via a
@@ -212,7 +222,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
     private var justInserted = false
 
     /** Long-press rewording menu window. */
-    private var menuView: View? = null
+    private var menuView: BubbleMenuLayer? = null
     private var menuAdded = false
 
     private var currentDesign = DictateFloatingButtonDesign.PILL
@@ -238,8 +248,30 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
      */
     private var anchorIsPlaced = false
 
+    /**
+     * The keyboard the button is docked to (#541), or null while it is at its own place: docking is off, no
+     * keyboard is on screen, or this one has no edge to sit on (see [BubbleDock.keyboardFrom]).
+     */
+    private var dock: KeyboardBounds? = null
+
+    /** Where on the edge of a keyboard the button sits, the counterpart of [anchor] while there is a [dock]. */
+    private var dockAnchor: BubbleAnchor = BubbleAnchor.DockDefault
+
+    /** Carries the button over when the keyboard under it changes size, opens or closes; see [glideTo]. */
+    private var glideAnim: ValueAnimator? = null
+
+    /** A finger is moving the button. Whatever the keyboard does meanwhile waits for it to let go. */
+    private var dragging = false
+
+    /** How far [frame] was off, as measured on the window itself by [checkFrame]. */
+    private val frameError = Rect()
+    private var frameCorrections = 0
+
+    /** The place that counts right now: on the keyboard's edge while there is one, on the screen otherwise. */
+    private val activeAnchor: BubbleAnchor get() = if (dock != null) dockAnchor else anchor
+
     /** Whether the bubble is currently anchored to the right edge (drives which way the pill expands). */
-    private val anchoredToRight: Boolean get() = anchor.edge == BubbleEdge.RIGHT
+    private val anchoredToRight: Boolean get() = activeAnchor.edge == BubbleEdge.RIGHT
 
     /**
      * Set until the bubble has been placed at its default spot (right edge, vertically centered) once the
@@ -287,6 +319,17 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
      */
     private var weStartedDictation = false
 
+    /** Waits for the end of the dictation the microphone foreground was taken for; see [inForeground]. */
+    private var foregroundJob: Job? = null
+
+    /** Holds the button up for a command from another app (#540) until its recording does; see [press]. */
+    private val summoned = MutableStateFlow(false)
+    private var summonJob: Job? = null
+
+    /** Whether such a command is bringing the button up and has not started anything yet. */
+    var isAboutToStart = false
+        private set
+
     /** Inputs that decide whether the bubble is shown and how it looks, combined from prefs + service. */
     private data class Inputs(
         val enabled: Boolean,
@@ -305,12 +348,13 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         val accentColor: Int,
     )
 
-    /** An [Emission] and the three signals from outside the bubble that can suppress it. */
+    /** An [Emission], the three signals from outside the bubble that can suppress it, and the one that calls it. */
     private data class Surroundings(
         val emission: Emission,
         val recognitionActive: Boolean,
         val screenOn: Boolean,
         val allowedInApp: Boolean,
+        val summoned: Boolean,
     )
 
     /** Starts observing the feature toggle + focus + design + dictation state to drive the bubble. */
@@ -335,6 +379,21 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         scope.launch {
             DictateAccessibilityService.foregroundPackage.collect { pkg -> onForegroundPackageChanged(pkg) }
         }
+        scope.launch {
+            prefs.dictate.floatingButtonDockPosition.asFlow().collect { position ->
+                if (position == dockAnchor) return@collect // filed by the button itself, which may still be snapping
+                dockAnchor = position
+                if (dock != null && !dragging) applyAnchor()
+            }
+        }
+        scope.launch {
+            prefs.dictate.floatingButtonDockToKeyboard.asFlow().collect {
+                service.refreshKeyboard()
+                syncDock()
+            }
+        }
+        scope.launch { DictateAccessibilityService.keyboard.collect { syncDock() } }
+        scope.launch { DictateController.stopCountdown.collect { showStopCountdown(it) } }
         scope.launch { DictateController.micSwitched.collect { route -> onMicSwitched(route) } }
         // A handover to another route mid-recording (#411) changes the icon, or takes the button away.
         scope.launch { DictateController.micRoute.collect { refreshMicSwitch() } }
@@ -380,9 +439,10 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                 RecognitionBridge.active,
                 DictateAccessibilityService.screenOn,
                 allowedInApp,
-            ) { emission, recogActive, screenOn, appAllowed ->
-                Surroundings(emission, recogActive, screenOn, appAllowed)
-            }.collect { (emission, recogActive, screenOn, appAllowed) ->
+                summoned,
+            ) { emission, recogActive, screenOn, appAllowed, isSummoned ->
+                Surroundings(emission, recogActive, screenOn, appAllowed, isSummoned)
+            }.collect { (emission, recogActive, screenOn, appAllowed, isSummoned) ->
                 val (inputs, design, size, imeVisible, accent) = emission
                 val (enabled, showWhen, focused, dictateKeyboard, state) = inputs
                 if (design != currentDesign || size.scale != sizeScale || accent != accentColor) {
@@ -411,6 +471,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                     recognitionActive = recogActive,
                     screenOn = screenOn,
                     allowedInApp = appAllowed,
+                    summoned = isSummoned,
                 )
                 // Read before this emission shows or hides the button: a failure ends what pinned it, so
                 // the button may be leaving with this very state (see [reportTerminalState]).
@@ -421,7 +482,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                 // change, about focus, not about the screen. The app filter is the exception, and for the
                 // same reason it beats everything else: "nothing over this app" has to mean every window
                 // we own, and a menu left standing would be the one that stayed (#392).
-                if (!screenOn || !appAllowed) hidePromptMenu()
+                if (!screenOn || !appAllowed) hidePromptMenu(atOnce = true)
                 // A dictation that starts while the check or the error mark is still up takes over at once
                 // (#502). The flash only says how the last one ended, and someone who taps again is already
                 // past it. Left standing, it swallowed this Recording: the pill opened only when the flash
@@ -430,7 +491,6 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                 if (holding && BubbleVisibility.pinsBubble(state)) endHold()
                 recordingState = state as? DictateController.UiState.Recording
                 applyState(state)
-                manageForeground(state)
                 manageTicker(state)
                 manageKeepScreenOn(state)
                 manageCancel(state, show)
@@ -458,7 +518,8 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         stopTicker()
         cancelDim()
         snapAnim?.cancel()
-        hidePromptMenu()
+        glideAnim?.cancel()
+        hidePromptMenu(atOnce = true)
         hide()
         skin?.destroy()
         service.stopMicForeground()
@@ -490,6 +551,10 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         val view = rootView
         if (added && view != null) runCatching { windowManager.removeView(view) }
         added = false
+        touchArea = null // it belongs to the window that was just removed
+        // On its way somewhere, or held by a finger that will never let go now: be there when it is shown again.
+        dragging = false
+        if (glideAnim?.isRunning == true) applyAnchor()
         val visual = skin?.root
         if (visualAdded && visual != null) runCatching { windowManager.removeView(visual) }
         visualAdded = false
@@ -825,7 +890,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         val bubbleHeight = bubble.height.takeIf { it > 0 } ?: skin?.shapeHeight ?: 0
         val left = leftX()
         plp.x = if (sideIsRight) left + bubble.width - inset - w else left + inset
-        plp.x = plp.x.coerceIn(0, (screenWidth() - w).coerceAtLeast(0))
+        plp.x = plp.x.coerceIn(0, (rightEdge() - w).coerceAtLeast(0))
         val above = blp.y - gap - h
         val isAbove = above >= 0
         plp.y = if (isAbove) above else blp.y + bubbleHeight + gap
@@ -1003,7 +1068,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         val y = (blp.y + (bubbleHeight - size) / 2).coerceIn(0, (screenHeight() - size).coerceAtLeast(0))
         val x = BubbleSideButton.slotX(
             slot = slot, sideIsRight = sideIsRight, bubbleLeft = leftX(), bubbleWidth = bubble.width,
-            inset = skin?.visualInset ?: 0, gap = sideButtonGap, size = size, screenWidth = screenWidth(),
+            inset = skin?.visualInset ?: 0, gap = sideButtonGap, size = size, screenWidth = rightEdge(),
         )
         // Asked on every refresh of a button that is already up; most of them change nothing.
         if (micSwitchAdded && mlp.x == x && mlp.y == y) return
@@ -1093,7 +1158,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         val (x, y) = MicSwitch.noteOrigin(
             buttonX = mlp.x, buttonY = mlp.y, buttonSize = micSwitchSize,
             noteWidth = note.measuredWidth, noteHeight = note.measuredHeight,
-            gap = sdp(8), screenWidth = screenWidth(), screenHeight = screenHeight(),
+            gap = sdp(8), screenWidth = rightEdge(), screenHeight = screenHeight(),
         )
         lp.x = x
         lp.y = y
@@ -1187,7 +1252,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         // measured to the visible shape the same way so the two never sit at different distances.
         ulp.x = BubbleSideButton.slotX(
             slot = 0, sideIsRight = sideIsRight, bubbleLeft = leftX(), bubbleWidth = bubble.width,
-            inset = skin?.visualInset ?: 0, gap = gap, size = uw, screenWidth = screenWidth(),
+            inset = skin?.visualInset ?: 0, gap = gap, size = uw, screenWidth = rightEdge(),
         )
         if (undoAdded) runCatching { windowManager.updateViewLayout(undo, ulp) }
     }
@@ -1206,7 +1271,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         plp.y = (blp.y + (bubbleHeight - pw) / 2).coerceIn(0, (screenHeight() - pw).coerceAtLeast(0))
         plp.x = BubbleSideButton.slotX(
             slot = slot, sideIsRight = sideIsRight, bubbleLeft = leftX(), bubbleWidth = bubble.width,
-            inset = skin?.visualInset ?: 0, gap = sideButtonGap, size = pw, screenWidth = screenWidth(),
+            inset = skin?.visualInset ?: 0, gap = sideButtonGap, size = pw, screenWidth = rightEdge(),
         )
         if (pauseAdded) runCatching { windowManager.updateViewLayout(pause, plp) }
     }
@@ -1267,7 +1332,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         // The rows, and nothing else: the card they sit on is built further down and stays put while
         // these scroll inside it.
         val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        fun menuItem(label: String, iconRes: Int, bold: Boolean, onClick: () -> Unit): TextView =
+        fun menuItem(label: CharSequence, iconRes: Int, bold: Boolean, onClick: () -> Unit): TextView =
             TextView(context).apply {
                 text = label
                 setTextColor(color(R.color.dictate_overlay_icon))
@@ -1312,11 +1377,22 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                 // press, the active one ticked. A tap makes it active and closes the menu: the language is
                 // chosen for the dictation that follows, which starts with the next tap on the button.
                 val active = prefs.dictate.activeInputLanguage.get()
+                // And who transcribes it, in a smaller line below, once that depends on the language (#541).
+                val providerNames = ActiveTranscription.providers(context, prefs)
+                    .namesFor(languages.map { it.code }, prefs.dictate.providerAccounts.get())
                 languages.forEach { language ->
-                    val name = if (language.code == DictateLanguages.DETECT) {
-                        context.getString(R.string.dictate__language_detect)
-                    } else {
-                        language.displayName()
+                    val name = buildSpannedString {
+                        append(
+                            if (language.code == DictateLanguages.DETECT) {
+                                context.getString(R.string.dictate__language_detect)
+                            } else {
+                                language.displayName()
+                            },
+                        )
+                        providerNames[language.code]?.let { provider ->
+                            append("\n")
+                            scale(0.8f) { append(provider) }
+                        }
                     }
                     val isActive = language.code == active
                     val icon = if (isActive) R.drawable.ic_dictate_overlay_check else R.drawable.ic_dictate_language
@@ -1396,14 +1472,9 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
             scrollBarStyle = View.SCROLLBARS_INSIDE_OVERLAY
         }
         val card = FrameLayout(context).apply {
-            background = roundedRect(color(R.color.dictate_overlay_menu_surface), dpf(16f))
             val p = dp(MENU_PADDING_DP)
             setPadding(p, p, p, p)
-            // Clip to the background's own outline, so a row scrolling past the top or bottom is cut off
-            // by the rounded corner instead of drawing over it.
-            clipToOutline = true
-            isClickable = true // swallow taps so they don't dismiss via the scrim
-            elevation = dpf(8f)
+            isClickable = true // swallow taps so they don't dismiss via the layer
             addView(
                 scroll,
                 FrameLayout.LayoutParams(
@@ -1412,16 +1483,28 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                 ),
             )
         }
-        val scrim = FrameLayout(context).apply {
-            // Transparent, not a dark full-screen dim: the menu floats over the app without covering the
-            // whole screen; the invisible full-screen layer only catches an outside tap to dismiss.
-            setBackgroundColor(Color.TRANSPARENT)
+        // The button as it is seen, which the card comes out of.
+        val button = Rect().apply {
+            val view = rootView ?: return
+            val at = IntArray(2).also { view.getLocationOnScreen(it) }
+            set(at[0], at[1], at[0] + view.width, at[1] + view.height)
+            val inset = skin?.visualInset ?: 0
+            inset(inset, inset)
+        }
+        val frame = frame()
+        val space = safeArea(frame).apply {
+            offset(frame.left, frame.top)
+            inset(dp(MENU_MARGIN_DP), dp(MENU_MARGIN_DP))
+        }
+        // No dark dim behind it: the menu floats over the app without covering the whole screen, and the layer,
+        // which cannot be seen, only catches the tap beside it that closes it.
+        val layer = BubbleMenuLayer(
+            context, card, rows = list, button = button, buttonColor = skin?.groundColor ?: accentColor,
+            cardColor = color(R.color.dictate_overlay_menu_surface), cardRadius = dpf(16f),
+            space = space, onRight = sideIsRight,
+        ).apply {
+            setShadow(dpf(8f))
             setOnClickListener { hidePromptMenu() }
-            addView(card, FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.CENTER,
-            ))
         }
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -1430,16 +1513,30 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT,
         )
-        menuView = scrim
+        menuView = layer
         runCatching {
-            windowManager.addView(scrim, lp)
+            windowManager.addView(layer, lp)
             menuAdded = true
         }
     }
 
-    private fun hidePromptMenu() {
-        val v = menuView
-        if (menuAdded && v != null) runCatching { windowManager.removeView(v) }
+    /** Closes the menu. It is gone at once for everything but the eye, which sees it go back into the button. */
+    private fun hidePromptMenu(atOnce: Boolean = false) {
+        val layer = menuView
+        if (menuAdded && layer != null) {
+            val remove = { runCatching { windowManager.removeView(layer) } }
+            if (atOnce) {
+                remove()
+            } else {
+                // A tap in this moment is meant for what is under the menu.
+                runCatching {
+                    val lp = layer.layoutParams as WindowManager.LayoutParams
+                    lp.flags = lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                    windowManager.updateViewLayout(layer, lp)
+                }
+                layer.close { remove() }
+            }
+        }
         menuAdded = false
         menuView = null
     }
@@ -1537,25 +1634,19 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         // Also measured to the visible shape, so the gap looks the same whichever design is on.
         clp.x = BubbleSideButton.slotX(
             slot = 0, sideIsRight = sideIsRight, bubbleLeft = leftX(), bubbleWidth = bubble.width,
-            inset = skin?.visualInset ?: 0, gap = gap, size = cw, screenWidth = screenWidth(),
+            inset = skin?.visualInset ?: 0, gap = gap, size = cw, screenWidth = rightEdge(),
         )
         if (cancelAdded) runCatching { windowManager.updateViewLayout(cancel, clp) }
     }
 
     private fun createView(): View {
-        val newSkin = when (currentDesign) {
-            DictateFloatingButtonDesign.RING -> RingSkin(context)
-            DictateFloatingButtonDesign.PILL -> PillSkin(context)
-            DictateFloatingButtonDesign.ORB -> OrbSkin(context)
-            DictateFloatingButtonDesign.CLOUD -> CloudSkin(context)
-            DictateFloatingButtonDesign.AURORA -> AuroraSkin(context)
-            DictateFloatingButtonDesign.LATTICE -> LatticeSkin(context)
-        }
+        val newSkin = BubbleSkins(context, accentColor, sizeScale).create(currentDesign)
         skin = newSkin
         // Before the first layout pass: a pill built for the right edge has to be mirrored already when it
         // is measured, or its first frame is the unmirrored one. Pushed straight at the skin rather than
         // through [setSide], which would find the side unchanged and tell a skin that no longer exists.
         newSkin.onAnchorSideChanged(sideIsRight)
+        newSkin.root.foreground = StopRingDrawable(newSkin)
         // The window the finger meets: a transparent view sized to the shape the user sees. The visuals
         // live in a window of their own — see [positionVisual] for why.
         val root = View(context)
@@ -1583,6 +1674,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                 // it ended up sitting slightly high beside the pill until something else nudged it.
                 positionSideButtons()
             }
+            syncTouchArea()
         }
         newSkin.applyState(DictateController.state.value)
         return root
@@ -1664,6 +1756,13 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         var startY = 0
         var moved = false
         var longPressFired = false
+        var glideStopped = false
+        // The finger is gone: what the keyboard did meanwhile counts now, and a glide it stopped is finished.
+        fun endTouch() {
+            dragging = false
+            syncDock()
+            if (glideStopped && !moved && glideAnim?.isRunning != true) applyAnchor(glide = true)
+        }
         val longPress = Runnable {
             if (!moved) {
                 longPressFired = true
@@ -1680,7 +1779,10 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                     startY = lp.y
                     moved = false
                     longPressFired = false
+                    dragging = true
                     snapAnim?.cancel()
+                    glideStopped = glideAnim?.isRunning == true
+                    glideAnim?.cancel()
                     cancelDim()
                     applyDim(false) // wake the bubble on touch
                     v.postDelayed(longPress, longPressTimeout)
@@ -1694,15 +1796,14 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                         v.removeCallbacks(longPress) // a drag cancels the pending long-press
                     }
                     if (moved) {
-                        val maxX = (screenWidth() - v.width).coerceAtLeast(0)
-                        val maxY = (screenHeight() - v.height).coerceAtLeast(0)
-                        val left = (startLeft + dx.toInt()).coerceIn(0, maxX)
-                        lp.y = (startY + dy.toInt()).coerceIn(0, maxY)
+                        val area = area()
+                        val left = (startLeft + dx.toInt()).coerceIn(area.left, area.left + area.travelX)
+                        lp.y = (startY + dy.toInt()).coerceIn(area.top, area.top + area.travelY)
                         // Turn the row round the instant the bubble's centre crosses the middle, which is
                         // the same instant the cancel button jumps to the other side (#399). Before the new
                         // x is written, since the side is also the wall that x is measured from — and before
                         // the buttons are placed, since mirroring is what decides where their side is.
-                        setSide(left + v.width / 2 >= screenWidth() / 2)
+                        setSide(2 * (left - area.left) >= area.travelX)
                         setLeftX(left)
                         pushBubble()
                         positionSideButtons() // keep the buttons following the bubble
@@ -1719,11 +1820,13 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                         prefs.dictate.floatingButtonSnapToEdge.get() -> snapToEdge()
                     }
                     if (moved) rememberCurrentPosition()
+                    endTouch()
                     scheduleDim() // restart the idle timer after the interaction
                     true
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     v.removeCallbacks(longPress)
+                    endTouch()
                     true
                 }
                 else -> false
@@ -1733,6 +1836,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
 
     /**
      * Gap between the screen edge and the shape the user actually sees when the bubble is parked at a side.
+     * On a keyboard that is the end of its edge, and the gap is small enough to reach the key in its corner.
      *
      * Every caller has to go through here. There used to be two spellings of it — one subtracting the
      * skin's [BubbleSkin.visualInset] and one not — so the same button sat at two different distances
@@ -1740,22 +1844,20 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
      * change. It is measured to the visible shape, so the glow designs' empty halo does not count as part
      * of the gap.
      */
-    private fun edgeMargin(maxX: Int): Int =
-        (dp(EDGE_MARGIN_DP) - (skin?.visualInset ?: 0)).coerceAtLeast(0).coerceAtMost(maxX / 2)
+    private fun edgeMargin(maxX: Int, docked: Boolean = dock != null): Int =
+        (dp(if (docked) DOCK_MARGIN_DP else EDGE_MARGIN_DP) - (skin?.visualInset ?: 0))
+            .coerceAtLeast(0).coerceAtMost(maxX / 2)
 
     /** Animates the bubble to whichever side edge is nearer, clamping the vertical position on screen. */
     private fun snapToEdge() {
         val lp = params ?: return
-        val v = rootView ?: return
-        val maxX = (screenWidth() - v.width).coerceAtLeast(0)
-        val margin = edgeMargin(maxX)
-        lp.y = lp.y.coerceIn(0, (screenHeight() - v.height).coerceAtLeast(0))
+        if (rootView == null) return
+        val area = area()
+        lp.y = lp.y.coerceIn(area.top, area.top + area.travelY)
         // The drag decided which side; read that off the dropped position before animating towards it.
         // After the clamp, so a drop past the bottom edge is anchored where it lands, not where it went.
         captureAnchor()
-        // The window is measured from the wall it is on, so the resting place is the same number on either
-        // side: the margin.
-        val targetX = margin
+        val targetX = xFromWall(parkedLeft(area))
         snapAnim?.cancel()
         snapAnim = ValueAnimator.ofInt(lp.x, targetX).apply {
             duration = 180
@@ -1766,12 +1868,26 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
                 positionSideButtons() // let the buttons ride along to the edge
             }
             addListener(object : AnimatorListenerAdapter() {
+                private var cut = false
+
+                // Also followed by an end. Where the button was stopped is nobody's choice, and the place it was
+                // dropped at is filed already.
+                override fun onAnimationCancel(animation: Animator) {
+                    cut = true
+                }
+
                 override fun onAnimationEnd(animation: Animator) {
-                    rememberCurrentPosition() // persist the final snapped position for this app
+                    if (!cut) rememberCurrentPosition() // persist the final snapped position for this app
                 }
             })
             start()
         }
+    }
+
+    /** The left edge of a button parked at the side it is on, on the screen or at that end of a keyboard. */
+    private fun parkedLeft(area: BubbleArea): Int {
+        val margin = edgeMargin(area.travelX)
+        return if (sideIsRight) area.left + area.travelX - margin else area.left + margin
     }
 
     /**
@@ -1786,17 +1902,22 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
      * at all; the left never needed moving and never juddered.
      *
      * What is left to do is the far end: a snapped bubble is put back at its margin, a free one is kept
-     * from running off the opposite edge of the screen.
+     * from running off the opposite edge of the screen. On a keyboard the height counts as well: a button
+     * that has become larger or smaller sits on the edge in another place.
      */
     private fun repositionForSize() {
         val lp = params ?: return
-        val v = rootView ?: return
-        if (!added) return
-        val maxX = (screenWidth() - v.width).coerceAtLeast(0)
-        val maxY = (screenHeight() - v.height).coerceAtLeast(0)
+        if (rootView == null || !added) return
+        if (glideAnim?.isRunning == true) return // it goes by the same walls, and settles at its end
+        val area = area()
         val snapped = prefs.dictate.floatingButtonSnapToEdge.get()
-        val nx = (if (snapped) edgeMargin(maxX) else lp.x).coerceIn(0, maxX)
-        val ny = lp.y.coerceIn(0, maxY)
+        val left = if (snapped) parkedLeft(area) else leftX().coerceIn(area.left, area.left + area.travelX)
+        val nx = xFromWall(left)
+        val ny = if (dock != null) {
+            area.top + dockAnchor.toY(area.travelY)
+        } else {
+            lp.y.coerceIn(area.top, area.top + area.travelY)
+        }
         if (nx != lp.x || ny != lp.y) {
             lp.x = nx
             lp.y = ny
@@ -1807,24 +1928,23 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
     /** Places the bubble at its default spot — right edge with a margin, ~60% up from the bottom — once it
      *  has been measured. Used for the first show; the margin is applied whether or not snap-to-edge is on. */
     private fun applyInitialPlacement() {
-        val lp = params ?: return
         val v = rootView ?: return
         // A position remembered from a previous run beats the default. It was restored before the bubble
         // had a size to place it against, so this is the first moment it can actually be honoured.
-        if (anchorIsPlaced) {
-            applyAnchor()
-            return
+        if (!anchorIsPlaced) {
+            val area = screenArea()
+            // Read the anchor off the spot, rather than the other way round: the default keeps its margin to
+            // the edge, and the margin is a length that only exists once the bubble is measured.
+            anchor = BubbleAnchor.capture(
+                x = area.travelX - edgeMargin(area.travelX, docked = false),
+                // Vertically center the bubble at ~60% up from the bottom edge (≈40% down from the top).
+                y = (screenHeight() * 2 / 5 - v.height / 2).coerceIn(0, area.travelY),
+                maxX = area.travelX,
+                maxY = area.travelY,
+            )
+            anchorIsPlaced = true
         }
-        val maxX = (screenWidth() - v.width).coerceAtLeast(0)
-        val maxY = (screenHeight() - v.height).coerceAtLeast(0)
-        val margin = edgeMargin(maxX)
-        setLeftX((maxX - margin).coerceAtLeast(0))
-        // Vertically center the bubble at ~60% up from the bottom edge (≈40% down from the top).
-        lp.y = (screenHeight() * 2 / 5 - v.height / 2).coerceIn(0, maxY)
-        // Read the anchor off the spot we just placed, rather than the other way round: the default keeps
-        // its margin to the edge, and the margin is a length that only exists once the bubble is measured.
-        captureAnchor()
-        pushBubble()
+        applyAnchor()
     }
 
     /**
@@ -1865,17 +1985,117 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         return Point(dm.widthPixels, dm.heightPixels)
     }
 
-    /** How far the bubble can travel horizontally, i.e. the x of the right edge. */
-    private fun travelX(): Int = (screenWidth() - (rootView?.width ?: 0)).coerceAtLeast(0)
+    /**
+     * The frame the bubble's coordinates are measured in, in pixels of the display: its left and top are their
+     * zero, and its right is the wall a bubble on the right is measured from.
+     *
+     * It decides where a display coordinate ends up, which is what a button docked to a keyboard is placed by
+     * (#541), and it is not the same everywhere. Measured: on a Galaxy A55 the frame starts below the camera
+     * cutout, on an Android 13 without one it is the whole display, status bar and navigation bar included.
+     * Before Android 11 it starts below the status bar. Where a phone does it differently again, [checkFrame]
+     * finds out.
+     */
+    private fun frame(): Rect {
+        val frame = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val metrics = windowManager.currentWindowMetrics
+            val cutout = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout())
+            Rect(
+                cutout.left,
+                cutout.top,
+                metrics.bounds.width() - cutout.right,
+                metrics.bounds.height() - cutout.bottom,
+            )
+        } else {
+            val dm = context.resources.displayMetrics
+            Rect(0, statusBarHeight(), dm.widthPixels, dm.heightPixels)
+        }
+        frame.left += frameError.left
+        frame.top += frameError.top
+        frame.right += frameError.right
+        return frame
+    }
 
-    /** How far the bubble can travel vertically, i.e. the y of the bottom edge. */
-    private fun travelY(): Int = (screenHeight() - (rootView?.height ?: 0)).coerceAtLeast(0)
+    private fun displayHeight(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        windowManager.currentWindowMetrics.bounds.height()
+    } else {
+        context.resources.displayMetrics.heightPixels
+    }
 
-    /** Reads the anchor back out of wherever the window currently sits. */
+    @SuppressLint("InternalInsetResource", "DiscouragedApi") // only below Android 11, which has insets for it
+    private fun statusBarHeight(): Int {
+        val id = context.resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (id != 0) context.resources.getDimensionPixelSize(id) else 0
+    }
+
+    /** The part of the display no system bar and no cutout takes, in the coordinates of [frame]. */
+    private fun safeArea(frame: Rect): Rect {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return Rect(0, 0, frame.width(), frame.height())
+        val metrics = windowManager.currentWindowMetrics
+        val insets = metrics.windowInsets.getInsetsIgnoringVisibility(
+            WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+        )
+        return Rect(
+            insets.left - frame.left,
+            insets.top - frame.top,
+            metrics.bounds.width() - insets.right - frame.left,
+            metrics.bounds.height() - insets.bottom - frame.top,
+        )
+    }
+
+    /** How far right anything may go. Not [screenWidth], which is a width, where a navigation bar is on the left. */
+    private fun rightEdge(): Int = safeArea(frame()).right
+
+    /** The bubble's size. The shape's own until the window has been laid out for the first time. */
+    private fun bubbleWidth(): Int = rootView?.width?.takeIf { it > 0 } ?: skin?.shapeWidth ?: 0
+
+    private fun bubbleHeight(): Int = rootView?.height?.takeIf { it > 0 } ?: skin?.shapeHeight ?: 0
+
+    /**
+     * The width of a bubble that has nothing to show, which for every design is its height; only the pill is
+     * ever wider. Anchors are about this one. An open pill has grown away from its wall, so the gap to that
+     * wall is the same for both, while the share of the way is not: read off the open pill, or applied to it,
+     * it would put the closed one somewhere else.
+     */
+    private fun restingWidth(): Int = bubbleHeight()
+
+    /** Where the bubble can go right now: along the edge of the keyboard it is docked to, or anywhere. */
+    private fun area(width: Int = bubbleWidth()): BubbleArea = dock?.let { dockArea(it, width) } ?: screenArea(width)
+
+    private fun screenArea(width: Int = bubbleWidth()): BubbleArea = BubbleArea(
+        left = safeArea(frame()).left.coerceAtLeast(0),
+        top = 0,
+        travelX = (screenWidth() - width).coerceAtLeast(0),
+        travelY = (screenHeight() - bubbleHeight()).coerceAtLeast(0),
+    )
+
+    private fun dockArea(keyboard: KeyboardBounds, width: Int): BubbleArea {
+        val frame = frame()
+        val safe = safeArea(frame)
+        return BubbleDock.area(
+            left = keyboard.left - frame.left,
+            top = keyboard.top - frame.top,
+            right = keyboard.right - frame.left,
+            bubbleWidth = width,
+            bubbleHeight = bubbleHeight(),
+            inset = skin?.visualInset ?: 0,
+            gap = dp(DOCK_GAP_DP),
+            maxX = (safe.right - width).coerceAtLeast(0),
+            maxY = (safe.bottom - bubbleHeight()).coerceAtLeast(0),
+        )
+    }
+
+    /** Reads the anchor that counts right now back out of wherever the window currently sits. */
     private fun captureAnchor() {
         val lp = params ?: return
-        anchor = BubbleAnchor.capture(leftX(), lp.y, travelX(), travelY())
-        anchorIsPlaced = true
+        val area = area(restingWidth())
+        val left = xFromWall(lp.x, restingWidth())
+        val here = BubbleAnchor.capture(left - area.left, lp.y - area.top, area.travelX, area.travelY)
+        if (dock != null) {
+            dockAnchor = here
+        } else {
+            anchor = here
+            anchorIsPlaced = true
+        }
         syncSkinToAnchor()
     }
 
@@ -1913,18 +2133,18 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
      *
      * The controller keeps thinking in left edges — the anchor, the drag and the side buttons all do —
      * and only the params speak in gaps to the wall. [bubbleXFromWall] translates, and is its own inverse,
-     * so [setLeftX] is the same conversion the other way round.
+     * so [setLeftX] is the same conversion the other way round. The wall is the one of [frame]: a navigation
+     * bar at the side takes room from the bubble, but the window is measured from behind it.
      */
-    private fun leftX(): Int {
-        val lp = params ?: return 0
-        return bubbleXFromWall(lp.x, rootView?.width ?: 0, screenWidth(), sideIsRight)
-    }
+    private fun leftX(): Int = params?.let { xFromWall(it.x) } ?: 0
 
     /** Writes a left edge into the params in the terms of the wall they measure from; not pushed to the window. */
     private fun setLeftX(left: Int) {
-        val lp = params ?: return
-        lp.x = bubbleXFromWall(left, rootView?.width ?: 0, screenWidth(), sideIsRight)
+        params?.x = xFromWall(left)
     }
+
+    private fun xFromWall(x: Int, width: Int = bubbleWidth()): Int =
+        bubbleXFromWall(x, width, frame().width(), sideIsRight)
 
     /** Pushes the touch window's params to the window manager, and moves the canvas with it. */
     private fun pushBubble() {
@@ -2013,8 +2233,8 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
 
     /**
      * Tells the skin which wall the bubble is parked at, so a design that grows can grow the right way
-     * (#399). Called from every place the anchor is set — read back off the screen, or restored for an
-     * app — and once for each freshly built skin, which is the whole of it: nothing else assigns [anchor].
+     * (#399). Called wherever the anchor is read back off the screen or put into effect, and once for each
+     * freshly built skin.
      */
     private fun syncSkinToAnchor() {
         setSide(anchoredToRight)
@@ -2027,13 +2247,22 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
      * geometry is in flux — a hinge delivers several configuration changes for one movement — and an
      * apply that also captured would fold each intermediate state into the anchor and walk the bubble
      * across the screen.
+     *
+     * With [glide] a button that is on screen is carried over instead of jumping.
      */
-    private fun applyAnchor() {
+    private fun applyAnchor(glide: Boolean = false) {
         val lp = params ?: return
-        val maxX = travelX()
-        val maxY = travelY()
-        val nx = anchor.toX(maxX, edgeMargin(maxX), prefs.dictate.floatingButtonSnapToEdge.get())
-        val ny = anchor.toY(maxY)
+        glideAnim?.cancel()
+        syncSkinToAnchor()
+        val area = area(restingWidth())
+        val place = activeAnchor
+        val snapped = prefs.dictate.floatingButtonSnapToEdge.get()
+        val restingLeft = area.left + place.toX(area.travelX, edgeMargin(area.travelX), snapped)
+        // The gap to the wall, which an open pill keeps; then held on the screen or the edge as wide as it is.
+        val room = area()
+        val left = xFromWall(xFromWall(restingLeft, restingWidth())).coerceIn(room.left, room.left + room.travelX)
+        val nx = xFromWall(left)
+        val ny = area.top + place.toY(area.travelY)
         // The only way to observe where the bubble ended up without guessing at a screenshot. Debug builds
         // only; flog compiles out of a release.
         flogDebug {
@@ -2042,15 +2271,133 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
             } else {
                 "?"
             }
-            "Bubble anchor ${anchor.edge} x=${anchor.xFraction} y=${anchor.yFraction} " +
-                "-> ($nx, $ny) travel ${maxX}x$maxY in frame ${screenWidth()}x${screenHeight()} " +
-                "of display $display"
+            "Bubble anchor ${place.edge} x=${place.xFraction} y=${place.yFraction} -> (${xFromWall(nx)}, $ny) " +
+                "in $area, frame ${frame()} of display $display, docked to $dock"
         }
-        if (nx == leftX() && ny == lp.y) return
-        setLeftX(nx)
+        if (dock != null) rootView?.let {
+            it.removeCallbacks(frameCheck)
+            it.postDelayed(frameCheck, FRAME_CHECK_MS)
+        }
+        if (nx == lp.x && ny == lp.y) return
+        if (glide && added && !needsInitialPlacement) {
+            glideTo(nx, ny)
+            return
+        }
+        lp.x = nx
         lp.y = ny
         pushBubble()
         positionSideButtons()
+    }
+
+    /** Carries the button to ([x], [y]), which are the window's own numbers, so x is the gap to its wall. */
+    private fun glideTo(x: Int, y: Int) {
+        val lp = params ?: return
+        snapAnim?.cancel()
+        val fromX = lp.x
+        val fromY = lp.y
+        glideAnim = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = GLIDE_MS
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                lp.x = fromX + ((x - fromX) * it.animatedFraction).roundToInt()
+                lp.y = fromY + ((y - fromY) * it.animatedFraction).roundToInt()
+                pushBubble()
+                positionSideButtons()
+            }
+            start()
+        }
+    }
+
+    // --- Docked to the keyboard (#541) -----------------------------------------------------------
+
+    /** The size of the display [dock] was found on. A keyboard from before a rotation says nothing any more. */
+    private var dockScreen = Point()
+
+    /** The keyboard in its place, even while it is still sliding there. */
+    private val keyboardSlide = KeyboardSlide()
+
+    /** Waits for a sliding keyboard to fall silent, which means that it has arrived. */
+    private var keyboardSlideJob: Job? = null
+
+    /** Takes over what the service last reported about the keyboard, and moves the button there or back. */
+    private fun syncDock() {
+        keyboardSlideJob?.cancel()
+        if (dragging) return
+        val reported = DictateAccessibilityService.keyboard.value
+            .takeIf { prefs.dictate.floatingButtonDockToKeyboard.get() }
+        val screen = screenSize()
+        val before = keyboardSlide.keyboard.takeIf { screen == dockScreen }
+        val seen = BubbleDock.keyboardFrom(reported, before, displayHeight())
+        dockScreen = screen
+        if (keyboardSlide.see(seen, displayHeight())) {
+            keyboardSlideJob = scope.launch {
+                delay(KEYBOARD_SLIDE_MS) // cut short by the next report
+                keyboardSlide.settle(seen)
+                dockTo(keyboardSlide.keyboard)
+            }
+        }
+        dockTo(keyboardSlide.keyboard)
+    }
+
+    private fun dockTo(keyboard: KeyboardBounds?) {
+        if (keyboard == dock) return
+        dock = keyboard
+        applyAnchor(glide = true)
+        syncTouchArea()
+    }
+
+    /** The part of the touch window that takes touches, or null for all of it. */
+    private var touchArea: Region? = null
+
+    /**
+     * Makes a docked button take touches only in the shape one sees.
+     *
+     * Its window is a rectangle, and docked it lies on the keyboard, where the next key or tool is right beside the
+     * round button. A tap on that one must not start a recording. Before Android 13 a window cannot be told.
+     */
+    private fun syncTouchArea() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val view = rootView ?: return
+        val surface = view.rootSurfaceControl ?: return
+        val area = if (dock == null || view.width == 0) {
+            null
+        } else {
+            val inset = (skin?.visualInset ?: 0).toFloat()
+            val shape = RectF(inset, inset, view.width - inset, view.height - inset)
+            val radius = shape.height() / 2
+            val outline = Path().apply { addRoundRect(shape, radius, radius, Path.Direction.CW) }
+            Region().apply { setPath(outline, Region(0, 0, view.width, view.height)) }
+        }
+        if (area == touchArea) return
+        touchArea = area
+        surface.setTouchableRegion(area)
+    }
+
+    private val frameCheck = Runnable { checkFrame() }
+
+    /**
+     * Makes sure that [frame] is right about where the window's coordinates begin, by asking the window where
+     * it has landed once it has come to rest. Parked at the side of a screen nobody sees such an error, but on
+     * the edge of a keyboard it would be a button that hangs in the air by the height of a status bar.
+     */
+    private fun checkFrame() {
+        val v = rootView ?: return
+        val lp = params ?: return
+        if (!added || dragging || dock == null) return
+        if (glideAnim?.isRunning == true || snapAnim?.isRunning == true || v.width != lp.width) return
+        val at = IntArray(2)
+        v.getLocationOnScreen(at)
+        val frame = frame()
+        val offX = at[0] - (frame.left + leftX())
+        val offY = at[1] - (frame.top + lp.y)
+        if (abs(offX) <= 1 && abs(offY) <= 1) return
+        // A screen still on its way to another shape can give a wrong answer, which the next check takes back.
+        // One that never agrees must not have the button chasing it.
+        if (++frameCorrections > MAX_FRAME_CORRECTIONS) return
+        flogDebug { "Bubble frame $frame is off by ($offX, $offY)" }
+        if (sideIsRight) frameError.right += offX else frameError.left += offX
+        frameError.top += offY
+        applyAnchor(glide = true)
     }
 
     /**
@@ -2066,6 +2413,8 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
      * is filed under a package, not whether the bubble is allowed to stay on screen.
      */
     fun onScreenGeometryChanged() {
+        frameError.setEmpty()
+        frameCorrections = 0
         applyAnchor()
         // The metrics can still describe the old screen when the callback arrives. One trip through the
         // view's own queue lands after the window has been laid out again; applying twice costs nothing
@@ -2079,13 +2428,13 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
             currentPackage = pkg
             return
         }
-        rememberCurrentPosition()
+        // Only a button at its own place says where that is, not one on a keyboard or on its way back from it.
+        if (dock == null && glideAnim?.isRunning != true) rememberCurrentPosition()
         currentPackage = pkg
         val saved = pkg?.let { prefs.dictate.floatingButtonPositions.get().toMap()[it] } ?: return
         anchor = saved
         anchorIsPlaced = true
-        syncSkinToAnchor()
-        applyAnchor()
+        if (dock == null) applyAnchor()
     }
 
     /**
@@ -2099,10 +2448,17 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
      * connected long before the preference store has finished loading — at boot, for instance — and a
      * position for a bubble that has never been on screen would only overwrite the real ones with a
      * default.
+     *
+     * A place on the keyboard's edge is filed once for all apps: it is the same keyboard in all of them.
      */
     private fun rememberCurrentPosition() {
         if (needsInitialPlacement) return
         captureAnchor()
+        if (dock != null) {
+            val position = dockAnchor
+            scope.launch { prefs.dictate.floatingButtonDockPosition.set(position) }
+            return
+        }
         if (!prefs.dictate.floatingButtonRememberPosition.get()) return
         val pkg = currentPackage ?: return
         val stored = prefs.dictate.floatingButtonPositions.get().toMap()
@@ -2165,18 +2521,74 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         }
     }
 
+    /**
+     * Presses the button for another app, whether it is on screen or not (#540). With [alwaysRecord] it starts a new
+     * recording even where a tap would send a failed one again.
+     *
+     * A button that is not there is brought up first and pressed once it can be seen. The person has to see that the
+     * microphone is on, and Android asks the same: whether a foreground service may use the microphone is decided
+     * when it is promoted, by whether the app has a visible window at that moment (`ActiveServices`,
+     * `shouldAllowFgsWhileInUsePermissionLocked`). Promoted first, the service would run and record silence.
+     */
+    fun press(alwaysRecord: Boolean) {
+        if (summonJob?.isActive == true) return
+        if (added) {
+            pressNow(alwaysRecord)
+            return
+        }
+        isAboutToStart = true
+        summonJob = scope.launch {
+            try {
+                summoned.value = true
+                val visible = withTimeoutOrNull(SUMMON_TIMEOUT_MS) {
+                    while (!added || rootView?.isLaidOut != true) delay(SUMMON_POLL_MS)
+                    // Being laid out is not enough: Android counts the window as visible from its first frame on.
+                    delay(SUMMON_FIRST_FRAME_MS)
+                    true
+                }
+                isAboutToStart = false
+                if (visible != true) return@launch
+                pressNow(alwaysRecord)
+                while (DictateController.dictationForAutomation() == AutomationRoute.Dictation.STARTING) {
+                    delay(SUMMON_POLL_MS)
+                }
+            } finally {
+                isAboutToStart = false
+                summoned.value = false
+            }
+        }
+    }
+
+    /** Calls off a [press] that has not started anything yet; false when there is none. */
+    fun giveUpStart(): Boolean {
+        if (!isAboutToStart) return false
+        summonJob?.cancel()
+        return true
+    }
+
+    private fun pressNow(alwaysRecord: Boolean) {
+        if (alwaysRecord) {
+            startingDictation { DictateController.onMicClick(context, DictateController.OutputTarget.OVERLAY) }
+        } else {
+            pressMic()
+        }
+    }
+
     private fun onTap() {
         if (floatingButtonTapBuzzes(context, prefs)) vibrateTap()
+        pressMic()
+    }
+
+    private fun pressMic() {
+        if (DictateController.hasJustStoppedItself()) return
         val current = DictateController.state.value
         // Recovery (#160): if the previous floating-button dictation failed but its recording was kept
         // (e.g. a flaky signal dropped the upload), a tap re-sends that audio instead of starting a new
         // recording — so the dictation isn't lost just because the bubble has no resend chip of its own.
         // The same after a rejected key or a used-up credit, once that is put right (#524).
         if (current is DictateController.UiState.Error && current.offersResend) {
-            service.startMicForeground()
-            weStartedDictation = true
             // Into the field this button is over, also when the keyboard started the dictation (#437).
-            DictateController.sendRetainedAudio(context, DictateController.OutputTarget.OVERLAY)
+            inForeground { DictateController.sendRetainedAudio(context, DictateController.OutputTarget.OVERLAY) }
             return
         }
         startingDictation { DictateController.onMicClick(context, DictateController.OutputTarget.OVERLAY) }
@@ -2185,8 +2597,7 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
     /**
      * Runs anything that may start a bubble dictation, with the microphone promoted to a foreground
      * service first — Android 14 refuses the microphone to a background service, so the promotion has to
-     * be in place *before* capture starts. Demoted again when the dictation finishes, see
-     * [manageForeground].
+     * be in place *before* capture starts. Demoted again when the dictation finishes, see [inForeground].
      *
      * Asked as "would this start a recording", not as "is the state exactly idle": every resting state the
      * machine can hold — a nudge, an interrupted recording, a failure with nothing to resend — starts one
@@ -2197,11 +2608,28 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
      * been given one.
      */
     private inline fun startingDictation(start: () -> Unit) {
-        if (DictateController.canStartRecording()) {
-            service.startMicForeground()
-            weStartedDictation = true
-        }
+        if (DictateController.canStartRecording()) inForeground(start) else start()
+    }
+
+    /**
+     * Runs [start] with the microphone foreground in place, and gives that up once the dictation is over.
+     *
+     * It waits for the end on its own instead of going by the collector that moves the button, which only hears of
+     * changes. A start that is called off before the recorder runs changes nothing: the state was idle and still is,
+     * so the service stayed in the foreground and its notification went on saying "Recording" (#550). That collector
+     * could also come by for another reason while a start was waiting for the Bluetooth microphone, take the idle
+     * state for the end and leave the recording without the foreground it needs.
+     */
+    private inline fun inForeground(start: () -> Unit) {
+        service.startMicForeground()
+        weStartedDictation = true
         start()
+        foregroundJob?.cancel()
+        foregroundJob = scope.launch {
+            DictateController.awaitStart()
+            DictateController.state.first { !BubbleVisibility.pinsBubble(it) }
+            service.stopMicForeground()
+        }
     }
 
     // --- State → visuals -------------------------------------------------------------------------
@@ -2330,16 +2758,6 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
     private fun elapsedOf(rec: DictateController.UiState.Recording): Long =
         rec.accumulatedMs + if (rec.paused) 0L else SystemClock.elapsedRealtime() - rec.startedAtMs
 
-    private fun manageForeground(state: DictateController.UiState) {
-        when (state) {
-            is DictateController.UiState.Recording,
-            is DictateController.UiState.Transcribing,
-            is DictateController.UiState.Rewording,
-            -> Unit // keep the microphone foreground service running
-            else -> service.stopMicForeground()
-        }
-    }
-
     // --- Shared drawing helpers ------------------------------------------------------------------
 
     private fun circle(colorRes: Int): GradientDrawable = GradientDrawable().apply {
@@ -2384,30 +2802,6 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
         if (colorRes == R.color.dictate_overlay_accent) accentColor
         else ContextCompat.getColor(context, colorRes)
 
-    /** Mixes [color] towards white by [amount] (0..1) — the light inside the aurora orb (#253). */
-    private fun lighten(color: Int, amount: Float): Int = Color.rgb(
-        (Color.red(color) + (255 - Color.red(color)) * amount).toInt().coerceIn(0, 255),
-        (Color.green(color) + (255 - Color.green(color)) * amount).toInt().coerceIn(0, 255),
-        (Color.blue(color) + (255 - Color.blue(color)) * amount).toInt().coerceIn(0, 255),
-    )
-
-    /** Mixes [color] towards black by [amount] (0..1) — the shaded body behind that light. */
-    private fun darken(color: Int, amount: Float): Int = Color.rgb(
-        (Color.red(color) * (1f - amount)).toInt().coerceIn(0, 255),
-        (Color.green(color) * (1f - amount)).toInt().coerceIn(0, 255),
-        (Color.blue(color) * (1f - amount)).toInt().coerceIn(0, 255),
-    )
-
-    /**
-     * White by default, switching to black only for *very light* button colors, so the glyph stays legible
-     * on a near-white accent without flipping on ordinary colors like the default light-blue. Threshold is
-     * intentionally high (not the WCAG contrast crossover).
-     */
-    private fun contrastForeground(bg: Int): Int {
-        val opaque = bg or 0xFF000000.toInt()
-        return if (ColorUtils.calculateLuminance(opaque) > 0.7) Color.BLACK else Color.WHITE
-    }
-
     private fun dp(value: Int): Int =
         (value * context.resources.displayMetrics.density).toInt()
 
@@ -2418,1013 +2812,48 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
 
     private fun sdpf(value: Float): Float = value * sizeScale * context.resources.displayMetrics.density
 
-    /** A transient, non-state flash shown briefly on the button. */
-    private enum class FlashKind { ERROR, SUCCESS }
+    // --- Stop after a pause ----------------------------------------------------------------------
 
-    /** Strategy that renders the bubble for a given design; owned by the controller. */
-    private interface BubbleSkin {
-        /**
-         * The visuals. Laid out in the untouchable canvas window, which is never resized while it is on
-         * screen, so a design that changes shape has to do so *inside* its root — see [positionVisual].
-         */
-        val root: View
+    /** The [StopRing] over whichever design is on (#541), inside the edge of the shape the canvas holds. */
+    private inner class StopRingDrawable(private val skin: BubbleSkin) : Drawable() {
+        private val ring = StopRing()
+        private val shape = RectF()
+        private val ringColor = skin.sideButtonForeground ?: color(R.color.dictate_overlay_icon)
 
-        /**
-         * The footprint of the shape as it settles in the current state, in px: what the touch window is
-         * sized to, and what every geometry question (travel, clamping, the side buttons) is asked about.
-         * Reported for the settled state as soon as the state is applied, even while an animation is
-         * still on its way there, so the touch window and the cancel button are placed once rather than
-         * dragged along frame by frame. The height must equal the root's.
-         */
-        val shapeWidth: Int
-        val shapeHeight: Int
+        var progress = 0f
+            set(value) {
+                field = value
+                invalidateSelf()
+            }
 
-        /**
-         * How far [root] reaches beyond the shape on the wall side, in px.
-         *
-         * A design that grows inwards needs room to grow into, and the canvas gives it that room on
-         * *both* sides of the button — as much beyond the wall (off-screen, which FLAG_LAYOUT_NO_LIMITS
-         * allows) as inboard — so the canvas is symmetric about the button and changing sides moves
-         * nothing but the direction of growth. This is the width of that room; the fixed designs have none.
-         */
-        val canvasOverhang: Int get() = 0
+        override fun draw(canvas: Canvas) {
+            // The shape lies at the wall's end of the room it can grow into, see [positionVisual].
+            val left = if (sideIsRight) bounds.right - skin.canvasOverhang - skin.shapeWidth else skin.canvasOverhang
+            shape.set(left.toFloat(), 0f, (left + skin.shapeWidth).toFloat(), skin.shapeHeight.toFloat())
+            shape.inset(skin.fillInset.toFloat(), skin.fillInset.toFloat())
+            ring.draw(canvas, shape, shape.height() / 2f, sdpf(1.5f), sdpf(2.5f), ringColor, progress)
+        }
 
-        /**
-         * Transparent margin between the window edge and the shape the user actually sees, in px.
-         *
-         * The glow designs reserve a ring of empty space for their halo, the pill none at all. Measuring
-         * the wall gap and the cancel button from the window edge therefore parked them at visibly
-         * different distances depending on the design; both subtract this instead.
-         */
-        val visualInset: Int get() = 0
-
-        /**
-         * Fill for the round cancel/undo buttons beside the bubble, and the colour of the glyph on it.
-         *
-         * The flat designs are happy with the shared neutral disc, but beside a cloud, an aurora or a dot
-         * orb that same disc read as a control borrowed from another app. Returning null keeps the shared
-         * one; a design that has a surface of its own cuts the button from it.
-         */
-        fun sideButtonBackground(): GradientDrawable? = null
-        val sideButtonForeground: Int? get() = null
-
-        /**
-         * Which side of the screen the bubble is parked at, told to the skin whenever it changes.
-         *
-         * Only a design that *grows* has anything to do with it. A design that stays the same size never
-         * moves its glyph, so the default is to ignore it; see the pill's override for why the side
-         * matters there (#399).
-         */
-        fun onAnchorSideChanged(onRight: Boolean) {}
-
-        fun applyState(state: DictateController.UiState)
-        fun showFlash(kind: FlashKind)
-        fun onRecordingTick(level: Float, elapsedMs: Long)
-        fun destroy()
+        override fun setAlpha(alpha: Int) {}
+        override fun setColorFilter(colorFilter: ColorFilter?) {}
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
     }
 
-    // --- Waveform --------------------------------------------------------------------------------
-
-    /** A small rolling bar waveform fed normalized 0..1 mic levels. */
-    private inner class WaveformView(context: Context, barCount: Int = WAVE_BARS) : View(context) {
-        var barColor: Int = color(R.color.dictate_overlay_icon)
-        private val levels = FloatArray(barCount)
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-
-        fun push(level: Float) {
-            for (i in 0 until levels.size - 1) levels[i] = levels[i + 1]
-            levels[levels.size - 1] = level.coerceIn(0f, 1f)
-            invalidate()
-        }
-
-        fun reset() {
-            levels.fill(0f)
-            invalidate()
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            val n = levels.size
-            val gap = dpf(2f)
-            val barW = (width - gap * (n - 1)) / n
-            val radius = barW / 2f
-            val cy = height / 2f
-            val minH = dpf(4f)
-            val maxH = height - dpf(2f)
-            paint.color = barColor
-            for (i in 0 until n) {
-                val h = (minH + levels[i] * (maxH - minH)).coerceIn(minH, height.toFloat())
-                val left = i * (barW + gap)
-                canvas.drawRoundRect(left, cy - h / 2f, left + barW, cy + h / 2f, radius, radius, paint)
-            }
-        }
-    }
-
-    // --- Ring skin (design 1) --------------------------------------------------------------------
-
-    private enum class RingMode { SOLID, SPIN, PULSE }
-
-    private inner class RingSkin(context: Context) : BubbleSkin {
-        // Filled core with the ring set a touch outside it: a small transparent gap so the ring reads as a
-        // ring, but not so wide that it looks detached (a middle ground between the two earlier extremes).
-        private val viewSize = sdp(64)
-        private val coreSize = sdp(40)
-        private val iconInset = sdp(10)
-        private val ringStrokePx = sdpf(3f)
-        private val ringRadiusPx = sdpf(25f)
-
-        /** The ring spans 50dp of the 64dp window; the rest is room for its glow. */
-        override val visualInset: Int = (viewSize - sdp(50)) / 2
-
-        private val ring = RingView(context)
-        private val core = View(context).apply {
-            background = circle(R.color.dictate_overlay_accent)
-            elevation = sdpf(6f)
-        }
-        private val icon = ImageView(context).apply {
-            setImageResource(R.drawable.ic_dictate_overlay_mic)
-            setPadding(iconInset, iconInset, iconInset, iconInset)
-            elevation = sdpf(6f)
-            imageTintList = ColorStateList.valueOf(contrastForeground(accentColor))
-        }
-        private val wave = WaveformView(context).apply {
-            visibility = View.GONE
-            elevation = sdpf(6f)
-        }
-        private var ringAnim: ValueAnimator? = null
-
-        override val shapeWidth: Int get() = viewSize
-        override val shapeHeight: Int get() = viewSize
-
-        override val root: View = FrameLayout(context).apply {
-            addView(ring, FrameLayout.LayoutParams(viewSize, viewSize))
-            addView(core, FrameLayout.LayoutParams(coreSize, coreSize, Gravity.CENTER))
-            addView(icon, FrameLayout.LayoutParams(coreSize, coreSize, Gravity.CENTER))
-            addView(wave, FrameLayout.LayoutParams(sdp(24), sdp(16), Gravity.CENTER))
-        }
-
-        override fun applyState(state: DictateController.UiState) {
-            when (state) {
-                is DictateController.UiState.Recording -> {
-                    setCore(R.color.dictate_overlay_recording)
-                    showWave(true)
-                    pulseRing(R.color.dictate_overlay_recording)
-                }
-                is DictateController.UiState.Transcribing -> {
-                    setCore(R.color.dictate_overlay_accent)
-                    showGlyph(R.drawable.ic_dictate_overlay_mic)
-                    spinRing(R.color.dictate_overlay_accent)
-                }
-                is DictateController.UiState.Rewording -> {
-                    setCore(R.color.dictate_overlay_accent)
-                    showGlyph(R.drawable.ic_dictate_overlay_mic)
-                    spinRing(R.color.dictate_overlay_rewording)
-                }
-                else -> {
-                    setCore(R.color.dictate_overlay_accent)
-                    showGlyph(R.drawable.ic_dictate_overlay_mic)
-                    setSolidRing(R.color.dictate_overlay_accent)
-                }
-            }
-        }
-
-        override fun showFlash(kind: FlashKind) {
-            when (kind) {
-                FlashKind.ERROR -> {
-                    setCore(R.color.dictate_overlay_recording)
-                    showGlyph(R.drawable.ic_dictate_overlay_error)
-                    setSolidRing(R.color.dictate_overlay_recording)
-                }
-                FlashKind.SUCCESS -> {
-                    setCore(R.color.dictate_overlay_success)
-                    showGlyph(R.drawable.ic_dictate_overlay_check)
-                    setSolidRing(R.color.dictate_overlay_success)
-                }
-            }
-        }
-
-        override fun onRecordingTick(level: Float, elapsedMs: Long) {
-            wave.push(level)
-        }
-
-        override fun destroy() {
-            ringAnim?.cancel()
-            ringAnim = null
-        }
-
-        private fun setCore(colorRes: Int) {
-            core.background = circle(colorRes)
-            icon.imageTintList = ColorStateList.valueOf(contrastForeground(color(colorRes)))
-        }
-
-        private fun showGlyph(resId: Int) {
-            icon.setImageResource(resId)
-            icon.alpha = 1f
-            icon.visibility = View.VISIBLE
-            wave.visibility = View.GONE
-        }
-
-        private fun showWave(show: Boolean) {
-            wave.visibility = if (show) View.VISIBLE else View.GONE
-            icon.visibility = if (show) View.GONE else View.VISIBLE
-            if (show) wave.reset()
-        }
-
-        private fun setSolidRing(colorRes: Int) {
-            ringAnim?.cancel()
-            ringAnim = null
-            ring.ringColor = color(colorRes)
-            ring.mode = RingMode.SOLID
-            ring.invalidate()
-        }
-
-        private fun spinRing(colorRes: Int) {
-            ring.ringColor = color(colorRes)
-            ring.mode = RingMode.SPIN
-            ringAnim?.cancel()
-            ringAnim = ValueAnimator.ofFloat(0f, 360f).apply {
-                duration = 900
-                repeatCount = ValueAnimator.INFINITE
-                repeatMode = ValueAnimator.RESTART
-                interpolator = LinearInterpolator()
-                addUpdateListener {
-                    ring.spinDeg = it.animatedValue as Float
-                    ring.invalidate()
-                }
-                start()
-            }
-        }
-
-        private fun pulseRing(colorRes: Int) {
-            ring.ringColor = color(colorRes)
-            ring.mode = RingMode.PULSE
-            ringAnim?.cancel()
-            ringAnim = ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = 480
-                repeatCount = ValueAnimator.INFINITE
-                repeatMode = ValueAnimator.REVERSE
-                addUpdateListener {
-                    ring.pulse = it.animatedValue as Float
-                    ring.invalidate()
-                }
-                start()
-            }
-        }
-
-        private inner class RingView(context: Context) : View(context) {
-            var ringColor: Int = color(R.color.dictate_overlay_accent)
-            var mode: RingMode = RingMode.SOLID
-            var spinDeg: Float = 0f
-            var pulse: Float = 0f
-
-            private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeCap = Paint.Cap.ROUND
-            }
-            private val oval = RectF()
-
-            override fun onDraw(canvas: Canvas) {
-                val cx = width / 2f
-                val cy = height / 2f
-                val r = ringRadiusPx
-                paint.color = ringColor
-                paint.alpha = 255
-                paint.strokeWidth = ringStrokePx
-                when (mode) {
-                    RingMode.SOLID -> canvas.drawCircle(cx, cy, r, paint)
-                    RingMode.SPIN -> {
-                        oval.set(cx - r, cy - r, cx + r, cy + r)
-                        canvas.drawArc(oval, spinDeg, 270f, false, paint)
-                    }
-                    RingMode.PULSE -> {
-                        // A strong heartbeat: the ring grows and thickens and brightens with the pulse.
-                        paint.strokeWidth = ringStrokePx + pulse * sdpf(4f)
-                        paint.alpha = (170 + pulse * 85f).toInt().coerceIn(0, 255)
-                        canvas.drawCircle(cx, cy, r + pulse * sdpf(3f), paint)
-                    }
-                }
-            }
-        }
-    }
-
-    // --- Pill skin (design 2) --------------------------------------------------------------------
-
-    private inner class PillSkin(context: Context) : BubbleSkin {
-        // Match the ring design's overall footprint, scaled by the chosen size.
-        private val pillHeight = sdp(48)
-        private val iconSize = sdp(24)
-        private val pad = sdp(12)
-        private val timerWidth = sdp(48)
-        private val waveWidth = sdp(48)
-        // The row reads icon, waveform, timer outwards from the button (#399): the waveform is what the
-        // button is doing, so it belongs against it, and the elapsed time is the piece you glance at.
-        private val waveMarginStart = sdp(8)
-        private val waveMarginEnd = sdp(8)
-        private val timerMarginEnd = sdp(2)
-        // What the opened pill measures, from the same values the layout below is built with — keep the
-        // two in step. Pinning to this is what stops the timer from ever resizing the overlay window.
-        private val expandedContentWidth =
-            waveMarginStart + waveWidth + waveMarginEnd + timerWidth + timerMarginEnd
-
-        private val bg = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = pillHeight / 2f
-            setColor(color(R.color.dictate_overlay_accent))
-        }
-        private val icon = ImageView(context).apply {
-            setImageResource(R.drawable.ic_dictate_overlay_mic)
-            imageTintList = ColorStateList.valueOf(contrastForeground(accentColor))
-        }
-        private val timer = TextView(context).apply {
-            setTextColor(color(R.color.dictate_overlay_icon))
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, sdpf(14f))
-            // Tabular figures and an exact width: the reserved minimum from #231 held the ordinary values
-            // steady, but anything wider than it still grew the pill, so the width is fixed outright (#253).
-            fontFeatureSettings = "tnum"
-            isSingleLine = true
-            gravity = Gravity.CENTER
-            // The pill mirrors itself when it is parked at the right edge (see [onAnchorSideChanged]), and
-            // that flips the paragraph direction of everything inside it. An elapsed time is not a
-            // sentence — it reads the same way round wherever the bubble sits.
-            textDirection = View.TEXT_DIRECTION_LTR
-        }
-        // Thinner bars: more bars across a similar width than the ring's waveform.
-        private val wave = WaveformView(context, barCount = 13)
-
-        // The timer + waveform live in this container, which grows from 0 width (circle) to its content
-        // width (pill) when recording starts, so the circle→pill transition animates instead of jumping.
-        private val expand = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            clipChildren = false
-            visibility = View.GONE
-            addView(wave, LinearLayout.LayoutParams(waveWidth, sdp(20)).apply {
-                marginStart = waveMarginStart
-                marginEnd = waveMarginEnd
-            })
-            addView(timer, LinearLayout.LayoutParams(
-                timerWidth,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { marginEnd = timerMarginEnd })
-        }
-
-        private var spinAnim: ValueAnimator? = null
-        private var expandAnim: ValueAnimator? = null
-        private var displayedSecond = -1L
-
-        /** Which way the row currently runs, or null before the side has ever been told. */
-        private var mirrored: Boolean? = null
-
-        /** Whether the pill has been told to open: what [shapeWidth] answers for, even mid-animation. */
-        private var settledExpanded = false
-
-        override val shapeWidth: Int
-            get() = if (settledExpanded) pillHeight + expandedContentWidth else pillHeight
-        override val shapeHeight: Int = pillHeight
-        override val canvasOverhang: Int = expandedContentWidth
-
-        /** The pill itself: the button, and the waveform and timer that unfold from it. */
-        private val row: LinearLayout = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = bg
-            elevation = sdpf(6f)
-            minimumHeight = pillHeight
-            minimumWidth = pillHeight
-            setPadding(pad, 0, pad, 0)
-            addView(icon, LinearLayout.LayoutParams(iconSize, iconSize))
-            addView(expand, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT))
-        }
-
-        /**
-         * The canvas the pill opens inside: the open pill's width and the same again on the far side,
-         * with the button in the middle, so the window never has to change size or position while the
-         * row grows away from the wall (see [positionVisual]). [onAnchorSideChanged] pins the row to one
-         * end of it.
-         */
-        override val root: View = FrameLayout(context).apply {
-            minimumWidth = pillHeight + 2 * expandedContentWidth
-            minimumHeight = pillHeight
-            clipChildren = false
-            clipToPadding = false
-            // The window's surface is padded for the *root's* shadow (ViewRootImpl sizes the surface
-            // insets from the root's Z). The canvas has no outline and casts none; this only keeps the
-            // room the row's shadow needs.
-            elevation = sdpf(6f)
-            addView(row, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, pillHeight))
-        }
-
-        /**
-         * Keeps the button under the finger that tapped it, whichever side of the screen it is on (#399).
-         *
-         * The pill is the one design that changes size, and it opens to the side. Built one way round, the
-         * button is the first thing in the row: fine at the left wall, where the row grows off to the
-         * right past a button that does not move — and wrong at the right wall, where the pill can only
-         * open inwards, so the window's left edge travels and takes the button with it. You tapped the mic
-         * against the wall and the stop glyph was suddenly a pill's width inboard, with the cancel × the
-         * nearest thing to where you were looking. The tap itself never moved; nothing on screen said so.
-         *
-         * Mirroring the whole row answers it: on the right the button is laid out last and stays at the
-         * wall, with the waveform and then the elapsed time reaching inwards from it, and the cancel ×
-         * beyond them at the far end. On the left it reads outwards from the wall the same way round.
-         * The canvas is centred on the button and the row is pinned to its wall-side end, so the button
-         * is the one thing in it that never moves; the window itself never changes shape at all — see
-         * [positionVisual].
-         *
-         * Set as a layout direction rather than by reordering the children, so the margins inside the row
-         * mirror with it, and pinned explicitly in both directions — an RTL *locale* would otherwise
-         * decide this, and which wall the bubble is parked at has nothing to do with the language. The
-         * row's place in the canvas is absolute LEFT/RIGHT for the same reason.
-         */
-        @SuppressLint("RtlHardcoded")
-        override fun onAnchorSideChanged(onRight: Boolean) {
-            if (mirrored == onRight) return
-            mirrored = onRight
-            row.layoutDirection = if (onRight) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-            // The button sits in the middle of the canvas whichever way round: the row is pinned to the
-            // wall-side end with the far side's room left as a margin, and grows inwards from there.
-            row.layoutParams = (row.layoutParams as FrameLayout.LayoutParams).apply {
-                gravity = (if (onRight) Gravity.RIGHT else Gravity.LEFT) or Gravity.CENTER_VERTICAL
-                leftMargin = if (onRight) 0 else expandedContentWidth
-                rightMargin = if (onRight) expandedContentWidth else 0
-            }
-        }
-
-        override fun applyState(state: DictateController.UiState) {
-            stopSpin()
-            when (state) {
-                is DictateController.UiState.Recording -> {
-                    setColor(R.color.dictate_overlay_recording)
-                    icon.alpha = 1f
-                    icon.rotation = 0f
-                    icon.setImageResource(R.drawable.ic_dictate_overlay_stop)
-                    wave.reset()
-                    timer.text = formatElapsed(0)
-                    displayedSecond = 0L
-                    setExpanded(true)
-                }
-                is DictateController.UiState.Transcribing -> busySpinner(R.color.dictate_overlay_accent)
-                is DictateController.UiState.Rewording -> busySpinner(R.color.dictate_overlay_rewording)
-                else -> {
-                    setColor(R.color.dictate_overlay_accent)
-                    icon.alpha = 1f
-                    icon.rotation = 0f
-                    icon.setImageResource(R.drawable.ic_dictate_overlay_mic)
-                    setExpanded(false)
-                }
-            }
-        }
-
-        override fun showFlash(kind: FlashKind) {
-            stopSpin()
-            icon.alpha = 1f
-            icon.rotation = 0f
-            setExpanded(false)
-            when (kind) {
-                FlashKind.ERROR -> {
-                    setColor(R.color.dictate_overlay_recording)
-                    icon.setImageResource(R.drawable.ic_dictate_overlay_error)
-                }
-                FlashKind.SUCCESS -> {
-                    setColor(R.color.dictate_overlay_success)
-                    icon.setImageResource(R.drawable.ic_dictate_overlay_check)
-                }
-            }
-        }
-
-        override fun onRecordingTick(level: Float, elapsedMs: Long) {
-            wave.push(level)
-            // The tick arrives with the audio level, twenty times a second; the label changes once.
-            val second = elapsedMs / 1000L
-            if (second != displayedSecond) {
-                displayedSecond = second
-                timer.text = formatElapsed(elapsedMs)
-            }
-        }
-
-        override fun destroy() {
-            stopSpin()
-            expandAnim?.cancel()
-        }
-
-        private fun busySpinner(colorRes: Int) {
-            setColor(colorRes)
-            setExpanded(false)
-            icon.alpha = 1f
-            icon.setImageResource(R.drawable.ic_dictate_overlay_spinner)
-            spinAnim?.cancel()
-            spinAnim = ValueAnimator.ofFloat(0f, 360f).apply {
-                duration = 900
-                repeatCount = ValueAnimator.INFINITE
-                repeatMode = ValueAnimator.RESTART
-                interpolator = LinearInterpolator()
-                addUpdateListener { icon.rotation = it.animatedValue as Float }
-                start()
-            }
-        }
-
-        /** Animates the expand container open (pill) or closed (circle). */
-        private fun setExpanded(expanded: Boolean) {
-            settledExpanded = expanded
-            expandAnim?.cancel()
-            if (expanded) {
-                expand.visibility = View.VISIBLE
-                val target = expandedContentWidth
-                expandAnim = ValueAnimator.ofInt(expand.width, target).apply {
-                    duration = 240
-                    interpolator = DecelerateInterpolator()
-                    addUpdateListener {
-                        val w = it.animatedValue as Int
-                        setExpandWidth(w)
-                        expand.alpha = if (target > 0) (w.toFloat() / target).coerceIn(0f, 1f) else 1f
-                    }
-                    addListener(object : AnimatorListenerAdapter() {
-                        override fun onAnimationEnd(animation: Animator) {
-                            // Stays at the exact width. Handing it back to WRAP_CONTENT was the opening the
-                            // timer could still grow through, once its text outran the reserved minimum.
-                            setExpandWidth(target)
-                            expand.alpha = 1f
-                        }
-                    })
-                    start()
-                }
-            } else {
-                val start = if (expand.width > 0) expand.width else 0
-                if (start == 0 || expand.visibility != View.VISIBLE) {
-                    setExpandWidth(0)
-                    expand.visibility = View.GONE
-                    return
-                }
-                expandAnim = ValueAnimator.ofInt(start, 0).apply {
-                    duration = 200
-                    interpolator = DecelerateInterpolator()
-                    addUpdateListener {
-                        val w = it.animatedValue as Int
-                        setExpandWidth(w)
-                        expand.alpha = (w.toFloat() / start).coerceIn(0f, 1f)
-                    }
-                    addListener(object : AnimatorListenerAdapter() {
-                        override fun onAnimationEnd(animation: Animator) {
-                            expand.visibility = View.GONE
-                        }
-                    })
-                    start()
-                }
-            }
-        }
-
-        private fun setExpandWidth(w: Int) {
-            val lp = expand.layoutParams
-            lp.width = w
-            expand.layoutParams = lp
-        }
-
-        private fun stopSpin() {
-            spinAnim?.cancel()
-            spinAnim = null
-            icon.rotation = 0f
-        }
-
-        private fun setColor(colorRes: Int) {
-            bg.setColor(color(colorRes))
-            val fg = contrastForeground(color(colorRes))
-            icon.imageTintList = ColorStateList.valueOf(fg)
-            timer.setTextColor(fg)
-        }
-
-        private fun formatElapsed(ms: Long): String {
-            val totalSec = (ms / 1000).toInt()
-            return "%d:%02d".format(totalSec / 60, totalSec % 60)
-        }
-    }
-
-    // --- Orb skin (design 3) ---------------------------------------------------------------------
-
-    private inner class OrbSkin(context: Context) : BubbleSkin {
-        private val viewSize = sdp(64)
-        // The pill's idle circle is the reference every design matches, so they are all the same object
-        // at rest and only their decoration differs.
-        private val coreSize = sdp(48)
-        private val iconInset = sdp(11)
-        private val coreRadiusPx = coreSize / 2f
-        private val minGlowPx = sdpf(2f)
-        private val maxGlowPx = sdpf(8f)
-
-        override val visualInset: Int = (viewSize - coreSize) / 2
-
-        private val glow = GlowView(context)
-        private val core = View(context).apply {
-            background = circle(R.color.dictate_overlay_accent)
-            elevation = sdpf(6f)
-        }
-        private val icon = ImageView(context).apply {
-            setImageResource(R.drawable.ic_dictate_overlay_mic)
-            setPadding(iconInset, iconInset, iconInset, iconInset)
-            elevation = sdpf(6f)
-            imageTintList = ColorStateList.valueOf(contrastForeground(accentColor))
-        }
-        private var breatheAnim: ValueAnimator? = null
-        private var smoothed = 0f
-
-        override val shapeWidth: Int get() = viewSize
-        override val shapeHeight: Int get() = viewSize
-
-        override val root: View = FrameLayout(context).apply {
-            addView(glow, FrameLayout.LayoutParams(viewSize, viewSize))
-            addView(core, FrameLayout.LayoutParams(coreSize, coreSize, Gravity.CENTER))
-            addView(icon, FrameLayout.LayoutParams(coreSize, coreSize, Gravity.CENTER))
-        }
-
-        override fun applyState(state: DictateController.UiState) {
-            stopBreathe()
-            when (state) {
-                is DictateController.UiState.Recording -> {
-                    setCore(R.color.dictate_overlay_recording)
-                    setGlyph(R.drawable.ic_dictate_overlay_stop)
-                    glow.glowColor = color(R.color.dictate_overlay_recording)
-                    smoothed = 0f
-                    setGlow(0f) // the ticker drives it from the live amplitude
-                }
-                is DictateController.UiState.Transcribing -> {
-                    setCore(R.color.dictate_overlay_accent)
-                    setGlyph(R.drawable.ic_dictate_overlay_mic)
-                    startBreathe(R.color.dictate_overlay_accent)
-                }
-                is DictateController.UiState.Rewording -> {
-                    setCore(R.color.dictate_overlay_accent)
-                    setGlyph(R.drawable.ic_dictate_overlay_mic)
-                    startBreathe(R.color.dictate_overlay_rewording)
-                }
-                else -> {
-                    setCore(R.color.dictate_overlay_accent)
-                    setGlyph(R.drawable.ic_dictate_overlay_mic)
-                    setGlow(0f)
-                }
-            }
-        }
-
-        override fun showFlash(kind: FlashKind) {
-            stopBreathe()
-            setGlow(0f)
-            when (kind) {
-                FlashKind.ERROR -> {
-                    setCore(R.color.dictate_overlay_recording)
-                    setGlyph(R.drawable.ic_dictate_overlay_error)
-                }
-                FlashKind.SUCCESS -> {
-                    setCore(R.color.dictate_overlay_success)
-                    setGlyph(R.drawable.ic_dictate_overlay_check)
-                }
-            }
-        }
-
-        override fun onRecordingTick(level: Float, elapsedMs: Long) {
-            smoothed += (level - smoothed) * 0.35f
-            setGlow(smoothed)
-        }
-
-        override fun destroy() {
-            stopBreathe()
-        }
-
-        private fun setCore(colorRes: Int) {
-            core.background = circle(colorRes)
-            icon.imageTintList = ColorStateList.valueOf(contrastForeground(color(colorRes)))
-        }
-
-        private fun setGlyph(resId: Int) {
-            icon.setImageResource(resId)
-            icon.alpha = 1f
-        }
-
-        /** Drives the glow radius/alpha and a subtle orb scale from a 0..1 level. */
-        private fun setGlow(level: Float) {
-            val l = level.coerceIn(0f, 1f)
-            glow.level = l
-            glow.invalidate()
-            val s = 1f + l * 0.08f
-            core.scaleX = s
-            core.scaleY = s
-            icon.scaleX = s
-            icon.scaleY = s
-        }
-
-        private fun startBreathe(colorRes: Int) {
-            glow.glowColor = color(colorRes)
-            breatheAnim?.cancel()
-            breatheAnim = ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = 1100
-                repeatCount = ValueAnimator.INFINITE
-                repeatMode = ValueAnimator.REVERSE
-                addUpdateListener { setGlow(0.2f + 0.5f * (it.animatedValue as Float)) }
-                start()
-            }
-        }
-
-        private fun stopBreathe() {
-            breatheAnim?.cancel()
-            breatheAnim = null
-        }
-
-        private inner class GlowView(context: Context) : View(context) {
-            var glowColor: Int = color(R.color.dictate_overlay_accent)
-            var level: Float = 0f
-            private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-            override fun onDraw(canvas: Canvas) {
-                if (level <= 0.01f || width == 0) return
-                val cx = width / 2f
-                val cy = height / 2f
-                val glowR = coreRadiusPx + minGlowPx + level * maxGlowPx
-                if (glowR <= coreRadiusPx) return
-                val inner = (coreRadiusPx / glowR).coerceIn(0f, 0.95f)
-                val a = (50 + level * 150f).toInt().coerceIn(0, 255)
-                val rgb = glowColor and 0x00FFFFFF
-                val cIn = rgb or (a shl 24)
-                paint.shader = RadialGradient(
-                    cx, cy, glowR,
-                    intArrayOf(cIn, cIn, rgb),
-                    floatArrayOf(0f, inner, 1f),
-                    Shader.TileMode.CLAMP,
-                )
-                canvas.drawCircle(cx, cy, glowR, paint)
-            }
-        }
-    }
-
-    // --- Aurora skin (design 5) ------------------------------------------------------------------
-
-    /**
-     * A thinking orb (#253): coloured light moving inside a sphere, in the visual language AI interfaces
-     * have converged on. Every state is the same orb at a different temperament rather than a different
-     * widget — it drifts when idle, swells with the voice while recording, and churns while the transcript
-     * is being worked on, so the button never has to swap in a spinner to say it is busy.
-     *
-     * Drawn rather than composed from views: three blurred blobs orbiting inside a clipped circle is a
-     * handful of drawing calls, where the same look in views would need layers, masks and a blur pass.
-     * The blur wants a software layer, which is why the view asks for one.
-     */
-    private inner class AuroraSkin(context: Context) : BubbleSkin {
-        // Same footprint as the ring, orb and cloud designs: a 64dp window with a 44dp body inside it.
-        // Drawn edge to edge it looked markedly bigger than the rest, since those keep the outer ring for
-        // glow rather than for the shape itself.
-        private val viewSize = sdp(64)
-        private val coreSize = sdp(48)
-        private val iconInset = (viewSize - sdp(22)) / 2
-
-        override val visualInset: Int = (viewSize - coreSize) / 2
-
-        private val orb = DictateAuroraOrbView(context).apply { bodyRadius = coreSize / 2f }
-        // No mic or stop glyph: the orb's temperament already says which state it is in, and a badge on top
-        // only fought the light inside it. Only the terminal marks below still get one.
-        private val icon = ImageView(context).apply {
-            setPadding(iconInset, iconInset, iconInset, iconInset)
-            imageTintList = ColorStateList.valueOf(Color.WHITE)
-            alpha = 0f
-        }
-
-        override val shapeWidth: Int get() = viewSize
-        override val shapeHeight: Int get() = viewSize
-
-        override val root: View = FrameLayout(context).apply {
-            addView(orb, FrameLayout.LayoutParams(viewSize, viewSize))
-            addView(icon, FrameLayout.LayoutParams(viewSize, viewSize))
-        }
-
-        /** Lit from up-left and falling off into the shaded body: the orb's own shading, in miniature. */
-        override fun sideButtonBackground(): GradientDrawable = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            gradientType = GradientDrawable.RADIAL_GRADIENT
-            colors = intArrayOf(lighten(accentColor, 0.4f), darken(accentColor, 0.55f))
-            setGradientCenter(0.34f, 0.28f)
-            gradientRadius = cancelSize * 0.9f
-        }
-
-        override fun applyState(state: DictateController.UiState) {
-            icon.alpha = 0f
-            when (state) {
-                is DictateController.UiState.Recording ->
-                    orb.setMood(DictateAuroraOrbView.Mood.RECORDING, color(R.color.dictate_overlay_recording))
-                is DictateController.UiState.Transcribing ->
-                    thinking(R.color.dictate_overlay_accent)
-                is DictateController.UiState.Rewording ->
-                    thinking(R.color.dictate_overlay_rewording)
-                else -> orb.setMood(DictateAuroraOrbView.Mood.IDLE, accentColor)
-            }
-        }
-
-        private fun thinking(colorRes: Int) {
-            orb.setMood(DictateAuroraOrbView.Mood.THINKING, color(colorRes))
-        }
-
-        override fun showFlash(kind: FlashKind) {
-            icon.alpha = 1f
-            when (kind) {
-                FlashKind.ERROR -> {
-                    icon.setImageResource(R.drawable.ic_dictate_overlay_error)
-                    orb.setMood(DictateAuroraOrbView.Mood.IDLE, color(R.color.dictate_overlay_recording))
-                }
-                FlashKind.SUCCESS -> {
-                    icon.setImageResource(R.drawable.ic_dictate_overlay_check)
-                    orb.setMood(DictateAuroraOrbView.Mood.IDLE, color(R.color.dictate_overlay_success))
-                }
-            }
-        }
-
-        override fun onRecordingTick(level: Float, elapsedMs: Long) = orb.pushLevel(level)
-
-        override fun destroy() = orb.stop()
-    }
-
-    // --- Cloud skin (design 4) -------------------------------------------------------------------
-
-    private inner class CloudSkin(context: Context) : BubbleSkin {
-        private val viewSize = sdp(64)
-        private val coreSize = sdp(48)
-        private val idleInset = sdp(13)
-
-        override val visualInset: Int = (viewSize - coreSize) / 2
-
-        private val cloud = AudioReactiveCloudOrbView(context)
-        private val icon = ImageView(context).apply {
-            elevation = sdpf(6f)
-        }
-
-        override val shapeWidth: Int get() = viewSize
-        override val shapeHeight: Int get() = viewSize
-
-        override val root: View = FrameLayout(context).apply {
-            // The cloud spans the whole button so it has room to grow while recording; a small glyph
-            // overlays it as the idle/terminal affordance (there is no glyph while recording).
-            addView(cloud, FrameLayout.LayoutParams(viewSize, viewSize, Gravity.CENTER))
-            addView(icon, FrameLayout.LayoutParams(coreSize, coreSize, Gravity.CENTER))
-            minimumWidth = viewSize
-            minimumHeight = viewSize
-        }
-
-        /** Cut from the same sky as the cloud, down to the dark glyph it puts on that surface. */
-        override fun sideButtonBackground(): GradientDrawable = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            AudioReactiveCloudOrbView.SURFACE_GRADIENT,
-        ).apply { shape = GradientDrawable.OVAL }
-
-        override val sideButtonForeground: Int = CLOUD_GLYPH_COLOR
-
-        override fun applyState(state: DictateController.UiState) {
-            when (state) {
-                is DictateController.UiState.Recording -> {
-                    cloud.setPaused(state.paused)
-                    cloud.setLevel(0f) // the shared level ticker takes over immediately after this state update
-                    cloud.setMode(AudioReactiveCloudOrbView.Mode.LISTENING)
-                    icon.visibility = View.INVISIBLE // the growing, turbulent cloud alone signals recording
-                }
-                is DictateController.UiState.Transcribing,
-                is DictateController.UiState.Rewording -> {
-                    cloud.setPaused(false)
-                    cloud.setMode(AudioReactiveCloudOrbView.Mode.THINKING)
-                    icon.visibility = View.INVISIBLE // the cloud draws its own activity spinner
-                }
-                else -> showIdle()
-            }
-        }
-
-        override fun showFlash(kind: FlashKind) {
-            // Keep the cloud alive and tint the whole field, so the terminal feedback stays part of the
-            // same design instead of swapping in a detached colored circle.
-            cloud.setPaused(false)
-            when (kind) {
-                FlashKind.ERROR -> {
-                    cloud.setMode(AudioReactiveCloudOrbView.Mode.ERROR)
-                    showGlyph(R.drawable.ic_dictate_overlay_error, idleInset, Color.WHITE, 0.95f)
-                }
-                FlashKind.SUCCESS -> {
-                    cloud.setMode(AudioReactiveCloudOrbView.Mode.SUCCESS)
-                    showGlyph(R.drawable.ic_dictate_overlay_check, idleInset, Color.WHITE, 0.95f)
-                }
-            }
-        }
-
-        override fun onRecordingTick(level: Float, elapsedMs: Long) {
-            cloud.setLevel(level)
-        }
-
-        override fun destroy() {
-            cloud.stop()
-        }
-
-        // Idle: the cloud itself is the button, with a mic hint so it reads as "tap to dictate".
-        private fun showIdle() {
-            cloud.setPaused(false)
-            cloud.setMode(AudioReactiveCloudOrbView.Mode.IDLE)
-            showGlyph(R.drawable.ic_dictate_overlay_mic, idleInset, CLOUD_GLYPH_COLOR, 0.9f)
-        }
-
-        private fun showGlyph(resId: Int, inset: Int, tint: Int, alpha: Float) {
-            icon.visibility = View.VISIBLE
-            icon.setImageResource(resId)
-            icon.setPadding(inset, inset, inset, inset)
-            icon.imageTintList = ColorStateList.valueOf(tint)
-            icon.alpha = alpha
-        }
-    }
-
-    // --- Lattice skin (design 6) -----------------------------------------------------------------
-
-    /**
-     * A dot orb (#253): a constellation wiring itself while it waits and the same one racing, red and
-     * riding the voice, while recording — then a wave rolling through it while the transcript comes back,
-     * and a sphere twisting itself apart and back together while that text is reworded.
-     *
-     * It carries no mic or stop glyph at all: every state already has its own unmistakable motion, and a
-     * badge on top only fought the dots for the middle of the button. Only the terminal error/success marks
-     * remain, because those say something the motion does not.
-     */
-    private inner class LatticeSkin(context: Context) : BubbleSkin {
-        private val viewSize = sdp(64)
-        private val coreSize = sdp(48)
-        private val iconInset = (viewSize - sdp(22)) / 2
-
-        override val visualInset: Int = (viewSize - coreSize) / 2
-
-        private val sphere = DictateLatticeSphereView(context, sizeScale = sizeScale)
-            .apply { bodyDiameter = coreSize.toFloat() }
-        private val icon = ImageView(context).apply {
-            setPadding(iconInset, iconInset, iconInset, iconInset)
-            imageTintList = ColorStateList.valueOf(Color.WHITE)
-            alpha = 0f
-        }
-
-        override val shapeWidth: Int get() = viewSize
-        override val shapeHeight: Int get() = viewSize
-
-        override val root: View = FrameLayout(context).apply {
-            addView(sphere, FrameLayout.LayoutParams(viewSize, viewSize))
-            addView(icon, FrameLayout.LayoutParams(viewSize, viewSize))
-        }
-
-        /**
-         * The same tinted dark substrate the dots sit on — opaque here, unlike the orb itself: the sphere
-         * can afford to be translucent because it is covered in dots, while a lone glyph on a see-through
-         * disc would lose its contrast over a light app.
-         */
-        override fun sideButtonBackground(): GradientDrawable = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(ColorUtils.blendARGB(accentColor, Color.BLACK, 0.58f))
-        }
-
-        override fun applyState(state: DictateController.UiState) {
-            icon.alpha = 0f
-            when (state) {
-                is DictateController.UiState.Recording -> {
-                    sphere.setPaused(state.paused)
-                    // The same constellation as at rest, turned red and run at the tempo the library
-                    // actually ships it at — six times the idle one. Because the mode does not change, the
-                    // motion carries straight on from wherever it was instead of restarting.
-                    sphere.setMode(
-                        DictateLatticeSphereView.Mode.WEB,
-                        color(R.color.dictate_overlay_recording),
-                        speedScale = RECORDING_SPEED_UP,
-                    )
-                }
-                is DictateController.UiState.Transcribing -> {
-                    sphere.setPaused(false)
-                    sphere.setMode(DictateLatticeSphereView.Mode.WAVE, color(R.color.dictate_overlay_accent))
-                }
-                is DictateController.UiState.Rewording -> {
-                    sphere.setPaused(false)
-                    sphere.setMode(DictateLatticeSphereView.Mode.RUBIK, color(R.color.dictate_overlay_rewording))
-                }
-                else -> {
-                    sphere.setPaused(false)
-                    sphere.setMode(DictateLatticeSphereView.Mode.WEB, accentColor)
-                }
-            }
-        }
-
-        /**
-         * The terminal marks stay on the *idle* motion, only recoloured: a flash is the button on its way
-         * back to rest, so putting a different mode on screen for a second read as yet another state.
-         */
-        override fun showFlash(kind: FlashKind) {
-            sphere.setPaused(false)
-            when (kind) {
-                FlashKind.ERROR -> {
-                    showGlyph(R.drawable.ic_dictate_overlay_error)
-                    sphere.setMode(DictateLatticeSphereView.Mode.WEB, color(R.color.dictate_overlay_recording))
-                }
-                FlashKind.SUCCESS -> {
-                    showGlyph(R.drawable.ic_dictate_overlay_check)
-                    sphere.setMode(DictateLatticeSphereView.Mode.WEB, color(R.color.dictate_overlay_success))
-                }
-            }
-        }
-
-        override fun onRecordingTick(level: Float, elapsedMs: Long) = sphere.pushLevel(level)
-
-        override fun destroy() = sphere.stop()
-
-        private fun showGlyph(resId: Int) {
-            icon.alpha = 1f
-            icon.setImageResource(resId)
+    private var stopRingAnim: ValueAnimator? = null
+
+    private fun showStopCountdown(progress: Float) {
+        stopRingAnim?.cancel()
+        val ring = skin?.root?.foreground as? StopRingDrawable ?: return
+        if (progress <= ring.progress) {
+            ring.progress = progress
+            return
+        }
+        stopRingAnim = ValueAnimator.ofFloat(ring.progress, progress).apply {
+            duration = STOP_RING_STEP_MS.toLong()
+            interpolator = LinearInterpolator()
+            addUpdateListener { ring.progress = it.animatedValue as Float }
+            start()
         }
     }
 
@@ -3441,12 +2870,35 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
          */
         private const val EDGE_MARGIN_DP = 16
 
+        /** The same gap to the end of a keyboard's edge, and how far off the edge itself a docked button sits. */
+        private const val DOCK_MARGIN_DP = 4
+        private const val DOCK_GAP_DP = 2
+
+        private const val GLIDE_MS = 160L
+
+        /** How long a sliding keyboard may go without a report before it counts as arrived. Samsung's took 364 ms. */
+        private const val KEYBOARD_SLIDE_MS = 600L
+
+        /** When [checkFrame] looks: past the glide, and past the window manager's answer to its last step. */
+        private const val FRAME_CHECK_MS = 400L
+        private const val MAX_FRAME_CORRECTIONS = 4
+
         /** How much of the screen the hold menu may take before its rows wrap / it scrolls (#408). */
         private const val MENU_MAX_WIDTH = 0.8f
         private const val MENU_MAX_HEIGHT = 0.6f
 
         /** The card's own padding, subtracted from the caps so the shares above measure the card. */
         private const val MENU_PADDING_DP = 8
+
+        /** How close the card may come to the edge of the screen when the button has it no closer. */
+        private const val MENU_MARGIN_DP = 12
+
+        /** How long [press] waits for a button it has to bring up first. Past that, something keeps it away. */
+        private const val SUMMON_TIMEOUT_MS = 1_000L
+        private const val SUMMON_POLL_MS = 16L
+
+        /** From the button's layout to its first frame on screen, with room for a slow phone. */
+        private const val SUMMON_FIRST_FRAME_MS = 80L
 
         /** How long the cancel button waits before its window is added; see [manageCancel]. */
         private const val CANCEL_SHOW_DELAY_MS = 40L
@@ -3459,16 +2911,5 @@ class DictateBubbleController(private val service: DictateAccessibilityService) 
          *  arrived before the button did is still worth showing. */
         private const val MIC_NOTE_MS = 1500L
         private const val MIC_NOTE_PENDING_MS = 3000L
-
-        /** Aurora orb (#253): three blobs, started apart and orbiting at rates that never quite repeat. */
-        private const val FULL_TURN = 6.2831855f
-        private val BLOB_ANGLES = floatArrayOf(0f, 2.1f, 4.2f)
-        private val BLOB_RATES = floatArrayOf(1f, -0.62f, 0.41f)
-        private val BLOB_TINTS = floatArrayOf(0.45f, 0.18f, 0.68f)
-        private const val WAVE_BARS = 7
-        private const val CLOUD_GLYPH_COLOR = 0xFF343B8F.toInt()
-
-        /** Lattice (#253): recording runs its idle constellation at the tempo the library ships it at. */
-        private const val RECORDING_SPEED_UP = 6f
     }
 }
