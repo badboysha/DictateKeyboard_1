@@ -13,7 +13,6 @@ package dev.patrickgold.florisboard.dictate
 import android.content.Context
 import android.content.res.Resources
 import dev.patrickgold.florisboard.app.FlorisPreferenceModel
-import dev.patrickgold.florisboard.dictate.provider.LocalModelLanguages
 import dev.patrickgold.florisboard.dictate.provider.LocalModelSpec
 import dev.patrickgold.florisboard.subtypeManager
 import java.util.Locale
@@ -26,6 +25,9 @@ import java.util.Locale
  * the fewer there are to choose from. Not for a recording somebody else may have made.
  */
 object SpokenLanguages {
+    /** Bare language subtag of a code: `zh-TW` and `zh` are one language to a model. */
+    private fun base(code: String): String = code.substringBefore('-').lowercase(Locale.ROOT)
+
     fun of(context: Context, prefs: FlorisPreferenceModel): List<String> {
         val keyboard = runCatching {
             val manager = context.subtypeManager().value
@@ -37,13 +39,13 @@ object SpokenLanguages {
 
     /** The dictation language for [language], a bare code of the model catalog: in Taiwan `zh` is `zh-TW`. */
     fun codeOf(context: Context, prefs: FlorisPreferenceModel, language: String): String? =
-        of(context, prefs).firstOrNull { LocalModelLanguages.base(it) == LocalModelLanguages.base(language) }
+        of(context, prefs).firstOrNull { base(it) == base(language) }
             ?: DictateLanguages.matchDevice(Locale.forLanguageTag(language))?.code
 
     /** Whether [language] is one of those picked for dictation, in whatever regional variant. */
     fun isPicked(prefs: FlorisPreferenceModel, language: String): Boolean =
         merge(prefs.dictate.inputLanguages.get(), emptyList())
-            .any { LocalModelLanguages.base(it) == LocalModelLanguages.base(language) }
+            .any { base(it) == base(language) }
 
     /**
      * Puts [language] among those picked for dictation, for somebody who gets a model for it: without that no
@@ -77,6 +79,6 @@ object SpokenLanguages {
         val picked = DictateLanguages.parseSelection(selectionRaw).map { it.code }.filter { it != DictateLanguages.DETECT }
         val others = locales.mapNotNull { DictateLanguages.matchDevice(it)?.code }
         // A picked Mandarin (TW) is not joined by the (CN) some other list says: to a model they are one language.
-        return (picked + others).distinctBy { LocalModelLanguages.base(it) }
+        return (picked + others).distinctBy { base(it) }
     }
 }
