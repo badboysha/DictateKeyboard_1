@@ -11,39 +11,23 @@
 package dev.patrickgold.florisboard.dictate.automation
 
 /**
- * What another app can ask for (issue #540). The actions are typed into other apps by hand and stay there, so the
- * pre-rename actions are still accepted as [legacyAction] alongside the INDictate ones; they carry the name of
- * the release app in the debug build too, which the package tells apart.
+ * What another app can ask for (issue #540). The actions are typed into other apps by hand and stay there; they
+ * carry the name of the release app in the debug build too, which the package tells apart.
  */
-enum class AutomationCommand(val action: String, val legacyAction: String) {
+enum class AutomationCommand(val action: String) {
     /** Exactly a tap on the microphone. The one a single key needs. */
-    TOGGLE(
-        "net.vedemperor.indictate.action.TOGGLE_DICTATION",
-        "net.devemperor.dictate.action.TOGGLE_DICTATION",
-    ),
-    START(
-        "net.vedemperor.indictate.action.START_DICTATION",
-        "net.devemperor.dictate.action.START_DICTATION",
-    ),
-    STOP(
-        "net.vedemperor.indictate.action.STOP_DICTATION",
-        "net.devemperor.dictate.action.STOP_DICTATION",
-    ),
-    CANCEL(
-        "net.vedemperor.indictate.action.CANCEL_DICTATION",
-        "net.devemperor.dictate.action.CANCEL_DICTATION",
-    ),
+    TOGGLE("net.devemperor.dictate.action.TOGGLE_DICTATION"),
+    START("net.devemperor.dictate.action.START_DICTATION"),
+    STOP("net.devemperor.dictate.action.STOP_DICTATION"),
+    CANCEL("net.devemperor.dictate.action.CANCEL_DICTATION"),
     ;
 
     companion object {
         /** The string extra that carries the entry's key; see [AutomationApps]. */
-        const val EXTRA_KEY = "net.vedemperor.indictate.extra.KEY"
-
-        /** The pre-rename extra key, still read so old automation setups keep working. */
-        const val LEGACY_EXTRA_KEY = "net.devemperor.dictate.extra.KEY"
+        const val EXTRA_KEY = "net.devemperor.dictate.extra.KEY"
 
         fun of(action: String?): AutomationCommand? =
-            entries.find { it.action == action || it.legacyAction == action }
+            entries.find { it.action == action }
     }
 }
 

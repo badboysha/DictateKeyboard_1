@@ -96,7 +96,7 @@ configure<ApplicationExtension> {
     }
 
     defaultConfig {
-        applicationId = "net.vedemperor.indictate"
+        applicationId = "net.devemperor.dictate"
         minSdk = projectMinSdk.toInt()
         targetSdk = projectTargetSdk.toInt()
         versionCode = projectVersionCode.toInt()

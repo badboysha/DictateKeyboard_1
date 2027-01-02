@@ -153,12 +153,6 @@
             android:exported="true"
             tools:ignore="ExportedReceiver">
             <intent-filter>
-                <action android:name="net.vedemperor.indictate.action.TOGGLE_DICTATION" />
-                <action android:name="net.vedemperor.indictate.action.START_DICTATION" />
-                <action android:name="net.vedemperor.indictate.action.STOP_DICTATION" />
-                <action android:name="net.vedemperor.indictate.action.CANCEL_DICTATION" />
-                <!-- Legacy actions from before the INDictate package rename, so automation setups
-                     typed into Key Mapper/Tasker under the old package keep working. -->
                 <action android:name="net.devemperor.dictate.action.TOGGLE_DICTATION" />
                 <action android:name="net.devemperor.dictate.action.START_DICTATION" />
                 <action android:name="net.devemperor.dictate.action.STOP_DICTATION" />

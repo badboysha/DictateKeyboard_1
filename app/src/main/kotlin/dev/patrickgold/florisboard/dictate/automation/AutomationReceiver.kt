@@ -52,7 +52,6 @@ class AutomationReceiver : BroadcastReceiver() {
         // Someone else's extras: a parcel that cannot be read is a command without a key.
         val key = runCatching {
             intent.getStringExtra(AutomationCommand.EXTRA_KEY)
-                ?: intent.getStringExtra(AutomationCommand.LEGACY_EXTRA_KEY)
         }.getOrNull()
         val app by context.appContext()
         val pending = goAsync()
